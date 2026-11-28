@@ -111,32 +111,27 @@ if (menuTrigger && menuDialog?.showModal && fallback && menuLinks && menuPanel) 
   fallback.hidden = true;
   menuTrigger.hidden = false;
 
-  bindMegaMenu(
-    menuTrigger,
-    menuDialog,
-    (link) => {
-      const destination = new URL(link.href);
-      const current = new URL(window.location.href);
-      // The host can serve the journal at / as well as /index.html.
-      const pagePath = (url: URL) => url.pathname.replace(/\/index\.html$/, "/");
-      if (destination.origin !== current.origin || pagePath(destination) !== pagePath(current)) {
-        window.location.assign(destination.href);
-        return;
-      }
+  bindMegaMenu(menuTrigger, menuDialog, (link) => {
+    const destination = new URL(link.href);
+    const current = new URL(window.location.href);
+    // The host can serve the journal at / as well as /index.html.
+    const pagePath = (url: URL) => url.pathname.replace(/\/index\.html$/, "/");
+    if (destination.origin !== current.origin || pagePath(destination) !== pagePath(current)) {
+      window.location.assign(destination.href);
+      return;
+    }
 
-      if (!destination.hash) {
-        if (current.hash) window.location.assign(destination.href);
-        return;
-      }
+    if (!destination.hash) {
+      if (current.hash) window.location.assign(destination.href);
+      return;
+    }
 
-      if (destination.hash !== current.hash) window.location.hash = destination.hash;
-      const section = document.getElementById(destination.hash.slice(1));
-      if (section) {
-        section.tabIndex = -1;
-        section.focus({ preventScroll: true });
-        section.scrollIntoView();
-      }
-    },
-    { hover: true },
-  );
+    if (destination.hash !== current.hash) window.location.hash = destination.hash;
+    const section = document.getElementById(destination.hash.slice(1));
+    if (section) {
+      section.tabIndex = -1;
+      section.focus({ preventScroll: true });
+      section.scrollIntoView();
+    }
+  });
 }

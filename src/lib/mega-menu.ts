@@ -7,24 +7,18 @@ export function bindMegaMenu(
   trigger: HTMLButtonElement,
   dialog: HTMLDialogElement,
   navigate: (link: HTMLAnchorElement) => void,
-  { hover = false, onOpen }: { hover?: boolean; onOpen?: () => void } = {},
+  { onOpen }: { onOpen?: () => void } = {},
 ) {
   const panel = dialog.querySelector<HTMLElement>(".mega-menu-panel")!;
   const nav = panel.querySelector<HTMLElement>(".mega-menu-body")!;
   const closeButton = dialog.querySelector<HTMLButtonElement>("[data-mega-close]")!;
   const reducedMotion = window.matchMedia(REDUCED_MOTION);
-  const desktopHover = window.matchMedia(
-    "(min-width: 1024px) and (any-hover: hover) and (any-pointer: fine)",
-  );
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
 
   let motion: ReturnType<typeof animate> | undefined;
   let settleLinks: (() => void) | undefined;
   let closing = false;
-  let hoverTimer: number | undefined;
-  let mouse: PointerEvent | undefined;
-  let needsPointerExit = false;
 
   function stopMotion() {
     motion?.cancel();
@@ -33,18 +27,7 @@ export function bindMegaMenu(
     settleLinks = undefined;
   }
 
-  function clearHover() {
-    window.clearTimeout(hoverTimer);
-    hoverTimer = undefined;
-  }
-
-  function overTrigger({ clientX, clientY }: PointerEvent) {
-    const { top, right, bottom, left } = trigger.getBoundingClientRect();
-    return clientX >= left && clientX < right && clientY >= top && clientY < bottom;
-  }
-
   function resetDialog() {
-    needsPointerExit = !!mouse && overTrigger(mouse);
     dialog.close();
     if (document.activeElement === document.body) trigger.focus({ preventScroll: true });
     trigger.setAttribute("aria-expanded", "false");
@@ -69,13 +52,12 @@ export function bindMegaMenu(
     });
   }
 
-  function open(activation: "pointer" | "click") {
-    clearHover();
+  function open() {
     if (dialog.open) return;
     onOpen?.();
     stopMotion();
     panel.style.removeProperty("opacity");
-    if (activation === "click") trigger.focus({ preventScroll: true });
+    trigger.focus({ preventScroll: true });
     dialog.showModal();
     nav.scrollTop = 0;
     trigger.setAttribute("aria-expanded", "true");
@@ -100,33 +82,7 @@ export function bindMegaMenu(
     );
   }
 
-  trigger.addEventListener("click", () => open("click"), options);
-  if (hover) {
-    trigger.addEventListener(
-      "pointerenter",
-      (event) => {
-        if (event.pointerType !== "mouse" || !desktopHover.matches) return;
-        mouse = event;
-        if (needsPointerExit || dialog.open) return;
-        clearHover();
-        hoverTimer = window.setTimeout(() => {
-          if (desktopHover.matches) open("pointer");
-        }, 150);
-      },
-      options,
-    );
-    trigger.addEventListener("pointerleave", clearHover, options);
-    window.addEventListener("blur", clearHover, options);
-    window.addEventListener(
-      "pointermove",
-      (event) => {
-        if (event.pointerType !== "mouse") return;
-        mouse = event;
-        if (needsPointerExit && !overTrigger(event)) needsPointerExit = false;
-      },
-      options,
-    );
-  }
+  trigger.addEventListener("click", open, options);
 
   dialog.addEventListener(
     "cancel",
@@ -189,7 +145,6 @@ export function bindMegaMenu(
 
   // Browser history takes precedence over the open menu.
   function onHistory() {
-    clearHover();
     if (!dialog.open) return;
     stopMotion();
     resetDialog();
@@ -211,7 +166,6 @@ export function bindMegaMenu(
 
   return () => {
     listeners.abort();
-    clearHover();
     stopMotion();
     if (dialog.open) dialog.close();
     trigger.setAttribute("aria-expanded", "false");

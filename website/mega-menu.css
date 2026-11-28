@@ -178,6 +178,11 @@ html:has(.mega-menu[open]) {
     inset-inline-end: max(20px, env(safe-area-inset-right));
     inset-block-end: calc(12px + env(safe-area-inset-bottom));
   }
+  .folio-masthead:has([data-public-menu]:not([hidden])) {
+    /* Keep the fixed Menu above the main content's view-transition layer. */
+    position: relative;
+    z-index: 1;
+  }
   html:has([data-public-menu]:not([hidden])) {
     scrollbar-gutter: stable;
   }

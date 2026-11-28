@@ -48,9 +48,9 @@ Built with **Bun**, **Hono**, **MongoDB**, and **React**.
 - **Encrypted ledger** — amounts, names, categories, notes, titles, holds, and to-dos encrypted client-side; unlocked with your wallet key each session.
 - **Offline unlock, reads & writes** — installable app shell + IndexedDB cache opens and unlocks with no connection; daily edits queue already-encrypted and sync once back online. Application chunks for unopened views and Latin fonts are precached. Other font subsets are cached as they are used. The status panel distinguishes local saves, syncing, failures, and verified offline readiness for downloaded records; updates wait for a safe reload. Wallet administration and recurring-series edits require a connection. A locally-restored session with no server confirmation is trusted for 30 days.
 - **Budget alerts** — email when a category nears/exceeds its monthly budget; the client evaluates and sends names/amounts, the server only delivers.
-- **Transparency** — in-app map of hosting roles, what the server can infer, collections, and E2EE vs plaintext fields.
+- **Transparency** — explains what stays encrypted, what Custos can see, and what enabling reminders shares. Expand the technical diagrams for hosting roles and stored fields.
 - **Guided tour** — Shepherd.js walkthrough per view; a first-sign-in modal offers guided or explore-alone, stored on your profile so it follows you across devices. Replay from the **?** beside any page title or **Account → Take a Tour**.
-- **Navigation** — a persistent sidebar from 1024px, a bottom bar with a More sheet below that, four customizable favorites, a start page you choose, Ctrl/Command + K to search all records, pages, and settings across wallets and dates, and URL-backed destinations with browser Back/Forward.
+- **Navigation** — the masthead **Menu** lists four customizable favorites first, followed by grouped pages. Choose your start page under **Account → Navigation**. Open **Search** from the masthead or press Ctrl/Command + K to find records, pages, and settings across wallets and dates. Page URLs work with browser Back and Forward.
 - **Two-step deletes** — every delete asks twice: the first press arms the button ("Confirm Delete"), the second performs it, and a second click that lands within 400ms is ignored. Deleting a wallet, a vehicle with records, a Capitals plan with items, a to-do list with tasks, or clearing local data also asks you to type the name first. Archiving an in-use category, marking a paid Capitals item unpaid, restoring an encrypted backup, and discarding offline changes each confirm before they act.
 - **Consistent editors** — Escape closes and Enter saves in every dialog, closing one with unsaved edits asks "Discard changes?", a failed save or delete shows its reason inline instead of failing silently, invalid numbers are flagged rather than turned into 0, and a short notice confirms each save or delete (adding "syncs when online" while offline).
 - **One layout grid** — the app and the public site share four width tiers (phone ≤639px, tablet 640–1023px, laptop 1024–1279px, desktop ≥1280px) and a 4px spacing scale (`--sp-1`…`--sp-7`). Content, topbar, rows, and dialogs share one left edge, and hover highlights extend past the text rather than touching it.
@@ -110,7 +110,7 @@ src/
     ├── assets/           # logo
     ├── charts/           # SVG charts (donut, trend, MoM bars)
     ├── components/       # Brand, ThemeToggle, Wallets, pickers, shared UI (ConfirmDialog, AddExpenseModal),
-    │                     # Feedback (toasts + imperative confirm host), Navigation (sidebar, bottom bar), PageSearch
+    │                     # Feedback (toasts + imperative confirm host), Navigation (grouped menu), PageSearch
     ├── lib/
     │   ├── budget/         # in-tab budget-alert notifications
     │   ├── crypto/         # E2EE codec, key derivation, unlock flow
@@ -486,6 +486,8 @@ Patch release: backup identity, cron reliability, reminder email quota, and merm
 ### Public website development
 
 The homepage follows a Thursday journal. On laptops and desktops, scrolling brings the coffee purchase, lunch appointment, and train-ticket task into focus. Smaller screens, reduced-motion preferences, and browsers with scripting disabled get the entries in reading order. The site and app use generous space between tasks and compact spacing within lists.
+
+On the homepage, Offers, and Services, open **Menu** by clicking, tapping, or pressing Enter or Space while it has focus. Escape closes the menu and returns focus to the button. With JavaScript disabled, **Menu** expands inline.
 
 ### UI motion
 

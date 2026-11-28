@@ -38,6 +38,33 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "8.1.0",
+    date: "November 2026",
+    lead: "Find your favorite pages from Menu and see what Custos can read in Transparency.",
+    highlights: [
+      {
+        icon: "list",
+        title: "Favorites First In Menu",
+        body: "Open Menu beside Search to find your four favorites and the rest of your pages in groups. Choose your favorites and start page under Account → Navigation.",
+      },
+      {
+        icon: "sparkle",
+        title: "Motion That Respects Your Settings",
+        body: "Page transitions and section reveals use shared motion across the app and website. Both follow your device’s reduced-motion setting.",
+      },
+      {
+        icon: "shield",
+        title: "Clearer Privacy Details",
+        body: "Transparency explains what stays encrypted, what Custos can see, and what enabling reminders shares. Open the technical diagrams for more detail.",
+      },
+      {
+        icon: "info",
+        title: "Open The Website Menu When You Want It",
+        body: "Click, tap, or use Enter or Space on Menu on the public homepage, Offers, and Services.",
+      },
+    ],
+  },
+  {
     version: "8.0.1",
     date: "November 2026",
     lead: "Category and subcategory budgets can be edited from Budgets and from Calculator.",
