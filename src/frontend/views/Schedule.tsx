@@ -196,7 +196,7 @@ export function Schedule({
     return () => clearInterval(id);
   }, []);
 
-  /* "Upcoming this Week" runs today through the end of the current
+  /* "Upcoming This Week" runs today through the end of the current
      Monday-first week — independent of the month boundary above, since a
      week can spill into next month while the summary cards below stay
      scoped to the selected month. */
@@ -263,7 +263,7 @@ export function Schedule({
   const agendaEmpty = showFullUpcoming ? upcomingByDay.length === 0 : focusedEvents.length === 0;
   const canPrevDay = !showFullUpcoming && navAnchor > monthStart;
   const canNextDay = !showFullUpcoming && navAnchor < monthEnd;
-  const upcomingTitle = isCurrent ? "Upcoming this Week" : "Agenda";
+  const upcomingTitle = isCurrent ? "Upcoming This Week" : "Agenda";
   const viewRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   useEnter(viewRef);
@@ -447,7 +447,7 @@ export function Schedule({
             </div>
           ) : (
             <EmptyState
-              title="No Events this Day"
+              title="No Events This Day"
               sub="Add something to this date, click the day again to show all upcoming, or use the arrows to browse."
             />
           )}

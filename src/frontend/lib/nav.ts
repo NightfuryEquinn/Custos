@@ -8,7 +8,7 @@ export const NAV_ITEMS = [
   ["overview", "Home", "overview"],
   ["daily", "Daily", "daily"],
   ["nudge", "Nudge", "bell"],
-  ["todos", "To-do", "checklist"],
+  ["todos", "To-Do", "checklist"],
   ["schedule", "Schedule", "calendar"],
   ["transactions", "Transactions", "list"],
   ["budgets", "Budgets", "budget"],

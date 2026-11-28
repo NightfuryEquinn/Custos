@@ -55,7 +55,7 @@ export function TermsModal({ onClose }: LegalModalProps) {
           <div className="dm-div" />
 
           <div className="dm-sec">
-            <span className="fld-label">Hosted service</span>
+            <span className="fld-label">Hosted Service</span>
             <p className="legal-p">
               The public may use the Licensor&apos;s official hosted app free of charge with full
               features. That free path applies only to the official host. Self-hosting, rebranding,
@@ -69,11 +69,11 @@ export function TermsModal({ onClose }: LegalModalProps) {
           <div className="dm-div" />
 
           <div className="dm-sec">
-            <span className="fld-label">Your data</span>
+            <span className="fld-label">Your Data</span>
             <p className="legal-p">
               Ledger data you create (transactions, budgets, events, categories, and related
               preferences) is stored with your account. You can export a CSV copy and manage
-              sessions, reminder preferences, and third-party sharing from Data &amp; privacy.
+              sessions, reminder preferences, and third-party sharing from Data &amp; Privacy.
               Clearing local browser data does not delete your server-side ledger. Accounts inactive
               for over {ACCOUNT_STALE_DAYS} days may be deleted along with their associated data.
             </p>
@@ -82,14 +82,14 @@ export function TermsModal({ onClose }: LegalModalProps) {
           <div className="dm-div" />
 
           <div className="dm-sec">
-            <span className="fld-label">Freemium &amp; data sharing</span>
+            <span className="fld-label">Freemium &amp; Data Sharing</span>
             <p className="legal-p">{SHARING_LEGAL_PARAGRAPH}</p>
           </div>
 
           <div className="dm-div" />
 
           <div className="dm-sec">
-            <span className="fld-label">Acceptable use</span>
+            <span className="fld-label">Acceptable Use</span>
             <p className="legal-p">
               Use the service only for lawful expense tracking and scheduling. Do not attempt to
               disrupt the service, circumvent security controls, or access another person&apos;s
@@ -100,7 +100,7 @@ export function TermsModal({ onClose }: LegalModalProps) {
           <div className="dm-div" />
 
           <div className="dm-sec">
-            <span className="fld-label">Software license</span>
+            <span className="fld-label">Software License</span>
             <p className="legal-p">
               The Custos source code is proprietary (Custos Proprietary License). The repository is
               public for transparency and evaluation. Using this hosted service does not grant you
@@ -114,7 +114,7 @@ export function TermsModal({ onClose }: LegalModalProps) {
           <div className="dm-div" />
 
           <div className="dm-sec">
-            <span className="fld-label">Availability &amp; disclaimer</span>
+            <span className="fld-label">Availability &amp; Disclaimer</span>
             <p className="legal-p">
               The service is provided as-is. We may change or discontinue features. Custos is not
               financial, tax, or legal advice. Reminder emails may be delayed or skipped depending

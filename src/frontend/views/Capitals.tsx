@@ -538,7 +538,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
     return (
       <div ref={viewRef} className="view">
         <EmptyState
-          title="No plans yet"
+          title="No Plans Yet"
           sub="Start a plan for a big future expense — set a budget and target date to see how much to save each month."
         />
       </div>

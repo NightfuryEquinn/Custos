@@ -590,7 +590,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         <button className="auth-back" type="button" onClick={reset}>
           ← Back
         </button>
-        <h2 className="auth-h2">Your new identity</h2>
+        <h2 className="auth-h2">Your New Identity</h2>
         <div className="identity-hero">
           <Identicon address={draft.address} size={54} radius={15} />
           <div>
@@ -664,7 +664,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         >
           ← Back
         </button>
-        <h2 className="auth-h2">Confirm your phrase</h2>
+        <h2 className="auth-h2">Confirm Your Phrase</h2>
         <p className="auth-lead">Enter these words from your saved recovery phrase.</p>
         <div className="vault-quiz">
           {quizIndices.map((idx) => (
@@ -702,7 +702,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         >
           ← Back
         </button>
-        <h2 className="auth-h2">Device passphrase</h2>
+        <h2 className="auth-h2">Device Passphrase</h2>
         <p className="auth-lead">
           Encrypt your recovery key on this device. The server never receives this passphrase — only
           ciphertext syncs to the cloud.
@@ -755,7 +755,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         >
           ← Back
         </button>
-        <h2 className="auth-h2">Unlock this device</h2>
+        <h2 className="auth-h2">Unlock This Device</h2>
         <p className="auth-lead">Enter the passphrase that encrypts your key on this browser.</p>
         <div className="identity-hero">
           <Identicon address={pendingIdn.address} size={44} radius={12} />
@@ -803,7 +803,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
   if (mode === "biometric-offer") {
     return (
       <AuthShell cardRef={cardRef} tight>
-        <h2 className="auth-h2">Use Face ID on this device?</h2>
+        <h2 className="auth-h2">Use Face ID On This Device?</h2>
         <p className="auth-lead">
           Next time, Custos will ask for Face ID or Touch ID on its own — no need to type your
           passphrase. Your passphrase is encrypted with your biometric key and never leaves this
@@ -836,7 +836,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
     return (
       <>
         <AuthShell cardRef={cardRef} tight>
-          <h2 className="auth-h2">Before you begin</h2>
+          <h2 className="auth-h2">Before You Begin</h2>
           <p className="auth-lead">{SIGNUP_LEAD}</p>
 
           <div className="consent-card auth-share-card">
@@ -909,7 +909,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         <button className="auth-back" type="button" onClick={reset}>
           ← Back
         </button>
-        <h2 className="auth-h2">Welcome back</h2>
+        <h2 className="auth-h2">Welcome Back</h2>
         {identities.length ? (
           <div className="known">
             <span className="known-label">On this device</span>
@@ -971,9 +971,9 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
     <AuthShell cardRef={cardRef}>
       <Brand variant="auth" />
       <h1 className="auth-h1">
-        A little room
+        A Little Room
         <br />
-        for your life.
+        For Your Life.
       </h1>
       <p className="auth-lead">
         Money, time, and everyday intentions. A private journal, protected by a key only you hold.

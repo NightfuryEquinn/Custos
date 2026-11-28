@@ -42,7 +42,7 @@ const COLLECTIONS: CollectionDoc[] = [
       {
         key: "lastSeenAt?",
         value: "ISO date",
-        note: `Login / session activity; stale accounts purged after ${ACCOUNT_STALE_DAYS} days`,
+        note: `Accounts inactive for over ${ACCOUNT_STALE_DAYS} days may be deleted`,
       },
       { key: "createdAt / updatedAt", value: "ISO dates" },
     ],
@@ -256,6 +256,7 @@ const COLLECTIONS: CollectionDoc[] = [
         note: "on or off, how often, and the hours it may notify; plaintext",
       },
       { key: "nextAt", value: "ISO date", note: "next send time; null while off; plaintext" },
+      { key: "revision?", value: "number", note: "counter used to order check-in changes" },
       {
         key: "notifyDetails",
         value: "{ title, body }",
@@ -285,6 +286,7 @@ const COLLECTIONS: CollectionDoc[] = [
         value: "1 / base64 AES-GCM",
         note: "exact time, intended adjustment, applied adjustment, resulting count, goal and unit snapshots; padded to hide length",
       },
+      { key: "at?", value: "ISO time", note: "legacy readable timestamp on pre-migration rows" },
     ],
   },
   {
@@ -415,8 +417,7 @@ const COLLECTIONS: CollectionDoc[] = [
   },
   {
     name: "budget_alert_logs",
-    purpose:
-      "Dedupes budget-near-limit email and push delivery (client evaluates; server delivers)",
+    purpose: "Deduplicates budget alert emails (the browser decides when to send an alert)",
     fields: [
       { key: "accountId", value: '"64b6…"', note: "users._id hex (opaque)" },
       {
@@ -450,7 +451,7 @@ const RELATIONSHIP_CHART = `flowchart TB
     direction TB
     UI["React UI<br/>menu · search"]
     Key["In-memory ledger key<br/>from wallet signature"]
-    LS["localStorage<br/>identities · session · theme · tour<br/>active wallet · prefs · whatsnew"]
+    LS["Browser storage<br/>device settings and local data"]
     UI --> Key
     UI --> LS
   end
@@ -470,6 +471,7 @@ const RELATIONSHIP_CHART = `flowchart TB
     Routines["daily_routines<br/>enc + payload"]
     Completions["daily_completions<br/>routineId · period · enc + payload"]
     Nudges["nudges<br/>enc + payload · timing and push text in the clear"]
+    CheckIns["nudge_check_ins<br/>nudgeId · day · seq · enc + payload"]
     Consent["consent"]
     Auth["auth_nonces · sessions"]
     Push["push_subscriptions"]
@@ -487,6 +489,7 @@ const RELATIONSHIP_CHART = `flowchart TB
     Users --> Routines
     Routines --> Completions
     Users --> Nudges
+    Nudges --> CheckIns
     Users --> Consent
     Users --> Auth
     Users --> Push
@@ -508,18 +511,21 @@ const RELATIONSHIP_CHART = `flowchart TB
   Key -.->|"AES-256-GCM"| Routines
   Key -.->|"AES-256-GCM"| Completions
   Key -.->|"AES-256-GCM"| Nudges
+  Key -.->|"AES-256-GCM"| CheckIns
 `;
 
 const E2EE_CHART = `flowchart TB
-  Plain["Plain fields<br/>dates · kinds · schedule metadata<br/>reminder prefs · link ids"]
+  Private["Private Details<br/>Amounts, Notes, And Wallet Names"]
+  Metadata["Readable Details<br/>Dates, Types, And Reminder Settings"]
   Enc["AES-256-GCM encrypt<br/>with ledger key"]
-  Doc["Mongo document<br/>enc: 1<br/>payload: base64 blob"]
+  Doc["Mongo Document<br/>Encrypted Payload And Readable Fields"]
   DB[("MongoDB")]
   DbOut["Fetch document"]
   Decr["AES-256-GCM decrypt<br/>in browser"]
   Ready["UI sees plaintext<br/>E2EE fields stay ciphertext on server"]
 
-  Plain --> Enc --> Doc --> DB
+  Private --> Enc --> Doc --> DB
+  Metadata --> Doc
   DB --> DbOut --> Decr --> Ready
 `;
 
@@ -636,182 +642,95 @@ function CollectionCard({ doc }: { doc: CollectionDoc }) {
 
 export function Transparency() {
   const viewRef = useRef<HTMLDivElement>(null);
+  const [showDiagrams, setShowDiagrams] = useState(false);
   useStagger(viewRef, ".panel");
 
   return (
     <div ref={viewRef} className="view transparency-view">
       <section className="panel" data-tour="tour-transparency-intro">
-        <div className="panel-head panel-head--stack">
-          <div>
-            <h2>How Custos works</h2>
-            <p className="panel-sub">
-              Custos is private by design: your browser derives a ledger key from your wallet
-              signature, encrypts secrets with AES-256-GCM, and syncs ciphertext to MongoDB Atlas.
-            </p>
-            <p className="panel-sub panel-sub--spaced">
-              Global search downloads encrypted records and matches on this device. Search text and
-              results are never sent to the server or analytics. Its in-memory index is discarded
-              when search closes. Offline results cover downloaded records.
-            </p>
-            <details className="editorial-details">
-              <summary>Hosting, device security and offline access</summary>
-              <p className="panel-sub panel-sub--spaced">
-                Free-tier hosting: Vercel serves the app and API (Analytics + Speed Insights) but
-                runs no cron — cron-job.org is the only scheduler, polling{" "}
-                <code>GET /api/cron/reminders</code> about every fifteen minutes for email
-                reminders, push notifications, and recurring expense rows. Optional email uses
-                Resend; push delivery uses FCM, Apple Push, or Mozilla&apos;s service depending on
-                the browser. Zen Kaku Gothic Antique ships with the app under the SIL Open Font
-                License. Custos serves the font files from its own domain. Latin fonts are included
-                in the offline install, and other supported scripts are cached when first used.
-              </p>
-              <p className="panel-sub panel-sub--spaced">
-                The Menu groups all pages and starts with four customizable favorites, and Ctrl or
-                Command + K searches records, pages and settings. A device passphrase wraps your
-                in-app recovery key on this browser; encrypted backups download to your machine
-                only. Staying unlocked across reloads is off unless you turn it on in Preferences;
-                when on, your unlock keys sit in this browser's storage for up to twelve hours, so
-                anyone who copies this browser profile in that time could read your data. They are
-                removed on sign-out, expiry, turning it off, or clearing local data. Optional Face
-                ID / Touch ID unlock runs entirely in the browser through WebAuthn — it can prompt
-                on its own when you open the app, but the server never receives the credential, the
-                assertion, or any signal that a biometric check happened.
-              </p>
-              <p className="panel-sub panel-sub--spaced">
-                The installable PWA caches ciphertext locally so the app opens, unlocks, and reads
-                your last-synced data with no connection at all — a session with no server
-                confirmation is trusted offline for 30 days before it&apos;s dropped. Creating or
-                editing expenses, schedule events, to-do lists, Capitals plans, vehicles, fuel
-                fills, wallet budgets, and categories also works offline: each change is queued
-                already-encrypted — the same local database the read cache uses, no new plaintext
-                exposure — and sent automatically once you reconnect, never needing the ledger key
-                again to do so.
-              </p>
-              <p className="panel-sub panel-sub--spaced">
-                A handful of operations still need a connection because the server, not the client,
-                decides their outcome: editing an already-recurring expense, a scoped
-                (this/future/all) expense delete, wallet create/rename/set-default/delete, deleting
-                a Capitals plan, category transfer, backup restore, and rekey (which refuses to run
-                while anything is still queued, since a queued write is ciphertext under the key
-                being replaced). Older rows may still carry legacy plaintext columns from before
-                E2EE payloads.
-              </p>
-            </details>
-          </div>
+        <div className="panel-head">
+          <h2>What Stays Private?</h2>
         </div>
+        <p className="panel-sub">
+          Your browser encrypts transaction amounts and notes, wallet names, and to-do text before
+          sending them to Custos. Your ledger key stays on your device. Older records may still
+          contain readable fields from before encryption was added.
+        </p>
       </section>
 
       <section className="panel" data-tour="tour-transparency-infer">
-        <div className="panel-head panel-head--stack">
-          <div>
-            <h2>What the server can infer</h2>
-            <p className="panel-sub">
-              Even with E2EE, plaintext metadata remains for queries and accurate schedule reminders
-              (day-level dates, multi-day <code>endDate</code> / <code>endTime</code> span bounds,
-              and lead times are intentional — not bucketed). Owned documents are keyed by an opaque{" "}
-              <code>accountId</code> (<code>users._id</code>); the SIWE wallet address itself lives
-              on <code>users</code> for login, plus legacy <code>sessions</code> and the one-time{" "}
-              <code>auth_nonces</code> sign-in challenge — nowhere else. The server can still see
-              that address, session cookies (HttpOnly, rotated on sliding renewal), wallet
-              currencies/funding modes, expense dates/kinds/recurrence flags, schedule timing
-              including multi-day spans, your account notify email and reminder lead times, and that
-              a budget-alert or reminder delivery occurred — but not transaction amounts, wallet
-              names, category trees, notes, event titles, or to-do text.
-            </p>
-            <p className="panel-sub panel-sub--spaced">
-              Daily routines work the same way: titles, notes, schedules and done states are
-              ciphertext, but a completion row exists only for a period that was ticked, so the
-              server can see which routines were active on which days (not what they are called) and
-              the day each row was last written. Routine ciphertext is padded to fixed sizes so its
-              length does not reveal archiving or schedule changes.
-            </p>
-            <p className="panel-sub panel-sub--spaced">
-              Nudges are a deliberate exception, like reminders: a push has to be sent while Custos
-              is closed, so while a nudge is on the server holds its on/off state, interval, hours,
-              next send time, the day its goal was reached, and a readable copy of the notification
-              (title, goal and description). Switching a nudge off deletes the readable copy and the
-              next send time. Counts and daily totals stay encrypted. The check-in journal exposes
-              its Nudge linkage, local day and a sort counter, never a clock time; the exact time,
-              adjustments, resulting counts, goals, and units remain encrypted. Detailed events are
-              retained until the Nudge or account is deleted. Nudges are delivered as web push only,
-              never by email.
-            </p>
-            <p className="panel-sub panel-sub--spaced">
-              Budget alerts are a deliberate exception: the client sends cleartext{" "}
-              <code>spent</code>, <code>budget</code>, <code>categoryName</code>, and optional{" "}
-              <code>walletName</code> so the email or push can name the category and amounts.
-              Schedule reminders with notify on also store <code>notifyDetails</code> — the title,
-              budget hold, and comments the notification carries — only while notify is enabled;
-              switching it off deletes that copy. Linking a bill payment stores plaintext{" "}
-              <code>eventId</code> / <code>expenseId</code> references only; assigning savings to a
-              Capitals plan stores <code>capitalPlanId</code> on the expense (link id only, not
-              amounts). A vehicle&apos;s type (car/EV/bike/van) stays plaintext for the vocabulary
-              switch, and logging a fill to the ledger stores a plaintext <code>expenseId</code> on
-              the fill — again a link id only, never amounts.
-            </p>
-            <p className="panel-sub panel-sub--spaced">
-              If the same auth key is ever used on-chain, chain analysis can correlate it with this
-              account. Prefer a <strong>ledger-only</strong> identity created in-app (not a funded
-              exchange or hot wallet). Optional notification email plus timing metadata still form
-              an identity/behavior graph without decrypting ciphertext. E2EE does not remove
-              data-protection obligations for plaintext metadata under regimes like GDPR/CCPA — not
-              legal advice; get a lawyer&apos;s read if you ship commercially.
-            </p>
-          </div>
+        <div className="panel-head">
+          <h2>What Can Custos See?</h2>
         </div>
+        <p className="panel-sub">
+          Custos can see your sign-in address and any notification email you add. It can also see
+          record dates, whether a transaction is income or an expense, and when a calendar event
+          repeats. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with
+          their data.
+        </p>
       </section>
 
-      <section className="panel" data-tour="tour-transparency-collections">
-        <div className="panel-head panel-head--stack">
-          <div>
-            <h2>Collections · Keys &amp; Values</h2>
-            <p className="panel-sub">Each Mongo document stores these fields</p>
-          </div>
+      <section className="panel" data-tour="tour-transparency-reminders">
+        <div className="panel-head">
+          <h2>What Changes When I Enable Reminders?</h2>
         </div>
-        <div className="transparency-grid">
-          {COLLECTIONS.map((doc) => (
-            <CollectionCard key={doc.name} doc={doc} />
-          ))}
-        </div>
+        <ul className="transparency-reminders">
+          <li>
+            Calendar reminders keep a readable copy of the event title and any included comments or
+            reserved budget amount for delivery. Turning off reminders for the event removes that
+            copy.
+          </li>
+          <li>
+            Nudges keep a readable copy of the push notification text while reminders are on.
+            Turning them off removes that copy.
+          </li>
+          <li>
+            To request a budget alert email, your browser shares the category name, budget and
+            spending totals, and the wallet name if included.
+          </li>
+        </ul>
       </section>
 
-      <section className="panel" data-tour="tour-transparency-diagrams">
-        <div className="panel-head panel-head--stack">
-          <div>
-            <h2>Diagrams</h2>
-            <p className="panel-sub">
-              Visual maps of hosting, collection links, and the encrypted write path — top-to-bottom
-              for comfortable reading
-            </p>
-          </div>
-        </div>
+      <details
+        className="panel editorial-details"
+        onToggle={(event) => setShowDiagrams(event.currentTarget.open)}
+      >
+        <summary>Technical Details</summary>
         <div className="transparency-diagram-stack">
-          <div>
-            <h3 className="transparency-diagram-title">Hosting and jobs</h3>
-            <p className="panel-sub">
-              Free-tier roles: Vercel hosts, Atlas stores, cron-job.org schedules; typefaces ship
-              with the app
-            </p>
-            <MermaidDiagram chart={SYSTEM_CHART} label="System Hosting Flowchart" />
-          </div>
-          <div data-tour="tour-transparency-flow">
-            <h3 className="transparency-diagram-title">Data relationships</h3>
-            <p className="panel-sub">
-              Opaque accountId anchors every user-owned collection; SIWE address stays on users
-            </p>
-            <MermaidDiagram chart={RELATIONSHIP_CHART} label="Collection Relationship Flowchart" />
-          </div>
-          <div data-tour="tour-transparency-e2ee">
-            <h3 className="transparency-diagram-title">Encrypted write path</h3>
-            <p className="panel-sub">
-              Categories, events, todos, daily routines, nudges, expenses, capital plans,
-              vehicles/fills, and wallet names/budgets are AES-256-GCM encrypted client-side before
-              save
-            </p>
-            <MermaidDiagram chart={E2EE_CHART} label="E2EE save flowchart" />
-          </div>
+          <section>
+            <h2>Data Fields</h2>
+            <p className="panel-sub">Examples of the fields Custos stores for each record type.</p>
+            <div className="transparency-grid">
+              {COLLECTIONS.map((doc) => (
+                <CollectionCard key={doc.name} doc={doc} />
+              ))}
+            </div>
+          </section>
+
+          <section>
+            <h2>Diagrams</h2>
+            {showDiagrams && (
+              <div className="transparency-diagram-stack">
+                <div>
+                  <h3 className="transparency-diagram-title">Hosting And Jobs</h3>
+                  <MermaidDiagram chart={SYSTEM_CHART} label="System Hosting Flowchart" />
+                </div>
+                <div>
+                  <h3 className="transparency-diagram-title">Data Relationships</h3>
+                  <MermaidDiagram
+                    chart={RELATIONSHIP_CHART}
+                    label="Collection Relationship Flowchart"
+                  />
+                </div>
+                <div>
+                  <h3 className="transparency-diagram-title">Encrypted Write Path</h3>
+                  <MermaidDiagram chart={E2EE_CHART} label="E2EE Save Flowchart" />
+                </div>
+              </div>
+            )}
+          </section>
         </div>
-      </section>
+      </details>
     </div>
   );
 }

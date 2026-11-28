@@ -1,5 +1,6 @@
 import { Icon } from "@/frontend/components/ui";
 import type { NavItem } from "@/frontend/lib/nav";
+import { dismissActiveTour, isTourActive } from "@/frontend/lib/tour";
 import { bindMegaMenu } from "@/lib/mega-menu";
 import type { ViewId } from "@/lib/views";
 import { List } from "@phosphor-icons/react";
@@ -48,7 +49,16 @@ export function MegaMenu({
     const dialog = dialogRef.current;
     if (!trigger || !dialog) return;
 
-    return bindMegaMenu(trigger, dialog, (link) => setView(link.hash.slice(1) as ViewId));
+    return bindMegaMenu(
+      trigger,
+      dialog,
+      (link) => setView(link.hash.slice(1) as ViewId),
+      (activation) => {
+        if (activation === "pointer") return !isTourActive();
+        dismissActiveTour();
+        return true;
+      },
+    );
   }, [setView]);
 
   return (
@@ -71,7 +81,6 @@ export function MegaMenu({
         id="journal-menu"
         aria-labelledby="journal-menu-title"
       >
-        <div className="mega-menu-shade" aria-hidden="true" />
         <div className="mega-menu-panel">
           <header className="mega-menu-head">
             <h2 id="journal-menu-title">Pages</h2>

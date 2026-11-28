@@ -454,7 +454,7 @@ export function Calculator({
 
       <section className="panel" data-tour="tour-calculator-allocate">
         <div className="panel-head">
-          <h2>Allocate by category</h2>
+          <h2>Allocate By Category</h2>
         </div>
 
         {!expenseCategories.length ? (
@@ -604,7 +604,7 @@ export function Calculator({
                 aria-labelledby={titleId}
               >
                 <div className="modal-head">
-                  <h3 id={titleId}>Apply budgets?</h3>
+                  <h3 id={titleId}>Apply Budgets?</h3>
                   <button
                     className="icon-btn"
                     type="button"

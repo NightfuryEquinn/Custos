@@ -719,7 +719,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
       <section className="panel">
         <div className="panel-head">
           <div>
-            <h2>Your categories</h2>
+            <h2>Your Categories</h2>
           </div>
         </div>
 
@@ -1098,7 +1098,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
               >
                 <div className="modal-head">
                   <h3 id="cat-transfer-title">
-                    {progress.inFlight ? "Transferring…" : "Transfer paused"}
+                    {progress.inFlight ? "Transferring…" : "Transfer Paused"}
                   </h3>
                 </div>
                 <div className="modal-body">

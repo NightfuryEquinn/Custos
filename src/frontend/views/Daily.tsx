@@ -248,7 +248,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
     return (
       <div ref={viewRef} className="view">
         <EmptyState
-          title="Daily isn't available offline yet"
+          title="Daily Isn't Available Offline Yet"
           sub="Connect once to download your routines."
         />
       </div>
@@ -353,12 +353,12 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                   );
                 })
               ) : (
-                <EmptyState title={tab === "today" ? "Nothing due today" : "No weekly routines"} />
+                <EmptyState title={tab === "today" ? "Nothing Due Today" : "No Weekly Routines"} />
               )}
             </div>
             {tab === "today" && idle.length ? (
               <details className="daily-idle">
-                <summary>Not due today ({idle.length})</summary>
+                <summary>Not Due Today ({idle.length})</summary>
                 {idle.map((routine) => (
                   <button
                     key={routine.id}
@@ -385,7 +385,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
       ) : (
         <section className="panel" data-tour="tour-daily-list">
           <div data-tour="tour-daily-progress">
-            <EmptyState title="No routines yet" />
+            <EmptyState title="No Routines Yet" />
           </div>
         </section>
       )}
@@ -480,7 +480,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
 
       {deleting ? (
         <ConfirmDialog
-          title="Delete routine"
+          title="Delete Routine"
           message={`Delete "${deleting.title}" and its ${
             completions.filter((c) => c.routineId === deleting.id && c.done).length * DAILY_POINTS
           } points? This cannot be undone.`}
@@ -515,7 +515,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                 }}
               >
                 <div className="modal-head">
-                  <h3 id="daily-editor-title">{editing ? "Edit routine" : "Add routine"}</h3>
+                  <h3 id="daily-editor-title">{editing ? "Edit Routine" : "Add Routine"}</h3>
                   <button
                     className="icon-btn"
                     type="button"
@@ -675,7 +675,7 @@ function ArchiveButton({
       </button>
       {asking ? (
         <ConfirmDialog
-          title="Archive routine"
+          title="Archive Routine"
           message={`Archive "${title}"? It stops appearing, and its history and points are kept.`}
           confirmLabel="Archive"
           pendingLabel="Archiving…"

@@ -21,6 +21,7 @@ let silentTeardown = false;
    its `import("shepherd.js")` can tell it was superseded and bail instead of
    starting an orphaned tour nothing can reach. */
 let tourGen = 0;
+let pendingStart: AbortController | undefined;
 
 /** Cancel the active tour without reporting it as a user dismissal. */
 function teardownActiveTour() {
@@ -130,8 +131,30 @@ async function createTour(kind: TourKind, { onDone }: RunTourOptions): Promise<T
 
 /** Start the tour for one view (or the app shell), replacing any active tour. */
 export async function runTour(kind: TourKind, options: RunTourOptions = {}) {
+  pendingStart?.abort();
+  const controller = new AbortController();
+  pendingStart = controller;
   const tour = await createTour(kind, options);
-  tour?.start();
+  if (!tour) return null;
+
+  // Native modal dialogs make Shepherd's controls inert. Let the menu finish
+  // navigating or closing before starting a tour that was already requested.
+  const menu = document.querySelector<HTMLDialogElement>("dialog.mega-menu--app[open]");
+  if (menu) {
+    await new Promise<void>((resolve) => {
+      const { signal } = controller;
+      menu.addEventListener("close", () => resolve(), { once: true, signal });
+      signal.addEventListener("abort", () => resolve(), { once: true });
+    });
+    if (controller.signal.aborted) return null;
+    if (kind !== "shell" && !visibleMatch(`[data-tour="tour-nav-${kind}"]`)) {
+      activeTour = null;
+      return null;
+    }
+  }
+
+  pendingStart = undefined;
+  tour.start();
 
   return tour;
 }
@@ -139,7 +162,14 @@ export async function runTour(kind: TourKind, options: RunTourOptions = {}) {
 /** Dismiss whatever tour is on screen, without recording an answer. */
 export function cancelActiveTour() {
   tourGen++;
+  pendingStart?.abort();
+  pendingStart = undefined;
   teardownActiveTour();
+}
+
+/** End a tour when the user explicitly chooses to open the page menu. */
+export function dismissActiveTour() {
+  if (activeTour?.isActive()) activeTour.cancel();
 }
 
 /** Whether a guided tour is on screen right now. */

@@ -466,7 +466,7 @@ export function ImportExportModal({
         aria-labelledby="ie-modal-title"
       >
         <div className="modal-head">
-          <h3 id="ie-modal-title">Exports &amp; imports</h3>
+          <h3 id="ie-modal-title">Exports &amp; Imports</h3>
           <button
             className="icon-btn"
             type="button"

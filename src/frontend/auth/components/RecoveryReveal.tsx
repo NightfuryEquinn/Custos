@@ -62,7 +62,7 @@ export function RecoveryReveal({ identity, onClose }: RecoveryRevealProps) {
     >
       <div ref={panelRef} className="modal sm" role="dialog" aria-modal="true">
         <div className="modal-head">
-          <h3>Recovery phrase</h3>
+          <h3>Recovery Phrase</h3>
           <button
             className="icon-btn"
             type="button"

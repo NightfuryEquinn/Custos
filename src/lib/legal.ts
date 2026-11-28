@@ -29,7 +29,7 @@ export const SHARING_CARD_DESCRIPTION =
 export const SHARING_ON_STATUS = "On — recorded as a preference; nothing is sent anywhere yet";
 export const SHARING_OFF_STATUS = "Off — nothing is shared";
 
-export const SHARING_SIGNUP_TITLE = "Optional data sharing";
+export const SHARING_SIGNUP_TITLE = "Optional Data Sharing";
 
 export const SHARING_SIGNUP_DESCRIPTION =
   "Record a preference for a possible future opt-in programme sharing de-identified category " +

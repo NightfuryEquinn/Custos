@@ -44,12 +44,12 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "budget",
-        title: "Subcategory amounts in Budgets",
+        title: "Subcategory Amounts In Budgets",
         body: "Tap a subcategory on its category card to set or clear that amount. The category budget stays the ceiling.",
       },
       {
         icon: "calculator",
-        title: "Category budgets in Calculator",
+        title: "Category Budgets In Calculator",
         body: "Set a category amount above its subcategory breakdown. A blank category field still uses the subcategory total.",
       },
     ],
@@ -61,12 +61,12 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "wallet",
-        title: "A quieter ledger",
+        title: "A Quieter Ledger",
         body: "Zen Kaku Gothic Antique and wider spacing between sections help balances, entries, and actions stand apart.",
       },
       {
         icon: "sparkle",
-        title: "Updated theme colors",
+        title: "Updated Theme Colors",
         body: "New profiles start with indigo on washi. Your saved accent and surface selections now use their redesigned colors.",
       },
     ],
@@ -78,12 +78,12 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "calculator",
-        title: "Review the total before applying",
+        title: "Review The Total Before Applying",
         body: "Calculator shows the new Total Budget and marks each saved budget that a blank or zero allocation will clear.",
       },
       {
         icon: "budget",
-        title: "Budget totals match the category list",
+        title: "Budget Totals Match The Category List",
         body: "Total Budget and Reserved count only the spending and savings categories shown in Budgets.",
       },
     ],
@@ -95,17 +95,17 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "budget",
-        title: "Past holds release on their own",
+        title: "Past Holds Release On Their Own",
         body: "A budget hold whose date has passed stops reserving money, even if no payment was logged.",
       },
       {
         icon: "calendar",
-        title: "Log Payment releases the right day",
+        title: "Log Payment Releases The Right Day",
         body: "Changing the payment date no longer leaves the scheduled occurrence's hold stuck in Reserved.",
       },
       {
         icon: "tags",
-        title: "No hidden holds",
+        title: "No Hidden Holds",
         body: "Holds on archived or deleted categories no longer count toward Reserved or shrink Available.",
       },
     ],
@@ -117,7 +117,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "calendar",
-        title: "New events save",
+        title: "New Events Save",
         body: "Creating an event no longer fails with an invalid id. The calendar mints a real id before it syncs.",
       },
     ],
@@ -129,12 +129,12 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "shield",
-        title: "Face ID stays set up",
+        title: "Face ID Stays Set Up",
         body: "Setting up Face ID or fingerprint saves on the first prompt. If it doesn't work, you can try again instead of being asked to skip it.",
       },
       {
         icon: "info",
-        title: "Sign-in stays put",
+        title: "Sign-In Stays Put",
         body: "Renewing a session no longer replaces the login cookie, so coming back later still finds you signed in.",
       },
     ],
@@ -146,22 +146,22 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "download",
-        title: "Backups keep the same records",
+        title: "Backups Keep The Same Records",
         body: "Restoring an encrypted backup reuses the original ids, so linked events, expenses and fill-ups stay connected instead of duplicating. The pack also includes the full schedule, not just the month you were viewing.",
       },
       {
         icon: "calendar",
-        title: "Recurring posts finish their round",
+        title: "Recurring Posts Finish Their Round",
         body: "A slow cron run no longer skips later series after it hits the time budget, and overlapping inserts of the same occurrence are ignored.",
       },
       {
         icon: "bell",
-        title: "Reminder emails respect the cap",
+        title: "Reminder Emails Respect The Cap",
         body: "Scheduled reminder emails now share the same per-account hourly limit as confirmations and budget alerts. Push still goes out.",
       },
       {
         icon: "shield",
-        title: "Safer defaults",
+        title: "Safer Defaults",
         body: "Setting a default wallet, editing a fill-up's vehicle, and the first save of categories no longer race or touch someone else's row.",
       },
     ],
@@ -173,22 +173,22 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "shield",
-        title: "Suggestions retired",
+        title: "Suggestions Retired",
         body: "Suggestions has been removed. Its recommendation history is erased from this device and the server. The data-sharing preference is back under Data & privacy.",
       },
       {
         icon: "wifi-on",
-        title: "Offline edits stay in order",
+        title: "Offline Edits Stay In Order",
         body: "An edit made while its record is still waiting to sync now waits for it, and a new edit to a failed change retries automatically.",
       },
       {
         icon: "bell",
-        title: "One reminder, once",
+        title: "One Reminder, Once",
         body: "Overlapping reminder runs no longer send the same email or push twice, and reminder emails are rate-limited per account.",
       },
       {
         icon: "info",
-        title: "Easier to use",
+        title: "Easier To Use",
         body: "Switches and buttons are announced properly by screen readers, fields no longer zoom the page on iPhone, and the app loads faster.",
       },
     ],
@@ -200,22 +200,22 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "daily",
-        title: "Daily, simplified",
+        title: "Daily, Simplified",
         body: "Add routines from one place beside the page title. New routines follow Today or This week. Open Activity for past check-ins, or Archived to restore a routine.",
       },
       {
         icon: "bell",
-        title: "A calmer habit garden",
+        title: "A Calmer Habit Garden",
         body: "Blooms and daily counts take the lead. Open History to browse monthly totals. The Reminders switch controls notifications; you can keep logging with reminders off.",
       },
       {
         icon: "list",
-        title: "History opens where you need it",
+        title: "History Opens Where You Need It",
         body: "Search results expand the matching Daily activity or Nudge calendar and take you to the selected date. Errors appear beside the action that needs attention.",
       },
       {
         icon: "info",
-        title: "Steadier controls and dialogs",
+        title: "Steadier Controls And Dialogs",
         body: "Consistent keyboard focus, action hints that stay within the screen, and clearer selection states. Dialogs return focus to the right control, including after discarding edits. Daily and Nudge editors fill the screen on phones.",
       },
     ],
@@ -227,52 +227,52 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "list",
-        title: "Search all of Custos",
+        title: "Search All Of Custos",
         body: "Find records across wallets and dates, plus pages and settings. Open a match directly. Search stays on your device; offline results cover downloaded records.",
       },
       {
         icon: "wifi-on",
-        title: "Sync recovers on its own",
+        title: "Sync Recovers On Its Own",
         body: "After a dropped connection or a timeout, Custos keeps checking and sends your queued changes as soon as it can reach the server again.",
       },
       {
         icon: "sparkle",
-        title: "A quieter interface",
+        title: "A Quieter Interface",
         body: "Clearer labels, shorter help text and consistent dialog controls, with the same editorial style. The website now covers Daily, Nudges and search too.",
       },
       {
         icon: "daily",
-        title: "Your routine history",
+        title: "Your Routine History",
         body: "Higher-contrast twelve-week activity heatmaps follow Today or This week. Browse earlier weeks and tick missed occurrences; your points and streaks update with them.",
       },
       {
         icon: "bell",
-        title: "Your habit garden at a glance",
+        title: "Your Habit Garden At A Glance",
         body: "Nudge blooms as you reach your goal. Its calendar shows daily totals without a detailed log. Notify me stays visible above the buttons when adding or editing a nudge.",
       },
       {
         icon: "calculator",
-        title: "Allocate to subcategories",
+        title: "Allocate To Subcategories",
         body: "Enter a budget for each subcategory. Parent totals roll up automatically, and the confirmation shows the breakdown before you save.",
       },
       {
         icon: "shield",
-        title: "Stay unlocked, if you choose",
+        title: "Stay Unlocked, If You Choose",
         body: "Turn on Preferences → Stay unlocked on this device to skip the passphrase on reloads for twelve hours. It is off by default because it keeps your unlock keys in this browser's storage; signing out or clearing local data removes them.",
       },
       {
         icon: "shield",
-        title: "More private Nudges",
+        title: "More Private Nudges",
         body: "Check-in times are now encrypted, Nudge data is padded so its size reveals less, and a Nudge you edit offline no longer keeps its notification text on this device while it waits to sync.",
       },
       {
         icon: "tags",
-        title: "Category hints stay visible",
+        title: "Category Hints Stay Visible",
         body: "Action hints now sit outside clipped category cards and stay within the screen.",
       },
       {
         icon: "download",
-        title: "Nudge history in backups",
+        title: "Nudge History In Backups",
         body: "Encrypted backups now include Nudges and their complete check-in history. Older backups remain supported.",
       },
     ],
@@ -289,12 +289,12 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "bell",
-        title: "Push only, inside your hours",
+        title: "Push Only, Inside Your Hours",
         body: "Nudges arrive as notifications on the devices where you turned them on, only between the hours you pick, and never by email. While a nudge is on, its title, goal and description are readable on the server so the notification can show them; Transparency lists exactly what.",
       },
       {
         icon: "daily",
-        title: "Restore archived routines",
+        title: "Restore Archived Routines",
         body: "An archived Daily routine now has a Restore button. It comes back with its points and its streak, and the days it was archived don't count as misses.",
       },
     ],
@@ -306,22 +306,22 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "info",
-        title: "Hints below the button",
+        title: "Hints Below The Button",
         body: "Button hints now always appear underneath, including the ones in the top bar, and more icon buttons have them.",
       },
       {
         icon: "list",
-        title: "Search that scrolls",
+        title: "Search That Scrolls",
         body: "Search pages now scrolls when there are more results than fit, while the search box stays in place.",
       },
       {
         icon: "calendar",
-        title: "Add event on the day you picked",
+        title: "Add Event On The Day You Picked",
         body: "Open a day in Schedule, tap Add event, and it starts on that day instead of today.",
       },
       {
         icon: "daily",
-        title: "Daily notes and clean-up",
+        title: "Daily Notes And Clean-Up",
         body: "A routine's note now shows under its title. Repeats reads Everyday, Specific or Once a Week, and archived routines can be deleted along with their points.",
       },
       {
@@ -338,7 +338,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "list",
-        title: "Pages always in view",
+        title: "Pages Always In View",
         body: "A sidebar on larger screens and a bottom bar on phones and tablets put every page one tap away. Favorites come first; the rest sit under More. Ctrl or Command + K searches pages.",
       },
       {
@@ -348,17 +348,17 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "sparkle",
-        title: "Choose where Custos opens",
+        title: "Choose Where Custos Opens",
         body: "Pick a start page in Account > Navigation. It applies on every screen, and a link you open still goes where it points.",
       },
       {
         icon: "insights",
-        title: "A calmer Home",
+        title: "A Calmer Home",
         body: "Home shows this month at a glance, Daily progress, today's schedule, to-dos and your latest transactions. The category donut and spending trend now live in Insights.",
       },
       {
         icon: "capital",
-        title: "Plainer names",
+        title: "Plainer Names",
         body: "Overview is now Home, Piggies is Savings, and Capitals is Big expenses. Each page puts its main action, like Add transaction or Add event, beside its title.",
       },
     ],
@@ -370,22 +370,22 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "info",
-        title: "Room to type",
+        title: "Room To Type",
         body: "Dialogs now fit above the on-screen keyboard and scroll inside themselves, while the page behind stays still.",
       },
       {
         icon: "wifi-on",
-        title: "No surprise reloads",
+        title: "No Surprise Reloads",
         body: "Update ready only reloads once the new version has actually taken over, and Your changes now closes when you tap outside it.",
       },
       {
         icon: "bell",
-        title: "Fresh reminder emails",
+        title: "Fresh Reminder Emails",
         body: "Reminder and confirmation emails use a new design, with holds and comments in their own cards.",
       },
       {
         icon: "shield",
-        title: "Unlock in style",
+        title: "Unlock In Style",
         body: "The unlock screen title now uses the same serif as the rest of sign-in.",
       },
     ],
@@ -397,17 +397,17 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "sparkle",
-        title: "Add anything from anywhere",
+        title: "Add Anything From Anywhere",
         body: "The Add button now creates lists, plans, categories, and fill-ups as well as transactions, events, and to-dos, from any view.",
       },
       {
         icon: "list",
-        title: "Pick the list",
+        title: "Pick The List",
         body: "A quick to-do goes to the list you choose instead of always the first one.",
       },
       {
         icon: "info",
-        title: "Steadier dialogs",
+        title: "Steadier Dialogs",
         body: "The page behind a dialog no longer scrolls, the keyboard no longer pushes dialogs off screen, Open Custos no longer opens the keyboard on phones, and stray focus rings are gone from amount fields and budgets.",
       },
     ],
@@ -419,17 +419,17 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "shield",
-        title: "Deletes ask twice",
+        title: "Deletes Ask Twice",
         body: "Every delete now needs a second tap to confirm. Wallets, vehicles with records, plans with items, lists with tasks, and clearing this device also ask you to type the name first.",
       },
       {
         icon: "info",
-        title: "Clearer saving",
+        title: "Clearer Saving",
         body: "A short notice confirms each save and delete, and a failed save now says why. Escape closes and Enter saves in every dialog, and closing one with unsaved edits asks before discarding them.",
       },
       {
         icon: "sparkle",
-        title: "Even spacing everywhere",
+        title: "Even Spacing Everywhere",
         body: "Rows, cards, and dialogs share one edge on phone, tablet, laptop, and desktop. Hover highlights no longer press against the text.",
       },
     ],
@@ -441,7 +441,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "sparkle",
-        title: "Your everyday journal",
+        title: "Your Everyday Journal",
         body: "Recent activity, today's schedule, upcoming plans, and monthly perspective share a quiet, responsive workspace.",
       },
       {
@@ -451,7 +451,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "wifi-on",
-        title: "Ready offline",
+        title: "Ready Offline",
         body: "Daily edits save on your device, including when React Query detects you're offline. All view assets download for offline access; inspect pending changes and reload safely when an update is ready.",
       },
     ],
@@ -463,32 +463,32 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "capital",
-        title: "Capitals, redesigned",
+        title: "Capitals, Redesigned",
         body: "Each plan now reads Total, Saved, Paid, and Unspent at a glance, with a progress bar and a Save/mo and Remaining panel underneath. It fits phone screens too.",
       },
       {
         icon: "capital",
-        title: "Save/mo holds steady",
+        title: "Save/Mo Holds Steady",
         body: "Save/mo used to shrink the moment you deposited mid-month. It now stays put all month and shows how much of this month's share is still left to deposit. Insights' Needed figure now uses the same number.",
       },
       {
         icon: "piggy",
-        title: "Balances update straight away",
+        title: "Balances Update Straight Away",
         body: "A savings deposit added to a piggy or a Capitals plan now shows up right after it syncs, instead of sometimes disappearing until you refreshed. Piggies without a goal no longer show an empty ring.",
       },
       {
         icon: "calculator",
-        title: "Flat-amount tax lines",
+        title: "Flat-Amount Tax Lines",
         body: "Each Calculator tax line can be a percentage of gross or a fixed amount, and the total shows both.",
       },
       {
         icon: "tags",
-        title: "Categories filter, tidied",
+        title: "Categories Filter, Tidied",
         body: "Filtering Categories by type now always starts from the left column instead of leaving a gap.",
       },
       {
         icon: "sparkle",
-        title: "Supporter chip, and a leaner profile",
+        title: "Supporter Chip, And A Leaner Profile",
         body: "Supporters get a gradient chip with their start month beside their name. The Expense and Income profiles drop the Data Pattern and Behavior text so the result reads faster.",
       },
     ],
@@ -500,17 +500,17 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "sparkle",
-        title: "A cleaner look",
+        title: "A Cleaner Look",
         body: "Headings now use Schibsted Grotesk instead of a display serif, cards sit flatter with tighter corners, and every page title carries its view's icon.",
       },
       {
         icon: "info",
-        title: "Labels on hover",
+        title: "Labels On Hover",
         body: "Icon-only buttons show their name on hover or keyboard focus. Buttons, inputs, and menu rows are now at least 40px tall (44px on phones).",
       },
       {
         icon: "list",
-        title: "Roomier settings",
+        title: "Roomier Settings",
         body: "Data & Privacy, Import & Export, Terms, and Navigation open wider; Preferences and Support Custos are shorter. The quick-add button and sign-in buttons now follow your accent color.",
       },
     ],
@@ -522,12 +522,12 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "calculator",
-        title: "Arithmetic rounds to cents",
+        title: "Arithmetic Rounds To Cents",
         body: "Typing an expression like 10/3 into an amount field used to fill in every decimal place. It now rounds to 2 decimal places, same as any other money value.",
       },
       {
         icon: "insights",
-        title: "By Category, now with Income",
+        title: "By Category, Now With Income",
         body: "Overview's By Category donut has an Expense / Income toggle, so you can see your income broken down by category right from the home screen.",
       },
     ],
@@ -539,22 +539,22 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "sparkle",
-        title: "One loading screen, not two",
+        title: "One Loading Screen, Not Two",
         body: "Signing in no longer flashes through two separate loading screens with different messages — just one, straight through to your ledger.",
       },
       {
         icon: "list",
-        title: "Mobile opens on your first tab",
+        title: "Mobile Opens On Your First Tab",
         body: "On phones, Custos now lands on whichever view you put first under Account → Navigation, instead of always Overview. Desktop still opens on Overview. Also dropped the glow behind the sidebar logo in dark mode.",
       },
       {
         icon: "sparkle",
-        title: "More colors, and they stick",
+        title: "More Colors, And They Stick",
         body: "Picking an accent color could occasionally snap back to the old one — fixed. Four new accents (Plum, Teal, Amber, Steel) plus a new Base Color picker for the app's background, both under Account → Support Custos.",
       },
       {
         icon: "insights",
-        title: "By Category leads Overview; Piggy Insights",
+        title: "By Category Leads Overview; Piggy Insights",
         body: "By Category now opens the Overview page. Insights adds an Expense Profile header and a divider before Spending Habit, Income, and Savings — and Saving Insights is renamed Piggy Insights.",
       },
     ],
@@ -566,27 +566,27 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "insights",
-        title: "Insights, decluttered",
+        title: "Insights, Decluttered",
         body: "Category trends and top subcategories now lead the page, Spending Habit reads as its own section, and a pile of redundant subtitles and metric tiles across Spending, Income, and Savings are gone. Income trends and top sources now lead the Income section too.",
       },
       {
         icon: "shield",
-        title: "Transparency, rewritten",
+        title: "Transparency, Rewritten",
         body: "Shorter, corrected, and less repetitive — the same collection detail and diagrams, without three near-empty panels and a paragraph that said the same thing twice.",
       },
       {
         icon: "download",
-        title: "Backups now cover your settings",
+        title: "Backups Now Cover Your Settings",
         body: "Encrypted backup and restore now include your account and profile preferences — notify email, timezone, accent, and nav layout — not just ledger data.",
       },
       {
         icon: "sparkle",
-        title: "Support, simplified",
+        title: "Support, Simplified",
         body: "Removed the paid Supporter tier and its payment link. Accent colors are free for everyone now; tipping via Ko-fi or GitHub Sponsors stays.",
       },
       {
         icon: "car",
-        title: "One tap to log a fill-up",
+        title: "One Tap To Log A Fill-Up",
         body: "The Vehicles quick-add button now opens Add Fill Up directly. With more than one vehicle, pick which one first — with just one, it skips straight to the form.",
       },
     ],
@@ -598,17 +598,17 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "wifi-on",
-        title: "Works with no connection",
+        title: "Works With No Connection",
         body: "Opening Custos with no signal now takes you straight to unlock and your last-synced ledger, instead of dropping you back to sign-in. A small indicator up top shows when you're offline, and how many changes are waiting to sync.",
       },
       {
         icon: "download",
-        title: "Offline edits sync automatically",
+        title: "Offline Edits Sync Automatically",
         body: "Expenses, schedule events, to-do lists, Capitals plans, vehicles, fuel fills, budgets, and categories all save immediately with no connection — Custos queues each change and sends it the moment you're back online, with nothing to redo. A few things that need the server to decide the outcome — editing a repeating transaction, a scoped delete, changing wallets, or a category transfer — still need a connection, same as before.",
       },
       {
         icon: "insights",
-        title: "Savings now count as spending",
+        title: "Savings Now Count As Spending",
         body: "The Spending & Earning chart and its budget line were disagreeing whenever you moved money into savings — the budget line already counted it, the spend line didn't. Now they match: a savings deposit counts as spend, and a withdrawal is credited back.",
       },
     ],
@@ -620,22 +620,22 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "shield",
-        title: "Sign-in double-checked",
+        title: "Sign-In Double-Checked",
         body: "Custos now verifies the exact shape of every sign-in request before your wallet signs it, closing a theoretical path a compromised server could have used toward your encryption key.",
       },
       {
         icon: "bell",
-        title: "Budget alerts respect your settings",
+        title: "Budget Alerts Respect Your Settings",
         body: "Budget alert emails now only leave your device when alerts are turned on and a notify email is set. Previously that check only happened after the message had already reached the server.",
       },
       {
         icon: "info",
-        title: "Recovery phrase handling, tightened",
+        title: "Recovery Phrase Handling, Tightened",
         body: "Viewing your recovery phrase, copying it, and importing one all got safer: the phrase no longer lingers in a shared cache after a one-time reveal, copies clear from your clipboard after 30 seconds, and your keyboard won't offer to autocomplete or spell-check the words.",
       },
       {
         icon: "sparkle",
-        title: "Cleaner local caches",
+        title: "Cleaner Local Caches",
         body: "The offline cache and service worker now clean up after themselves — old entries expire, deploys clear out stale cached files, and switching between multiple identities on one device no longer leaves orphaned data behind.",
       },
     ],
@@ -647,27 +647,27 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "shield",
-        title: "Face ID prompts automatically",
+        title: "Face ID Prompts Automatically",
         body: "The unlock screen asks for Face ID or Touch ID as soon as it opens instead of waiting for you to press a button. The Unlock with Face ID button is still there as a fallback, and your device passphrase always works.",
       },
       {
         icon: "sparkle",
-        title: "Straight to your identity",
+        title: "Straight To Your Identity",
         body: "If this device already has Face ID set up for the identity you last used, Custos skips the welcome screen and opens that identity's unlock screen directly. Signing out on purpose clears this, so you land back on the welcome screen next time.",
       },
       {
         icon: "info",
-        title: "The old sharing claim is retired",
+        title: "The Old Sharing Claim Is Retired",
         body: "Custos never actually shared anything — the data-sharing switch under Data & privacy only ever recorded a preference. That claim is gone from the Terms; nothing is shared today, and nothing has ever been shared.",
       },
       {
         icon: "piggy",
-        title: "Optional ways to support",
+        title: "Optional Ways To Support",
         body: "Account → Support Custos links to tips (Ko-fi, GitHub Sponsors) and a monthly Supporter subscription — a badge next to your name and a choice of accent colors. Free features never change either way. (The subscription was retired in 6.0.0; since 6.2.2 supporters are marked by hand with a chip beside their name.)",
       },
       {
         icon: "list",
-        title: "No more duplicate active sessions",
+        title: "No More Duplicate Active Sessions",
         body: "Signing back in from a browser that lost its session cookie used to add a new entry to Active Sessions every time. It now replaces that browser's prior entry instead of stacking a duplicate — a genuinely different device is still tracked separately.",
       },
     ],
@@ -679,12 +679,12 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "calculator",
-        title: "Allocate by amount or percent",
+        title: "Allocate By Amount Or Percent",
         body: "Allocate by Category now has a Percent / Amount toggle. Type a currency amount per expense category until the total matches net after tax, or keep using percentages that total 100%. Switching modes converts the current draft when net is set.",
       },
       {
         icon: "budget",
-        title: "Live remaining in currency",
+        title: "Live Remaining In Currency",
         body: "Amount mode tracks leftover dollars on the same progress bar, so you can see how much is left or over before you apply to wallet budgets.",
       },
     ],
@@ -696,37 +696,37 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "insights",
-        title: "Insights and Fuel, redesigned",
+        title: "Insights And Fuel, Redesigned",
         body: "What Stands Out, Spending Habit, Income Profile, Saving Insights, and Fuel Insights use a responsive bento layout with clearer metric cards, pastel tone washes, and denser signal tiles on phone, tablet, and desktop.",
       },
       {
         icon: "budget",
-        title: "Wide-screen Budgets, Taxonomy, and lists",
+        title: "Wide-Screen Budgets, Taxonomy, And Lists",
         body: "From 1280px up, Budget by Category, Your Taxonomy, the Transactions list, and Schedule Upcoming switch to two-column card grids so long rows stop stretching across the monitor.",
       },
       {
         icon: "calculator",
-        title: "Calculator cockpit",
+        title: "Calculator Cockpit",
         body: "Income and Tax Collection sit side-by-side on larger screens. Allocate by Category shows a live percentage progress bar and responsive allocation cards with Azeret Mono amounts.",
       },
       {
         icon: "capital",
-        title: "Capital cards stay readable",
+        title: "Capital Cards Stay Readable",
         body: "Capitals and Vehicles keep a single-column card stack until 1280px, then open to two columns so stats and actions are not cramped on laptop widths.",
       },
       {
         icon: "shield",
-        title: "Vertical Transparency diagrams",
+        title: "Vertical Transparency Diagrams",
         body: "Hosting, data relationships, and the encrypted write path render top-to-bottom on every screen width, with diagrams capped for comfortable reading instead of horizontal sprawl.",
       },
       {
         icon: "sparkle",
-        title: "Softer light mode and frameless chrome",
+        title: "Softer Light Mode And Frameless Chrome",
         body: "The light theme shifts from cool blue-white to a warm bone canvas. The sidebar and topbar drop their framing borders so the main canvas reads as one continuous surface. Type remains Young Serif, Schibsted Grotesk, and Azeret Mono — self-hosted SIL OFL.",
       },
       {
         icon: "info",
-        title: "Accessible dark mode contrast",
+        title: "Accessible Dark Mode Contrast",
         body: "Dark theme tokens now target WCAG 2.1 AA: brighter secondary labels, a lighter accent with dark ink on filled buttons, clearer card and input borders, stronger profile and progress colors, and calendar chip text that stays readable on charcoal surfaces.",
       },
     ],
@@ -738,19 +738,19 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "bell",
-        title: "Notification email sticks after restore",
+        title: "Notification Email Sticks After Restore",
         body:
           "Re-signing in after clearing the PWA or switching devices rehydrates your saved notification address from the server and warms the field from local cache while it loads. " +
           "Budget alerts and reminder emails keep using the same inbox.",
       },
       {
         icon: "shield",
-        title: "Clearer email editing in Data & privacy",
+        title: "Clearer Email Editing In Data & Privacy",
         body: "The notification address validates on save, persists on blur or Enter, and shows a clear error when the server is unreachable or the address is invalid.",
       },
       {
         icon: "sparkle",
-        title: "What's New after onboarding",
+        title: "What's New After Onboarding",
         body: "Release notes now open for new accounts once the welcome modal and any guided tour finish, instead of being skipped entirely on first visit.",
       },
     ],
@@ -762,21 +762,21 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "tags",
-        title: "Same retire rules for every category",
+        title: "Same Retire Rules For Every Category",
         body:
           "Expense, savings, and income categories — built-in or custom — delete when nothing is linked to them and archive when they have history. " +
           "Subcategories follow the same rule, so you no longer have to archive a whole parent to retire one in-use sub.",
       },
       {
         icon: "sparkle",
-        title: "Transfer archived history",
+        title: "Transfer Archived History",
         body:
           "Move transactions from an archived category or subcategory onto any live destination, including a different type. " +
           "A progress modal shows the paced remap so a large ledger cannot stall or crash the PWA.",
       },
       {
         icon: "info",
-        title: "History stays classified",
+        title: "History Stays Classified",
         body:
           "Archived categories and subcategories stay resolvable so past rows keep their type until you transfer them. " +
           "You still cannot retire the last live income or expense category.",
@@ -790,28 +790,28 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "sparkle",
-        title: "Mobile tab bar + More",
+        title: "Mobile Tab Bar + More",
         body:
           "On phone and tablet portrait, five primary tabs — Overview, Schedule, Transactions, To-Do, and More — replace the old scrolling bar. " +
           "Budget, Recurring, Vehicles, Categories, Piggies, Capitals, Calculator, Insights, and Transparency live in the More sheet.",
       },
       {
         icon: "bell",
-        title: "Reminder emails use the event name",
+        title: "Reminder Emails Use The Event Name",
         body:
           "Schedule reminders again include the real event title in email and push, using your account notify address — " +
           "not the deprecated per-event email field.",
       },
       {
         icon: "list",
-        title: "Transactions that read in order",
+        title: "Transactions That Read In Order",
         body:
           "The Transactions list and Overview recent rows sort newest-first, including by entry time on the same day. " +
           "Category Breakdown is a responsive card grid; Budget by Category keeps status and subcategories on one row.",
       },
       {
         icon: "info",
-        title: "Overview and account polish",
+        title: "Overview And Account Polish",
         body:
           "Overview sections use View More on the header row. Data & privacy shows Loading… while your notify email loads. " +
           "The bottom bar stays pinned while you scroll, and sidebar / tab order matches the desktop list.",
@@ -825,26 +825,26 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "shield",
-        title: "Stronger defaults",
+        title: "Stronger Defaults",
         body:
           "Security headers now cover the app document as well as API responses, push subscriptions cannot be hijacked across accounts, " +
           "and event reminders go only to your account notify email — never an arbitrary address typed on the event.",
       },
       {
         icon: "wallet",
-        title: "Balances and budgets you can trust",
+        title: "Balances And Budgets You Can Trust",
         body:
           "Starting-mode wallet balances now include transactions older than the 36-month window, the Budgets Available header nets withdrawals " +
           "against savings deposits, and monthly events on the 31st still appear in shorter months.",
       },
       {
         icon: "download",
-        title: "Backups include Capitals and Vehicles",
+        title: "Backups Include Capitals And Vehicles",
         body: "Encrypted backups now carry your Capitals plans, vehicles, and fill history alongside wallets, categories, transactions, schedule, and todos.",
       },
       {
         icon: "info",
-        title: "Transparency refresh",
+        title: "Transparency Refresh",
         body:
           "The Transparency view documents push subscriptions, budget-alert plaintext, push subprocessors, and a 15-minute cron interval — " +
           "matching what the server actually stores and schedules.",
@@ -858,7 +858,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "capital",
-        title: "Deleting a plan returns its savings",
+        title: "Deleting A Plan Returns Its Savings",
         body:
           "Deposits you assigned to a Capital plan go back to their savings envelope instead of disappearing from " +
           "both Piggies and Capitals. Deposits stranded by a plan you deleted earlier come back on their own, and the " +
@@ -866,7 +866,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "budget",
-        title: "Budget holds re-reserve correctly",
+        title: "Budget Holds Re-Reserve Correctly",
         body:
           "Deleting the payment logged from a scheduled event now re-reserves that event's budget hold, including " +
           "across months and when you delete a whole recurring series — cases that previously left the envelope " +
@@ -874,7 +874,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "piggy",
-        title: "Safer category deletes",
+        title: "Safer Category Deletes",
         body:
           "Whether a category counts as in use is now judged on your full history across every wallet, not just the " +
           "recent months of the wallet you happen to have open, so a savings envelope with older deposits is archived " +
@@ -889,7 +889,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "capital",
-        title: "Unspent follows your spending",
+        title: "Unspent Follows Your Spending",
         body:
           "Paying a line item now draws down the savings you assigned to that plan instead of leaving them sitting there. " +
           "Plan cards show what you have set aside, what of it is still unspent, and what is still to save — figures that " +
@@ -897,7 +897,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "budget",
-        title: "Plans without a budget",
+        title: "Plans Without A Budget",
         body:
           "A plan with line items but no budget typed in now measures itself against the sum of those estimates, " +
           "so it no longer reads as Overpaid the moment you pay for anything.",
@@ -911,7 +911,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "capital",
-        title: "Saving Insights includes Capitals",
+        title: "Saving Insights Includes Capitals",
         body:
           "Money assigned to a Capitals plan is still money saved, so it now counts toward your savings rate, net saving, " +
           "streak, and best month — with the split between piggies and capitals shown alongside the total. On Insights, " +
@@ -922,7 +922,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "info",
-        title: "Your call on the tour",
+        title: "Your Call On The Tour",
         body:
           "The first time you sign in, Custos asks whether you want the guided walk-through or would rather explore " +
           "on your own. Pick either — the answer is saved to your account, so it follows you to every device instead of " +
@@ -930,14 +930,14 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "sparkle",
-        title: "Tours that stay closed",
+        title: "Tours That Stay Closed",
         body:
           "Closing a tour with the X used to count for nothing: it reopened on the very next load, every time. Dismissing " +
           "a tour now settles it. The ? beside any page title still replays that view's tour whenever you want it.",
       },
       {
         icon: "shield",
-        title: "Buttons that show their state",
+        title: "Buttons That Show Their State",
         body:
           "Cancel, Delete, Revoke, and the account menu now dim properly while a request is in flight instead of looking " +
           "clickable, and buttons no longer resize when their label switches to Saving…. Long category names ellipsize " +
@@ -952,28 +952,28 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "sparkle",
-        title: "Trefoil loader",
+        title: "Trefoil Loader",
         body:
           "Boot, ledger fetch, and lazy view switches now show a branded trefoil spinner instead of the hand-rolled bloom animation — " +
           "same playful wait messages, sharper visual polish.",
       },
       {
         icon: "shield",
-        title: "Safer saves",
+        title: "Safer Saves",
         body:
           "Double-clicks and Enter-then-blur on budgets, expenses, events, capitals, todos, and sign-out no longer fire duplicate " +
           "requests. Buttons show Saving… or Signing Out… while a change is in flight.",
       },
       {
         icon: "info",
-        title: "Dev hygiene",
+        title: "Dev Hygiene",
         body:
           "The repo now runs TypeScript type-checking and knip dead-code detection — run bun run typecheck and bun run knip " +
           "before shipping to catch unused exports and type errors early.",
       },
       {
         icon: "sparkle",
-        title: "Unified motion",
+        title: "Unified Motion",
         body:
           "Modals, views, pickers, and charts now animate through anime.js instead of scattered CSS keyframes — " +
           "including enter and exit on dialogs. Respects your OS reduce-motion setting.",
@@ -1017,14 +1017,14 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "sparkle",
-        title: "Type refresh",
+        title: "Type Refresh",
         body:
           "Headlines use Young Serif, UI copy uses Schibsted Grotesk, and amounts use Azeret Mono — " +
           "the same stack on the marketing site. Tracking is opened slightly for easier reading.",
       },
       {
         icon: "budget",
-        title: "Summary cards that fit",
+        title: "Summary Cards That Fit",
         body:
           "Summary amounts stay between 20px and 24px. On tablet and phone the grid reflows " +
           "(including five-card Budgets and Capitals rows) so 8–9 digit figures do not overflow.",
@@ -1038,21 +1038,21 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "capital",
-        title: "Unspent on Capitals",
+        title: "Unspent On Capitals",
         body:
           "When you add a savings deposit, optionally assign it to a Capital plan — it shows as Unspent on that plan's card " +
           "and reduces the monthly save hint. Leave it on Piggies when no plan is selected. (Draw-down math was refined in 4.1.2.)",
       },
       {
         icon: "piggy",
-        title: "Piggies vs Capitals",
+        title: "Piggies Vs Capitals",
         body:
           "Unassigned savings still land in Piggies as before. Capital-assigned deposits are excluded from piggy balances " +
           "so the same money is never counted twice.",
       },
       {
         icon: "sparkle",
-        title: "Savings deadline picker + category layout",
+        title: "Savings Deadline Picker + Category Layout",
         body:
           "Add Savings Category now uses the custom date picker (same as Capitals and Transactions). " +
           "Category rows in the tree use a flex layout for name, tags, and meta.",
@@ -1066,7 +1066,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "shield",
-        title: "Face ID / Touch ID unlock",
+        title: "Face ID / Touch ID Unlock",
         body:
           "Skip typing your device passphrase — enable Face ID or Touch ID for this device from Account → Preferences, " +
           "or when offered right after you unlock with your passphrase. Your passphrase is encrypted with a key tied to " +
@@ -1086,14 +1086,14 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "capital",
-        title: "Total budget per plan",
+        title: "Total Budget Per Plan",
         body:
           "Set the total budget for a Capitals plan. Paid line items count against it. The donut shows paid as a " +
           "percent of that budget — and flips to Overpaid when you spend past it. (The donut became a progress bar in 6.2.2.)",
       },
       {
         icon: "piggy",
-        title: "Monthly save + totals",
+        title: "Monthly Save + Totals",
         body:
           "With a target date, each card shows how much to save per month: (budget − paid) ÷ months left. " +
           "A new Monthly Saving summary card totals that amount across every plan. (Monthly-save math was refined in 4.1.2 and again in 6.2.2.)",
@@ -1107,14 +1107,14 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "capital",
-        title: "Capitals date picker",
+        title: "Capitals Date Picker",
         body:
           "New and edit plan modals now use the custom calendar picker — the same one on Events " +
           "and Transactions — instead of the browser's native date field.",
       },
       {
         icon: "sparkle",
-        title: "Roomier mobile modals",
+        title: "Roomier Mobile Modals",
         body:
           "On phones, every modal gets extra space under the action buttons so Cancel and Save " +
           "no longer sit flush against the screen edge.",
@@ -1128,7 +1128,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "bell",
-        title: "A reminder at the event, always",
+        title: "A Reminder At The Event, Always",
         body:
           "Any event with reminders on now also sends one right at its own start — the clock " +
           "time for a timed event, or 9:00 AM on the day for an all-day one — on top of whatever " +
@@ -1136,7 +1136,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "shield",
-        title: "Fixed a blank-load bug",
+        title: "Fixed A Blank-Load Bug",
         body:
           "Some deploys of 3.0.0 could load to a blank screen. The build now always ships the " +
           "correct startup script.",
@@ -1157,21 +1157,21 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "budget",
-        title: "By Category, expanded",
+        title: "By Category, Expanded",
         body:
           "Overview's By Category card and Transactions now break down every category into its " +
           "subcategories, with amounts and share of total.",
       },
       {
         icon: "sparkle",
-        title: "Faster to open",
+        title: "Faster To Open",
         body:
           "Views now load on demand instead of all at once, so the app starts noticeably faster, " +
           "especially on a cold cache.",
       },
       {
         icon: "calendar",
-        title: "New Event picks up where you left off",
+        title: "New Event Picks Up Where You Left Off",
         body:
           "Select a day on the Schedule calendar first — New Event now defaults to that date " +
           "instead of always today.",
@@ -1199,14 +1199,14 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "wallet",
-        title: "Withdrawals, properly accounted",
+        title: "Withdrawals, Properly Accounted",
         body:
           "Take money back out of a piggy without it being mistaken for income anywhere in the " +
           "app — budgets, charts, and your savings rate all account for it correctly.",
       },
       {
         icon: "budget",
-        title: "Connected everywhere",
+        title: "Connected Everywhere",
         body:
           "Piggies link from Overview, Budgets, and Categories, and export to their own CSV " +
           "alongside your transactions, schedule, and to-do lists.",
@@ -1220,28 +1220,28 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "sparkle",
-        title: "Changelog, not a one-shot note",
+        title: "Changelog, Not A One-Shot Note",
         body:
           "Account → What's New lists every version in one scroll. Got It stays at the bottom, " +
           "so you can close the modal without reading the whole archive.",
       },
       {
         icon: "info",
-        title: "Type refresh",
+        title: "Type Refresh",
         body:
           "Headlines, body copy, and figures now use Fraunces, Inter, and Roboto Mono. The " +
           "ledger should read a little clearer on both desktop and phone.",
       },
       {
         icon: "budget",
-        title: "Chart labels stay inside the circle",
+        title: "Chart Labels Stay Inside The Circle",
         body:
           "Donut-chart totals and captions no longer spill out of the ring. Long values ellipsize " +
           "instead of colliding with the slices.",
       },
       {
         icon: "wallet",
-        title: "Menus you can actually reach",
+        title: "Menus You Can Actually Reach",
         body:
           "On tablet and phone, the account, wallet, and month dropdowns now scroll inside the " +
           "panel. Sign Out and Manage Wallets no longer sit under the bottom nav.",
@@ -1262,14 +1262,14 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "shield",
-        title: "Fixed a load-time crash",
+        title: "Fixed A Load-Time Crash",
         body:
           "A hooks-ordering bug could crash the app right as your ledger finished loading. Fixed at " +
           "the root: the loading and loaded states now use the exact same hooks.",
       },
       {
         icon: "download",
-        title: "Install icon, fixed",
+        title: "Install Icon, Fixed",
         body:
           "The home-screen icon and splash screen were pointing at a path that didn't exist in " +
           "production. Installing Custos now shows the right icon immediately.",
@@ -1283,49 +1283,49 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "calendar",
-        title: "A schedule that bends",
+        title: "A Schedule That Bends",
         body:
           "Events can span multiple days, repeat weekly or biweekly, and recurring series let you " +
           "delete just this occurrence, this and everything after, or the whole series.",
       },
       {
         icon: "wallet",
-        title: "Bills tied to your budget",
+        title: "Bills Tied To Your Budget",
         body:
           "Put a hold on a budget envelope when you schedule a bill, so the money is already spoken " +
           "for. Logging the payment releases the hold and links the transaction back to the event.",
       },
       {
         icon: "bell",
-        title: "Reminders worth reading",
+        title: "Reminders Worth Reading",
         body:
           "Email reminders now carry the event name, its budget hold and your comments. All-day " +
           "events get day-of reminders, and you can switch on browser push notifications instead.",
       },
       {
         icon: "insights",
-        title: "Sharper insights",
+        title: "Sharper Insights",
         body:
           "The overview trend charts earnings alongside spending, hovering any point breaks the " +
           "total down by category, and spending habits highlight where the month actually went.",
       },
       {
         icon: "calculator",
-        title: "Budget calculator",
+        title: "Budget Calculator",
         body:
           "Build a month's budget from your own categories, see it balance against your income, " +
           "and apply it to the ledger in one step.",
       },
       {
         icon: "shield",
-        title: "Private by construction",
+        title: "Private By Construction",
         body:
           "Your ledger is end-to-end encrypted in the browser before it is stored. Review active " +
           "sessions, sign out other devices, and clear everything this browser holds at any time.",
       },
       {
         icon: "download",
-        title: "Yours to take with you",
+        title: "Yours To Take With You",
         body:
           "Export and re-import transactions, schedule and to-do lists as CSV, or take an encrypted " +
           "backup. Install Custos to your home screen and it keeps working offline for reads.",

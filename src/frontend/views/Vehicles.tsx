@@ -1,7 +1,7 @@
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { DatePicker } from "@/frontend/components/DateTimePicker";
 import { ConfirmDialog, EmptyState, Icon, InsightFeed } from "@/frontend/components/ui";
-import { dayLabel, fmtMoney, monthLabel, TODAY_ISO } from "@/frontend/lib/data";
+import { dayLabel, fmtMoney, monthLabel, titleCase, TODAY_ISO } from "@/frontend/lib/data";
 import { useSearchReveal } from "@/frontend/lib/search/reveal";
 import { useEnter, useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
@@ -75,9 +75,6 @@ function parseDecimal(raw: string): number | null | undefined {
 
 const isPositive = (n: number | null | undefined): n is number => n != null && n > 0;
 
-/** "fill-up" -> "Fill-Up" */
-const titleCase = (text: string) =>
-  text.replace(/(^|[\s-])(\w)/g, (_, gap: string, ch: string) => gap + ch.toUpperCase());
 const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Add / edit vehicle dialog. Errors from `onSave` stay inline. */
@@ -685,7 +682,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
     return (
       <div ref={viewRef} className="view">
         <EmptyState
-          title="No vehicles yet"
+          title="No Vehicles Yet"
           sub="Add a car, EV, bike, or van to start tracking fuel or charging costs."
         />
         <div className="todo-empty-action">
@@ -744,7 +741,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
       {selectedVehicle ? (
         <section className="panel vehicles-fuel-insights" data-tour="tour-vehicles-insights">
           <div className="panel-head">
-            <h2>Fuel insights</h2>
+            <h2>Fuel Insights</h2>
           </div>
           {assessment.status === "insufficient" ? (
             <div className="profile-locked">
@@ -753,7 +750,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
               </div>
               <div className="profile-locked-copy">
                 <p className="profile-locked-title">
-                  Insights unlock after {FUEL_MIN_FILLS} {selectedMeta.fillNoun}s
+                  Insights Unlock After {FUEL_MIN_FILLS} {titleCase(selectedMeta.fillNoun)}s
                 </p>
                 <p className="profile-locked-sub">
                   {assessment.fillsHave} of {assessment.fillsNeeded} logged so far.
@@ -854,7 +851,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
         <section className="panel" data-tour="tour-vehicles-log">
           <div className="panel-head">
             <h2>
-              {selectedVehicle.name} — {sentenceCase(selectedMeta.fillNoun)} Log ·{" "}
+              {selectedVehicle.name} — {titleCase(selectedMeta.fillNoun)} Log ·{" "}
               {monthLabel(month, true)}
             </h2>
             {monthFills.length ? (

@@ -60,10 +60,10 @@ export function Piggies({
     return (
       <div ref={viewRef} className="view">
         {savingsLoading ? (
-          <EmptyState title="Loading piggies…" sub="Fetching your savings history." />
+          <EmptyState title="Loading Piggies…" sub="Fetching your savings history." />
         ) : (
           <EmptyState
-            title="No piggies yet"
+            title="No Piggies Yet"
             sub="Add a savings category in Categories to start tracking a piggy."
           />
         )}

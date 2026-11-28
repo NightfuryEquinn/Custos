@@ -291,7 +291,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
     return (
       <div ref={viewRef} className="view">
         <EmptyState
-          title="Nudge isn't available offline yet"
+          title="Nudge Isn't Available Offline Yet"
           sub="Connect once to download your nudges."
         />
       </div>
@@ -308,7 +308,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
             <Icon name="bell" size={18} />
           </span>
           <div className="nudge-notice-copy">
-            <h2>Notifications off on this device</h2>
+            <h2>Notifications Off On This Device</h2>
             <p>
               {push.supported
                 ? push.permission === "denied"
@@ -476,7 +476,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
           </div>
         ) : (
           <EmptyState
-            title="No nudges yet"
+            title="No Nudges Yet"
             sub="A little reminder for water, movement, or a moment to pause."
           />
         )}
@@ -484,7 +484,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
 
       {deleting ? (
         <ConfirmDialog
-          title="Delete nudge"
+          title="Delete Nudge"
           message={`Delete "${deleting.title}"? It stops notifying you, and all its check-in history is deleted.`}
           onCancel={() => setDeleting(null)}
           onConfirm={async () => {
@@ -518,7 +518,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                 }}
               >
                 <div className="modal-head">
-                  <h3 id="nudge-editor-title">{editing ? "Edit nudge" : "Add nudge"}</h3>
+                  <h3 id="nudge-editor-title">{editing ? "Edit Nudge" : "Add Nudge"}</h3>
                   <button
                     className="icon-btn"
                     type="button"

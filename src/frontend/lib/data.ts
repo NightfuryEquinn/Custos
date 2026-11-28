@@ -544,3 +544,6 @@ export function weekdayLabel(iso: string) {
 
   return d.toLocaleString("en-US", { weekday: "short" });
 }
+/** Capitalize authored title words, including hyphenated words. */
+export const titleCase = (text: string) =>
+  text.replace(/(^|[\s-])(\w)/g, (_, gap: string, ch: string) => gap + ch.toUpperCase());

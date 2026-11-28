@@ -1,4 +1,4 @@
-import { roundMoney } from "@/frontend/lib/data";
+import { roundMoney, titleCase } from "@/frontend/lib/data";
 import { pushInsight } from "@/frontend/lib/insights/build";
 import { rankInsights } from "@/frontend/lib/insights/rank";
 import type { Confidence, Insight } from "@/frontend/lib/insights/types";
@@ -371,8 +371,8 @@ export function computeFuelInsights(
           id: "fuel-consumption-trend",
           kind: "fuel-consumption-trend",
           title: worse
-            ? `${meta.efficiencyLabel} crept up on your last ${meta.fillNoun}`
-            : `${meta.efficiencyLabel} improved on your last ${meta.fillNoun}`,
+            ? `${meta.efficiencyLabel} Crept Up On Your Last ${titleCase(meta.fillNoun)}`
+            : `${meta.efficiencyLabel} Improved On Your Last ${titleCase(meta.fillNoun)}`,
           body: `Your last stretch used ${lastPer100.toFixed(1)} ${meta.efficiencyLabel}, vs a ${baselinePer100.toFixed(1)} average before it (${worse ? "+" : ""}${Math.round(deltaPct * 100)}%).`,
           tone: worse ? "warning" : "positive",
           impact: clamp01(Math.abs(deltaPct)),
@@ -392,8 +392,8 @@ export function computeFuelInsights(
       id: "fuel-price-timing",
       kind: "fuel-price-timing",
       title: above
-        ? `Paid above your usual price ${meta.unitPriceLabel}`
-        : `Great price on your last ${meta.fillNoun}`,
+        ? `Paid Above Your Usual Price ${meta.unitPriceLabel}`
+        : `Great Price On Your Last ${titleCase(meta.fillNoun)}`,
       body: `${money(metrics.latestUnitPrice)} ${meta.unitPriceLabel} vs your usual ${money(metrics.unitPriceBaseline)} (${above ? "+" : ""}${Math.round(metrics.priceVsBaselinePct * 100)}%).`,
       tone: above ? "warning" : "positive",
       impact: clamp01(Math.abs(metrics.priceVsBaselinePct)),
@@ -405,7 +405,7 @@ export function computeFuelInsights(
   pushInsight(out, {
     id: "fuel-running-cost",
     kind: "fuel-running-cost",
-    title: "Running cost projection",
+    title: "Running Cost Projection",
     body: `You're spending about ${money(metrics.monthlyRunningCost)} a month on this vehicle — projected to ${money(metrics.projectedAnnualCost)} over a year.`,
     tone: "neutral",
     impact: 0.2,
@@ -420,7 +420,7 @@ export function computeFuelInsights(
       pushInsight(out, {
         id: "fuel-cadence",
         kind: "fuel-cadence",
-        title: `Longer than usual between ${meta.fillNoun}s`,
+        title: `Longer Than Usual Between ${titleCase(meta.fillNoun)}s`,
         body: `${lastGapDays} days since your last one, vs a usual ${Math.round(metrics.medianDaysBetweenFills)} — could mean less driving, or a missed log.`,
         tone: "neutral",
         impact: clamp01((ratio - 1) * 0.4),
@@ -431,7 +431,7 @@ export function computeFuelInsights(
       pushInsight(out, {
         id: "fuel-cadence",
         kind: "fuel-cadence",
-        title: `Sooner than usual back at the ${meta.stationNoun}`,
+        title: `Sooner Than Usual Back At The ${titleCase(meta.stationNoun)}`,
         body: `${lastGapDays} days since your last ${meta.fillNoun}, vs a usual ${Math.round(metrics.medianDaysBetweenFills)}.`,
         tone: "neutral",
         impact: clamp01((1 - ratio) * 0.4),
@@ -446,7 +446,7 @@ export function computeFuelInsights(
     pushInsight(out, {
       id: "fuel-odometer-coverage",
       kind: "fuel-odometer-coverage",
-      title: "Log your odometer to unlock efficiency",
+      title: "Log Your Odometer To Unlock Efficiency",
       body: `${metrics.missingOdometerCount} of ${metrics.fillCount} ${meta.fillNoun}s are missing an odometer reading — add it next time to see ${meta.efficiencyLabel}.`,
       tone: "neutral",
       impact: 0.15,

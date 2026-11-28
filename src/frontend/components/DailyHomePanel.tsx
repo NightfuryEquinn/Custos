@@ -1,8 +1,10 @@
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { EmptyState } from "@/frontend/components/ui";
+import { ViewShortcut } from "@/frontend/components/ViewShortcut";
 import type { DailyState } from "@/frontend/lib/hooks/useDaily";
 import type { ViewId } from "@/frontend/lib/types";
 import { dueRows, progressOf } from "@/lib/daily";
+import { ArrowRight } from "@phosphor-icons/react";
 
 /** Rows Home previews, matching its other lists. */
 const HOME_ROWS = 5;
@@ -23,17 +25,20 @@ export function DailyHomePanel({
   const left = rows.filter((row) => !row.done).slice(0, HOME_ROWS);
 
   return (
-    <section className="panel" data-tour="tour-overview-daily">
+    <section className="panel">
       <div className="panel-head panel-head--row">
         <h2>Daily</h2>
-        <button type="button" className="link-btn" onClick={() => setView("daily")}>
-          View all
-        </button>
+        <ViewShortcut
+          icon={ArrowRight}
+          label="Open Daily"
+          onClick={() => setView("daily")}
+          tour="tour-home-open-daily"
+        />
       </div>
       {daily.loading ? (
         <LoadingBloom size="sm" />
       ) : !daily.ready ? (
-        <EmptyState title="Daily isn't available yet" />
+        <EmptyState title="Daily Isn't Available Yet" />
       ) : total ? (
         <>
           <div className="daily-progress">
@@ -70,7 +75,7 @@ export function DailyHomePanel({
           </div>
         </>
       ) : (
-        <EmptyState title={daily.routines.length ? "Nothing due today" : "No routines yet"} />
+        <EmptyState title={daily.routines.length ? "Nothing Due Today" : "No Routines Yet"} />
       )}
     </section>
   );

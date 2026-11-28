@@ -178,7 +178,7 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
               <div className="consent-top">
                 <div>
                   <div className="consent-title" id={`${uid}-push`}>
-                    Notifications on this device
+                    Notifications On This Device
                   </div>
                   <p className="consent-desc">
                     Get event reminders and Nudges while Custos is closed. Checked every 15 minutes;
@@ -221,7 +221,7 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
               <div className="consent-top">
                 <div>
                   <div className="consent-title" id={`${uid}-keep`}>
-                    Stay unlocked on this device
+                    Stay Unlocked On This Device
                   </div>
                   <p className="consent-desc">
                     Skip the passphrase when you reload within 12 hours. This stores your unlock

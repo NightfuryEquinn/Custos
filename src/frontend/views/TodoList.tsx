@@ -400,7 +400,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
       ) : (
         <section className="panel" data-tour="tour-todos-tabs">
           <div data-tour="tour-todos-tasks">
-            <EmptyState title="No lists yet" sub="Use the + button to create one." />
+            <EmptyState title="No Lists Yet" sub="Use the + button to create one." />
           </div>
         </section>
       )}

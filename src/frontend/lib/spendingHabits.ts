@@ -54,8 +54,8 @@ export const HABIT_STYLES: Record<HabitStyleId, HabitStyleMeta> = {
   },
   peakValley: {
     id: "peakValley",
-    title: "The Peak-and-Valley Spender",
-    trait: "Peak-and-Valley",
+    title: "The Peak-And-Valley Spender",
+    trait: "Peak-And-Valley",
     tag: "PEAK",
     temperament: "Cyclical / Thoughtful",
   },

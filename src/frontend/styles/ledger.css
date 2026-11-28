@@ -550,9 +550,43 @@ html.modal-open .scroll {
   color: var(--ink-soft);
 }
 
+.icon-btn.view-shortcut {
+  position: relative;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+}
+
+.view-shortcut:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.view-shortcut-label {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.view-shortcut:focus-visible .view-shortcut-label {
+  display: block;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .icon-btn:hover:not(:disabled) {
     background: var(--surface-2);
+  }
+  .view-shortcut:hover .view-shortcut-label {
+    display: block;
   }
 }
 
@@ -3517,23 +3551,6 @@ textarea::placeholder {
   overflow-wrap: anywhere;
 }
 
-.be-piggy-link {
-  position: relative;
-  font-size: 11.5px;
-  font-weight: 600;
-}
-
-/* Sized to its text so the row head matches rows without the link; the halo keeps a 44px tap area. */
-.journal-app .be-piggy-link {
-  min-height: 0;
-}
-
-.be-piggy-link::after {
-  content: "";
-  position: absolute;
-  inset: -15px -6px;
-}
-
 .be-amt {
   font-family: var(--font-num);
   font-size: 14px;
@@ -4455,6 +4472,24 @@ textarea::placeholder {
 
 .panel-head--stack h2 {
   white-space: normal;
+}
+
+.transparency-view .panel-sub,
+.transparency-reminders {
+  max-inline-size: 65ch;
+}
+
+.transparency-reminders {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding-inline-start: 1.5em;
+  color: var(--ink-soft);
+}
+
+.transparency-view summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .transparency-diagram {

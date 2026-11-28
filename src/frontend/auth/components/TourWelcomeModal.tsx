@@ -64,7 +64,7 @@ export function TourWelcomeModal({
         aria-labelledby="tour-welcome-title"
       >
         <div className="modal-head">
-          <h3 id="tour-welcome-title">Welcome to Custos</h3>
+          <h3 id="tour-welcome-title">Welcome To Custos</h3>
         </div>
 
         <div className="modal-body">

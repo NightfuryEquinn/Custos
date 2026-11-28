@@ -20,7 +20,7 @@ import { resolveStartView, useJournalNavigation } from "@/frontend/lib/journal-n
 import { ThemeToggle } from "@/frontend/components/ThemeToggle";
 import { WalletManageModal, WalletSwitcher } from "@/frontend/components/Wallets";
 import { AddExpenseModal, Icon, MonthSwitcher } from "@/frontend/components/ui";
-import { CURRENT_MONTH_KEY, MONTHS, TODAY_ISO } from "@/frontend/lib/data";
+import { CURRENT_MONTH_KEY, MONTHS, TODAY_ISO, titleCase } from "@/frontend/lib/data";
 import { NAV_ITEM_BY_ID, VIEW_CONTROLS, resolveNav } from "@/frontend/lib/nav";
 import { releaseHoldForOccurrence, restoreHoldForOccurrence } from "@/frontend/lib/envelope-holds";
 import { api, ApiError } from "@/frontend/lib/api";
@@ -444,7 +444,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       kind: "expense",
       note: item.name,
       amount: item.estimatedCost || undefined,
-      title: `Log payment: ${item.name}`,
+      title: `Log Payment: ${item.name}`,
     });
   };
 
@@ -458,7 +458,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       date: fill.date,
       note: `${meta.fillVerb} · ${vehicle.name}`,
       amount: fill.price,
-      title: `Log ${meta.fillNoun}: ${vehicle.name}`,
+      title: `Log ${titleCase(meta.fillNoun)}: ${vehicle.name}`,
     });
   };
 
@@ -729,7 +729,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       kind: "income",
       sub: funded[0]!.subId,
       withdrawFrom: Object.fromEntries(funded.map((p) => [p.subId, p.balance])),
-      title: `Withdraw from ${piggy.name}`,
+      title: `Withdraw From ${piggy.name}`,
     });
   };
 

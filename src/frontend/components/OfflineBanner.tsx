@@ -177,7 +177,7 @@ export function OfflineBanner({
           </span>
         </summary>
         <div className="journal-sync-panel">
-          <h3>Your changes</h3>
+          <h3>Your Changes</h3>
           <p className="journal-note">{prepNote(prep)}</p>
           <p className="journal-note">
             {status === "offline"

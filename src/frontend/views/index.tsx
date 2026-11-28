@@ -6,6 +6,8 @@ import { FadeIn } from "@/frontend/components/FadeIn";
 import { AreaTrend, Donut, MiniSpark, MoMBars } from "@/frontend/charts";
 import { CapitalPaceList } from "@/frontend/components/CapitalPaceList";
 import { CurrencyPicker } from "@/frontend/components/CurrencyPicker";
+import { ViewShortcut } from "@/frontend/components/ViewShortcut";
+import { CalendarBlank, ListChecks, PiggyBank, Receipt } from "@phosphor-icons/react";
 import {
   CatGlyph,
   EmptyState,
@@ -236,12 +238,15 @@ export function Overview({
       <div className="journal-columns">
         <section className="journal-timeline" aria-label="Today">
           {daily}
-          <section className="panel" data-tour="tour-overview-today-schedule">
+          <section className="panel">
             <div className="panel-head panel-head--row">
-              <h2>Today's schedule</h2>
-              <button type="button" className="link-btn" onClick={() => setView("schedule")}>
-                View schedule
-              </button>
+              <h2>Today's Schedule</h2>
+              <ViewShortcut
+                icon={CalendarBlank}
+                label="Open schedule"
+                onClick={() => setView("schedule")}
+                tour="tour-home-open-schedule"
+              />
             </div>
             <div className="recent-list">
               {todayEvents.length ? (
@@ -277,16 +282,19 @@ export function Overview({
                   );
                 })
               ) : (
-                <EmptyState title="Nothing today" />
+                <EmptyState title="Nothing Today" />
               )}
             </div>
           </section>
-          <section className="panel" data-tour="tour-overview-oldest-todo">
+          <section className="panel">
             <div className="panel-head panel-head--row">
-              <h2>To-do</h2>
-              <button type="button" className="link-btn" onClick={() => setView("todos")}>
-                View all
-              </button>
+              <h2>To-Do</h2>
+              <ViewShortcut
+                icon={ListChecks}
+                label="View all to-do lists"
+                onClick={() => setView("todos")}
+                tour="tour-home-open-todos"
+              />
             </div>
             <div className="recent-list">
               {pendingTodos.length ? (
@@ -314,18 +322,21 @@ export function Overview({
                   );
                 })
               ) : (
-                <EmptyState title="Nothing pending" />
+                <EmptyState title="Nothing Pending" />
               )}
             </div>
           </section>
         </section>
         <div className="journal-margin">
-          <section className="panel" data-tour="tour-overview-recent">
+          <section className="panel">
             <div className="panel-head panel-head--row">
-              <h2>Recent transactions</h2>
-              <button type="button" className="link-btn" onClick={() => setView("transactions")}>
-                View transactions
-              </button>
+              <h2>Recent Transactions</h2>
+              <ViewShortcut
+                icon={Receipt}
+                label="View all transactions"
+                onClick={() => setView("transactions")}
+                tour="tour-home-open-transactions"
+              />
             </div>
             <div className="recent-list">
               {recent.length ? (
@@ -360,7 +371,7 @@ export function Overview({
                   );
                 })
               ) : (
-                <EmptyState title="No transactions yet" />
+                <EmptyState title="No Transactions Yet" />
               )}
             </div>
           </section>
@@ -838,7 +849,7 @@ export function Budgets({
 
       <section className="panel">
         <div className="panel-head">
-          <h2>Budget by category</h2>
+          <h2>Budget By Category</h2>
         </div>
         <div className="budget-edit-list" data-tour="tour-budgets-list">
           {categoryIndex.expenseCategories.map((c) => {
@@ -862,13 +873,11 @@ export function Budgets({
                       </span>
                     ) : null}
                     {isSavingsCategory(c) && setView ? (
-                      <button
-                        type="button"
-                        className="link-btn be-piggy-link"
+                      <ViewShortcut
+                        icon={PiggyBank}
+                        label="Open Piggy"
                         onClick={() => setView("piggies")}
-                      >
-                        View Piggy
-                      </button>
+                      />
                     ) : null}
                   </div>
                   {editing(c.id) ? (
@@ -1139,7 +1148,7 @@ function MonthBreakdown({
     <div className="ov-grid">
       <section className="panel donut-panel" data-tour="tour-insights-donut">
         <div className="panel-head panel-head--row">
-          <h2>By category</h2>
+          <h2>By Category</h2>
           <Segmented
             label="Category breakdown type"
             options={[
@@ -1619,7 +1628,7 @@ export function Insights({
       <div className="ov-grid" data-tour="tour-insights-trends">
         <section className="panel">
           <div className="panel-head">
-            <h2>Category trends</h2>
+            <h2>Category Trends</h2>
             <p className="panel-sub">vs previous month</p>
           </div>
           <div className="cat-trend-list">
@@ -1647,7 +1656,7 @@ export function Insights({
 
         <section className="panel">
           <div className="panel-head">
-            <h2>Top subcategories</h2>
+            <h2>Top Subcategories</h2>
             <p className="panel-sub">{monthLabel(month, true)}</p>
           </div>
           <div className="topsub-list">
@@ -1680,12 +1689,12 @@ export function Insights({
 
       <div className="insights-section" data-tour="tour-insights-habits">
         <div className="insights-section-head">
-          <h2>Spending habits</h2>
+          <h2>Spending Habits</h2>
         </div>
         <section className="panel">
           <div className="panel-head profile-head">
             <div>
-              <h2>Expense profile</h2>
+              <h2>Expense Profile</h2>
               <p className="panel-sub">Based on expense in {habit.periodLabel}</p>
             </div>
             <Segmented
@@ -1706,7 +1715,7 @@ export function Insights({
                 ◌
               </div>
               <div className="profile-locked-copy">
-                <p className="profile-locked-title">Style unlocks after 5 days of transactions</p>
+                <p className="profile-locked-title">Style Unlocks After 5 Days Of Transactions</p>
                 <p className="profile-locked-sub">
                   {habit.daysHave === 0
                     ? `No outgoing spend days yet in ${habit.periodLabel}.`
@@ -1742,7 +1751,7 @@ export function Insights({
                   {habit.blend.secondary && (
                     <span className="profile-blend">
                       {" "}
-                      with a {habit.blend.secondary.trait} streak
+                      With A {habit.blend.secondary.trait} Streak
                     </span>
                   )}
                 </h3>
@@ -1825,7 +1834,7 @@ export function Insights({
       <section className="panel" data-tour="tour-insights-chart">
         <div className="panel-head insights-chart-head">
           <div>
-            <h2>Month over month</h2>
+            <h2>Month Over Month</h2>
           </div>
           <Segmented
             label="Chart period"
@@ -1857,7 +1866,7 @@ export function Insights({
         <div className="ov-grid">
           <section className="panel">
             <div className="panel-head">
-              <h2>Income trends</h2>
+              <h2>Income Trends</h2>
               <p className="panel-sub">by source · vs previous month</p>
             </div>
             <div className="cat-trend-list">
@@ -1893,7 +1902,7 @@ export function Insights({
 
           <section className="panel">
             <div className="panel-head">
-              <h2>Top income sources</h2>
+              <h2>Top Income Sources</h2>
               <p className="panel-sub">{monthLabel(month, true)}</p>
             </div>
             <div className="topsub-list">
@@ -1934,7 +1943,7 @@ export function Insights({
         <section className="panel">
           <div className="panel-head profile-head">
             <div>
-              <h2>Income profile</h2>
+              <h2>Income Profile</h2>
               <p className="panel-sub">
                 {incomeProfile.status === "ready"
                   ? `Based on income in ${incomeProfile.windowLabel}`
@@ -1959,8 +1968,8 @@ export function Insights({
               </div>
               <div className="profile-locked-copy">
                 <p className="profile-locked-title">
-                  Profile unlocks after {INCOME_MIN_EVENTS} payments across {INCOME_MIN_MONTHS}{" "}
-                  months
+                  Profile Unlocks After {INCOME_MIN_EVENTS} Payments Across {INCOME_MIN_MONTHS}{" "}
+                  Months
                 </p>
                 <p className="profile-locked-sub">
                   {incomeProfile.txHave === 0
@@ -1998,7 +2007,7 @@ export function Insights({
                   {incomeProfile.blend.secondary && (
                     <span className="profile-blend">
                       {" "}
-                      with a {incomeProfile.blend.secondary.trait} streak
+                      With A {incomeProfile.blend.secondary.trait} Streak
                     </span>
                   )}
                 </h3>
@@ -2049,7 +2058,7 @@ export function Insights({
         <section className="panel insights-savings">
           <div className="panel-head">
             <div>
-              <h2>Savings insights</h2>
+              <h2>Savings Insights</h2>
             </div>
           </div>
           <div className="summary-grid sg-2">
@@ -2117,7 +2126,7 @@ export function Recurring({ expenses, month, currency, categoryIndex, onEdit }: 
       </div>
       <section className="panel">
         <div className="panel-head">
-          <h2>Fixed & recurring</h2>
+          <h2>Fixed & Recurring</h2>
         </div>
         <div className="rec-list" data-tour="tour-recurring-list">
           {list.length ? (

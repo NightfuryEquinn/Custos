@@ -220,7 +220,7 @@ export function UnlockScreen({
       <div className="auth-wrap">
         <div ref={cardRef} className="auth-card">
           <Brand />
-          <h1 className="auth-h1">Use Face ID on this device?</h1>
+          <h1 className="auth-h1">Use Face ID On This Device?</h1>
           {offerError ? <p className="auth-error">{offerError}</p> : null}
           <button
             type="button"
@@ -247,7 +247,7 @@ export function UnlockScreen({
     <div className="auth-wrap">
       <div ref={cardRef} className="auth-card">
         <Brand />
-        <h1 className="auth-h1">Unlock your ledger</h1>
+        <h1 className="auth-h1">Unlock Your Ledger</h1>
         {canBiometricUnlock ? (
           <button
             type="button"

@@ -246,7 +246,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
     >
       <div ref={panelRef} className="modal sm modal--wide" role="dialog" aria-modal="true">
         <div className="modal-head">
-          <h3>Data &amp; privacy</h3>
+          <h3>Data &amp; Privacy</h3>
           <button
             className="icon-btn"
             type="button"
@@ -358,7 +358,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
               <div className="consent-top">
                 <div>
                   <div className="consent-title" id={`${uid}-budget`}>
-                    Email When Nearing a Limit
+                    Email When Nearing A Limit
                   </div>
                   <p className="consent-desc">
                     Uses the notification email below. One email per category per month at the

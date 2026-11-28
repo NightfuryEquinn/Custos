@@ -55,6 +55,9 @@ export function useLedgerTour({ view, ready, preference, seen, onSeen }: UseLedg
         onSeenRef.current(finishedKind);
         onDone?.();
       },
+    }).then((tour) => {
+      if (!tour && kind !== "shell" && viewRef.current !== kind) started.current.delete(kind);
+      return tour;
     });
   }, []);
 

@@ -61,7 +61,7 @@ export function useWhatsNew({ ready, blocked = false }: UseWhatsNewOptions) {
 
     let quiet = 0;
     const timer = window.setInterval(() => {
-      if (blockedRef.current || isTourActive()) {
+      if (blockedRef.current || isTourActive() || document.querySelector(".mega-menu--app[open]")) {
         quiet = 0;
 
         return;
