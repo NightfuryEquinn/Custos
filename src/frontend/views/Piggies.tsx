@@ -1,12 +1,11 @@
 import { ReadableValue } from "@/frontend/components/ReadableValue";
-import { useEnter } from "@/frontend/lib/animate";
 import { Donut, MiniSpark } from "@/frontend/charts";
 import { CatGlyph, EmptyState, Icon, glyphTint } from "@/frontend/components/ui";
 import { dayLabel, fmtMoney, monthsWindow } from "@/frontend/lib/data";
 import { buildPiggies, type Piggy, type Piglet } from "@/frontend/lib/piggies";
 import { computeSavingsInsights, monthlyNetForCat } from "@/frontend/lib/savingsInsights";
 import type { CategoryIndex, Expense } from "@/frontend/lib/types";
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 
 const SPARK_MONTHS = 6;
 
@@ -53,12 +52,10 @@ export function Piggies({
   const sparkMonths = useMemo(() => monthsWindow(month, SPARK_MONTHS), [month]);
 
   const money = (n: number) => fmtMoney(n, { currency });
-  const viewRef = useRef<HTMLDivElement>(null);
-  useEnter(viewRef);
 
   if (!piggies.length) {
     return (
-      <div ref={viewRef} className="view">
+      <div className="view">
         {savingsLoading ? (
           <EmptyState title="Loading Piggies…" sub="Fetching your savings history." />
         ) : (
@@ -72,7 +69,7 @@ export function Piggies({
   }
 
   return (
-    <div ref={viewRef} className="view">
+    <div className="view">
       <div className="piggy-grid" data-tour="tour-piggies-grid">
         {piggies.map((piggy) => {
           const pace = paceById.get(piggy.catId);
@@ -98,7 +95,7 @@ export function Piggies({
           const primarySub = piggy.piglets[0];
 
           return (
-            <div key={piggy.catId} className="piggy-card">
+            <div key={piggy.catId} className="piggy-card" data-animate="fade-up">
               <div className="piggy-card-head">
                 <span className="piggy-card-glyph" style={glyphTint(piggy.color)}>
                   <CatGlyph glyph={piggy.glyph} id={piggy.catId} />

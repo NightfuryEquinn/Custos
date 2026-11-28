@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="site.css" />
     <link rel="stylesheet" href="folio.css" />
     <link rel="stylesheet" href="mega-menu.css" />
+    <link rel="stylesheet" href="motion.css" />
     <script src="generated/theme.js"></script>
     <style>
       .disclosure {
@@ -80,7 +81,14 @@
   <body class="marketing-offers">
     <a class="folio-skip" href="#content">Skip to content</a>
     <header class="folio-masthead">
-      <a class="folio-brand" href="index.html">custos<span>A little room for life.</span></a>
+      <a
+        class="folio-brand"
+        href="index.html"
+        data-animate="fade-down"
+        data-animate-on="load"
+        data-animate-duration="850"
+        >custos<span>A little room for life.</span></a
+      >
       <button type="button" class="folio-theme" aria-label="Switch theme" hidden>
         <svg class="folio-theme-moon" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
           <path
@@ -97,6 +105,9 @@
         type="button"
         class="mega-menu-control mega-menu-trigger"
         data-public-menu
+        data-animate="fade-down"
+        data-animate-on="load"
+        data-animate-duration="850"
         aria-haspopup="dialog"
         aria-expanded="false"
         aria-controls="public-menu"
@@ -150,14 +161,14 @@
     </dialog>
 
     <main id="content" class="sub">
-      <h1 data-page-entrance>Support & Offers</h1>
-      <p class="lede" data-page-entrance>
+      <h1 data-animate="fade-up" data-animate-on="load">Support & Offers</h1>
+      <p class="lede" data-animate="fade-up" data-animate-on="load">
         Custos is free on the official host with full features, and always will be. Everything on
         this page is optional and never gates a feature. Tips keep the lights on; the affiliate
         offers below are how the free version of the site itself is funded.
       </p>
 
-      <div class="disclosure" id="support">
+      <div class="disclosure" id="support" data-animate="fade-up">
         <img src="icons/ShieldCheck.svg" alt="" />
         <div>
           <b>Disclosure:</b> the offers on this page are affiliate links. Custos may earn a
@@ -168,10 +179,10 @@
       </div>
 
       <section>
-        <h2>Send A Tip</h2>
-        <p class="lede">A one-off or recurring tip, whatever feels right.</p>
+        <h2 data-animate="fade-up">Send A Tip</h2>
+        <p class="lede" data-animate="fade-up">A one-off or recurring tip, whatever feels right.</p>
         <div class="grid">
-          <div class="card">
+          <div class="card" data-animate="fade-up">
             <h3><img src="icons/Coffee.svg" alt="" /> Ko-fi</h3>
             <p>One-off or monthly, no account needed.</p>
             <a
@@ -182,7 +193,7 @@
               >Tip on Ko-fi</a
             >
           </div>
-          <div class="card">
+          <div class="card" data-animate="fade-up">
             <h3><img src="icons/GithubLogo.svg" alt="" /> GitHub Sponsors</h3>
             <p>Sponsor the project directly on GitHub.</p>
             <a
@@ -202,13 +213,13 @@
         generic and non-personalized, per the plan this page was built from.
       -->
       <section>
-        <h2>Affiliate Offers</h2>
-        <p class="lede">
+        <h2 data-animate="fade-up">Affiliate Offers</h2>
+        <p class="lede" data-animate="fade-up">
           Tools worth knowing about if you’re already tracking your money seriously. The disclosure
           above applies to these offers.
         </p>
         <div class="grid">
-          <div class="card">
+          <div class="card" data-animate="fade-up">
             <h3><img src="icons/LockKey.svg" alt="" /> A Hardware Wallet</h3>
             <p>If you hold crypto and want a ledger-only signer that never touches a hot wallet.</p>
             <a
@@ -219,7 +230,7 @@
               >See recommendation</a
             >
           </div>
-          <div class="card">
+          <div class="card" data-animate="fade-up">
             <h3><img src="icons/ShieldCheck.svg" alt="" /> A Password Manager</h3>
             <p>For the recovery-phrase-adjacent stuff Custos deliberately doesn’t store.</p>
             <a
@@ -233,20 +244,20 @@
         </div>
       </section>
 
-      <p class="note">
+      <p class="note" data-animate="fade-up">
         Looking for paid self-hosting, private deployment, or custom privacy work instead? See
         <a href="services.html">Commercial & self-hosting</a>.
       </p>
     </main>
 
     <footer class="folio-footer">
-      <a class="folio-brand" href="index.html">custos</a>
-      <div>
+      <a data-animate="fade-up" class="folio-brand" href="index.html">custos</a>
+      <div data-animate="fade-up">
         <a href="offers.html" aria-current="page">Support &amp; offers</a
         ><a href="services.html">Commercial &amp; self-hosting</a
         ><a href="https://github.com/NightfuryEquinn/Custos">Source &amp; license</a>
       </div>
-      <p>
+      <p data-animate="fade-up">
         © 2026 Yip Zi Xian. Custos is a private expense ledger, schedule, and to-do app. Source
         public for transparency under the
         <a

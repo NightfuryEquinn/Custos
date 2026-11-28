@@ -1,3 +1,5 @@
+import { playEntrance } from "@/lib/animation";
+import { MOTION } from "@/lib/motion";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -94,6 +96,10 @@ export function ActionHints() {
       else target.removeAttribute("aria-describedby");
     };
   }, [target, id]);
+  useLayoutEffect(() => {
+    if (!target || !hint.current) return;
+    return playEntrance(hint.current, { duration: MOTION.hint, travel: 4, opacity: 0.72 });
+  }, [target]);
   return target
     ? createPortal(
         <div ref={hint} id={id} role="tooltip" className="action-hint" style={position}>

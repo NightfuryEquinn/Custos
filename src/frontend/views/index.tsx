@@ -1,7 +1,7 @@
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
-import { useEnter, useModalMotion, useStagger } from "@/frontend/lib/animate";
+import { useModalMotion } from "@/frontend/lib/animate";
 import { FadeIn } from "@/frontend/components/FadeIn";
 import { AreaTrend, Donut, MiniSpark, MoMBars } from "@/frontend/charts";
 import { CapitalPaceList } from "@/frontend/components/CapitalPaceList";
@@ -201,13 +201,11 @@ export function Overview({
   const pendingTodos = useMemo(() => pendingTodoLists(todoLists), [todoLists]);
   const todayEvents = useMemo(() => todaysEvents(events, loadedAt), [events, loadedAt]);
   const recent = sortExpensesByDateDesc(st.list).slice(0, HOME_ROWS);
-  const viewRef = useRef<HTMLDivElement>(null);
-  useEnter(viewRef);
 
   return (
-    <div ref={viewRef} className="view journal-view">
+    <div className="view journal-view">
       <section className="journal-summary" aria-label={`${monthLabel(month)} summary`}>
-        <div className="trend-total">
+        <div className="trend-total" data-animate="fade-up">
           <span className="trend-key">Remaining</span>
           <ReadableValue
             as="strong"
@@ -216,19 +214,19 @@ export function Overview({
             {fmtMoney(st.remaining, { currency })}
           </ReadableValue>
         </div>
-        <div className="trend-total">
+        <div className="trend-total" data-animate="fade-up">
           <span className="trend-key">Spent</span>
           <ReadableValue as="strong" className="trend-now">
             {fmtMoney(st.spent, { currency })}
           </ReadableValue>
         </div>
-        <div className="trend-total">
+        <div className="trend-total" data-animate="fade-up">
           <span className="trend-key">Earned</span>
           <ReadableValue as="strong" className="trend-now trend-now--earn">
             {fmtMoney(st.earned, { currency })}
           </ReadableValue>
         </div>
-        <div className="trend-total">
+        <div className="trend-total" data-animate="fade-up">
           <span className="trend-key">Saved</span>
           <ReadableValue as="strong" className="trend-now trend-now--saved">
             {fmtMoney(st.saved, { currency })}
@@ -239,7 +237,7 @@ export function Overview({
         <section className="journal-timeline" aria-label="Today">
           {daily}
           <section className="panel">
-            <div className="panel-head panel-head--row">
+            <div className="panel-head panel-head--row" data-animate="fade-up">
               <h2>Today's Schedule</h2>
               <ViewShortcut
                 icon={CalendarBlank}
@@ -287,7 +285,7 @@ export function Overview({
             </div>
           </section>
           <section className="panel">
-            <div className="panel-head panel-head--row">
+            <div className="panel-head panel-head--row" data-animate="fade-up">
               <h2>To-Do</h2>
               <ViewShortcut
                 icon={ListChecks}
@@ -329,7 +327,7 @@ export function Overview({
         </section>
         <div className="journal-margin">
           <section className="panel">
-            <div className="panel-head panel-head--row">
+            <div className="panel-head panel-head--row" data-animate="fade-up">
               <h2>Recent Transactions</h2>
               <ViewShortcut
                 icon={Receipt}
@@ -593,13 +591,8 @@ export function Transactions({
     setSelectedSubs(new Set());
   };
 
-  const viewRef = useRef<HTMLDivElement>(null);
-  const filterPanelRef = useRef<HTMLElement>(null);
-  useEnter(viewRef);
-  useEnter(filterPanelRef);
-
   return (
-    <div ref={viewRef} className="view">
+    <div className="view">
       <div className="txn-toolbar" data-tour="tour-txn-toolbar">
         <div className="search">
           <Icon name="search" size={17} />
@@ -640,8 +633,8 @@ export function Transactions({
 
       <section
         key={[...selectedCats].join(",") + ":" + [...selectedSubs].join(",") + ":" + q}
-        ref={filterPanelRef}
         className="panel txn-panel txn-panel--filter"
+        data-animate-skip={q || selectedCats.size || selectedSubs.size ? true : undefined}
         data-tour="tour-txn-list"
       >
         {dates.length ? (
@@ -652,7 +645,11 @@ export function Transactions({
 
             return (
               <div key={d} className="txn-group">
-                <div className="txn-group-head">
+                <div
+                  className="txn-group-head"
+                  data-animate="fade-up"
+                  data-animate-key={`date:${d}`}
+                >
                   <div className="txn-date">
                     <div className="txn-day">{new Date(d + "T00:00:00").getDate()}</div>
                     <div className="txn-wd">{weekdayLabel(d)}</div>
@@ -828,14 +825,10 @@ export function Budgets({
   /** Whether the open editor is this category ceiling or subcategory row. */
   const editing = (catId: string, subId?: string) =>
     editTarget?.catId === catId && editTarget.subId === subId;
-  const viewRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  useEnter(viewRef);
-  useStagger(gridRef, ".summary-card", { y: 0 });
 
   return (
-    <div ref={viewRef} className="view">
-      <div ref={gridRef} className="summary-grid sg-5" data-tour="tour-budgets-summary">
+    <div className="view">
+      <div className="summary-grid sg-5" data-tour="tour-budgets-summary">
         <SummaryCard label="Total Budget" value={fmtMoney(totalBudget, { currency })} />
         <SummaryCard label="Spent so Far" tone="spent" value={fmtMoney(totalSpent, { currency })} />
         <SummaryCard label="Saved" tone="saved" value={fmtMoney(st.saved, { currency })} />
@@ -848,7 +841,7 @@ export function Budgets({
       </div>
 
       <section className="panel">
-        <div className="panel-head">
+        <div className="panel-head" data-animate="fade-up">
           <h2>Budget By Category</h2>
         </div>
         <div className="budget-edit-list" data-tour="tour-budgets-list">
@@ -1147,7 +1140,7 @@ function MonthBreakdown({
   return (
     <div className="ov-grid">
       <section className="panel donut-panel" data-tour="tour-insights-donut">
-        <div className="panel-head panel-head--row">
+        <div className="panel-head panel-head--row" data-animate="fade-up">
           <h2>By Category</h2>
           <Segmented
             label="Category breakdown type"
@@ -1249,7 +1242,7 @@ function MonthBreakdown({
 
       <section className="panel trend-panel" data-tour="tour-insights-trend">
         <div className="trend-stats">
-          <div className="trend-total">
+          <div className="trend-total" data-animate="fade-up">
             <span className="trend-key">
               <i className="trend-dot" style={{ background: accent }} /> Spending
             </span>
@@ -1257,7 +1250,7 @@ function MonthBreakdown({
               {fmtMoney(trendSpent, { currency })}
             </ReadableValue>
           </div>
-          <div className="trend-total">
+          <div className="trend-total" data-animate="fade-up">
             <span className="trend-key">
               <i className="trend-dot trend-dot--earn" /> Earning
             </span>
@@ -1265,7 +1258,7 @@ function MonthBreakdown({
               {fmtMoney(st.earned, { currency })}
             </ReadableValue>
           </div>
-          <div className="trend-total">
+          <div className="trend-total" data-animate="fade-up">
             <span className="trend-key">
               <i className="trend-dot trend-dot--saved" /> Saved
             </span>
@@ -1273,7 +1266,7 @@ function MonthBreakdown({
               {fmtMoney(st.saved, { currency })}
             </ReadableValue>
           </div>
-          <div className="trend-total">
+          <div className="trend-total" data-animate="fade-up">
             <span className="trend-key">
               <i
                 className={
@@ -1593,13 +1586,8 @@ export function Insights({
   );
   const showDeclaredIncomeNote = declaresMonthlyIncome(wallet);
 
-  const viewRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  useEnter(viewRef);
-  useStagger(gridRef, ".summary-card", { y: 0 });
-
   return (
-    <div ref={viewRef} className="view">
+    <div className="view">
       <div className="insights-fx" data-tour="tour-insights-fx">
         <div className="insights-fx-main">
           <label className="fld-label" htmlFor="insights-currency">
@@ -1627,13 +1615,13 @@ export function Insights({
 
       <div className="ov-grid" data-tour="tour-insights-trends">
         <section className="panel">
-          <div className="panel-head">
+          <div className="panel-head" data-animate="fade-up">
             <h2>Category Trends</h2>
             <p className="panel-sub">vs previous month</p>
           </div>
           <div className="cat-trend-list">
             {catRows.map(({ c, now, delta, series }) => (
-              <div key={c.id} className="ctrow">
+              <div key={c.id} className="ctrow" data-animate="fade-up">
                 <div className="ct-name">
                   <CatGlyph glyph={c.glyph} id={c.id} /> {c.name}
                 </div>
@@ -1655,7 +1643,7 @@ export function Insights({
         </section>
 
         <section className="panel">
-          <div className="panel-head">
+          <div className="panel-head" data-animate="fade-up">
             <h2>Top Subcategories</h2>
             <p className="panel-sub">{monthLabel(month, true)}</p>
           </div>
@@ -1688,11 +1676,11 @@ export function Insights({
       </div>
 
       <div className="insights-section" data-tour="tour-insights-habits">
-        <div className="insights-section-head">
+        <div className="insights-section-head" data-animate="fade-up">
           <h2>Spending Habits</h2>
         </div>
         <section className="panel">
-          <div className="panel-head profile-head">
+          <div className="panel-head profile-head" data-animate="fade-up">
             <div>
               <h2>Expense Profile</h2>
               <p className="panel-sub">Based on expense in {habit.periodLabel}</p>
@@ -1808,7 +1796,7 @@ export function Insights({
         </section>
       </div>
 
-      <div ref={gridRef} className="summary-grid sg-2">
+      <div className="summary-grid sg-2">
         <SummaryCard
           label="This Month"
           tone="spent"
@@ -1832,7 +1820,7 @@ export function Insights({
       </div>
 
       <section className="panel" data-tour="tour-insights-chart">
-        <div className="panel-head insights-chart-head">
+        <div className="panel-head insights-chart-head" data-animate="fade-up">
           <div>
             <h2>Month Over Month</h2>
           </div>
@@ -1859,20 +1847,20 @@ export function Insights({
       </section>
 
       <div className="insights-section" data-tour="tour-insights-income">
-        <div className="insights-section-head">
+        <div className="insights-section-head" data-animate="fade-up">
           <h2>Income</h2>
         </div>
 
         <div className="ov-grid">
           <section className="panel">
-            <div className="panel-head">
+            <div className="panel-head" data-animate="fade-up">
               <h2>Income Trends</h2>
               <p className="panel-sub">by source · vs previous month</p>
             </div>
             <div className="cat-trend-list">
               {incomeRows.length ? (
                 incomeRows.map(({ sub, name, cat, now, delta, series }) => (
-                  <div key={sub} className="ctrow">
+                  <div key={sub} className="ctrow" data-animate="fade-up">
                     <div className="ct-name">
                       <CatGlyph glyph={cat!.glyph} id={cat!.id} /> {name}
                     </div>
@@ -1901,7 +1889,7 @@ export function Insights({
           </section>
 
           <section className="panel">
-            <div className="panel-head">
+            <div className="panel-head" data-animate="fade-up">
               <h2>Top Income Sources</h2>
               <p className="panel-sub">{monthLabel(month, true)}</p>
             </div>
@@ -1941,7 +1929,7 @@ export function Insights({
         </div>
 
         <section className="panel">
-          <div className="panel-head profile-head">
+          <div className="panel-head profile-head" data-animate="fade-up">
             <div>
               <h2>Income Profile</h2>
               <p className="panel-sub">
@@ -2052,11 +2040,11 @@ export function Insights({
       </div>
 
       <div className="insights-section" data-tour="tour-insights-savings">
-        <div className="insights-section-head">
+        <div className="insights-section-head" data-animate="fade-up">
           <h2>Savings</h2>
         </div>
         <section className="panel insights-savings">
-          <div className="panel-head">
+          <div className="panel-head" data-animate="fade-up">
             <div>
               <h2>Savings Insights</h2>
             </div>
@@ -2109,14 +2097,10 @@ export function Recurring({ expenses, month, currency, categoryIndex, onEdit }: 
   const monthlyEq = roundMoney(
     list.reduce((s, e) => s + recurringMonthlyEquivalent(e.amount, e.recurring), 0),
   );
-  const viewRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  useEnter(viewRef);
-  useStagger(gridRef, ".summary-card", { y: 0 });
 
   return (
-    <div ref={viewRef} className="view">
-      <div ref={gridRef} className="summary-grid sg-2" data-tour="tour-recurring-summary">
+    <div className="view">
+      <div className="summary-grid sg-2" data-tour="tour-recurring-summary">
         <SummaryCard label="Recurring this Month" value={fmtMoney(total, { currency })} />
         <SummaryCard
           label="Monthly Equivalent"
@@ -2125,7 +2109,7 @@ export function Recurring({ expenses, month, currency, categoryIndex, onEdit }: 
         />
       </div>
       <section className="panel">
-        <div className="panel-head">
+        <div className="panel-head" data-animate="fade-up">
           <h2>Fixed & Recurring</h2>
         </div>
         <div className="rec-list" data-tour="tour-recurring-list">
@@ -2141,6 +2125,7 @@ export function Recurring({ expenses, month, currency, categoryIndex, onEdit }: 
                   type="button"
                   key={scheduleKey}
                   className="rec-row"
+                  data-animate="fade-up"
                   onClick={() => onEdit(e)}
                 >
                   <span className="rec-glyph" style={glyphTint(c.color)}>

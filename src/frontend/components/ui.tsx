@@ -630,7 +630,7 @@ function SummaryCard({
   foot?: ReactNode;
 }) {
   return (
-    <div className={"summary-card" + (tone ? " tone-" + tone : "")}>
+    <div className={"summary-card" + (tone ? " tone-" + tone : "")} data-animate="fade-up">
       <div className="sc-label">{label}</div>
       <ReadableValue as="div" className="sc-value">
         {value}
@@ -674,7 +674,7 @@ function TransactionRow({
   };
 
   return (
-    <div className="txn">
+    <div className="txn" data-animate="fade-up" data-animate-key={`transaction:${exp.id}`}>
       <div className="txn-glyph" style={glyphTint(cat.color)}>
         {displayGlyph(cat.glyph, cat.id)}
       </div>

@@ -20,9 +20,6 @@ export function ViewShortcut({
       onClick={onClick}
     >
       <Glyph size={20} aria-hidden="true" />
-      <span className="view-shortcut-label" aria-hidden="true">
-        {label}
-      </span>
     </button>
   );
 }

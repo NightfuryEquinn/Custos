@@ -1,6 +1,6 @@
 import { liveSubs } from "@/frontend/lib/categories";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
-import { useEnter, useModalMotion, useStagger } from "@/frontend/lib/animate";
+import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
 import { CatGlyph, EmptyState, Icon, Segmented, SummaryCard } from "@/frontend/components/ui";
 import {
@@ -288,14 +288,10 @@ export function Calculator({
   const remainingAmt = net - allocAmtSum;
   const fillPct = net > 0 ? (allocAmtSum / net) * 100 : 0;
   const cur = getCurrency(currency);
-  const viewRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  useEnter(viewRef);
-  useStagger(gridRef, ".summary-card", { y: 0 });
 
   return (
-    <div ref={viewRef} className="view">
-      <div ref={gridRef} className="summary-grid sg-2" data-tour="tour-calculator-summary">
+    <div className="view">
+      <div className="summary-grid sg-2" data-tour="tour-calculator-summary">
         <SummaryCard label="Tax Total" tone="spent" value={fmtMoney(taxAmount, { currency })} />
         <SummaryCard
           label="Net After Tax"
@@ -306,7 +302,7 @@ export function Calculator({
 
       <div className="calculator-setup-grid">
         <section className="panel" data-tour="tour-calculator-income">
-          <div className="panel-head">
+          <div className="panel-head" data-animate="fade-up">
             <h2>Income</h2>
           </div>
           <label className="fld-label">Gross amount</label>
@@ -331,7 +327,7 @@ export function Calculator({
         </section>
 
         <section className="panel" data-tour="tour-calculator-tax">
-          <div className="panel-head">
+          <div className="panel-head" data-animate="fade-up">
             <h2>Deductions</h2>
           </div>
           <div className="calculator-presets" role="group" aria-label="Tax presets">
@@ -354,7 +350,7 @@ export function Calculator({
           </div>
           <div className="calculator-tax-list">
             {taxLines.map((line) => (
-              <div key={line.id} className="calculator-tax-row">
+              <div key={line.id} className="calculator-tax-row" data-animate="fade-up">
                 <div className="calculator-tax-title">
                   <label className="fld-label">Title</label>
                   <input
@@ -453,7 +449,7 @@ export function Calculator({
       </div>
 
       <section className="panel" data-tour="tour-calculator-allocate">
-        <div className="panel-head">
+        <div className="panel-head" data-animate="fade-up">
           <h2>Allocate By Category</h2>
         </div>
 
@@ -497,7 +493,11 @@ export function Calculator({
               {expenseCategories.map((c) => {
                 const amount = amountRows.find((row) => row.id === c.id)?.amount ?? 0;
                 return (
-                  <div key={c.id} className="calculator-alloc-row calculator-category-breakdown">
+                  <div
+                    key={c.id}
+                    className="calculator-alloc-row calculator-category-breakdown"
+                    data-animate="fade-up"
+                  >
                     <div className="calculator-alloc-name">
                       <CatGlyph glyph={c.glyph} id={c.id} />
                       <span>{c.name}</span>

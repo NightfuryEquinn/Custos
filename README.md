@@ -487,6 +487,17 @@ Patch release: backup identity, cron reliability, reminder email quota, and merm
 
 The homepage follows a Thursday journal. On laptops and desktops, scrolling brings the coffee purchase, lunch appointment, and train-ticket task into focus. Smaller screens, reduced-motion preferences, and browsers with scripting disabled get the entries in reading order. The site and app use generous space between tasks and compact spacing within lists.
 
+### UI motion
+
+The app and public site share Anime.js 4 presets and timing in `src/lib/motion.ts` and `src/lib/animation.ts`. Public sections use 1,100 ms entrances, 125 ms stagger, and 24 px of travel. App sections use 850 ms, 80 ms, and 16 px. Use the faster presets for dialogs, pickers, hints, and live feedback.
+
+- Use `data-animate="fade-up"` on a section heading, card, or a short group of siblings to reveal them in reading order. Other presets include `fade-in`, `fade-down`, `fade-left`, `fade-right`, and `scale-in`.
+- Set `data-animate-duration`, `data-animate-delay`, or `data-animate-stagger` in milliseconds to tune a group. Set `data-animate-easing="exit"` for the softer exit curve or `data-animate-once="false"` to replay after leaving the viewport. Public masthead and hero elements can use `data-animate-on="load"`.
+- React views already have a reveal scope. Use a stable `data-animate-key` on rows that remount when filtered, or mark a container with `data-animate-skip` during interactive filtering. Use `useEnter`, `useFadeIn`, or `useStagger` for a mounted element or a small group outside that scope, and `useModalMotion` for dialogs and pickers. Keep motion on either a section or its children when both would animate the same content at once.
+- Use `counterAnimation` for a visual numeric value with a static accessible equivalent. Keep live financial data, form values, and announcements exact. The public journal sample illustrates the pattern.
+
+Animate opacity and small transforms. Entrances use Anime.js's Web Animations integration where available. Keep content visible until motion starts and usable throughout. Reuse the shared cleanup and reduced-motion handling so a reveal settles on focus, unmount, or a preference change. App route transitions leave the masthead in place and fall back to an incoming animation when a snapshot is unavailable.
+
 Run `bun scripts/build-website.ts` before previewing `website/`. The GitHub Pages workflow builds the site's scripts and copies the shared Zen Kaku Gothic Antique assets and SIL Open Font License. The PWA precaches Latin and extended Latin fonts and caches other subsets as they are used. Both sites serve the fonts from their own origin.
 
 ### 6.6.2 interface update

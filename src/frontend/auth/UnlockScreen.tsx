@@ -1,4 +1,4 @@
-import { useEnter } from "@/frontend/lib/animate";
+import { useEnter, useRevealMotion } from "@/frontend/lib/animate";
 import { Brand } from "@/frontend/components/Brand";
 import { Icon } from "@/frontend/components/ui";
 import { identityStorage } from "@/frontend/auth/lib/identity-storage";
@@ -115,6 +115,7 @@ export function UnlockScreen({
   const cardRef = useRef<HTMLDivElement>(null);
   const biometricAbort = useRef<AbortController | null>(null);
   useEnter(cardRef);
+  useRevealMotion(cardRef);
 
   useEffect(() => {
     if (!idnAddress || idnInjected) {
@@ -259,7 +260,7 @@ export function UnlockScreen({
           </button>
         ) : null}
         {needsPassphrase ? (
-          <label className="fld-label">
+          <label className="fld-label" data-animate="fade-up">
             {migrating
               ? "New device passphrase"
               : canBiometricUnlock

@@ -1,4 +1,5 @@
-import { animate, stagger, type JSAnimation } from "animejs";
+import { animate, type JSAnimation } from "animejs";
+import { bindRevealMotion, playEntrance, staggerChildren } from "@/lib/animation";
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { openConfirm } from "@/frontend/lib/feedback";
 import { MOTION, REDUCED_MOTION } from "@/lib/motion";
@@ -8,7 +9,8 @@ type ModalVariant = "sheet" | "center" | "picker";
 type EnterOpts = {
   y?: number;
   duration?: number;
-  ease?: string;
+  delay?: number;
+  preset?: NonNullable<Parameters<typeof playEntrance>[1]>["preset"];
   disabled?: boolean;
 };
 
@@ -108,8 +110,8 @@ function lockPageScroll() {
 /** Escape closes only the topmost managed modal. */
 function onEscape(event: KeyboardEvent) {
   if (event.key !== "Escape" || event.defaultPrevented) return;
-  // ponytail: pickers own their Escape and aren't in the stack, so detect them by class.
-  if (document.querySelector(".picker-scrim")) return;
+  // Pickers and the native navigation dialog handle their own Escape events.
+  if (document.querySelector(".picker-scrim, dialog[open]")) return;
   const top = dialogStack.at(-1);
   if (!top) return;
   event.preventDefault();
@@ -127,110 +129,51 @@ function cancelAnim(anim: JSAnimation | null | undefined) {
   anim?.cancel();
 }
 
-/** Set final visible styles on an element. */
-function setVisible(el: HTMLElement) {
-  el.style.opacity = "1";
-}
-
-/** Set the first frame before an entrance animation. */
-function setEntrance(el: HTMLElement, opacity: number, y: number) {
-  el.style.opacity = String(opacity);
-  if (y) el.style.transform = `translateY(${y}px)`;
-}
-
-/** Run enter animation on mount; cleanup cancels on unmount. */
+/** Run an entrance once per committed element. */
 export function useEnter(ref: RefObject<HTMLElement | null>, opts?: EnterOpts) {
-  const animRef = useRef<JSAnimation | null>(null);
-
+  const { disabled, duration, delay, preset, y } = opts ?? {};
   useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || opts?.disabled) return;
-
-    const y = opts?.y ?? 4;
-    const duration = opts?.duration ?? MOTION.screen;
-    const ease = opts?.ease ?? MOTION.enterEase;
-
-    if (prefersReducedMotion()) {
-      setVisible(el);
-      return;
-    }
-
-    setEntrance(el, 0.6, y);
-    animRef.current = animate(el, {
-      opacity: 1,
-      translateY: 0,
-      duration,
-      ease,
-    });
-
-    return () => cancelAnim(animRef.current);
-  }, [ref, opts?.disabled, opts?.duration, opts?.ease, opts?.y]);
+    const element = ref.current;
+    if (!element || disabled) return;
+    return playEntrance(element, { preset, duration, delay, travel: y, opacity: 0.72 });
+  }, [ref, disabled, duration, delay, preset, y]);
 }
 
-/** Opacity-only entrance for menus, tips, and live totals. */
+/** Opacity-only entrance for live text and related feedback. */
 export function useFadeIn(ref: RefObject<HTMLElement | null>, opts?: FadeOpts) {
-  const animRef = useRef<JSAnimation | null>(null);
-
+  const { active, disabled, duration = MOTION.fade } = opts ?? {};
   useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || opts?.disabled || opts?.active === false) return;
-
-    const duration = opts?.duration ?? MOTION.fade;
-
-    if (prefersReducedMotion()) {
-      setVisible(el);
-      return;
-    }
-
-    el.style.opacity = "0.6";
-    animRef.current = animate(el, {
-      opacity: 1,
-      duration,
-      ease: MOTION.enterEase,
-    });
-
-    return () => cancelAnim(animRef.current);
-  }, [ref, opts?.active, opts?.disabled, opts?.duration]);
+    const element = ref.current;
+    if (!element || disabled || active === false) return;
+    return playEntrance(element, { preset: "fade-in", duration, opacity: 0.72 });
+  }, [ref, active, disabled, duration]);
 }
 
-/** Cascade child entrances inside a container. */
+/** Cascade a short group of elements that mount together. */
 export function useStagger(
   containerRef: RefObject<HTMLElement | null>,
   childSelector: string,
   opts?: StaggerOpts,
 ) {
-  const animRef = useRef<JSAnimation | null>(null);
-
+  const { disabled, duration, staggerMs, y } = opts ?? {};
   useLayoutEffect(() => {
-    const container = containerRef.current;
-    if (!container || opts?.disabled) return;
+    const elements = containerRef.current?.querySelectorAll<HTMLElement>(childSelector);
+    if (!elements || disabled) return;
+    return staggerChildren(elements, { duration, travel: y, stagger: staggerMs, opacity: 0.72 });
+  }, [containerRef, childSelector, disabled, duration, staggerMs, y]);
+}
 
-    const children = Array.from(container.querySelectorAll<HTMLElement>(childSelector)).slice(
-      0,
-      MOTION.stagger.limit,
-    );
-    if (!children.length) return;
-
-    const y = opts?.y ?? 4;
-    const duration = opts?.duration ?? MOTION.stagger.duration;
-    const staggerMs = opts?.staggerMs ?? MOTION.stagger.step;
-
-    if (prefersReducedMotion()) {
-      children.forEach((child) => setVisible(child));
-      return;
-    }
-
-    children.forEach((child) => setEntrance(child, 0.7, y));
-    animRef.current = animate(children, {
-      opacity: 1,
-      ...(y ? { translateY: 0 } : {}),
-      duration,
-      ease: MOTION.enterEase,
-      delay: stagger(staggerMs),
+/** Reveal marked sections and newly mounted content inside the current scroll surface. */
+export function useRevealMotion(ref: RefObject<HTMLElement | null>, visit?: string) {
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    return bindRevealMotion(element, {
+      surface: "app",
+      root: element.closest(".scroll"),
+      dynamic: true,
     });
-
-    return () => cancelAnim(animRef.current);
-  }, [containerRef, childSelector, opts?.disabled, opts?.duration, opts?.staggerMs, opts?.y]);
+  }, [ref, visit]);
 }
 
 function panelTravel(variant: ModalVariant) {
@@ -247,6 +190,8 @@ export function useModalMotion(
   const enterAnims = useRef<JSAnimation[]>([]);
   const exitAnims = useRef<JSAnimation[]>([]);
   const closingRef = useRef(false);
+  const finishClose = useRef<(() => void) | null>(null);
+  const settleFields = useRef<(() => void) | null>(null);
   const variant = opts?.variant ?? "center";
   const timing = variant === "picker" ? MOTION.picker : MOTION.dialog;
   const active = opts?.active !== false;
@@ -401,6 +346,7 @@ export function useModalMotion(
       exitAnims.current.forEach(cancelAnim);
       exitAnims.current = [];
       closingRef.current = false;
+      finishClose.current = null;
     };
   }, [active]);
 
@@ -412,30 +358,64 @@ export function useModalMotion(
     enterAnims.current.forEach(cancelAnim);
     enterAnims.current = [];
 
-    if (prefersReducedMotion()) {
-      setVisible(scrim);
-      setVisible(panel);
-      if (panelTravel(variant)) panel.style.removeProperty("transform");
-      return;
+    const media = window.matchMedia(REDUCED_MOTION);
+
+    function restoreEntrance() {
+      enterAnims.current.forEach((animation) => animation.revert());
+      enterAnims.current = [];
     }
 
-    const y = panelTravel(variant);
-    scrim.style.opacity = "0";
-    setEntrance(panel, 0.6, y);
+    function settle() {
+      settleFields.current?.();
+      restoreEntrance();
+      exitAnims.current.forEach(cancelAnim);
+      finishClose.current?.();
+    }
 
-    enterAnims.current.push(
-      animate(scrim, { opacity: 1, duration: timing.open, ease: MOTION.enterEase }),
-      animate(panel, {
-        opacity: 1,
-        ...(y ? { translateY: 0 } : {}),
+    function onPreference() {
+      if (media.matches) settle();
+    }
+
+    media.addEventListener("change", onPreference);
+    window.addEventListener("pagehide", settle);
+
+    if (!media.matches) {
+      const y = panelTravel(variant);
+      const backdrop = animate(scrim, {
+        opacity: [0, 1],
         duration: timing.open,
         ease: MOTION.enterEase,
-      }),
-    );
+      });
+      const entrance = animate(panel, {
+        opacity: [0.66, 1],
+        ...(y ? { translateY: [y, 0] } : {}),
+        ...(variant === "center" ? { scale: [0.98, 1] } : {}),
+        duration: timing.open,
+        ease: MOTION.enterEase,
+        onComplete: () =>
+          queueMicrotask(() => {
+            if (enterAnims.current[1] === entrance) restoreEntrance();
+          }),
+      });
+      enterAnims.current = [backdrop, entrance];
+
+      if (variant !== "picker") {
+        const body = panel.querySelector(".modal-body");
+        settleFields.current = staggerChildren(
+          body?.querySelectorAll<HTMLElement>(
+            ":scope > :is(.fld, .fld-label, .fld-2col), .editor-fields > .editor-field",
+          ) ?? [],
+          { duration: timing.open, stagger: 30, travel: 6, opacity: 0.72 },
+        );
+      }
+    }
 
     return () => {
-      enterAnims.current.forEach(cancelAnim);
-      enterAnims.current = [];
+      media.removeEventListener("change", onPreference);
+      window.removeEventListener("pagehide", settle);
+      settleFields.current?.();
+      settleFields.current = null;
+      restoreEntrance();
     };
   }, [active, opts?.disabled, panelRef, scrimRef, timing, variant]);
 
@@ -447,6 +427,7 @@ export function useModalMotion(
       closingRef.current = true;
       enterAnims.current.forEach(cancelAnim);
       enterAnims.current = [];
+      settleFields.current?.();
       const scrim = scrimRef.current;
       const panel = panelRef.current;
 
@@ -457,15 +438,10 @@ export function useModalMotion(
       }
 
       const y = panelTravel(variant);
-      let pending = 2;
-
-      /** Finish once both scrim and panel exits complete. */
-      const finish = () => {
-        pending -= 1;
-        if (pending <= 0) {
-          closingRef.current = false;
-          onDone();
-        }
+      finishClose.current = () => {
+        finishClose.current = null;
+        closingRef.current = false;
+        onDone();
       };
 
       exitAnims.current = [
@@ -473,14 +449,14 @@ export function useModalMotion(
           opacity: 0,
           duration: timing.close,
           ease: MOTION.exitEase,
-          onComplete: finish,
         }),
         animate(panel, {
           opacity: 0,
           ...(y ? { translateY: y } : {}),
+          ...(variant === "center" ? { scale: 0.99 } : {}),
           duration: timing.close,
           ease: MOTION.exitEase,
-          onComplete: finish,
+          onComplete: () => finishClose.current?.(),
         }),
       ];
     },

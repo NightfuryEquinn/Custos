@@ -5,7 +5,9 @@ import type { LedgerBackupPlain } from "@/frontend/auth/lib/encrypted-backup";
 import type { EventImportRow } from "@/frontend/auth/lib/import-events";
 import type { TodoImportList } from "@/frontend/auth/lib/import-todos";
 import { restoreBackupToLedger } from "@/frontend/auth/lib/restore-backup";
-import { useEnter } from "@/frontend/lib/animate";
+import { useEnter, useRevealMotion, useStagger } from "@/frontend/lib/animate";
+import { playEntrance } from "@/lib/animation";
+import { MOTION } from "@/lib/motion";
 import { armSyncTriggers, drainOutbox } from "@/frontend/lib/sync/engine";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { OfflineBanner } from "@/frontend/components/OfflineBanner";
@@ -67,6 +69,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
 
 /* Schedule and its EventModal share one file — deferring both keeps the
@@ -124,7 +127,7 @@ const viewTitle = (view: ViewId) => NAV_ITEM_BY_ID.get(view)![1];
 /** Animated page title; remounts when `view` changes so enter motion replays. */
 function PageTitle({ view }: { view: ViewId }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
-  useEnter(titleRef, { y: 4 });
+  useEnter(titleRef, { y: 8, duration: MOTION.page });
 
   return (
     <h1 ref={titleRef} className="page-title" tabIndex={-1} data-tour={`tour-nav-${view}`}>
@@ -134,6 +137,28 @@ function PageTitle({ view }: { view: ViewId }) {
       {viewTitle(view)}
     </h1>
   );
+}
+
+/** Mount with the ready route, after any Suspense fallback has resolved. */
+function JournalViewContent({
+  view,
+  noteLoaded,
+  children,
+}: {
+  view: ViewId;
+  noteLoaded: (id: ViewId) => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    noteLoaded(view);
+    if (document.documentElement.classList.contains("custos-route-transition")) return;
+    return playEntrance(element, { preset: "fade-in", duration: MOTION.page, opacity: 0.84 });
+  }, [noteLoaded, view]);
+  useRevealMotion(ref, view);
+  return <div ref={ref}>{children}</div>;
 }
 
 export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppProps) {
@@ -153,7 +178,12 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     () => new Set([...ledger.allExpenses, ...ledger.accountExpenses].map((e) => e.id)),
     [ledger.allExpenses, ledger.accountExpenses],
   );
-  const { view, setView } = useJournalNavigation();
+  const { view, setView, noteLoaded } = useJournalNavigation();
+  const masthead = useRef<HTMLDivElement>(null);
+  useStagger(masthead, ".journal-brand, .tb-actions > .icon-btn", {
+    duration: MOTION.page,
+    y: -6,
+  });
   const [modal, setModal] = useState<
     | Expense
     | {
@@ -820,7 +850,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       setSearchTarget(target);
       return;
     }
-    setView(target.view);
+    setView(target.view, false, false);
     if (target.kind === "expense") {
       const row = history.expenses.find((row) => row.id === target.id);
       if (row) setModal(row);
@@ -844,7 +874,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       <div className="app journal-app">
         <main className="main">
           <header className="topbar">
-            <div className="journal-masthead">
+            <div ref={masthead} className="journal-masthead">
               <button
                 type="button"
                 className="journal-brand"
@@ -983,131 +1013,133 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                 </div>
               }
             >
-              {landed && view === "daily" && <DailyView ref={dailyRef} daily={ledger.daily} />}
-              {landed && view === "nudge" && (
-                <NudgeView ref={nudgeRef} nudge={ledger.nudges} month={month} />
-              )}
-              {landed && view === "overview" && (
-                <Overview
-                  {...viewProps}
-                  refreshedAt={ledger.refreshedAt}
-                  balanceExpenses={ledger.balanceExpenses}
-                  todoLists={ledger.todoLists}
-                  events={ledger.homeEvents}
-                  daily={<DailyHomePanel daily={ledger.daily} setView={setView} />}
-                  setView={setView}
-                  onEdit={setModal}
-                  onEditEvent={(ev: LedgerEvent) => openEvent(ev, TODAY_ISO)}
-                />
-              )}
-              {view === "schedule" && (
-                <Schedule
-                  events={events}
-                  month={month}
-                  currency={currency}
-                  onAddEvent={(iso: string) => {
-                    setEvOccurrenceIso(undefined);
-                    setEvModal({ add: true, date: iso });
-                  }}
-                  onEditEvent={openEvent}
-                  onSelectedDayChange={(iso) => {
-                    scheduleDayRef.current = iso;
-                  }}
-                />
-              )}
-              {view === "todos" && (
-                <TodoListView
-                  ref={todoListRef}
-                  todoLists={ledger.todoLists}
-                  onSave={ledger.saveTodoList}
-                  onDelete={ledger.deleteTodoList}
-                />
-              )}
-              {view === "transactions" && (
-                <Transactions {...viewProps} onEdit={setModal} onDelete={deleteExpense} />
-              )}
-              {view === "budgets" && (
-                <BudgetsView
-                  {...viewProps}
-                  events={events}
-                  setBudgets={setBudgets}
-                  budgetsSaving={isBudgetsPending}
-                  setView={setView}
-                />
-              )}
-              {view === "calculator" && (
-                <Calculator
-                  wallet={wallet}
-                  budgets={budgets}
-                  setBudgets={setBudgets}
-                  budgetsSaving={isBudgetsPending}
-                  currency={currency}
-                  categoryIndex={ledger.categoryIndex}
-                />
-              )}
-              {view === "categories" && (
-                <CategoriesView
-                  ref={categoriesRef}
-                  categoryIndex={ledger.categoryIndex}
-                  onSave={ledger.saveCategories}
-                  usedSubIds={ledger.usedSubIds}
-                  expenses={ledger.usedSubIds === null ? null : ledger.allExpenses}
-                  onTransfer={ledger.transferHistory}
-                />
-              )}
-              {view === "recurring" && <Recurring {...viewProps} onEdit={setModal} />}
-              {view === "piggies" && (
-                <Piggies
-                  savingsTxns={ledger.savingsTxns}
-                  savingsLoading={ledger.savingsLoading}
-                  allExpenses={allExpenses}
-                  categoryIndex={ledger.categoryIndex}
-                  currency={currency}
-                  month={month}
-                  onAddDeposit={addPiggyDeposit}
-                  onWithdraw={withdrawFromPiggy}
-                />
-              )}
-              {view === "capitals" && (
-                <Capitals
-                  ref={capitalsRef}
-                  capitalPlans={ledger.capitalPlans}
-                  savingsTxns={ledger.savingsTxns}
-                  categoryIndex={ledger.categoryIndex}
-                  currency={currency}
-                  onSavePlan={ledger.saveCapitalPlan}
-                  onDeletePlan={ledger.deleteCapitalPlan}
-                  onLogItem={logCapitalItem}
-                />
-              )}
-              {view === "vehicles" && (
-                <Vehicles
-                  ref={vehiclesRef}
-                  vehicles={ledger.vehicles}
-                  fills={
-                    searchFill && !ledger.vehicleFills.some((row) => row.id === searchFill.id)
-                      ? [...ledger.vehicleFills, searchFill]
-                      : ledger.vehicleFills
-                  }
-                  month={month}
-                  currency={currency}
-                  onSaveVehicle={ledger.saveVehicle}
-                  onDeleteVehicle={ledger.deleteVehicle}
-                  onSaveFill={ledger.saveVehicleFill}
-                  onDeleteFill={ledger.deleteVehicleFill}
-                  onLogFill={logFuelFill}
-                  linkedExpenseIds={liveExpenseIds}
-                />
-              )}
-              {view === "insights" && (
-                <Insights
-                  {...viewProps}
-                  capitalPlans={ledger.capitalPlans}
-                  setMonth={setMonth}
-                  balanceExpenses={ledger.balanceExpenses}
-                />
-              )}
-              {view === "transparency" && <Transparency />}
+              <JournalViewContent view={view} noteLoaded={noteLoaded}>
+                {landed && view === "daily" && <DailyView ref={dailyRef} daily={ledger.daily} />}
+                {landed && view === "nudge" && (
+                  <NudgeView ref={nudgeRef} nudge={ledger.nudges} month={month} />
+                )}
+                {landed && view === "overview" && (
+                  <Overview
+                    {...viewProps}
+                    refreshedAt={ledger.refreshedAt}
+                    balanceExpenses={ledger.balanceExpenses}
+                    todoLists={ledger.todoLists}
+                    events={ledger.homeEvents}
+                    daily={<DailyHomePanel daily={ledger.daily} setView={setView} />}
+                    setView={setView}
+                    onEdit={setModal}
+                    onEditEvent={(ev: LedgerEvent) => openEvent(ev, TODAY_ISO)}
+                  />
+                )}
+                {view === "schedule" && (
+                  <Schedule
+                    events={events}
+                    month={month}
+                    currency={currency}
+                    onAddEvent={(iso: string) => {
+                      setEvOccurrenceIso(undefined);
+                      setEvModal({ add: true, date: iso });
+                    }}
+                    onEditEvent={openEvent}
+                    onSelectedDayChange={(iso) => {
+                      scheduleDayRef.current = iso;
+                    }}
+                  />
+                )}
+                {view === "todos" && (
+                  <TodoListView
+                    ref={todoListRef}
+                    todoLists={ledger.todoLists}
+                    onSave={ledger.saveTodoList}
+                    onDelete={ledger.deleteTodoList}
+                  />
+                )}
+                {view === "transactions" && (
+                  <Transactions {...viewProps} onEdit={setModal} onDelete={deleteExpense} />
+                )}
+                {view === "budgets" && (
+                  <BudgetsView
+                    {...viewProps}
+                    events={events}
+                    setBudgets={setBudgets}
+                    budgetsSaving={isBudgetsPending}
+                    setView={setView}
+                  />
+                )}
+                {view === "calculator" && (
+                  <Calculator
+                    wallet={wallet}
+                    budgets={budgets}
+                    setBudgets={setBudgets}
+                    budgetsSaving={isBudgetsPending}
+                    currency={currency}
+                    categoryIndex={ledger.categoryIndex}
+                  />
+                )}
+                {view === "categories" && (
+                  <CategoriesView
+                    ref={categoriesRef}
+                    categoryIndex={ledger.categoryIndex}
+                    onSave={ledger.saveCategories}
+                    usedSubIds={ledger.usedSubIds}
+                    expenses={ledger.usedSubIds === null ? null : ledger.allExpenses}
+                    onTransfer={ledger.transferHistory}
+                  />
+                )}
+                {view === "recurring" && <Recurring {...viewProps} onEdit={setModal} />}
+                {view === "piggies" && (
+                  <Piggies
+                    savingsTxns={ledger.savingsTxns}
+                    savingsLoading={ledger.savingsLoading}
+                    allExpenses={allExpenses}
+                    categoryIndex={ledger.categoryIndex}
+                    currency={currency}
+                    month={month}
+                    onAddDeposit={addPiggyDeposit}
+                    onWithdraw={withdrawFromPiggy}
+                  />
+                )}
+                {view === "capitals" && (
+                  <Capitals
+                    ref={capitalsRef}
+                    capitalPlans={ledger.capitalPlans}
+                    savingsTxns={ledger.savingsTxns}
+                    categoryIndex={ledger.categoryIndex}
+                    currency={currency}
+                    onSavePlan={ledger.saveCapitalPlan}
+                    onDeletePlan={ledger.deleteCapitalPlan}
+                    onLogItem={logCapitalItem}
+                  />
+                )}
+                {view === "vehicles" && (
+                  <Vehicles
+                    ref={vehiclesRef}
+                    vehicles={ledger.vehicles}
+                    fills={
+                      searchFill && !ledger.vehicleFills.some((row) => row.id === searchFill.id)
+                        ? [...ledger.vehicleFills, searchFill]
+                        : ledger.vehicleFills
+                    }
+                    month={month}
+                    currency={currency}
+                    onSaveVehicle={ledger.saveVehicle}
+                    onDeleteVehicle={ledger.deleteVehicle}
+                    onSaveFill={ledger.saveVehicleFill}
+                    onDeleteFill={ledger.deleteVehicleFill}
+                    onLogFill={logFuelFill}
+                    linkedExpenseIds={liveExpenseIds}
+                  />
+                )}
+                {view === "insights" && (
+                  <Insights
+                    {...viewProps}
+                    capitalPlans={ledger.capitalPlans}
+                    setMonth={setMonth}
+                    balanceExpenses={ledger.balanceExpenses}
+                  />
+                )}
+                {view === "transparency" && <Transparency />}
+              </JournalViewContent>
             </Suspense>
           </div>
         </main>

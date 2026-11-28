@@ -14,7 +14,7 @@ import {
 } from "@/frontend/lib/capitals";
 import { CAPITAL_TEMPLATES, type CapitalTemplate } from "@/frontend/lib/capitalTemplates";
 import { fmtMoney } from "@/frontend/lib/data";
-import { useEnter, useModalMotion } from "@/frontend/lib/animate";
+import { useModalMotion } from "@/frontend/lib/animate";
 import type {
   CapitalItem,
   CapitalPlan,
@@ -337,8 +337,6 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
   }, [capitalPlans]);
 
   const money = (n: number) => fmtMoney(n, { currency });
-  const viewRef = useRef<HTMLDivElement>(null);
-  useEnter(viewRef);
 
   /**
    * Save a plan. Resolves with the saved plan (undefined when another save is
@@ -536,7 +534,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
 
   if (!plans.length && !editor) {
     return (
-      <div ref={viewRef} className="view">
+      <div className="view">
         <EmptyState
           title="No Plans Yet"
           sub="Start a plan for a big future expense — set a budget and target date to see how much to save each month."
@@ -546,7 +544,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
   }
 
   return (
-    <div ref={viewRef} className="view">
+    <div className="view">
       {error ? (
         <p className="auth-error" role="alert">
           {error}
@@ -611,7 +609,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                   : "Set a target date";
 
           return (
-            <div key={plan.id} className="capital-card">
+            <div key={plan.id} className="capital-card" data-animate="fade-up">
               <div className="capital-card-head">
                 <span className="capital-card-glyph">{plan.glyph}</span>
                 <div className="capital-card-title">

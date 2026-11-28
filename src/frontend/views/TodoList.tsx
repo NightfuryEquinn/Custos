@@ -1,5 +1,5 @@
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
-import { useEnter, useModalMotion } from "@/frontend/lib/animate";
+import { useModalMotion } from "@/frontend/lib/animate";
 import { ConfirmDialog, EmptyState, Icon } from "@/frontend/components/ui";
 import { slugId } from "@/frontend/lib/categories";
 import { toast } from "@/frontend/lib/feedback";
@@ -246,14 +246,12 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
       )
     : undefined;
   const editorTitle = editor?.type === "add-list" ? "New List" : editor ? "Edit List" : "";
-  const viewRef = useRef<HTMLDivElement>(null);
-  useEnter(viewRef);
 
   return (
-    <div ref={viewRef} className="view">
+    <div className="view">
       {lists.length ? (
         <>
-          <div className="todo-list-tabs" data-tour="tour-todos-tabs">
+          <div className="todo-list-tabs" data-animate="fade-up" data-tour="tour-todos-tabs">
             {lists.map((list) => {
               const done = list.tasks.filter((t) => t.done).length;
               const selected = list.id === activeId;
@@ -276,7 +274,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
 
           {active ? (
             <section className="panel" data-tour="tour-todos-tasks">
-              <div className="panel-head panel-head--todo">
+              <div className="panel-head panel-head--todo" data-animate="fade-up">
                 <div className="todo-panel-title">
                   <span className="todo-panel-icon">{active.icon}</span>
                   <div>

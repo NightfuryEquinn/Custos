@@ -3,7 +3,7 @@ import { DatePicker } from "@/frontend/components/DateTimePicker";
 import { ConfirmDialog, EmptyState, Icon, InsightFeed } from "@/frontend/components/ui";
 import { dayLabel, fmtMoney, monthLabel, titleCase, TODAY_ISO } from "@/frontend/lib/data";
 import { useSearchReveal } from "@/frontend/lib/search/reveal";
-import { useEnter, useModalMotion } from "@/frontend/lib/animate";
+import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
 import {
   assessVehicleFuel,
@@ -675,12 +675,9 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
     },
   }));
 
-  const viewRef = useRef<HTMLDivElement>(null);
-  useEnter(viewRef);
-
   if (!vehicleList.length && !editor) {
     return (
-      <div ref={viewRef} className="view">
+      <div className="view">
         <EmptyState
           title="No Vehicles Yet"
           sub="Add a car, EV, bike, or van to start tracking fuel or charging costs."
@@ -731,7 +728,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
   }
 
   return (
-    <div ref={viewRef} className="view">
+    <div className="view">
       <div className="todo-toolbar" data-tour="tour-vehicles-toolbar">
         <button className="ghost-btn" type="button" onClick={openAddVehicle}>
           <Icon name="plus" size={15} /> Add Vehicle
@@ -740,7 +737,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
 
       {selectedVehicle ? (
         <section className="panel vehicles-fuel-insights" data-tour="tour-vehicles-insights">
-          <div className="panel-head">
+          <div className="panel-head" data-animate="fade-up">
             <h2>Fuel Insights</h2>
           </div>
           {assessment.status === "insufficient" ? (
@@ -789,6 +786,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
           return (
             <div
               key={vehicle.id}
+              data-animate="fade-up"
               className={"capital-card" + (active ? " is-selected" : "")}
               onClick={() => setSelectedId(vehicle.id)}
             >
@@ -849,7 +847,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
 
       {selectedVehicle ? (
         <section className="panel" data-tour="tour-vehicles-log">
-          <div className="panel-head">
+          <div className="panel-head" data-animate="fade-up">
             <h2>
               {selectedVehicle.name} — {titleCase(selectedMeta.fillNoun)} Log ·{" "}
               {monthLabel(month, true)}
@@ -863,7 +861,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
           {monthFills.length ? (
             <div className="capital-item-list">
               {monthFills.map((fill) => (
-                <div key={fill.id} className="capital-item-row">
+                <div key={fill.id} className="capital-item-row" data-animate="fade-up">
                   <span className="capital-item-name">
                     {dayLabel(fill.date)} — {fill.quantity.toFixed(1)} {selectedMeta.unit}
                     {fill.partial ? " (partial)" : ""}

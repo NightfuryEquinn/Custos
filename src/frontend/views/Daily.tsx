@@ -2,7 +2,7 @@ import { DailyActivity } from "@/frontend/components/DailyActivity";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
 import { ConfirmDialog, EmptyState, Icon, Segmented } from "@/frontend/components/ui";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
-import { useEnter, useModalMotion } from "@/frontend/lib/animate";
+import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
 import type { DailyState } from "@/frontend/lib/hooks/useDaily";
 import {
@@ -70,11 +70,9 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
   const [showArchived, setShowArchived] = useState(false);
   const [showActivity, setShowActivity] = useState(false);
   const [earned, setEarned] = useState<string | null>(null);
-  const viewRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLFormElement>(null);
   const savingRef = useRef(false);
-  useEnter(viewRef);
 
   const fields = JSON.stringify([title, notes, kind, weekdays]);
   const [baseline, setBaseline] = useState(fields);
@@ -238,7 +236,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
 
   if (daily.loading) {
     return (
-      <div ref={viewRef} className="view view-loading">
+      <div className="view view-loading">
         <LoadingBloom />
       </div>
     );
@@ -246,7 +244,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
 
   if (!daily.ready || !today) {
     return (
-      <div ref={viewRef} className="view">
+      <div className="view">
         <EmptyState
           title="Daily Isn't Available Offline Yet"
           sub="Connect once to download your routines."
@@ -265,7 +263,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
     : undefined;
 
   return (
-    <div ref={viewRef} className="view">
+    <div className="view">
       {routines.length ? (
         <>
           <div className="daily-top">
@@ -302,6 +300,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                   return (
                     <div
                       key={row.routine.id}
+                      data-animate="fade-up"
                       className={"todo-task daily-task-row" + (row.done ? " done" : "")}
                     >
                       <button

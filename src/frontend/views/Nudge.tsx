@@ -3,7 +3,7 @@ import { NudgeHistory, NudgeBloom } from "@/frontend/components/NudgeHistory";
 import { TimePicker } from "@/frontend/components/DateTimePicker";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { ConfirmDialog, EmptyState, Icon } from "@/frontend/components/ui";
-import { useEnter, useModalMotion } from "@/frontend/lib/animate";
+import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
 import type { NudgesState } from "@/frontend/lib/hooks/useNudges";
 import {
@@ -86,11 +86,9 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
   const [pushBusy, setPushBusy] = useState(false);
   const [pushNote, setPushNote] = useState("");
   const [, setTick] = useState(0);
-  const viewRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLFormElement>(null);
   const savingRef = useRef(false);
-  useEnter(viewRef);
 
   const fields = JSON.stringify([
     title,
@@ -281,7 +279,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
 
   if (nudge.loading) {
     return (
-      <div ref={viewRef} className="view view-loading">
+      <div className="view view-loading">
         <LoadingBloom />
       </div>
     );
@@ -289,7 +287,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
 
   if (!nudge.ready || !today || !timeZone) {
     return (
-      <div ref={viewRef} className="view">
+      <div className="view">
         <EmptyState
           title="Nudge Isn't Available Offline Yet"
           sub="Connect once to download your nudges."
@@ -301,7 +299,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
   const pushNeeded = push !== null && !push.subscribed;
 
   return (
-    <div ref={viewRef} className="view">
+    <div className="view">
       {pushNeeded ? (
         <section className="panel nudge-notice" aria-live="polite">
           <span className="nudge-notice-icon" aria-hidden="true">
@@ -351,6 +349,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                 <article
                   key={row.id}
                   data-search-id={`nudge:${row.id}`}
+                  data-animate="fade-up"
                   className={"nudge-card" + (met ? " met" : "")}
                 >
                   <header className="nudge-card-head">

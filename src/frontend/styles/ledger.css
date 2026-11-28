@@ -551,7 +551,6 @@ html.modal-open .scroll {
 }
 
 .icon-btn.view-shortcut {
-  position: relative;
   flex: none;
   inline-size: 44px;
   block-size: 44px;
@@ -562,31 +561,9 @@ html.modal-open .scroll {
   outline-offset: 2px;
 }
 
-.view-shortcut-label {
-  display: none;
-  position: absolute;
-  z-index: 2;
-  inset-block-start: 100%;
-  inset-inline-end: 0;
-  padding: var(--sp-1) var(--sp-2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 0.8125rem;
-  white-space: nowrap;
-}
-
-.view-shortcut:focus-visible .view-shortcut-label {
-  display: block;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .icon-btn:hover:not(:disabled) {
     background: var(--surface-2);
-  }
-  .view-shortcut:hover .view-shortcut-label {
-    display: block;
   }
 }
 
@@ -4506,6 +4483,18 @@ textarea::placeholder {
   gap: calc(var(--gap) * 1.5);
 }
 
+.editorial-details > .transparency-diagram-stack {
+  padding-block-start: var(--sp-3);
+}
+
+.editorial-details > .transparency-diagram-stack > section > .panel-sub {
+  margin-block: var(--sp-2) var(--sp-4);
+}
+
+.editorial-details > .transparency-diagram-stack > section > .transparency-diagram-stack {
+  margin-block-start: var(--sp-4);
+}
+
 .transparency-diagram-title {
   margin: 0 0 var(--sp-3);
   font-size: 1rem;
@@ -6400,11 +6389,6 @@ ul.allocation-confirm-subs {
   justify-content: center;
   z-index: 50;
   padding: 0;
-  will-change: opacity;
-}
-
-.modal-scrim .modal {
-  will-change: opacity, transform;
 }
 
 /* Stop a swipe at the end of a modal from carrying on into the page behind it. */
@@ -8904,24 +8888,6 @@ select.text-in {
   text-align: center;
   overflow-wrap: anywhere;
   box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.4);
-  animation: toast-in var(--dur) var(--ease);
-}
-
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--sp-2));
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .toast {
-    animation: none;
-  }
 }
 
 /* Shepherd.js guided tours */

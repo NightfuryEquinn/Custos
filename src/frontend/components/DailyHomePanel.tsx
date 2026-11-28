@@ -26,7 +26,7 @@ export function DailyHomePanel({
 
   return (
     <section className="panel">
-      <div className="panel-head panel-head--row">
+      <div className="panel-head panel-head--row" data-animate="fade-up">
         <h2>Daily</h2>
         <ViewShortcut
           icon={ArrowRight}

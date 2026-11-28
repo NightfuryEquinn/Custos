@@ -1,7 +1,7 @@
 import { DatePicker, TimePicker } from "@/frontend/components/DateTimePicker";
 import { CategoryPicker } from "@/frontend/components/CategoryPicker";
 import { OptionPicker } from "@/frontend/components/OptionPicker";
-import { useEnter, useModalMotion, useStagger } from "@/frontend/lib/animate";
+import { useModalMotion } from "@/frontend/lib/animate";
 import { FadeIn } from "@/frontend/components/FadeIn";
 import {
   ConfirmDialog,
@@ -98,7 +98,12 @@ function AgendaEventRow({
   const holdActive = day.dayIndex === 0 && isActiveHoldOccurrence(ev, startIso);
   const spanLabel = eventSpanLabel(day);
   return (
-    <button type="button" className="agenda-row" onClick={() => onEditEvent(ev, startIso)}>
+    <button
+      type="button"
+      className="agenda-row"
+      data-animate="fade-up"
+      onClick={() => onEditEvent(ev, startIso)}
+    >
       <span className="ag-glyph" style={glyphTint(c.color)}>
         {displayGlyph(c.glyph, c.id)}
       </span>
@@ -264,14 +269,10 @@ export function Schedule({
   const canPrevDay = !showFullUpcoming && navAnchor > monthStart;
   const canNextDay = !showFullUpcoming && navAnchor < monthEnd;
   const upcomingTitle = isCurrent ? "Upcoming This Week" : "Agenda";
-  const viewRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  useEnter(viewRef);
-  useStagger(gridRef, ".summary-card", { y: 0 });
 
   return (
-    <div ref={viewRef} className="view">
-      <div ref={gridRef} className="summary-grid sg-2" data-tour="tour-schedule-summary">
+    <div className="view">
+      <div className="summary-grid sg-2" data-tour="tour-schedule-summary">
         <SummaryCard
           label="Events this Month"
           value={String(occStarts.length)}
@@ -297,7 +298,7 @@ export function Schedule({
       </div>
 
       <section className="panel">
-        <div className="panel-head">
+        <div className="panel-head" data-animate="fade-up">
           <h2>{monthLabel(month, true)}</h2>
         </div>
 
@@ -376,7 +377,7 @@ export function Schedule({
       </section>
 
       <section className="panel" data-tour="tour-schedule-agenda">
-        <div className="panel-head panel-head--agenda">
+        <div className="panel-head panel-head--agenda" data-animate="fade-up">
           <div className="agenda-head">
             <button
               type="button"

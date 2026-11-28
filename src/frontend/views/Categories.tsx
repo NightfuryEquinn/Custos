@@ -1,5 +1,5 @@
 import { useSearchReveal } from "@/frontend/lib/search/reveal";
-import { useEnter, useModalMotion } from "@/frontend/lib/animate";
+import { useModalMotion } from "@/frontend/lib/animate";
 import { ConfirmDialog, EmptyState, Icon, Segmented, glyphTint } from "@/frontend/components/ui";
 import { CategoryColorPicker } from "@/frontend/components/CategoryColorPicker";
 import { DatePicker } from "@/frontend/components/DateTimePicker";
@@ -385,7 +385,6 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
   const categoriesRef = useRef(categories);
   const transferRetrySource = useRef<TransferSource | null>(null);
   const transferRetryDest = useRef<{ cat: Category; subId: string } | null>(null);
-  const viewRef = useRef<HTMLDivElement>(null);
   const transferScrimRef = useRef<HTMLDivElement>(null);
   const transferPanelRef = useRef<HTMLDivElement>(null);
   const progressScrimRef = useRef<HTMLDivElement>(null);
@@ -698,10 +697,8 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
     onDismiss: () => setTransferSource(null),
   });
 
-  useEnter(viewRef);
-
   return (
-    <div ref={viewRef} className="view">
+    <div className="view">
       <div className="cat-toolbar" data-tour="tour-categories-toolbar">
         <Segmented
           label="Filter categories"
@@ -717,7 +714,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
       </div>
 
       <section className="panel">
-        <div className="panel-head">
+        <div className="panel-head" data-animate="fade-up">
           <div>
             <h2>Your Categories</h2>
           </div>
@@ -748,7 +745,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                   }
                   aria-hidden={filteredOut || undefined}
                 >
-                  <div className="cat-block-head">
+                  <div className="cat-block-head" data-animate="fade-up">
                     <button
                       type="button"
                       className="cat-expand"
@@ -864,7 +861,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
 
       {archivedCategories.length || archivedLiveSubs.length ? (
         <section className="panel">
-          <div className="panel-head">
+          <div className="panel-head" data-animate="fade-up">
             <div>
               <h2>Archived</h2>
               <p className="panel-sub">
@@ -877,7 +874,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
           <div className="cat-archived-list">
             {archivedCategories.map((cat) => (
               <div key={cat.id} className="cat-archived-group">
-                <div className="cat-archived-row">
+                <div className="cat-archived-row" data-animate="fade-up">
                   <span className="cat-block-glyph" style={glyphTint(cat.color)}>
                     {displayGlyph(cat.glyph, cat.id)}
                   </span>
@@ -935,7 +932,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
               </div>
             ))}
             {archivedLiveSubs.map(({ cat, sub }) => (
-              <div key={sub.id} className="cat-archived-row">
+              <div key={sub.id} className="cat-archived-row" data-animate="fade-up">
                 <span className="cat-block-glyph" style={glyphTint(cat.color)}>
                   {displayGlyph(cat.glyph, cat.id)}
                 </span>

@@ -1,4 +1,3 @@
-import { useStagger } from "@/frontend/lib/animate";
 import { ACCOUNT_STALE_DAYS } from "@/lib/account-retention";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { useEffect, useId, useRef, useState } from "react";
@@ -615,7 +614,7 @@ function MermaidDiagram({ chart, label }: { chart: string; label: string }) {
 
 function CollectionCard({ doc }: { doc: CollectionDoc }) {
   return (
-    <article className="transparency-card">
+    <article className="transparency-card" data-animate="fade-up">
       <header className="transparency-card-head">
         <h3>
           <code>{doc.name}</code>
@@ -641,14 +640,12 @@ function CollectionCard({ doc }: { doc: CollectionDoc }) {
 }
 
 export function Transparency() {
-  const viewRef = useRef<HTMLDivElement>(null);
   const [showDiagrams, setShowDiagrams] = useState(false);
-  useStagger(viewRef, ".panel");
 
   return (
-    <div ref={viewRef} className="view transparency-view">
+    <div className="view transparency-view">
       <section className="panel" data-tour="tour-transparency-intro">
-        <div className="panel-head">
+        <div className="panel-head" data-animate="fade-up">
           <h2>What Stays Private?</h2>
         </div>
         <p className="panel-sub">
@@ -659,7 +656,7 @@ export function Transparency() {
       </section>
 
       <section className="panel" data-tour="tour-transparency-infer">
-        <div className="panel-head">
+        <div className="panel-head" data-animate="fade-up">
           <h2>What Can Custos See?</h2>
         </div>
         <p className="panel-sub">
@@ -671,7 +668,7 @@ export function Transparency() {
       </section>
 
       <section className="panel" data-tour="tour-transparency-reminders">
-        <div className="panel-head">
+        <div className="panel-head" data-animate="fade-up">
           <h2>What Changes When I Enable Reminders?</h2>
         </div>
         <ul className="transparency-reminders">
@@ -698,7 +695,7 @@ export function Transparency() {
         <summary>Technical Details</summary>
         <div className="transparency-diagram-stack">
           <section>
-            <h2>Data Fields</h2>
+            <h2 data-animate="fade-up">Data Fields</h2>
             <p className="panel-sub">Examples of the fields Custos stores for each record type.</p>
             <div className="transparency-grid">
               {COLLECTIONS.map((doc) => (
@@ -708,22 +705,28 @@ export function Transparency() {
           </section>
 
           <section>
-            <h2>Diagrams</h2>
+            <h2 data-animate="fade-up">Diagrams</h2>
             {showDiagrams && (
               <div className="transparency-diagram-stack">
                 <div>
-                  <h3 className="transparency-diagram-title">Hosting And Jobs</h3>
+                  <h3 className="transparency-diagram-title" data-animate="fade-up">
+                    Hosting And Jobs
+                  </h3>
                   <MermaidDiagram chart={SYSTEM_CHART} label="System Hosting Flowchart" />
                 </div>
                 <div>
-                  <h3 className="transparency-diagram-title">Data Relationships</h3>
+                  <h3 className="transparency-diagram-title" data-animate="fade-up">
+                    Data Relationships
+                  </h3>
                   <MermaidDiagram
                     chart={RELATIONSHIP_CHART}
                     label="Collection Relationship Flowchart"
                   />
                 </div>
                 <div>
-                  <h3 className="transparency-diagram-title">Encrypted Write Path</h3>
+                  <h3 className="transparency-diagram-title" data-animate="fade-up">
+                    Encrypted Write Path
+                  </h3>
                   <MermaidDiagram chart={E2EE_CHART} label="E2EE Save Flowchart" />
                 </div>
               </div>

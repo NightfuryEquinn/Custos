@@ -1,6 +1,6 @@
 import { Icon } from "@/frontend/components/ui";
 import type { NavItem } from "@/frontend/lib/nav";
-import { dismissActiveTour, isTourActive } from "@/frontend/lib/tour";
+import { dismissActiveTour } from "@/frontend/lib/tour";
 import { bindMegaMenu } from "@/lib/mega-menu";
 import type { ViewId } from "@/lib/views";
 import { List } from "@phosphor-icons/react";
@@ -49,16 +49,9 @@ export function MegaMenu({
     const dialog = dialogRef.current;
     if (!trigger || !dialog) return;
 
-    return bindMegaMenu(
-      trigger,
-      dialog,
-      (link) => setView(link.hash.slice(1) as ViewId),
-      (activation) => {
-        if (activation === "pointer") return !isTourActive();
-        dismissActiveTour();
-        return true;
-      },
-    );
+    return bindMegaMenu(trigger, dialog, (link) => setView(link.hash.slice(1) as ViewId), {
+      onOpen: dismissActiveTour,
+    });
   }, [setView]);
 
   return (

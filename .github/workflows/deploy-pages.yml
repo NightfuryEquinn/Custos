@@ -10,6 +10,7 @@ on:
       - "src/frontend/styles/fonts.css"
       - "src/lib/mega-menu.ts"
       - "src/lib/motion.ts"
+      - "src/lib/animation.ts"
       - "bun.lock"
       - ".nvmrc"
       - ".github/workflows/deploy-pages.yml"

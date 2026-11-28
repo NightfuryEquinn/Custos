@@ -199,9 +199,6 @@ html:has(.mega-menu[open]) {
 @media (min-width: 1024px) {
   .mega-menu--app .mega-menu-groups,
   .mega-menu-favorites ul {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .mega-menu-favorites ul {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .mega-menu-favorites {

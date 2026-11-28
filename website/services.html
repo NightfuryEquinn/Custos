@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="site.css" />
     <link rel="stylesheet" href="folio.css" />
     <link rel="stylesheet" href="mega-menu.css" />
+    <link rel="stylesheet" href="motion.css" />
     <script src="generated/theme.js"></script>
     <style>
       .bands {
@@ -80,7 +81,14 @@
   <body class="marketing-services">
     <a class="folio-skip" href="#content">Skip to content</a>
     <header class="folio-masthead">
-      <a class="folio-brand" href="index.html">custos<span>A little room for life.</span></a>
+      <a
+        class="folio-brand"
+        href="index.html"
+        data-animate="fade-down"
+        data-animate-on="load"
+        data-animate-duration="850"
+        >custos<span>A little room for life.</span></a
+      >
       <button type="button" class="folio-theme" aria-label="Switch theme" hidden>
         <svg class="folio-theme-moon" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
           <path
@@ -97,6 +105,9 @@
         type="button"
         class="mega-menu-control mega-menu-trigger"
         data-public-menu
+        data-animate="fade-down"
+        data-animate-on="load"
+        data-animate-duration="850"
         aria-haspopup="dialog"
         aria-expanded="false"
         aria-controls="public-menu"
@@ -148,18 +159,25 @@
     </dialog>
 
     <main id="content" class="sub">
-      <h1 data-page-entrance>Commercial & Self-Hosting</h1>
+      <h1 data-animate="fade-up" data-animate-on="load">Commercial & Self-Hosting</h1>
       <div class="service-intro">
-        <p class="lede" data-page-entrance>
+        <p class="lede" data-animate="fade-up" data-animate-on="load">
           Use every feature free on the official host. Self-hosting, rebranding and competing
           services require a written commercial agreement. Prices below are starting fees, not
           hourly rates; scope and price are agreed by email before work begins.
         </p>
 
-        <a class="btn-primary" href="mailto:xianzyip8@gmail.com">Discuss your project</a>
+        <a
+          class="btn-primary"
+          href="mailto:xianzyip8@gmail.com"
+          data-animate="fade-up"
+          data-animate-on="load"
+          data-animate-delay="120"
+          >Discuss your project</a
+        >
       </div>
       <div class="bands">
-        <div class="band">
+        <div class="band" data-animate="fade-up">
           <div>
             <h2><img src="icons/Database.svg" alt="" /> Self-Host Setup</h2>
             <p>
@@ -171,7 +189,7 @@
           <div class="price">from $800</div>
         </div>
 
-        <div class="band">
+        <div class="band" data-animate="fade-up">
           <div>
             <h2><img src="icons/ShieldCheck.svg" alt="" /> Private Deployment</h2>
             <p>
@@ -182,7 +200,7 @@
           <div class="price">from $2,500</div>
         </div>
 
-        <div class="band">
+        <div class="band" data-animate="fade-up">
           <div>
             <h2><img src="icons/LockKey.svg" alt="" /> E2EE / Wallet-Auth Workshop</h2>
             <p>
@@ -194,7 +212,7 @@
           <div class="price">from $1,200</div>
         </div>
 
-        <div class="band">
+        <div class="band" data-animate="fade-up">
           <div>
             <h2><img src="icons/Target.svg" alt="" /> Custom Privacy Work</h2>
             <p>
@@ -206,7 +224,7 @@
         </div>
       </div>
 
-      <div class="cta-box">
+      <div class="cta-box" data-animate="fade-up">
         <h2>Talk Through Your Scope</h2>
         <p>Email us about self-hosting, a private deployment, or a custom project.</p>
         <a class="btn-primary" href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>
@@ -214,13 +232,13 @@
     </main>
 
     <footer class="folio-footer">
-      <a class="folio-brand" href="index.html">custos</a>
-      <div>
+      <a data-animate="fade-up" class="folio-brand" href="index.html">custos</a>
+      <div data-animate="fade-up">
         <a href="offers.html">Support &amp; offers</a
         ><a href="services.html" aria-current="page">Commercial &amp; self-hosting</a
         ><a href="https://github.com/NightfuryEquinn/Custos">Source &amp; license</a>
       </div>
-      <p>
+      <p data-animate="fade-up">
         © 2026 Yip Zi Xian. Custos is a private expense ledger, schedule, and to-do app. Source
         public for transparency under the
         <a

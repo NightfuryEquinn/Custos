@@ -6,7 +6,7 @@ import type { SearchHistory, SearchLedger } from "@/frontend/lib/search/document
 import type { SearchTarget } from "@/frontend/lib/search/model";
 import { useNetworkStatus } from "@/frontend/lib/hooks/useNetworkStatus";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 
 type SearchProps = {
   address: string;
@@ -49,7 +49,7 @@ function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
   const scrim = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const { isOffline } = useNetworkStatus();
-  const { dismiss, requestClose } = useModalMotion(scrim, panel, {
+  const { dismiss } = useModalMotion(scrim, panel, {
     variant: "sheet",
     onDismiss: () => setOpen(false),
   });
@@ -118,10 +118,8 @@ function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
   const go = (index: number) => {
     const document = visible[index];
     if (!document || searching || workerError) return;
-    requestClose(() => {
-      setOpen(false);
-      onSelect(document.target, data);
-    });
+    flushSync(() => setOpen(false));
+    onSelect(document.target, data);
   };
   return createPortal(
     <div

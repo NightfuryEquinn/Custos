@@ -1,25 +1,27 @@
 import { bindMegaMenu } from "../src/lib/mega-menu";
-import { MOTION, REDUCED_MOTION } from "../src/lib/motion";
+import { bindRevealMotion, playPageEntrance } from "../src/lib/animation";
+import { MOTION } from "../src/lib/motion";
 import { animate, createScope, type JSAnimation } from "animejs";
 
-const entrance = document.querySelectorAll<HTMLElement>("[data-page-entrance]");
 const navigation = performance.getEntriesByType("navigation")[0] as
   PerformanceNavigationTiming | undefined;
 
-if (
-  entrance.length &&
-  !window.matchMedia(REDUCED_MOTION).matches &&
-  !window.location.hash &&
-  navigation?.type !== "back_forward"
-) {
-  const animation = animate(entrance, {
-    translateY: [4, 0],
-    duration: MOTION.publicEntrance,
-    ease: MOTION.enterEase,
-  });
-  // A cached page should be restored with its heading already settled.
-  window.addEventListener("pagehide", () => animation.revert(), { once: true });
+if (!window.location.hash && navigation?.type !== "back_forward") {
+  let initialized = false;
+  function revealPage(event?: PageRevealEvent) {
+    if (initialized) return;
+    initialized = true;
+    if (!event?.viewTransition && !document.activeViewTransition) playPageEntrance(document.body);
+  }
+
+  window.addEventListener("pagereveal", revealPage, { once: true });
+  requestAnimationFrame(() => revealPage());
 }
+
+const disposeReveals = bindRevealMotion(document.body, { surface: "public" });
+window.addEventListener("pagehide", (event) => {
+  if (!event.persisted) disposeReveals();
+});
 
 const opening = document.querySelector<HTMLElement>(".folio-opening");
 if (opening) {
@@ -33,10 +35,21 @@ if (opening) {
     },
   });
   scope.add((self) => {
-    if (!self?.matches.journal || !entries.length || entries.length !== chapters.length) return;
+    if (
+      !self?.matches.journal ||
+      !entries.length ||
+      entries.length !== chapters.length ||
+      typeof IntersectionObserver === "undefined"
+    )
+      return;
     opening.classList.add("has-motion");
     let active = -1;
     let highlight: JSAnimation | undefined;
+    function settleHighlight() {
+      highlight?.revert();
+      highlight = undefined;
+    }
+
     function focusEntry() {
       const midpoint = window.innerHeight / 2;
       let index = 0;
@@ -48,7 +61,7 @@ if (opening) {
       active = index;
       entries.forEach((entry, i) => entry.classList.toggle("is-current", i === index));
       if (changed) {
-        highlight?.revert();
+        settleHighlight();
         highlight = animate(entries[index]!, {
           translateX: [-4, 0],
           duration: MOTION.journalHighlight,
@@ -56,22 +69,28 @@ if (opening) {
         });
       }
     }
-    let frame = 0;
-    function scheduleFocus() {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        focusEntry();
+    let observer: IntersectionObserver | undefined;
+    function observeMidpoint() {
+      observer?.disconnect();
+      const midpoint = Math.floor(window.innerHeight / 2);
+      observer = new IntersectionObserver(focusEntry, {
+        rootMargin: `-${midpoint}px 0px -${window.innerHeight - midpoint - 1}px 0px`,
       });
+      chapters.forEach((chapter) => observer?.observe(chapter));
+      focusEntry();
     }
-    window.addEventListener("scroll", scheduleFocus, { passive: true });
-    window.addEventListener("resize", scheduleFocus);
-    focusEntry();
+    window.addEventListener("resize", observeMidpoint);
+    window.addEventListener("hashchange", focusEntry);
+    window.addEventListener("pageshow", focusEntry);
+    window.addEventListener("pagehide", settleHighlight);
+    observeMidpoint();
     return () => {
-      cancelAnimationFrame(frame);
-      highlight?.revert();
-      window.removeEventListener("scroll", scheduleFocus);
-      window.removeEventListener("resize", scheduleFocus);
+      observer?.disconnect();
+      settleHighlight();
+      window.removeEventListener("resize", observeMidpoint);
+      window.removeEventListener("hashchange", focusEntry);
+      window.removeEventListener("pageshow", focusEntry);
+      window.removeEventListener("pagehide", settleHighlight);
       opening.classList.remove("has-motion");
       entries.forEach((entry) => entry.classList.remove("is-current"));
     };
@@ -92,27 +111,32 @@ if (menuTrigger && menuDialog?.showModal && fallback && menuLinks && menuPanel) 
   fallback.hidden = true;
   menuTrigger.hidden = false;
 
-  bindMegaMenu(menuTrigger, menuDialog, (link) => {
-    const destination = new URL(link.href);
-    const current = new URL(window.location.href);
-    // The host can serve the journal at / as well as /index.html.
-    const pagePath = (url: URL) => url.pathname.replace(/\/index\.html$/, "/");
-    if (destination.origin !== current.origin || pagePath(destination) !== pagePath(current)) {
-      window.location.assign(destination.href);
-      return;
-    }
+  bindMegaMenu(
+    menuTrigger,
+    menuDialog,
+    (link) => {
+      const destination = new URL(link.href);
+      const current = new URL(window.location.href);
+      // The host can serve the journal at / as well as /index.html.
+      const pagePath = (url: URL) => url.pathname.replace(/\/index\.html$/, "/");
+      if (destination.origin !== current.origin || pagePath(destination) !== pagePath(current)) {
+        window.location.assign(destination.href);
+        return;
+      }
 
-    if (!destination.hash) {
-      if (current.hash) window.location.assign(destination.href);
-      return;
-    }
+      if (!destination.hash) {
+        if (current.hash) window.location.assign(destination.href);
+        return;
+      }
 
-    if (destination.hash !== current.hash) window.location.hash = destination.hash;
-    const section = document.getElementById(destination.hash.slice(1));
-    if (section) {
-      section.tabIndex = -1;
-      section.focus({ preventScroll: true });
-      section.scrollIntoView();
-    }
-  });
+      if (destination.hash !== current.hash) window.location.hash = destination.hash;
+      const section = document.getElementById(destination.hash.slice(1));
+      if (section) {
+        section.tabIndex = -1;
+        section.focus({ preventScroll: true });
+        section.scrollIntoView();
+      }
+    },
+    { hover: true },
+  );
 }

@@ -1,4 +1,4 @@
-import { useEnter } from "@/frontend/lib/animate";
+import { useEnter, useRevealMotion } from "@/frontend/lib/animate";
 import { Brand } from "@/frontend/components/Brand";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { Icon } from "@/frontend/components/ui";
@@ -177,6 +177,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
   const phraseCopiedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(phraseCopiedTimer.current), []);
   useEnter(cardRef);
+  useRevealMotion(cardRef);
 
   const words = useMemo(
     () => (draft?.mnemonic ? draft.mnemonic.split(" ") : []),
@@ -707,7 +708,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
           Encrypt your recovery key on this device. The server never receives this passphrase — only
           ciphertext syncs to the cloud.
         </p>
-        <label className="fld-label">
+        <label className="fld-label" data-animate="fade-up">
           Passphrase
           <input
             className="text-in"
@@ -717,7 +718,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
             onChange={(e) => setPassphrase(e.target.value)}
           />
         </label>
-        <label className="fld-label">
+        <label className="fld-label" data-animate="fade-up">
           Confirm passphrase
           <input
             className="text-in"
@@ -774,7 +775,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
             <Icon name="shield" size={17} /> Unlock with Face ID
           </button>
         ) : null}
-        <label className="fld-label">
+        <label className="fld-label" data-animate="fade-up">
           {canBiometricUnlock ? "Or enter your passphrase" : "Device Passphrase"}
           <input
             className="text-in"
@@ -978,7 +979,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       <p className="auth-lead">
         Money, time, and everyday intentions. A private journal, protected by a key only you hold.
       </p>
-      <div className="auth-actions">
+      <div className="auth-actions" data-animate="fade-up">
         <button className="primary-btn lg" type="button" onClick={startCreate}>
           <Icon name="shield" size={18} /> Create New
         </button>

@@ -1,0 +1,132 @@
+:root {
+  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-hover: 275ms;
+  --motion-page: 550ms;
+}
+
+.folio-hero-line {
+  display: inline-block;
+}
+
+.folio-sample-balance strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.motion-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mega-menu-link {
+  transition:
+    color var(--motion-hover) var(--motion-ease),
+    text-decoration-color var(--motion-hover) var(--motion-ease);
+  text-decoration-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .folio-masthead {
+    view-transition-name: custos-masthead;
+  }
+
+  .folio main {
+    view-transition-name: custos-public-content;
+  }
+
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(custos-masthead),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 1ms;
+  }
+
+  ::view-transition-group(custos-public-content),
+  ::view-transition-group(custos-app-content) {
+    animation-duration: var(--motion-page);
+    animation-timing-function: var(--motion-ease);
+  }
+
+  ::view-transition-new(custos-public-content),
+  ::view-transition-new(custos-app-content) {
+    animation-name: custos-page-in;
+  }
+
+  html.custos-route-transition {
+    view-transition-name: none;
+  }
+
+  .custos-route-transition .journal-app .scroll {
+    view-transition-name: custos-app-content;
+  }
+
+  .folio :is(.folio-open, .btn-primary, .cta),
+  .journal-app :is(.primary-btn, .ghost-btn, .icon-btn),
+  .mega-menu-control {
+    transition-property: color, background-color, border-color, box-shadow, scale;
+    transition-duration: var(--motion-hover);
+    transition-timing-function: var(--motion-ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .folio .card:has(a[href]),
+    .journal-app .capital-card:has(button),
+    .journal-app .piggy-card:has(button) {
+      transition:
+        translate var(--motion-hover) var(--motion-ease),
+        border-color var(--motion-hover) var(--motion-ease),
+        box-shadow var(--motion-hover) var(--motion-ease);
+    }
+
+    .folio .card:has(a[href]):hover,
+    .journal-app .capital-card:has(button):hover,
+    .journal-app .piggy-card:has(button):hover {
+      translate: 0 -2px;
+    }
+  }
+
+  .folio :is(.folio-open, .btn-primary, .cta):active,
+  .journal-app :is(.primary-btn, .ghost-btn, .icon-btn):not(:disabled):active {
+    scale: 0.99;
+  }
+
+  .auth-error {
+    animation: custos-feedback-in 185ms var(--motion-ease);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mega-menu-link,
+  .mega-menu-control {
+    transition: none;
+  }
+}
+
+@keyframes custos-page-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+  }
+}
+
+@keyframes custos-feedback-in {
+  from {
+    opacity: 0.7;
+    translate: 0 3px;
+  }
+}
