@@ -213,7 +213,12 @@ const COLLECTIONS: CollectionDoc[] = [
       {
         key: "payload",
         value: "base64 AES-GCM",
-        note: "title, notes, recurrence history, archive day",
+        note: "title, notes, recurrence history, archive day and reminder preference",
+      },
+      {
+        key: "Reminder schedule",
+        value: "Local time and recurrence",
+        note: "The server uses active reminder timing and dispatch state to send a generic push.",
       },
       { key: "createdAt / updatedAt", value: "ISO dates" },
     ],
@@ -233,6 +238,11 @@ const COLLECTIONS: CollectionDoc[] = [
       { key: "period", value: '"2026-10-09"', note: "day, or the Monday of the week; plaintext" },
       { key: "enc", value: "1", note: "E2EE version" },
       { key: "payload", value: "base64 AES-GCM", note: "done or not, and when" },
+      {
+        key: "reminderDone",
+        value: "Boolean",
+        note: "Lets the server skip a completed occurrence. The reminder poll clears flags older than two UTC calendar days.",
+      },
       { key: "createdAt / updatedAt", value: "ISO dates" },
     ],
   },

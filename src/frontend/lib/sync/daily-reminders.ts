@@ -1,0 +1,83 @@
+﻿import { api, apiFetch } from "@/frontend/lib/api";
+import {
+  decodeDailyCompletion,
+  decodeDailyRoutine,
+  type DailyCompletionWire,
+  type DailyRoutineWire,
+} from "@/frontend/lib/crypto/codec";
+import { ledgerKeyStore } from "@/frontend/lib/crypto/key-store";
+import type { OutboxEntry } from "@/frontend/lib/sync/types";
+import { type DailyRoutine, type DailyCompletion, currentPeriod } from "@/lib/daily";
+import { zonedTodayIso } from "@/lib/recurring";
+import { DEFAULT_TIMEZONE } from "@/lib/timezone";
+
+function reminderColumns(routine: DailyRoutine, today: string) {
+  if (routine.archivedOn || routine.reminder?.enabled === false) return null;
+  const lastEffective = routine.schedule.findLastIndex((rule) => rule.from <= today);
+  return {
+    time: routine.reminder?.time || "19:00",
+    schedule: routine.schedule.slice(Math.max(0, lastEffective)),
+  };
+}
+
+export async function dailyDispatchBody(
+  entry: Pick<OutboxEntry, "entity" | "address" | "request">,
+) {
+  const key = ledgerKeyStore.require(entry.address);
+  if (entry.entity === "dailyCompletion") {
+    const wire = entry.request.body as DailyCompletionWire;
+    const completion = await decodeDailyCompletion(wire, key);
+    return { ...wire, reminderDone: completion.done };
+  }
+  const wire = entry.request.body as DailyRoutineWire;
+  const routine = await decodeDailyRoutine(wire, key);
+  const { user } = await api.users.me();
+  return {
+    ...wire,
+    reminder: reminderColumns(routine, zonedTodayIso(user.timezone ?? DEFAULT_TIMEZONE)),
+  };
+}
+
+/** Conditional writes compare the ciphertext read on unlock, so a newer edit wins. */
+export async function initializeDailyReminders(
+  routineWires: DailyRoutineWire[],
+  routines: DailyRoutine[],
+  completionWires: DailyCompletionWire[],
+  completions: DailyCompletion[],
+) {
+  if (!routineWires.some((wire) => !wire.reminderInitialized)) return;
+  const { user } = await api.users.me();
+  const today = zonedTodayIso(user.timezone ?? DEFAULT_TIMEZONE);
+  const periods = new Map(
+    completionWires.map((wire, index) => [
+      `${wire.routineId}:${wire.period}`,
+      { wire, done: completions[index]!.done },
+    ]),
+  );
+  for (const [index, wire] of routineWires.entries()) {
+    if (wire.reminderInitialized || !wire.payload) continue;
+    const reminder = reminderColumns(routines[index]!, today);
+    const period = currentPeriod(routines[index]!, today);
+    const completion = period && periods.get(`${wire.id}:${period}`);
+    if (
+      reminder &&
+      completion &&
+      completion.wire.reminderDone === undefined &&
+      completion.wire.payload
+    ) {
+      await apiFetch("/daily/completions/reminder", {
+        method: "PUT",
+        body: {
+          routineId: wire.id,
+          period,
+          payload: completion.wire.payload,
+          reminderDone: completion.done,
+        },
+      });
+    }
+    await apiFetch(`/daily/routines/${wire.id}/reminder`, {
+      method: "PUT",
+      body: { reminder, payload: wire.payload },
+    });
+  }
+}

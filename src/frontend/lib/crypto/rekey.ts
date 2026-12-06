@@ -176,7 +176,7 @@ export async function rekeyLedgerToCustos(oldKey: CryptoKey, newKey: CryptoKey):
     if (wire.enc !== 1 || !wire.payload) continue;
 
     const payload = await rewritePayload(oldKey, newKey, wire.payload);
-    await api.daily.routines.update(wire.id, { enc: 1, payload });
+    await api.daily.routines.update(wire.id, { enc: 1, payload, reminder: wire.reminder });
   }
 
   /* A nudge's timing and push copy are plaintext columns the PATCH replaces as a whole,
@@ -223,6 +223,7 @@ export async function rekeyLedgerToCustos(oldKey: CryptoKey, newKey: CryptoKey):
     await api.daily.completions.put({
       routineId: wire.routineId,
       period: wire.period,
+      reminderDone: wire.reminderDone,
       enc: 1,
       payload,
     });

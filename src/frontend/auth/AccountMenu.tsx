@@ -108,6 +108,11 @@ export function AccountMenu({
   const [reveal, setReveal] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
+  useEffect(() => {
+    const open = () => setPrefsOpen(true);
+    window.addEventListener("custos:open-push-preferences", open);
+    return () => window.removeEventListener("custos:open-push-preferences", open);
+  }, []);
   const [navOpen, setNavOpen] = useState(false);
   const [csvOpen, setCsvOpen] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
@@ -392,7 +397,13 @@ export function AccountMenu({
         />
       ) : null}
       {prefsOpen ? (
-        <PreferencesModal account={account} onClose={() => setPrefsOpen(false)} />
+        <PreferencesModal
+          account={account}
+          onClose={() => {
+            setPrefsOpen(false);
+            window.dispatchEvent(new Event("custos:preferences-closed"));
+          }}
+        />
       ) : null}
       {navOpen ? (
         <NavigationModal

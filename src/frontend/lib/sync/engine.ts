@@ -1,3 +1,4 @@
+import { dailyDispatchBody } from "./daily-reminders";
 import { cacheNudgeResult, cacheNudgeDeletion } from "./nudge-cache";
 import type { NudgeWire } from "@/frontend/lib/crypto/codec";
 import { sendNudgeEntry } from "./nudge-check-ins";
@@ -33,8 +34,13 @@ function errorInfo(err: unknown): { status?: number; message: string } {
 type SendOutcome = "confirmed" | "retry" | "paused" | "failed";
 
 async function sendEntry(entry: OutboxEntry): Promise<SendOutcome> {
+  const dailyWrite =
+    (entry.entity === "dailyRoutine" || entry.entity === "dailyCompletion") &&
+    entry.op !== "delete";
   if (
-    (entry.entity === "nudgeCheckIn" || (entry.entity === "nudge" && entry.op !== "delete")) &&
+    (dailyWrite ||
+      entry.entity === "nudgeCheckIn" ||
+      (entry.entity === "nudge" && entry.op !== "delete")) &&
     !ledgerKeyStore.get(entry.address)
   ) {
     await releaseOutboxEntry(entry.opId);
@@ -46,7 +52,7 @@ async function sendEntry(entry: OutboxEntry): Promise<SendOutcome> {
     } else {
       const result = await apiFetch<{ nudge: NudgeWire }>(entry.request.path, {
         method: entry.request.method,
-        body: entry.request.body,
+        body: dailyWrite ? await dailyDispatchBody(entry) : entry.request.body,
       });
       if (entry.entity === "nudge") {
         if (entry.op === "create") await cacheNudgeResult(entry.address, result, entry.opId);

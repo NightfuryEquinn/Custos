@@ -1,3 +1,4 @@
+import { pushStatus } from "@/frontend/lib/push/subscribe";
 import { DailyActivity } from "@/frontend/components/DailyActivity";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
 import { ConfirmDialog, EmptyState, Icon, Segmented } from "@/frontend/components/ui";
@@ -49,11 +50,17 @@ const streakLabel = (n: number, unit: "day" | "week") => `${n} ${unit}${n === 1 
 
 export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Daily({ daily }, ref) {
   const { routines, completions, today, pending } = daily;
-  const [searchDay, setSearchDay] = useState<string | undefined>();
-  const [searchRoutineId, setSearchRoutineId] = useState<string | undefined>();
+  const [activitySearch, setActivitySearch] = useState<{
+    day: string;
+    routineId: string;
+    sequence: number;
+  }>();
   const [tab, setTab] = useState<Tab>("today");
   const [editor, setEditor] = useState<Editor>(null);
   const [title, setTitle] = useState("");
+  const [reminderEnabled, setReminderEnabled] = useState(true);
+  const [reminderTime, setReminderTime] = useState("19:00");
+  const [subscribed, setSubscribed] = useState(true);
   const [notes, setNotes] = useState("");
   const [kind, setKind] = useState<DailyKind>("daily");
   const [weekdays, setWeekdays] = useState<number[]>([]);
@@ -74,7 +81,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
   const panelRef = useRef<HTMLFormElement>(null);
   const savingRef = useRef(false);
 
-  const fields = JSON.stringify([title, notes, kind, weekdays]);
+  const fields = JSON.stringify([title, notes, kind, weekdays, reminderEnabled, reminderTime]);
   const [baseline, setBaseline] = useState(fields);
   const { dismiss } = useModalMotion(scrimRef, panelRef, {
     variant: "center",
@@ -113,6 +120,26 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
     return entries.length ? "syncing" : null;
   };
 
+  useEffect(() => {
+    if (!editor) return;
+    let active = true;
+    const refresh = () => {
+      void pushStatus()
+        .then((state) => {
+          if (active) setSubscribed(state.subscribed);
+        })
+        .catch(() => {
+          if (active) setSubscribed(false);
+        });
+    };
+    refresh();
+    window.addEventListener("custos:preferences-closed", refresh);
+    return () => {
+      active = false;
+      window.removeEventListener("custos:preferences-closed", refresh);
+    };
+  }, [editor]);
+
   const openEditor = (routine?: DailyRoutine) => {
     const rule = routine?.schedule.at(-1);
     const next = {
@@ -121,12 +148,16 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
       kind: rule?.kind ?? (tab === "week" ? "weekly" : "daily"),
       weekdays: rule?.weekdays ?? [],
     };
+    const enabled = routine?.reminder?.enabled ?? true;
+    const time = routine?.reminder?.time ?? "19:00";
+    setReminderEnabled(enabled);
+    setReminderTime(time);
     setEditor({ routineId: routine?.id ?? null });
     setTitle(next.title);
     setNotes(next.notes);
     setKind(next.kind);
     setWeekdays(next.weekdays);
-    setBaseline(JSON.stringify([next.title, next.notes, next.kind, next.weekdays]));
+    setBaseline(JSON.stringify([next.title, next.notes, next.kind, next.weekdays, enabled, time]));
     setEditorError("");
   };
 
@@ -159,11 +190,13 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
         ...(kind === "weekdays" ? { weekdays: [...weekdays].sort() } : {}),
       };
       const now = new Date().toISOString();
+      const reminder = { enabled: reminderEnabled, time: reminderTime || "19:00" };
       if (editing) {
         const started = completions.some((c) => c.routineId === editing.id && c.done);
         const same = JSON.stringify(rule) === JSON.stringify(stripFrom(editing.schedule.at(-1)));
         await daily.saveRoutine({
           ...editing,
+          reminder,
           title: title.trim(),
           notes: notes.trim(),
           schedule: same ? editing.schedule : editSchedule(editing.schedule, rule, today, started),
@@ -174,7 +207,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
           today,
           now,
         );
-        await daily.saveRoutine(created);
+        await daily.saveRoutine({ ...created, reminder });
         setTab(kind === "weekly" ? "week" : "today");
       }
       toast(editing ? "Routine updated" : "Routine added");
@@ -223,8 +256,12 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
     if (target.date) {
       const rule = routine.schedule.filter((row) => row.from <= target.date!).at(-1);
       setTab(rule?.kind === "weekly" ? "week" : "today");
-      setSearchDay(target.date);
-      setSearchRoutineId(routine.id);
+      const day = target.date;
+      setActivitySearch((last) => ({
+        day,
+        routineId: routine.id,
+        sequence: (last?.sequence ?? 0) + 1,
+      }));
       setShowActivity(true);
       focusSearchRecord(`daily:${routine.id}:${target.date}`);
     } else {
@@ -276,8 +313,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
               value={tab}
               onChange={(next) => {
                 setTab(next);
-                setSearchDay(undefined);
-                setSearchRoutineId(undefined);
+                setActivitySearch(undefined);
               }}
             />
             <div className="daily-progress" data-tour="tour-daily-progress">
@@ -403,11 +439,11 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
           <div id="daily-activity" hidden={!showActivity}>
             {showActivity ? (
               <DailyActivity
-                key={`${tab}:${searchDay ?? ""}`}
+                key={`${tab}:${activitySearch?.sequence ?? 0}`}
                 daily={daily}
                 tab={tab}
-                initialDay={searchDay}
-                initialRoutineId={searchRoutineId}
+                initialDay={activitySearch?.day}
+                initialRoutineId={activitySearch?.routineId}
               />
             ) : null}
           </div>
@@ -590,6 +626,47 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                       />
+                    </div>
+                    <div className="editor-field">
+                      <label className="fld-label">
+                        <input
+                          type="checkbox"
+                          role="switch"
+                          checked={reminderEnabled}
+                          onChange={(event) => setReminderEnabled(event.target.checked)}
+                        />{" "}
+                        Reminder
+                      </label>
+                      {reminderEnabled && (
+                        <>
+                          <label className="fld-label" htmlFor="daily-reminder-time">
+                            Reminder time ({daily.timeZone})
+                          </label>
+                          <input
+                            id="daily-reminder-time"
+                            className="text-in"
+                            type="time"
+                            value={reminderTime}
+                            onChange={(event) => setReminderTime(event.target.value)}
+                          />
+                          <p className="fld-hint">
+                            An unfinished routine can send a push on the next 15-minute check.
+                            Weekly reminders run on Monday. Custos uses your reminder time, schedule
+                            and check-in status. Your title and notes stay encrypted.
+                          </p>
+                          {!subscribed && (
+                            <button
+                              type="button"
+                              className="text-btn"
+                              onClick={() =>
+                                window.dispatchEvent(new Event("custos:open-push-preferences"))
+                              }
+                            >
+                              Set up push in Account preferences
+                            </button>
+                          )}
+                        </>
+                      )}
                     </div>
                     {editorError ? (
                       <p className="auth-error auth-error--gap" role="alert">

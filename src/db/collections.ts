@@ -220,6 +220,9 @@ type VehicleFillDocument = {
 };
 
 type DailyRoutineDocument = {
+  reminder?: import("@/lib/daily-reminder").DailyReminder | null;
+  nextReminderAt?: Date | null;
+  lastReminderPeriod?: string;
   _id: ObjectId;
   accountId: string;
   enc: 1;
@@ -230,6 +233,7 @@ type DailyRoutineDocument = {
 
 /** `routineId` is a hex string, so ownership and the unique index need no ObjectId conversion. */
 type DailyCompletionDocument = {
+  reminderDone?: boolean;
   _id: ObjectId;
   accountId: string;
   routineId: string;

@@ -38,6 +38,23 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "8.2.0",
+    date: "December 2026",
+    lead: "Choose when each Daily routine reminds you and review your activity a week at a time.",
+    highlights: [
+      {
+        icon: "bell",
+        title: "Daily routine reminders",
+        body: "Each unfinished routine can remind you on subscribed devices. Set a time in the routine editor or use 7 PM in your account timezone. Weekly reminders run on Monday.",
+      },
+      {
+        icon: "daily",
+        title: "Shorter Activity views",
+        body: "Switch between 7, 14 and 28 days. Browse earlier weeks and select a scheduled occurrence to update your check-in.",
+      },
+    ],
+  },
+  {
     version: "8.1.0",
     date: "November 2026",
     lead: "Find your favorite pages from Menu and see what Custos can read in Transparency.",
