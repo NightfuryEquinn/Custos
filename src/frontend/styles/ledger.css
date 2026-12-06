@@ -9143,7 +9143,7 @@ select.text-in {
   min-height: 44px;
   padding: 1px;
   border: 1px solid var(--ink-soft);
-  border-radius: 4px;
+  border-radius: var(--r-xs);
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
@@ -9157,6 +9157,11 @@ select.text-in {
   top: 0;
   right: 2px;
   font-size: 10px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .daily-heat-cell:enabled:hover {
+    border-color: var(--accent);
+  }
 }
 .daily-heat-cell:enabled:active {
   border-color: var(--accent);
@@ -9174,9 +9179,11 @@ select.text-in {
 .daily-heat-cell.unavailable {
   border: 1px solid var(--border);
   background: var(--surface-2);
+  color: var(--ink-soft);
 }
 .daily-heat-cell[aria-busy="true"] {
   cursor: progress;
+  opacity: 0.6;
 }
 .daily-heat-cell:focus-visible {
   outline: 2px solid var(--accent);
