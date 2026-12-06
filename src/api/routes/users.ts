@@ -1,3 +1,4 @@
+import { refreshDailyTimezone } from "@/api/lib/daily-reminders";
 import { forbidden, notFound } from "@/api/lib/errors";
 import { serializeDoc } from "@/api/lib/serialize";
 import type { SessionVariables } from "@/api/middleware/session";
@@ -58,5 +59,6 @@ usersRoutes.patch("/me", sessionAuth, zValidator("json", updateUserSchema), asyn
   );
 
   if (!updated) notFound("User not found");
+  if (body.timezone !== undefined) await refreshDailyTimezone(accountId);
   return c.json({ user: serializeDoc(updated, { keepAddress: true }) });
 });

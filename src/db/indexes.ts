@@ -127,7 +127,16 @@ export async function ensureIndexes(db: Db): Promise<void> {
     db.collection(COLLECTIONS.todoLists).createIndex({ accountId: 1, createdAt: 1 }),
     db.collection(COLLECTIONS.capitalPlans).createIndex({ accountId: 1, createdAt: 1 }),
     db.collection(COLLECTIONS.vehicles).createIndex({ accountId: 1, createdAt: 1 }),
+    db
+      .collection(COLLECTIONS.dailyRoutines)
+      .createIndex(
+        { nextReminderAt: 1 },
+        { partialFilterExpression: { nextReminderAt: { $type: "date" } } },
+      ),
     db.collection(COLLECTIONS.dailyRoutines).createIndex({ accountId: 1, createdAt: 1 }),
+    db
+      .collection(COLLECTIONS.dailyCompletions)
+      .createIndex({ period: 1 }, { partialFilterExpression: { reminderDone: { $exists: true } } }),
     /* One completion row per routine and period: this is what makes a replayed or
        raced checkbox write idempotent, so a period can never be rewarded twice. */
     db

@@ -754,6 +754,8 @@ export async function encodeVehicleFillUpdate(data: Omit<FuelFill, "id">, key: C
 }
 
 export type DailyRoutineWire = {
+  reminderInitialized?: boolean;
+  reminder?: import("@/lib/daily-reminder").DailyReminder | null;
   id: string;
   enc?: 1;
   payload?: string;
@@ -779,6 +781,7 @@ export async function encodeDailyRoutine(data: Omit<DailyRoutine, "id">, key: Cr
     title: data.title,
     notes: data.notes,
     schedule: data.schedule,
+    reminder: data.reminder,
     archivedOn: data.archivedOn,
     createdAt: data.createdAt,
   };
@@ -797,6 +800,7 @@ function padded<T extends object>(secrets: T): T & { pad: string } {
 }
 
 export type DailyCompletionWire = {
+  reminderDone?: boolean;
   /** Server row id; the decoded completion is keyed by routine and period instead. */
   id: string;
   routineId: string;

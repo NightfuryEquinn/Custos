@@ -1,3 +1,4 @@
+import { initializeDailyReminders } from "@/frontend/lib/sync/daily-reminders";
 import { sealLabel } from "@/frontend/lib/sync/labels";
 import { api } from "@/frontend/lib/api";
 import {
@@ -89,10 +90,19 @@ export function useDaily(address: string, cryptoReady: boolean) {
     ]);
     const key = ledgerKeyStore.require(address);
 
-    return {
-      routines: await Promise.all(routines.map((wire) => decodeDailyRoutine(wire, key))),
-      completions: await Promise.all(completions.map((wire) => decodeDailyCompletion(wire, key))),
-    };
+    const [decodedRoutines, decodedCompletions] = await Promise.all([
+      Promise.all(routines.map((wire) => decodeDailyRoutine(wire, key))),
+      Promise.all(completions.map((wire) => decodeDailyCompletion(wire, key))),
+    ]);
+    if (navigator.onLine) {
+      await initializeDailyReminders(
+        routines,
+        decodedRoutines,
+        completions,
+        decodedCompletions,
+      ).catch((err) => console.warn("Daily reminder initialization will retry on refresh", err));
+    }
+    return { routines: decodedRoutines, completions: decodedCompletions };
   };
 
   const query = useQuery({

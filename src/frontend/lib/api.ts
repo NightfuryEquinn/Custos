@@ -473,7 +473,14 @@ export const api = {
       create(body: { id?: string; enc: 1; payload: string }) {
         return request<{ routine: DailyRoutineWire }>("/daily/routines", { method: "POST", body });
       },
-      update(id: string, body: { enc: 1; payload: string }) {
+      update(
+        id: string,
+        body: {
+          enc: 1;
+          payload: string;
+          reminder?: import("@/lib/daily-reminder").DailyReminder | null;
+        },
+      ) {
         return request<{ routine: DailyRoutineWire }>(`/daily/routines/${id}`, {
           method: "PATCH",
           body,
@@ -487,7 +494,13 @@ export const api = {
           readOptions(options),
         );
       },
-      put(body: { routineId: string; period: string; enc: 1; payload: string }) {
+      put(body: {
+        routineId: string;
+        period: string;
+        enc: 1;
+        payload: string;
+        reminderDone?: boolean;
+      }) {
         return request<{ completion: DailyCompletionWire }>("/daily/completions", {
           method: "PUT",
           body,

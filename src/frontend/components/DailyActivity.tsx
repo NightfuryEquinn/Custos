@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import type { DailyState } from "@/frontend/lib/hooks/useDaily";
-import { activityRoutines, historicalPeriod, weekStart } from "@/lib/daily";
+import { activityRoutines, historicalPeriod } from "@/lib/daily";
+import { activityWindow } from "@/lib/activity-window";
 import { shiftIso } from "@/lib/schedule";
-import { Icon } from "./ui";
+import { Icon, Segmented } from "./ui";
 
 export function DailyActivity({
   daily,
@@ -15,22 +16,15 @@ export function DailyActivity({
   initialDay?: string;
   initialRoutineId?: string;
 }) {
-  const [offset, setOffset] = useState(() =>
-    initialDay
-      ? Math.max(
-          0,
-          Math.floor(
-            (Date.parse(shiftIso(weekStart(daily.today!), 6)) - Date.parse(initialDay)) /
-              (84 * 86400000),
-          ),
-        )
-      : 0,
+  const [range, setRange] = useState<"7" | "14" | "28">("7");
+  const span = Number(range);
+  const [anchor, setAnchor] = useState(initialDay);
+  const { offset, start, end, days } = useMemo(
+    () => activityWindow(daily.today!, span, anchor),
+    [daily.today, span, anchor],
   );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<Set<string>>(new Set());
-  const end = shiftIso(weekStart(daily.today!), 6 - offset * 84);
-  const start = shiftIso(end, -83);
-  const days = useMemo(() => Array.from({ length: 84 }, (_, i) => shiftIso(start, i)), [start]);
   const filtered = activityRoutines(daily.routines, daily.today!, tab);
   // A routine may have changed cadence since the searched occurrence; still reveal its history.
   const searched = daily.routines.find((routine) => routine.id === initialRoutineId);
@@ -45,27 +39,34 @@ export function DailyActivity({
   const done = new Set(daily.completions.filter((c) => c.done).map((c) => c.id));
   return (
     <div className="daily-activity">
-      <div className="panel-head">
-        <div>
-          <p className="panel-sub">Select a {tab === "today" ? "day" : "week"} to update it.</p>
-        </div>
+      <div className="daily-history-toolbar">
+        <Segmented<"7" | "14" | "28">
+          label="Activity range"
+          value={range}
+          onChange={setRange}
+          options={[
+            { v: "7", label: "7 days" },
+            { v: "14", label: "14 days" },
+            { v: "28", label: "28 days" },
+          ]}
+        />
         <div className="daily-history-nav">
           <button
             className="icon-btn"
-            aria-label="Earlier twelve weeks"
+            aria-label={`Earlier ${span} days`}
             disabled={!routines.length || start <= first}
-            onClick={() => setOffset((n) => n + 1)}
+            onClick={() => setAnchor(shiftIso(start, -1))}
           >
             <Icon name="chevL" size={16} />
           </button>
-          <span>
-            {start} – {end > daily.today! ? daily.today : end}
+          <span aria-live="polite">
+            {start} to {end}
           </span>
           <button
             className="icon-btn"
-            aria-label="Later twelve weeks"
+            aria-label={`Later ${span} days`}
             disabled={!offset}
-            onClick={() => setOffset((n) => n - 1)}
+            onClick={() => setAnchor(offset === 1 ? undefined : shiftIso(end, span))}
           >
             <Icon name="chevR" size={16} />
           </button>
@@ -86,7 +87,12 @@ export function DailyActivity({
               {routine.title}
               {routine.archivedOn ? " · Archived" : ""}
             </h3>
-            <div className="daily-heatmap" aria-label={`${routine.title} activity`}>
+            <div role="group" className="daily-heatmap" aria-label={`${routine.title} activity`}>
+              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((name) => (
+                <span className="daily-weekday" key={name} aria-hidden="true">
+                  {name}
+                </span>
+              ))}
               {days.map((day) => {
                 const period = historicalPeriod(routine, day, daily.today!);
                 const duplicate = !!period && seen.has(period);
@@ -103,6 +109,7 @@ export function DailyActivity({
                     className={`daily-heat-cell${!period || duplicate ? " unavailable" : ""}${checked && !duplicate ? " complete" : ""}${day === daily.today ? " today" : ""}`}
                     disabled={!period || duplicate || busy.has(id)}
                     aria-label={label}
+                    aria-current={day === daily.today ? "date" : undefined}
                     data-hint={label}
                     aria-pressed={checked && !duplicate}
                     aria-busy={busy.has(id) || undefined}
@@ -124,7 +131,12 @@ export function DailyActivity({
                       }
                     }}
                   >
-                    {checked && !duplicate ? "✓" : ""}
+                    <span>{Number(day.slice(-2))}</span>
+                    {checked && !duplicate && (
+                      <span className="daily-cell-check" aria-hidden="true">
+                        &#10003;
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -133,7 +145,9 @@ export function DailyActivity({
         );
       })}
       {routines.length ? (
-        <p className="panel-sub">✓ Complete · outlined incomplete · muted not scheduled</p>
+        <p className="panel-sub">
+          Select a date to update its check-in. A check mark means complete.
+        </p>
       ) : null}
       {error ? (
         <p role="alert" className="auth-error">

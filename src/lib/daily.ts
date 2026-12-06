@@ -20,6 +20,7 @@ export type DailyRoutine = {
   id: string;
   title: string;
   notes: string;
+  reminder?: { enabled: boolean; time: string };
   /** Sorted by `from`; earlier entries stay in force for the periods they covered. */
   schedule: DailySchedule[];
   /** Last day the routine was active; set when archived. */

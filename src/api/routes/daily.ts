@@ -1,3 +1,6 @@
+import { dailyReminderColumns } from "@/api/lib/daily-reminders";
+import { accountTimezone } from "@/api/lib/nudges";
+import { zonedTodayIso } from "@/lib/recurring";
 import { notFound } from "@/api/lib/errors";
 import { randomObjectId } from "@/api/lib/ids";
 import { insertOwned } from "@/api/lib/insert-idempotent";
@@ -7,6 +10,8 @@ import { sessionAuth } from "@/api/middleware/session";
 import { getCollections, getDb } from "@/db";
 import {
   createDailyRoutineSchema,
+  initDailyReminderSchema,
+  initDailyCompletionReminderSchema,
   putDailyCompletionSchema,
   updateDailyRoutineSchema,
 } from "@/schemas/daily";
@@ -32,7 +37,12 @@ dailyRoutes.get("/routines", async (c) => {
   const accountId = c.get("accountId");
   const { dailyRoutines } = getCollections(getDb());
   const docs = await dailyRoutines.find({ accountId }).sort({ createdAt: 1 }).toArray();
-  return c.json({ routines: serializeDocs(docs) });
+  return c.json({
+    routines: docs.map((doc) => ({
+      ...serializeDoc(doc),
+      reminderInitialized: doc.reminder !== undefined,
+    })),
+  });
 });
 
 dailyRoutes.post("/routines", zValidator("json", createDailyRoutineSchema), async (c) => {
@@ -46,6 +56,7 @@ dailyRoutes.post("/routines", zValidator("json", createDailyRoutineSchema), asyn
     accountId,
     enc: body.enc,
     payload: body.payload,
+    ...(body.reminder !== undefined ? await dailyReminderColumns(accountId, body.reminder) : {}),
     createdAt: now,
     updatedAt: now,
   });
@@ -62,7 +73,17 @@ dailyRoutes.patch("/routines/:id", zValidator("json", updateDailyRoutineSchema),
   const { dailyRoutines } = getCollections(getDb());
   const updated = await dailyRoutines.findOneAndUpdate(
     { _id: new ObjectId(id.data), accountId },
-    { $set: { enc: body.enc, payload: body.payload, updatedAt: new Date() } },
+    {
+      $set: {
+        enc: body.enc,
+        payload: body.payload,
+        updatedAt: new Date(),
+        ...(body.reminder !== undefined
+          ? await dailyReminderColumns(accountId, body.reminder)
+          : {}),
+      },
+      ...(body.reminder === undefined ? { $unset: { reminder: "", nextReminderAt: "" } } : {}),
+    },
     { returnDocument: "after" },
   );
 
@@ -110,13 +131,27 @@ dailyRoutes.put("/completions", zValidator("json", putDailyCompletionSchema), as
   const filter = { accountId, routineId: body.routineId, period: body.period };
   /* The server can see when a row was written; day granularity is all it needs to. */
   const now = dayOf(new Date());
-  const set = { enc: body.enc, payload: body.payload, updatedAt: now };
+  const reminderDone =
+    body.reminderDone !== undefined &&
+    body.period === zonedTodayIso(await accountTimezone(accountId))
+      ? body.reminderDone
+      : undefined;
+  const set = {
+    ...(reminderDone !== undefined ? { reminderDone } : {}),
+    enc: body.enc,
+    payload: body.payload,
+    updatedAt: now,
+  };
 
   let doc;
   try {
     doc = await dailyCompletions.findOneAndUpdate(
       filter,
-      { $set: set, $setOnInsert: { _id: randomObjectId(), createdAt: now } },
+      {
+        $set: set,
+        ...(reminderDone === undefined ? { $unset: { reminderDone: "" } } : {}),
+        $setOnInsert: { _id: randomObjectId(), createdAt: now },
+      },
       { upsert: true, returnDocument: "after" },
     );
   } catch (err) {
@@ -125,7 +160,7 @@ dailyRoutes.put("/completions", zValidator("json", putDailyCompletionSchema), as
     if ((err as { code?: number }).code !== 11000) throw err;
     doc = await dailyCompletions.findOneAndUpdate(
       filter,
-      { $set: set },
+      { $set: set, ...(reminderDone === undefined ? { $unset: { reminderDone: "" } } : {}) },
       { returnDocument: "after" },
     );
   }
@@ -133,3 +168,40 @@ dailyRoutes.put("/completions", zValidator("json", putDailyCompletionSchema), as
   if (!doc) throw new Error("Failed to save completion");
   return c.json({ completion: serializeDoc(doc) });
 });
+
+dailyRoutes.put(
+  "/routines/:id/reminder",
+  zValidator("json", initDailyReminderSchema),
+  async (c) => {
+    const accountId = c.get("accountId");
+    const id = objectIdSchema.safeParse(c.req.param("id"));
+    if (!id.success) notFound("Routine not found");
+    const { payload, reminder } = c.req.valid("json");
+    await getCollections(getDb()).dailyRoutines.updateOne(
+      { _id: new ObjectId(id.data), accountId, payload, reminder: { $exists: false } },
+      { $set: await dailyReminderColumns(accountId, reminder) },
+    );
+    return c.json({ ok: true });
+  },
+);
+
+dailyRoutes.put(
+  "/completions/reminder",
+  zValidator("json", initDailyCompletionReminderSchema),
+  async (c) => {
+    const { routineId, period, payload, reminderDone } = c.req.valid("json");
+    if (period !== zonedTodayIso(await accountTimezone(c.get("accountId"))))
+      return c.json({ ok: true });
+    await getCollections(getDb()).dailyCompletions.updateOne(
+      {
+        accountId: c.get("accountId"),
+        routineId,
+        period,
+        payload,
+        reminderDone: { $exists: false },
+      },
+      { $set: { reminderDone } },
+    );
+    return c.json({ ok: true });
+  },
+);
