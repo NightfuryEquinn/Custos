@@ -628,15 +628,19 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                       />
                     </div>
                     <div className="editor-field">
-                      <label className="fld-label">
-                        <input
-                          type="checkbox"
-                          role="switch"
-                          checked={reminderEnabled}
-                          onChange={(event) => setReminderEnabled(event.target.checked)}
-                        />{" "}
-                        Reminder
-                      </label>
+                      <div className="notify-head">
+                        <label className="toggle-line tight">
+                          <input
+                            type="checkbox"
+                            checked={reminderEnabled}
+                            onChange={(event) => setReminderEnabled(event.target.checked)}
+                          />
+                          <span className="toggle-ui" />
+                          <span>
+                            <Icon name="bell" size={15} /> Reminder
+                          </span>
+                        </label>
+                      </div>
                       {reminderEnabled && (
                         <>
                           <label className="fld-label" htmlFor="daily-reminder-time">
