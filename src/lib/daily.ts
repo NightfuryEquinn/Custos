@@ -76,11 +76,22 @@ export function currentPeriod(routine: DailyRoutine, today: string): string | nu
   return emits(rule, today) ? today : null;
 }
 
-/** Historical eligibility follows the rule in force then, including archived pauses. */
-export function historicalPeriod(routine: DailyRoutine, day: string, today: string): string | null {
+/**
+ * The period Activity can edit on `day`: one scheduled by the rule in force then or by
+ * the latest rule, so a new pattern also opens matching past days. A day in `recorded`
+ * (completion ids) stays editable whatever the pattern became. Archived pauses stay shut.
+ */
+export function historicalPeriod(
+  routine: DailyRoutine,
+  day: string,
+  today: string,
+  recorded: Set<string>,
+): string | null {
   if (day > today || (routine.archivedOn && day > routine.archivedOn)) return null;
   const rule = scheduleAt(routine.schedule, day);
-  if (!rule) return null;
+  if (!rule || (rule.kind === "weekdays" && !rule.weekdays?.length)) return null;
+  if (emits(routine.schedule.at(-1)!, day) || recorded.has(`${routine.id}:${day}`)) return day;
+
   const period = periodOf(rule.kind, day);
   if (period < (routine.schedule[0]?.from ?? day)) return null;
   return rule.kind === "weekly" || emits(rule, day) ? period : null;

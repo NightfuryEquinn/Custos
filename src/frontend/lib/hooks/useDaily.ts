@@ -292,7 +292,8 @@ export function useDaily(address: string, cryptoReady: boolean) {
       done: boolean;
     }) => {
       const zone = queryClient.getQueryData<string>(keys.timezone(address));
-      if (!zone || historicalPeriod(routine, period, zonedTodayIso(zone)) !== period) {
+      const recorded = new Set(completions.map((c) => c.id));
+      if (!zone || historicalPeriod(routine, period, zonedTodayIso(zone), recorded) !== period) {
         throw new Error("This occurrence is not available to edit");
       }
       return queueCompletion(routine, { period, done, at: new Date().toISOString() });

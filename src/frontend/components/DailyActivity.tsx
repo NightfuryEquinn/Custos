@@ -37,6 +37,7 @@ export function DailyActivity({
     daily.today!,
   );
   const done = new Set(daily.completions.filter((c) => c.done).map((c) => c.id));
+  const recorded = new Set(daily.completions.map((c) => c.id));
   return (
     <div className="daily-activity">
       <div className="daily-history-toolbar">
@@ -94,7 +95,7 @@ export function DailyActivity({
                 </span>
               ))}
               {days.map((day) => {
-                const period = historicalPeriod(routine, day, daily.today!);
+                const period = historicalPeriod(routine, day, daily.today!, recorded);
                 const duplicate = !!period && seen.has(period);
                 if (period) seen.add(period);
                 const id = `${routine.id}:${period}`;
