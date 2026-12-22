@@ -10,8 +10,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f7f4eb",
-  "theme_color": "#f7f4eb",
+  "background_color": "#f8f7f2",
+  "theme_color": "#f8f7f2",
   "icons": [
     {
       "src": "/logo.png",

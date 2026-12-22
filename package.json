@@ -45,6 +45,7 @@
     "@types/bun": "latest",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/subset-font": "^2.3.0",
     "@types/web-push": "^3.6.4",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
@@ -54,6 +55,7 @@
     "knip": "^5.88.1",
     "lint-staged": "^17.4.1",
     "prettier": "^3.9.6",
+    "subset-font": "^2.10.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.2"
   },

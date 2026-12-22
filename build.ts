@@ -132,9 +132,7 @@ for (const name of ["OFL.txt", "NOTICE.txt"]) {
 
 const fontFilename = (bytes: Uint8Array) => `font-${Bun.hash(bytes).toString(16)}.woff2`;
 const offlineFonts = new Set<string>();
-for await (const entry of new Bun.Glob("zen-kaku-gothic-antique-latin*.woff2").scan({
-  cwd: fontsSrcDir,
-})) {
+for await (const entry of new Bun.Glob("*.woff2").scan({ cwd: fontsSrcDir })) {
   const bytes = await Bun.file(path.join(fontsSrcDir, entry)).bytes();
   offlineFonts.add(`fonts/${fontFilename(bytes)}`);
 }
@@ -179,7 +177,7 @@ console.log(
   ` ${path.relative(root, fontsDestDir)}/*  ${fontCount} font file(s), ${(fontBytes / 1024).toFixed(1)} KB extracted from CSS`,
 );
 
-// Precache the Latin faces. The service worker caches other subsets on demand.
+// Precache every bundled face, so both interface languages work offline.
 const shellAssets = [...new Bun.Glob("**/*").scanSync({ cwd: outdir })]
   .map((name) => name.replaceAll("\\", "/"))
   .filter((name) => (/\.(js|css|png)$/.test(name) && name !== "sw.js") || offlineFonts.has(name))

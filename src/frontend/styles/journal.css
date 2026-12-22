@@ -174,7 +174,7 @@
 .journal-brand {
   display: flex;
   align-items: baseline;
-  gap: var(--sp-5);
+  gap: var(--sp-6);
   background: none;
   border: 0;
   color: var(--ink);
@@ -373,14 +373,14 @@
   text-transform: none;
   font: 10px var(--font-body);
 
-  margin: var(--sp-5) 0;
+  margin: var(--sp-6) 0;
 }
 .journal-summary {
   display: grid;
   align-items: end;
   grid-template-columns: minmax(0, 1.65fr) repeat(3, minmax(0, 1fr));
-  gap: var(--sp-5);
-  padding: var(--sp-5) 0 var(--vgap);
+  gap: var(--sp-6);
+  padding: var(--sp-6) 0 var(--vgap);
   margin-bottom: var(--sp-6);
   border-bottom: 1px solid var(--border);
 }
@@ -1022,7 +1022,7 @@
 .editor-fields {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
+  gap: var(--sp-6);
 }
 .editor-field {
   display: flex;
@@ -1193,7 +1193,7 @@
 
 @media (max-width: 639px) {
   .auth-wrap .auth-card {
-    padding: var(--sp-5);
+    padding: var(--sp-6);
   }
 }
 
@@ -1287,7 +1287,7 @@
     border-top: 1px solid var(--border);
   }
   .journal-command {
-    padding: var(--sp-5);
+    padding: var(--sp-6);
   }
 }
 @media (max-width: 639px) {
@@ -1476,7 +1476,7 @@
   margin-inline: auto;
 }
 .journal-page-heading {
-  padding-top: clamp(var(--sp-5), 3vw, 40px);
+  padding-top: clamp(var(--sp-6), 3vw, 40px);
 }
 .journal-active-wallet {
   margin-top: var(--sp-2);
@@ -1499,7 +1499,7 @@
   overflow-wrap: anywhere;
 }
 .journal-app .view {
-  padding-top: var(--sp-5);
+  padding-top: var(--sp-6);
 }
 .wallet-chip-compact {
   display: none;

@@ -1,7 +1,7 @@
 :root {
   --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --motion-hover: 275ms;
-  --motion-page: 550ms;
+  --motion-hover: 180ms;
+  --motion-page: 220ms;
 }
 
 .folio-hero-line {

@@ -28,34 +28,42 @@
      laptop   1024 – 1279
      desktop  ≥ 1280
    Allowed queries: max-width 379 / 639 / 1023 / 1279, min-width 640 / 1024 / 1280.
-   Spacing: padding / margin / gap use the 4px scale (--sp-1 … --sp-7) plus 1px
+   Spacing: padding / margin / gap use the 4px scale (--sp-1 … --sp-9) plus 1px
    and 2px optical nudges. Rows sit on the content edge; hover fills are drawn
    beyond it (the shared row-hover rule in journal.css), never against the text.
    ════════════════════════════════════════════════════════════════════ */
 
 /* ── 1. Design tokens ─────────────────────────────────────────────── */
 :root {
-  /* Accent — indigo (light theme); dark theme lightens it below */
-  --accent: #294567;
+  /* Accent — vermilion (light theme); dark theme lightens it below */
+  --accent: #a44935;
   /* Text / icon color on accent-filled controls (white on light, dark ink on dark) */
   --accent-contrast: #ffffff;
 
   /* Typography */
-  --font-display: var(--font-body);
-  --font-body: "Zen Kaku Gothic Antique", system-ui, sans-serif;
+  --font-latin-display: "Shippori Mincho";
+  --font-latin-body: "Zen Kaku Gothic Antique";
+  /* The bundled Chinese faces hold only the characters our own copy uses. Anything else a person
+     types falls through to a device font, so it stays readable offline. */
+  --font-zh-display: "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", STSong, SimSun;
+  --font-zh-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC";
+  --font-display: var(--font-latin-display), var(--font-zh-display), serif;
+  --font-body: var(--font-latin-body), var(--font-zh-body), system-ui, sans-serif;
+  --leading: 1.6;
+  --tracking: 0.02em;
   --font-mono: var(--font-body);
   --font-num: var(--font-mono);
 
-  --base: 15.5px;
+  --base: 16px;
   --emoji-size: 24px;
 
   /* Border radius scale */
-  --r-xs: 3px;
+  --r-xs: 4px;
   --r-sm: 4px;
   --r-md: 6px;
   --r-lg: 8px;
   --r-xl: 10px;
-  --r-2xl: 12px;
+  --r-2xl: 10px;
   --r-full: 999px;
   --radius: var(--r-xl); /* default card radius */
 
@@ -64,9 +72,10 @@
   --sp-2: 8px;
   --sp-3: 12px;
   --sp-4: 16px;
-  --sp-5: 20px;
   --sp-6: 24px;
   --sp-7: 32px;
+  --sp-8: 48px;
+  --sp-9: 64px;
   --pad: var(--sp-7); /* view / topbar padding — journal.css owns the live fluid value */
   --card-pad: var(--sp-6); /* card & panel padding    */
   --gap: var(--sp-6); /* grid gap                */
@@ -74,33 +83,41 @@
 
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 0.18s;
-  --dur: 0.28s;
-  --dur-slow: 0.36s;
+  --dur-fast: 0.15s;
+  --dur: 0.18s;
+  --dur-slow: 0.22s;
 }
 
-/* Light theme — warm bone / soft off-white */
+/* Chinese is set in its own faces first, with looser leading and no added tracking. */
+:root:lang(zh-Hans) {
+  --font-display: "Noto Serif SC", var(--font-latin-display), var(--font-zh-display), serif;
+  --font-body: "Noto Sans SC", var(--font-latin-body), var(--font-zh-body), system-ui, sans-serif;
+  --leading: 1.8;
+  --tracking: 0;
+}
+
+/* Light theme — paper and ink */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f7f4eb;
-  --surface: #fdfbf5;
-  --surface-2: #f1ede2;
-  --surface-3: #e8e4d8;
-  --ink: #24272a;
-  --ink-soft: #515455;
-  --ink-faint: #565959;
-  --hair: #dfdcd1;
-  --border: #cfcbbc;
-  --border-strong: #aba899;
-  --danger: #983831;
-  --ok: #385d47;
-  --saved: #395f52;
+  --bg: #f8f7f2;
+  --surface: #fffdf8;
+  --surface-2: #f2f0e9;
+  --surface-3: #e9e6dd;
+  --ink: #242622;
+  --ink-soft: #5c6058;
+  --ink-faint: #60645c;
+  --hair: #dcdcd2;
+  --border: #cbccc0;
+  --border-strong: #808277;
+  --danger: #a33e35;
+  --ok: #47664d;
+  --saved: #3f6257;
   --shadow: 0 1px 2px rgba(35, 30, 20, 0.035);
   --scrim: rgba(25, 30, 40, 0.36);
 }
 
 /*
- * Dark theme — sumi ink, WCAG 2.1 AA contrast targets:
+ * Dark theme — sumi ink, WCAG 2.2 AA contrast targets:
  *   normal text ≥ 4.5:1, large text / UI chrome ≥ 3.0:1 against surface layers.
  * --accent is lightened so links, active tabs, and focus rings stay readable;
  * --accent-contrast flips to dark ink so filled buttons stay ≥ 4.5:1 on the
@@ -108,21 +125,21 @@
  */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #191d22;
-  --surface: #20252a;
-  --surface-2: #282e33;
-  --surface-3: #32383c;
-  --accent: #abc8ed;
-  --accent-contrast: #191d22;
-  --ink: #f4efe3;
-  --ink-soft: #cdc9bf;
-  --ink-faint: #a7aaac;
-  --hair: #343a3d;
-  --border: #454b4d;
-  --border-strong: #72787b;
-  --danger: #f2a094;
-  --ok: #a1c49a;
-  --saved: #9cb995;
+  --bg: #191c19;
+  --surface: #222621;
+  --surface-2: #2b302a;
+  --surface-3: #353b34;
+  --accent: #db927e;
+  --accent-contrast: #191c19;
+  --ink: #eae8df;
+  --ink-soft: #b6b9af;
+  --ink-faint: #adb1a6;
+  --hair: #393f37;
+  --border: #4a5147;
+  --border-strong: #7f877b;
+  --danger: #e4978e;
+  --ok: #9cb49a;
+  --saved: #a3bfae;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
   --scrim: rgba(14, 10, 6, 0.58);
 }
@@ -136,12 +153,12 @@
  * "accent map and CSS agree" test in theme-contrast.test.ts catches drift.
  */
 :root[data-accent="clay"] {
-  --accent: #8e432d;
+  --accent: #a44935;
   --accent-contrast: #ffffff;
 }
 :root[data-theme="dark"][data-accent="clay"] {
-  --accent: #e6a08a;
-  --accent-contrast: #191d22;
+  --accent: #db927e;
+  --accent-contrast: #191c19;
 }
 :root[data-accent="moss"] {
   --accent: #425836;
@@ -149,7 +166,7 @@
 }
 :root[data-theme="dark"][data-accent="moss"] {
   --accent: #b2c999;
-  --accent-contrast: #191d22;
+  --accent-contrast: #191c19;
 }
 :root[data-accent="azure"] {
   --accent: #294567;
@@ -157,7 +174,7 @@
 }
 :root[data-theme="dark"][data-accent="azure"] {
   --accent: #abc8ed;
-  --accent-contrast: #191d22;
+  --accent-contrast: #191c19;
 }
 :root[data-accent="berry"] {
   --accent: #773f4a;
@@ -165,7 +182,7 @@
 }
 :root[data-theme="dark"][data-accent="berry"] {
   --accent: #e3a7b0;
-  --accent-contrast: #191d22;
+  --accent-contrast: #191c19;
 }
 :root[data-accent="plum"] {
   --accent: #624567;
@@ -173,7 +190,7 @@
 }
 :root[data-theme="dark"][data-accent="plum"] {
   --accent: #d0acd3;
-  --accent-contrast: #191d22;
+  --accent-contrast: #191c19;
 }
 :root[data-accent="teal"] {
   --accent: #325e56;
@@ -181,7 +198,7 @@
 }
 :root[data-theme="dark"][data-accent="teal"] {
   --accent: #9dcabc;
-  --accent-contrast: #191d22;
+  --accent-contrast: #191c19;
 }
 :root[data-accent="amber"] {
   --accent: #6c5020;
@@ -189,7 +206,7 @@
 }
 :root[data-theme="dark"][data-accent="amber"] {
   --accent: #dfbb80;
-  --accent-contrast: #191d22;
+  --accent-contrast: #191c19;
 }
 :root[data-accent="steel"] {
   --accent: #46535a;
@@ -197,7 +214,7 @@
 }
 :root[data-theme="dark"][data-accent="steel"] {
   --accent: #b1c1c8;
-  --accent-contrast: #191d22;
+  --accent-contrast: #191c19;
 }
 
 /*
@@ -264,7 +281,7 @@
   --bg: #f2f1ee;
   --surface: #faf9f6;
   --surface-2: #eae9e5;
-  --surface-3: #e2e1dd;
+  --surface-3: #e4e3df;
   --ink: #272827;
   --ink-soft: #50514e;
   --ink-faint: #565954;
@@ -298,7 +315,7 @@ body {
 }
 
 :where(*) {
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking);
 }
 
 body {
@@ -306,7 +323,7 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--base);
-  line-height: 1.5;
+  line-height: var(--leading);
 
   -webkit-font-smoothing: antialiased;
   font-synthesis: style;
@@ -572,7 +589,7 @@ html.modal-open .scroll {
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  padding: var(--sp-3) var(--sp-5);
+  padding: var(--sp-3) var(--sp-6);
   border-radius: var(--r-lg);
   font-weight: 600;
   font-size: 14.5px;
@@ -671,7 +688,7 @@ html.modal-open .scroll {
 
 .primary-btn.lg,
 .ghost-btn.lg {
-  padding: var(--sp-4) var(--sp-5);
+  padding: var(--sp-4) var(--sp-6);
   font-size: 15px;
   border-radius: var(--r-lg);
 }
@@ -804,7 +821,7 @@ textarea::placeholder {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--sp-4);
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
   align-items: stretch;
 }
 
@@ -869,7 +886,7 @@ textarea::placeholder {
 }
 
 .toggle-line.tight {
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
 }
 
 .toggle-line input {
@@ -1015,7 +1032,7 @@ textarea::placeholder {
 }
 
 .modal .seg {
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
 }
 
 /* ── 5. Wallet switcher & account menu ────────────────────────────── */
@@ -1168,11 +1185,11 @@ textarea::placeholder {
 }
 
 .wallet-field {
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
 }
 
 .wallet-amount {
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
 }
 
 .wallet-amount input {
@@ -2158,7 +2175,7 @@ textarea::placeholder {
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--sp-3);
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
 }
 
 .panel-head h2 {
@@ -2182,7 +2199,7 @@ textarea::placeholder {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--sp-3) var(--sp-5);
+  gap: var(--sp-3) var(--sp-6);
   flex-wrap: wrap;
   margin-bottom: var(--sp-4);
 }
@@ -2212,7 +2229,7 @@ textarea::placeholder {
   grid-template-columns: auto 1fr;
   gap: var(--sp-3) var(--sp-4);
   align-items: start;
-  padding: var(--sp-4) var(--sp-5);
+  padding: var(--sp-4) var(--sp-6);
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--surface-2);
@@ -2264,7 +2281,7 @@ textarea::placeholder {
      descendant (e.g. the 12-month trajectory) sizes this "auto" track to its
      own min-content and stretches every row above it past the panel edge. */
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-5);
+  gap: var(--sp-6);
   padding: 2px 0;
 }
 
@@ -2761,8 +2778,8 @@ textarea::placeholder {
 .trend-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-3) var(--sp-5);
-  margin-bottom: var(--sp-5);
+  gap: var(--sp-3) var(--sp-6);
+  margin-bottom: var(--sp-6);
 }
 
 .trend-total {
@@ -4190,7 +4207,7 @@ textarea::placeholder {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-2);
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
   max-width: 100%;
 }
 
@@ -6126,7 +6143,7 @@ ul.allocation-confirm-subs {
   font-weight: 700;
   color: var(--ink);
   outline: none;
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
   transition: border-color 0.13s;
 }
 
@@ -6168,7 +6185,7 @@ ul.allocation-confirm-subs {
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   padding: var(--sp-4);
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
 }
 
 .notify-fields {
@@ -6194,7 +6211,7 @@ ul.allocation-confirm-subs {
 .event-div {
   height: 1px;
   background: var(--hair);
-  margin: var(--sp-5) 0;
+  margin: var(--sp-6) 0;
 }
 
 .hold-fields-grid {
@@ -6462,7 +6479,7 @@ ul.allocation-confirm-subs {
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: var(--sp-5) var(--modal-pad);
+  padding: var(--sp-6) var(--modal-pad);
 }
 
 /* Support Custos opens with its lead paragraph flush under the header. */
@@ -6480,7 +6497,7 @@ ul.allocation-confirm-subs {
 }
 
 .modal.sm .modal-body:last-child {
-  padding-bottom: max(var(--sp-5), env(safe-area-inset-bottom));
+  padding-bottom: max(var(--sp-6), env(safe-area-inset-bottom));
 }
 
 .modal.sm .seg {
@@ -6519,7 +6536,7 @@ ul.allocation-confirm-subs {
 }
 
 .ev-custom {
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
 }
 
 .ev-custom .text-in {
@@ -6549,7 +6566,7 @@ ul.allocation-confirm-subs {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
   gap: var(--sp-3);
 }
 
@@ -6674,8 +6691,8 @@ ul.allocation-confirm-subs {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  padding: var(--sp-4) var(--sp-5);
-  margin-bottom: var(--sp-5);
+  padding: var(--sp-4) var(--sp-6);
+  margin-bottom: var(--sp-6);
   min-width: 0;
 }
 
@@ -6721,7 +6738,7 @@ ul.allocation-confirm-subs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--sp-2);
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
 }
 
 .cat-chip {
@@ -6757,7 +6774,7 @@ ul.allocation-confirm-subs {
   display: flex;
   gap: var(--sp-2);
   flex-wrap: wrap;
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
 }
 
 .sub-chip {
@@ -6790,7 +6807,7 @@ ul.allocation-confirm-subs {
 /* Empty state */
 .empty {
   text-align: center;
-  padding: 48px var(--sp-5);
+  padding: 48px var(--sp-6);
   color: var(--ink-faint);
 }
 
@@ -6977,7 +6994,7 @@ ul.allocation-confirm-subs {
 
 .auth-injected {
   display: block;
-  margin: var(--sp-5) auto 0;
+  margin: var(--sp-6) auto 0;
   text-align: center;
   width: 100%;
   min-height: 44px;
@@ -6987,7 +7004,7 @@ ul.allocation-confirm-subs {
   color: #787774;
   font-size: 14px;
   font-weight: 600;
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -7022,7 +7039,7 @@ ul.allocation-confirm-subs {
   margin: var(--sp-1) 0 var(--sp-4);
   border: 1px solid #eaeaea;
   border-radius: 12px;
-  padding: var(--sp-5);
+  padding: var(--sp-6);
   background: #ffffff;
 }
 
@@ -7136,8 +7153,8 @@ ul.allocation-confirm-subs {
 
 @media (max-width: 1023px) {
   .auth-wrap {
-    padding-left: var(--sp-5);
-    padding-right: var(--sp-5);
+    padding-left: var(--sp-6);
+    padding-right: var(--sp-6);
   }
 }
 
@@ -7319,7 +7336,7 @@ ul.allocation-confirm-subs {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  margin: var(--sp-5) 0;
+  margin: var(--sp-6) 0;
 }
 
 .or-div span {
@@ -7454,7 +7471,7 @@ ul.allocation-confirm-subs {
 .wn-list {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
+  gap: var(--sp-6);
 }
 
 .wn-item {
@@ -7670,7 +7687,7 @@ ul.allocation-confirm-subs {
   font-size: 13px;
   font-weight: 600;
   color: var(--ink);
-  margin: var(--sp-5) 0 var(--sp-3);
+  margin: var(--sp-6) 0 var(--sp-3);
 }
 
 .dm-subhead:first-of-type {
@@ -7742,7 +7759,7 @@ ul.allocation-confirm-subs {
   font-size: 12.5px;
   color: var(--ink-soft);
   margin: 0 0 var(--sp-3);
-  padding-left: var(--sp-5);
+  padding-left: var(--sp-6);
   line-height: 1.45;
 }
 
@@ -7750,7 +7767,7 @@ ul.allocation-confirm-subs {
   font-size: 12.5px;
   color: var(--danger);
   margin: 0 0 var(--sp-3);
-  padding-left: var(--sp-5);
+  padding-left: var(--sp-6);
   line-height: 1.45;
 }
 
@@ -8016,7 +8033,7 @@ select.text-in {
   .cat-tree {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--sp-5);
+    gap: var(--sp-6);
     align-items: start;
   }
 
@@ -8132,7 +8149,7 @@ select.text-in {
   .donut-wrap {
     flex-direction: column;
     align-items: stretch;
-    gap: var(--sp-5);
+    gap: var(--sp-6);
   }
 
   .donut-stage {
@@ -8194,7 +8211,7 @@ select.text-in {
   }
 
   .modal {
-    --modal-pad: var(--sp-5);
+    --modal-pad: var(--sp-6);
   }
 
   .modal.sm {
@@ -8480,7 +8497,7 @@ select.text-in {
     display: none;
   }
   .auth-card {
-    padding: var(--sp-6) var(--sp-5);
+    padding: var(--sp-6) var(--sp-6);
   }
 
   .auth-h1 {
@@ -8583,11 +8600,11 @@ select.text-in {
 
   .wallet-form-actions {
     gap: var(--sp-2);
-    margin-top: var(--sp-5);
+    margin-top: var(--sp-6);
   }
 
   .dm-div {
-    margin: var(--sp-5) 0;
+    margin: var(--sp-6) 0;
   }
 
   .consent-top {
@@ -9010,8 +9027,8 @@ select.text-in {
 .vault-quiz {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
-  margin: var(--sp-4) 0 var(--sp-5);
+  gap: var(--sp-6);
+  margin: var(--sp-4) 0 var(--sp-6);
 }
 
 .vault-quiz-row {
