@@ -142,8 +142,9 @@ export function newRoutine(
 
 /**
  * Change the recurrence. It takes effect after the current period (tomorrow, or
- * next Monday when weekly is involved) and earlier periods keep their rule. A
- * routine with nothing completed has no history to preserve, so it is rewritten.
+ * next Monday when weekly is involved), or from the current one when nothing has
+ * been completed. Earlier periods always keep their rule, so Activity can still
+ * edit them.
  */
 export function editSchedule(
   history: DailySchedule[],
@@ -152,7 +153,6 @@ export function editSchedule(
   hasCompletions: boolean,
 ): DailySchedule[] {
   if (next.kind === "weekdays") next = { ...next, weekdays: sortedDays(next.weekdays) };
-  if (!hasCompletions) return [{ from: periodOf(next.kind, today), ...next }];
 
   const kept = history.filter((entry) => entry.from <= today); // drops a pending future change
   const current = scheduleAt(kept, today);
@@ -160,8 +160,24 @@ export function editSchedule(
     return kept;
   }
   const weeklyInvolved = current?.kind === "weekly" || next.kind === "weekly";
-  const from = weeklyInvolved ? shiftIso(weekStart(today), 7) : shiftIso(today, 1);
-  return [...kept, { from, ...next }];
+  const start = weeklyInvolved ? weekStart(today) : today;
+  const from = hasCompletions ? shiftIso(start, weeklyInvolved ? 7 : 1) : start;
+
+  return [...kept.filter((entry) => entry.from < from), { from, ...next }];
+}
+
+/**
+ * Editing a routine with nothing completed used to erase its earlier rules. A first
+ * rule that starts after the creation day is that damage: the old rule is gone, so
+ * the earliest surviving one is extended back to when the routine began.
+ */
+export function recoverSchedule(history: DailySchedule[], createdAt: string): DailySchedule[] {
+  const [first, ...rest] = history;
+  if (!first) return history;
+
+  const from = periodOf(first.kind, createdAt.slice(0, 10));
+
+  return from < first.from ? [{ ...first, from }, ...rest] : history;
 }
 
 /**

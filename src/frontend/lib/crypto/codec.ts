@@ -26,7 +26,7 @@ import type {
   Vehicle,
 } from "@/frontend/lib/types";
 import { normalizeRecurring } from "@/frontend/lib/stats";
-import type { DailyCompletion, DailyRoutine } from "@/lib/daily";
+import { recoverSchedule, type DailyCompletion, type DailyRoutine } from "@/lib/daily";
 import { goalMet, nudgeBody, type Nudge, type NudgeCheckIn } from "@/lib/nudge";
 import type { RecurringField } from "@/lib/recurring";
 import type { ReminderDetails } from "@/schemas/event";
@@ -772,7 +772,11 @@ export async function decodeDailyRoutine(
   /* `pad` is absent on routines saved before padding existed; either way it is dropped. */
   const { pad: _pad, ...secrets } = await decryptJson<DailyRoutineSecrets>(key, wire.payload);
 
-  return { id: wire.id, ...secrets };
+  return {
+    id: wire.id,
+    ...secrets,
+    schedule: recoverSchedule(secrets.schedule, secrets.createdAt),
+  };
 }
 
 /** Encrypt a routine; the same shape serves create and update. */
