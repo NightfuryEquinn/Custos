@@ -1,3 +1,5 @@
+import { categoryName } from "@/frontend/lib/category-name";
+import { useT } from "@/frontend/lib/hooks/useT";
 import { useModalMotion } from "@/frontend/lib/animate";
 import type { Category } from "@/frontend/lib/types";
 import { displayGlyph } from "@/lib/glyphs";
@@ -23,6 +25,7 @@ export function CategoryPicker({
   disabled,
   id,
 }: CategoryPickerProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -74,7 +77,7 @@ export function CategoryPicker({
           ref={panelRef}
           className="picker-menu picker-menu--category"
           role="listbox"
-          aria-label="Category"
+          aria-label={t("category.one")}
         >
           <div className="picker-category-list">
             {categories.map((c) => {
@@ -92,7 +95,7 @@ export function CategoryPicker({
                   <span className="pci-glyph" style={{ color: c.color }}>
                     {displayGlyph(c.glyph, c.id)}
                   </span>
-                  <span className="pci-label">{c.name}</span>
+                  <span className="pci-label">{categoryName(c)}</span>
                 </button>
               );
             })}
@@ -116,7 +119,7 @@ export function CategoryPicker({
           <span className="picker-cat-glyph" style={{ color: selected.color }}>
             {displayGlyph(selected.glyph, selected.id)}
           </span>
-          <span>{selected.name}</span>
+          <span>{categoryName(selected)}</span>
         </span>
         <CaretDown size={16} aria-hidden />
       </button>

@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { createContext, useContext, useEffect, useRef } from "react";
 import { toast } from "@/frontend/lib/feedback";
 import type { SearchKind, SearchTarget } from "./model";
@@ -9,14 +10,15 @@ export const SearchRevealContext = createContext<{
 
 /** Consume a destination once its lazy view has mounted and can open the existing UI. */
 export function useSearchReveal(kinds: SearchKind[], reveal: (target: SearchTarget) => boolean) {
+  const t = useT();
   const { target, handled } = useContext(SearchRevealContext);
   const last = useRef<SearchTarget | null>(null);
   useEffect(() => {
     if (!target || last.current === target || !kinds.includes(target.kind)) return;
     last.current = target;
-    if (!reveal(target)) toast("This record is no longer available. Search again to refresh.");
+    if (!reveal(target)) toast(t("search.gone"));
     handled();
-  }, [target, handled, kinds, reveal]);
+  }, [target, handled, kinds, reveal, t]);
 }
 
 /** Reveal an inline record after its parent selection has rendered, without activating it. */

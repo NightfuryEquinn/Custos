@@ -2,7 +2,7 @@ import { useT } from "@/frontend/lib/hooks/useT";
 import { Brand } from "@/frontend/components/Brand";
 import { useEnter } from "@/frontend/lib/animate";
 import { api } from "@/frontend/lib/api";
-import { TERMS_UPDATED, TERMS_VERSION } from "@/lib/legal";
+import { TERMS_VERSION, termsUpdated } from "@/lib/legal";
 import { useRef, useState } from "react";
 import { TermsModal } from "./LegalModals";
 
@@ -51,7 +51,7 @@ export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGa
         <div ref={cardRef} className="auth-card">
           <Brand />
           <h1 className="auth-h1">{t("terms.changed")}</h1>
-          <p className="auth-lead">{t("terms.changedNote", { TERMS_UPDATED })}</p>
+          <p className="auth-lead">{t("terms.changedNote", { TERMS_UPDATED: termsUpdated() })}</p>
           <button type="button" className="link-btn u-gap-top" onClick={() => setTermsOpen(true)}>
             {t("terms.readFull")}
           </button>

@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { ConfirmDialog, EmptyState, Icon } from "@/frontend/components/ui";
@@ -41,6 +42,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
   { todoLists, onSave, onDelete },
   ref,
 ) {
+  const t = useT();
   const [lists, setLists] = useState(todoLists);
   const [activeId, setActiveId] = useState<string | null>(todoLists[0]?.id ?? null);
   const [editor, setEditor] = useState<EditorMode>(null);
@@ -149,7 +151,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
         const next = lists.filter((l) => l.id !== listId);
         setActiveId(next[0]?.id ?? null);
       }
-      toast("List deleted");
+      toast(t("todo.listDeleted"));
       setEditor(null);
     } finally {
       setDeletingList(false);
@@ -158,7 +160,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
 
   const submitEditor = async () => {
     if (!name.trim()) {
-      setEditorError("Name is required");
+      setEditorError(t("wallet.nameRequired"));
       return;
     }
     if (!editor || persistListRef.current) return;
@@ -176,10 +178,10 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
         "id" in data ? prev.map((l) => (l.id === saved.id ? saved : l)) : [...prev, saved],
       );
       if (!("id" in data)) setActiveId(saved.id);
-      toast(editor.type === "add-list" ? "List added" : "List updated");
+      toast(editor.type === "add-list" ? t("todo.listAdded") : t("todo.listUpdated"));
       setEditor(null);
     } catch (err) {
-      setEditorError(err instanceof Error ? err.message : "Could not save list");
+      setEditorError(err instanceof Error ? err.message : t("todo.listFailed"));
     } finally {
       persistListRef.current = false;
       setSavingList(false);
@@ -196,7 +198,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
         setTaskDraft((draft) => (draft.trim() === title ? "" : draft));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not add task");
+      setError(err instanceof Error ? err.message : t("todo.addFailed"));
     }
   };
 
@@ -207,7 +209,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
     try {
       await updateTasks(listId, tasks, { kind: "toggle", id: taskId });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update task");
+      setError(err instanceof Error ? err.message : t("todo.updateFailed"));
     }
   };
 
@@ -225,7 +227,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
     try {
       await updateTasks(listId, tasks, { kind: "rename", id: taskId });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update task");
+      setError(err instanceof Error ? err.message : t("todo.updateFailed"));
     }
   };
 
@@ -235,9 +237,9 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
     if (!list) return;
     const tasks = list.tasks.filter((t) => t.id !== taskId);
     if (!(await updateTasks(listId, tasks, { kind: "remove", id: taskId }))) {
-      throw new Error("Another change is still saving. Try again in a moment.");
+      throw new Error(t("form.stillSaving"));
     }
-    toast("Task removed");
+    toast(t("todo.removed"));
   };
 
   const deleteTarget = confirmDelete
@@ -245,7 +247,8 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
         (l) => l.id === (confirmDelete.type === "list" ? confirmDelete.id : confirmDelete.listId),
       )
     : undefined;
-  const editorTitle = editor?.type === "add-list" ? "New List" : editor ? "Edit List" : "";
+  const editorTitle =
+    editor?.type === "add-list" ? t("todo.newList") : editor ? t("todo.editList") : "";
 
   return (
     <div className="view">
@@ -280,12 +283,19 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                   <div>
                     <h2>{active.name}</h2>
                     <p className="panel-sub">
-                      {active.tasks.filter((t) => t.done).length} of {active.tasks.length} done
+                      {t("todo.progress", {
+                        count: active.tasks.filter((t) => t.done).length,
+                        count2: active.tasks.length,
+                      })}
                     </p>
                   </div>
                 </div>
                 <div className="todo-panel-actions">
-                  <button type="button" onClick={() => openEditList(active)} aria-label="Edit List">
+                  <button
+                    type="button"
+                    onClick={() => openEditList(active)}
+                    aria-label={t("todo.editList")}
+                  >
                     <Icon name="edit" size={16} />
                   </button>
                   <button
@@ -293,8 +303,8 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                     className="danger"
                     disabled={busy}
                     onClick={() => setConfirmDelete({ type: "list", id: active.id })}
-                    aria-label={deletingList ? "Deleting…" : "Delete List"}
-                    title={deletingList ? "Deleting…" : "Delete List"}
+                    aria-label={deletingList ? t("state.deleting") : t("todo.deleteList")}
+                    title={deletingList ? t("state.deleting") : t("todo.deleteList")}
                   >
                     <Icon name="trash" size={16} />
                   </button>
@@ -316,7 +326,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                           className={"todo-check" + (task.done ? " checked" : "")}
                           disabled={busy}
                           onClick={() => toggleTask(active.id, task.id)}
-                          aria-label={task.done ? "Mark incomplete" : "Mark complete"}
+                          aria-label={task.done ? t("todo.markUndone") : t("todo.markDone")}
                         >
                           {task.done ? <Icon name="check" size={14} /> : null}
                         </button>
@@ -325,7 +335,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                             className="text-in"
                             value={editingTask.draft}
                             autoFocus
-                            aria-label="Task title"
+                            aria-label={t("todo.taskTitle")}
                             onChange={(e) => setEditingTask({ id: task.id, draft: e.target.value })}
                             onBlur={() => void renameTask(active.id, task.id, editingTask.draft)}
                             onKeyDown={(e) => {
@@ -344,7 +354,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                           className="ghost-btn sm"
                           disabled={busy}
                           onClick={() => setEditingTask({ id: task.id, draft: task.title })}
-                          aria-label={`Edit ${task.title}`}
+                          aria-label={t("common.editNamed", { title: task.title })}
                         >
                           <Icon name="edit" size={14} />
                         </button>
@@ -357,13 +367,13 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                           }
                         >
                           {taskPending?.kind === "remove" && taskPending.id === task.id
-                            ? "Removing…"
-                            : "Remove"}
+                            ? t("state.removing")
+                            : t("action.remove")}
                         </button>
                       </div>
                     ))
                 ) : (
-                  <EmptyState title="No Tasks Yet" sub="Add your first task below." />
+                  <EmptyState title={t("todo.noTasks")} sub={t("todo.noTasksHint")} />
                 )}
               </div>
 
@@ -372,7 +382,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                   className="text-in"
                   value={taskDraft}
                   onChange={(e) => setTaskDraft(e.target.value)}
-                  placeholder="Add a task…"
+                  placeholder={t("todo.addTask")}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") void addTask();
                   }}
@@ -383,7 +393,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                   disabled={busy || !taskDraft.trim()}
                   onClick={() => void addTask()}
                 >
-                  {taskPending?.kind === "add" ? "Adding…" : "Add"}
+                  {taskPending?.kind === "add" ? t("state.adding") : t("action.add")}
                 </button>
               </div>
 
@@ -398,7 +408,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
       ) : (
         <section className="panel" data-tour="tour-todos-tabs">
           <div data-tour="tour-todos-tasks">
-            <EmptyState title="No Lists Yet" sub="Use the + button to create one." />
+            <EmptyState title={t("todo.noLists")} sub={t("todo.noListsHint")} />
           </div>
         </section>
       )}
@@ -429,7 +439,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                     className="icon-btn"
                     type="button"
                     onClick={dismiss}
-                    aria-label="Close"
+                    aria-label={t("action.close")}
                     disabled={savingList || deletingList}
                   >
                     <Icon name="close" size={18} />
@@ -438,7 +448,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                 <div className="modal-body modal-scroll">
                   <div className="dm-sec">
                     <label className="fld-label" htmlFor="todo-list-name">
-                      List name
+                      {t("todo.listName")}
                     </label>
                     <input
                       id="todo-list-name"
@@ -446,10 +456,10 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       autoFocus
-                      placeholder="e.g. Groceries, Work, Weekend"
+                      placeholder={t("todo.listNameHint")}
                     />
 
-                    <label className="fld-label">Icon</label>
+                    <label className="fld-label">{t("form.icon")}</label>
                     <div className="cat-glyph-row">
                       {ICONS.map((g) => (
                         <button
@@ -478,7 +488,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                       disabled={savingList || deletingList}
                       onClick={() => setConfirmDelete({ type: "list", id: editor.listId })}
                     >
-                      {deletingList ? "Deleting…" : "Delete"}
+                      {deletingList ? t("state.deleting") : t("action.delete")}
                     </button>
                   ) : (
                     <span />
@@ -490,7 +500,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                       onClick={dismiss}
                       disabled={savingList || deletingList}
                     >
-                      Cancel
+                      {t("action.cancel")}
                     </button>
                     <button
                       className="primary-btn"
@@ -498,10 +508,10 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                       disabled={savingList || deletingList || !name.trim()}
                     >
                       {savingList
-                        ? "Saving…"
+                        ? t("state.saving")
                         : editor.type === "add-list"
-                          ? "Add List"
-                          : "Save Changes"}
+                          ? t("todo.addList")
+                          : t("action.saveChanges")}
                     </button>
                   </div>
                 </div>
@@ -513,11 +523,14 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
 
       {confirmDelete?.type === "list" ? (
         <ConfirmDialog
-          title="Delete List"
+          title={t("todo.deleteList")}
           message={
             deleteTarget?.tasks.length
-              ? `Delete "${deleteTarget.name}" and ${deleteTarget.tasks.length === 1 ? "its 1 task" : `all ${deleteTarget.tasks.length} of its tasks`}? This cannot be undone.`
-              : `Delete "${deleteTarget?.name ?? ""}"? This cannot be undone.`
+              ? t("todo.deleteConfirm", {
+                  name: deleteTarget.name,
+                  count: deleteTarget.tasks.length,
+                })
+              : t("category.deleteConfirm", { name: deleteTarget?.name ?? "" })
           }
           requireText={deleteTarget?.tasks.length ? deleteTarget.name.trim() : undefined}
           onCancel={() => setConfirmDelete(null)}
@@ -529,9 +542,11 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
       ) : null}
       {confirmDelete?.type === "task" ? (
         <ConfirmDialog
-          title="Remove Task"
-          message={`Remove "${deleteTarget?.tasks.find((t) => t.id === confirmDelete.taskId)?.title ?? ""}"? This cannot be undone.`}
-          confirmLabel="Remove"
+          title={t("todo.removeTask")}
+          message={t("todo.removeConfirm", {
+            title: deleteTarget?.tasks.find((t) => t.id === confirmDelete.taskId)?.title ?? "",
+          })}
+          confirmLabel={t("action.remove")}
           pendingLabel="Removing…"
           onCancel={() => setConfirmDelete(null)}
           onConfirm={async () => {

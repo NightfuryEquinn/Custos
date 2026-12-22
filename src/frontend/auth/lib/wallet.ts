@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { IdentityRecord } from "@/frontend/lib/types";
 import { sessionSecrets } from "@/frontend/auth/lib/session-secrets";
 import { Wallet } from "ethers";
@@ -20,7 +21,7 @@ export const walletClient = {
   async fromMnemonic(phrase: string) {
     const clean = phrase.trim().replace(/\s+/g, " ").toLowerCase();
     const count = clean.split(" ").length;
-    if (count !== 12 && count !== 24) throw new Error("A recovery phrase has 12 or 24 words.");
+    if (count !== 12 && count !== 24) throw new Error(t("wallet3.phraseLength"));
     const w = Wallet.fromPhrase(clean);
     return { address: w.address, mnemonic: clean, privateKey: w.privateKey };
   },
@@ -36,8 +37,6 @@ export const walletClient = {
       return await new Wallet(privateKey).signMessage(message);
     }
 
-    throw new Error(
-      "No wallet signer available — connect an extension or unlock with your recovery phrase.",
-    );
+    throw new Error(t("wallet3.noSigner"));
   },
 };

@@ -3,6 +3,7 @@
  * Client-only; remaps wallets by name+currency when ids differ.
  */
 
+import { t } from "@/lib/i18n";
 import type { Nudge, NudgeCheckIn } from "@/lib/nudge";
 import type {
   CapitalPlan,
@@ -82,17 +83,17 @@ export async function restoreBackupToLedger(
   api: BackupRestoreApi,
 ): Promise<BackupRestoreResult> {
   if (plain.address.toLowerCase() !== current.address.toLowerCase()) {
-    throw new Error("Backup belongs to a different wallet address.");
+    throw new Error(t("backup.otherWallet"));
   }
   if (
     current.dailyLoaded === false &&
     (plain.dailyRoutines?.length || plain.dailyCompletions?.length)
   ) {
-    throw new Error("Daily hasn't finished loading. Reconnect and try again.");
+    throw new Error(t("backup.dailyLoading"));
   }
 
   if (current.nudgesLoaded === false && (plain.nudges?.length || plain.nudgeCheckIns?.length))
-    throw new Error("Nudges have not finished loading. Reconnect and try again.");
+    throw new Error(t("backup.nudgeLoading"));
 
   const result: BackupRestoreResult = {
     nudges: 0,
@@ -241,7 +242,7 @@ export async function restoreBackupToLedger(
       continue;
     }
     try {
-      if (!api.saveDailyRoutine) throw new Error("Daily restore is not available");
+      if (!api.saveDailyRoutine) throw new Error(t("backup.dailyUnavailable"));
       const created = await api.saveDailyRoutine(row);
       routineIdMap.set(row.id, created.id);
       result.dailyRoutines++;
@@ -259,7 +260,7 @@ export async function restoreBackupToLedger(
     }
     if (existingCompletionIds.has(`${routineId}:${row.period}`)) continue;
     try {
-      if (!api.putDailyCompletion) throw new Error("Daily restore is not available");
+      if (!api.putDailyCompletion) throw new Error(t("backup.dailyUnavailable"));
       await api.putDailyCompletion({ routineId, period: row.period, done: row.done, at: row.at });
       result.dailyCompletions++;
     } catch {
@@ -277,7 +278,7 @@ export async function restoreBackupToLedger(
       continue;
     }
     try {
-      if (!api.saveNudge) throw new Error("Nudge restore unavailable");
+      if (!api.saveNudge) throw new Error(t("backup.nudgeUnavailable"));
       const saved = await api.saveNudge(row);
       nudgeIds.set(row.id, saved.id);
       result.nudges++;
@@ -288,7 +289,7 @@ export async function restoreBackupToLedger(
   for (const event of plain.nudgeCheckIns ?? []) {
     const nudgeId = nudgeIds.get(event.nudgeId);
     try {
-      if (!nudgeId || !api.restoreNudgeCheckIn) throw new Error("Nudge restore unavailable");
+      if (!nudgeId || !api.restoreNudgeCheckIn) throw new Error(t("backup.nudgeUnavailable"));
       await api.restoreNudgeCheckIn({ ...event, nudgeId });
       result.nudgeCheckIns++;
     } catch {

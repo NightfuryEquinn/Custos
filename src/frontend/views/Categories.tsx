@@ -1,3 +1,5 @@
+import { useT } from "@/frontend/lib/hooks/useT";
+import { categoryName, nameToStore, subcategoryName } from "@/frontend/lib/category-name";
 import { useSearchReveal } from "@/frontend/lib/search/reveal";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { ConfirmDialog, EmptyState, Icon, Segmented, glyphTint } from "@/frontend/components/ui";
@@ -83,6 +85,13 @@ type EditorMode =
   | { type: "edit-cat"; catId: string }
   | { type: "edit-sub"; catId: string; subId: string };
 
+/** Display name of the subcategory a retire target points at. */
+const subName = (cat: Category | undefined, target: { subId: string }) => {
+  const sub = cat?.subs.find((s) => s.id === target.subId);
+
+  return sub ? subcategoryName(sub) : "";
+};
+
 type RetireTarget = { type: "cat"; id: string } | { type: "sub"; catId: string; subId: string };
 
 const GLYPHS = CATEGORY_GLYPH_OPTIONS;
@@ -103,6 +112,7 @@ function CategoryEditor({
   onSave: (next: Category[], message: string, expandId?: string) => Promise<void>;
   onClose: () => void;
 }) {
+  const t = useT();
   const parent = "catId" in mode ? categories.find((c) => c.id === mode.catId) : undefined;
   /* The entry being edited; undefined when adding. */
   const source =
@@ -112,7 +122,11 @@ function CategoryEditor({
         ? parent
         : undefined;
   const [catType, setCatType] = useState<CategoryType>("expense");
-  const [name, setName] = useState(source?.name ?? "");
+  const isSub = mode.type === "add-sub" || mode.type === "edit-sub";
+  const [displayed] = useState(
+    source ? (isSub ? subcategoryName(source) : categoryName(source)) : "",
+  );
+  const [name, setName] = useState(displayed);
   const [glyph, setGlyph] = useState(() =>
     mode.type === "edit-cat" && parent ? displayGlyph(parent.glyph, parent.id) : DEFAULT_GLYPH,
   );
@@ -137,7 +151,6 @@ function CategoryEditor({
   });
 
   const editing = mode.type === "edit-cat" || mode.type === "edit-sub";
-  const isSub = mode.type === "add-sub" || mode.type === "edit-sub";
   /* Target and deadline only apply to savings categories and their subs. */
   const isSavings =
     mode.type === "add-cat"
@@ -152,12 +165,12 @@ function CategoryEditor({
   const valid = !!name.trim() && !targetInvalid;
   const title =
     mode.type === "add-cat"
-      ? `Add ${typeLabel(catType)} Category`
+      ? t("category.addType", { catType: typeLabel(catType) })
       : mode.type === "add-sub"
-        ? "Add Subcategory"
+        ? t("category.addSub")
         : mode.type === "edit-cat"
-          ? "Edit Category"
-          : "Rename Subcategory";
+          ? t("category.edit")
+          : t("category.renameSub");
 
   /** Build the next taxonomy for the open mode and hand it to the parent. */
   const save = async () => {
@@ -166,7 +179,7 @@ function CategoryEditor({
     setSaving(true);
     setError("");
     try {
-      const trimmed = name.trim();
+      const trimmed = nameToStore(source, displayed, name.trim());
       const savings = isSavings
         ? { target: targetValue, deadline: deadline.trim() || undefined }
         : {};
@@ -182,19 +195,19 @@ function CategoryEditor({
           ...savings,
           subs: [{ id: slugId("sub", name), name: trimmed }],
         };
-        await onSave([...categories, cat], "Category added", id);
+        await onSave([...categories, cat], t("category.added"), id);
       } else if (mode.type === "add-sub") {
         const sub = { id: slugId("sub", name), name: trimmed, ...savings };
         await onSave(
           categories.map((c) => (c.id === mode.catId ? { ...c, subs: [...c.subs, sub] } : c)),
-          "Subcategory added",
+          t("category.subAdded"),
         );
       } else if (mode.type === "edit-cat") {
         await onSave(
           categories.map((c) =>
             c.id === mode.catId ? { ...c, name: trimmed, color, glyph, ...savings } : c,
           ),
-          "Category updated",
+          t("category.updated"),
         );
       } else {
         await onSave(
@@ -208,11 +221,11 @@ function CategoryEditor({
                 }
               : c,
           ),
-          "Subcategory updated",
+          t("category.subUpdated"),
         );
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't save this category. Please try again.");
+      setError(e instanceof Error ? e.message : t("category.saveFailed"));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -244,7 +257,7 @@ function CategoryEditor({
             className="icon-btn"
             type="button"
             onClick={dismiss}
-            aria-label="Close"
+            aria-label={t("action.close")}
             disabled={saving}
           >
             <Icon name="close" size={18} />
@@ -254,11 +267,11 @@ function CategoryEditor({
           <div className="dm-sec">
             {mode.type === "add-cat" ? (
               <Segmented
-                label="Category type"
+                label={t("category.type")}
                 options={[
-                  { v: "expense", label: "Expense" },
-                  { v: "savings", label: "Savings" },
-                  { v: "income", label: "Income" },
+                  { v: "expense", label: t("money.expense") },
+                  { v: "savings", label: t("nav.piggies") },
+                  { v: "income", label: t("money.income") },
                 ]}
                 value={catType}
                 onChange={setCatType}
@@ -266,7 +279,7 @@ function CategoryEditor({
             ) : null}
 
             <label className="fld-label" htmlFor="cat-name">
-              Name
+              {t("wallet.name")}
             </label>
             <input
               id="cat-name"
@@ -274,15 +287,15 @@ function CategoryEditor({
               value={name}
               onChange={(e) => setName(e.target.value)}
               autoFocus
-              placeholder={isSub ? "Subcategory name" : "Category name"}
+              placeholder={isSub ? t("category.subName") : t("category.name")}
             />
 
             {mode.type === "add-cat" || mode.type === "edit-cat" ? (
               <>
-                <label className="fld-label">Color</label>
+                <label className="fld-label">{t("form.color")}</label>
                 <CategoryColorPicker value={color} onChange={setColor} />
 
-                <label className="fld-label">Icon</label>
+                <label className="fld-label">{t("form.icon")}</label>
                 <div className="cat-glyph-row">
                   {GLYPHS.map((g) => (
                     <button
@@ -302,24 +315,22 @@ function CategoryEditor({
             {isSavings ? (
               <>
                 <label className="fld-label" htmlFor="cat-target">
-                  Target Amount (optional)
+                  {t("category.target")}
                 </label>
                 <input
                   id="cat-target"
                   className="text-in wallet-field"
                   type="text"
                   inputMode="decimal"
-                  placeholder="No goal"
+                  placeholder={t("category.noTarget")}
                   value={target}
                   onChange={(e) => setTarget(e.target.value)}
                   aria-invalid={targetInvalid || undefined}
                 />
-                {targetInvalid ? (
-                  <p className="fld-error">Enter a number of 0 or more, or leave it blank.</p>
-                ) : null}
+                {targetInvalid ? <p className="fld-error">{t("form.numberInvalid")}</p> : null}
 
                 <label className="fld-label" htmlFor="cat-deadline">
-                  Deadline (optional)
+                  {t("category.deadline")}
                 </label>
                 <DatePicker value={deadline} onChange={setDeadline} className="wallet-field" />
               </>
@@ -336,16 +347,16 @@ function CategoryEditor({
           <span />
           <div className="mf-right">
             <button className="ghost-btn" type="button" onClick={dismiss} disabled={saving}>
-              Cancel
+              {t("action.cancel")}
             </button>
             <button className="primary-btn" type="submit" disabled={saving || !valid}>
               {saving
-                ? "Saving…"
+                ? t("state.saving")
                 : editing
-                  ? "Save Changes"
+                  ? t("action.saveChanges")
                   : isSub
-                    ? "Add Subcategory"
-                    : "Add Category"}
+                    ? t("category.addSub")
+                    : t("category.add")}
             </button>
           </div>
         </div>
@@ -362,6 +373,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
   { categoryIndex, onSave, usedSubIds, expenses, onTransfer },
   ref,
 ) {
+  const t = useT();
   // Hold the FULL taxonomy: `persist` writes this list wholesale, so dropping
   // archived entries here would delete them on the next save.
   const [categories, setCategories] = useState(categoryIndex.allCategories);
@@ -513,7 +525,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
     const result = planRetire(target);
     if (!result.ok) throw new Error(result.error);
     if (await persist(result.categories)) {
-      toast(`${target.type === "cat" ? "Category" : "Subcategory"} ${verb}`);
+      toast(t(`category.${target.type}.${verb}`));
     }
   };
 
@@ -525,21 +537,18 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
       return;
     }
     const cat = categories.find((c) => c.id === (target.type === "cat" ? target.id : target.catId));
-    const label =
-      target.type === "cat" ? cat?.name : cat?.subs.find((s) => s.id === target.subId)?.name;
+    const label = target.type === "sub" ? subName(cat, target) : cat ? categoryName(cat) : "";
     /* Retiring a parent's last live sub archives the parent too. */
     const parentToo =
       target.type === "sub" && plan.categories.find((c) => c.id === target.catId)?.archived;
     openConfirm({
-      title: target.type === "cat" ? "Archive Category" : "Archive Subcategory",
+      title: target.type === "cat" ? t("category.archive") : t("category.archiveSub"),
       message:
-        `"${label ?? ""}" has transactions, so it will be archived rather than deleted.` +
-        (parentToo
-          ? ` It is the last active subcategory, so "${cat?.name}" is archived too.`
-          : "") +
-        " You can restore it any time.",
-      confirmLabel: "Archive",
-      pendingLabel: "Archiving…",
+        t("category.archiveNote", { label: label ?? "" }) +
+        (parentToo ? t("category.archiveParent", { name: cat ? categoryName(cat) : "" }) : "") +
+        t("category.archiveUndo"),
+      confirmLabel: t("action.archive"),
+      pendingLabel: t("state.archiving"),
       arm: false,
       onConfirm: () => retire(target, "archived"),
     });
@@ -549,9 +558,9 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
   const restore = async (rowId: string, next: Category[], label: string) => {
     setRestoringId(rowId);
     try {
-      if (await persist(next)) toast(`${label} restored`);
+      if (await persist(next)) toast(t("category.restored", { label }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not restore. Please try again.");
+      setError(err instanceof Error ? err.message : t("category.restoreFailed"));
     } finally {
       setRestoringId(null);
     }
@@ -570,7 +579,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
   const sourceLabelFor = (source: TransferSource) => {
     const cat = categories.find((c) => c.id === source.catId);
     if (!cat) return "";
-    return source.type === "cat" ? cat.name : catSubLabel(cat, source.subId);
+    return source.type === "cat" ? categoryName(cat) : catSubLabel(cat, source.subId);
   };
 
   /** Open the destination picker for an archived item. */
@@ -588,7 +597,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
     const sourceIds = sourceIdsFor(source);
     const blocked = new Set(source.type === "sub" ? [source.subId] : sourceIds);
     if (blocked.has(destSub)) {
-      setError("Pick a different subcategory than the one you are transferring.");
+      setError(t("category.transferSame"));
       return;
     }
 
@@ -629,7 +638,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
           const failed: TransferProgress = {
             ...progressRef.current!,
             inFlight: false,
-            error: result.error || "Transfer stopped before every transaction was moved.",
+            error: result.error || t("category.transferStopped"),
           };
           progressRef.current = failed;
           setProgress(failed);
@@ -647,12 +656,12 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
       );
       progressRef.current = null;
       setProgress(null);
-      if (removed) toast("Transfer complete");
+      if (removed) toast(t("category.transferDone"));
     } catch (err) {
       const failed: TransferProgress = {
         ...(progressRef.current ?? nextProgress),
         inFlight: false,
-        error: err instanceof Error ? err.message : "Transfer failed",
+        error: err instanceof Error ? err.message : t("category.transferFailed"),
       };
       progressRef.current = failed;
       setProgress(failed);
@@ -701,12 +710,12 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
     <div className="view">
       <div className="cat-toolbar" data-tour="tour-categories-toolbar">
         <Segmented
-          label="Filter categories"
+          label={t("category.filter")}
           options={[
-            { v: "all", label: "All" },
-            { v: "expense", label: "Expense" },
-            { v: "savings", label: "Savings" },
-            { v: "income", label: "Income" },
+            { v: "all", label: t("filter.allPlain") },
+            { v: "expense", label: t("money.expense") },
+            { v: "savings", label: t("nav.piggies") },
+            { v: "income", label: t("money.income") },
           ]}
           value={filter}
           onChange={setFilter}
@@ -716,7 +725,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
       <section className="panel">
         <div className="panel-head" data-animate="fade-up">
           <div>
-            <h2>Your Categories</h2>
+            <h2>{t("category.yours")}</h2>
           </div>
         </div>
 
@@ -750,7 +759,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                       type="button"
                       className="cat-expand"
                       onClick={() => setExpanded((e) => ({ ...e, [cat.id]: !open }))}
-                      aria-label={cat.name}
+                      aria-label={categoryName(cat)}
                       aria-expanded={open}
                       tabIndex={filteredOut ? -1 : undefined}
                     >
@@ -760,9 +769,11 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                       {displayGlyph(cat.glyph, cat.id)}
                     </span>
                     <div className="cat-block-main">
-                      <div className="cat-block-name">{cat.name}</div>
+                      <div className="cat-block-name">{categoryName(cat)}</div>
                       <div className="cat-block-tags">
-                        {cat.builtin ? <span className="wallet-badge">Built-in</span> : null}
+                        {cat.builtin ? (
+                          <span className="wallet-badge">{t("category.builtin")}</span>
+                        ) : null}
                         <span className="wallet-badge">{typeLabel(catType)}</span>
                       </div>
                     </div>
@@ -771,7 +782,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                         type="button"
                         disabled={busy}
                         onClick={() => openEditCat(cat)}
-                        aria-label="Edit"
+                        aria-label={t("action.edit")}
                         tabIndex={filteredOut ? -1 : undefined}
                       >
                         <Icon name="edit" size={16} />
@@ -780,7 +791,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                         type="button"
                         disabled={busy}
                         onClick={() => openAddSub(cat.id)}
-                        aria-label="Add Subcategory"
+                        aria-label={t("category.addSub")}
                         tabIndex={filteredOut ? -1 : undefined}
                       >
                         <Icon name="plus" size={16} />
@@ -794,7 +805,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                             ? askArchive({ type: "cat", id: cat.id })
                             : setConfirmDelete({ type: "cat", id: cat.id })
                         }
-                        aria-label={inUse ? "Archive" : "Delete"}
+                        aria-label={inUse ? t("action.archive") : t("action.delete")}
                         tabIndex={filteredOut ? -1 : undefined}
                       >
                         <Icon name={inUse ? "archive" : "trash"} size={16} />
@@ -809,13 +820,13 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
 
                         return (
                           <li key={sub.id} className="cat-sub-row">
-                            <span className="cat-sub-name">{sub.name}</span>
+                            <span className="cat-sub-name">{subcategoryName(sub)}</span>
                             <div className="cat-sub-actions">
                               <button
                                 type="button"
                                 disabled={busy}
                                 onClick={() => openEditSub(cat.id, sub.id)}
-                                aria-label="Rename"
+                                aria-label={t("action.rename")}
                                 tabIndex={filteredOut || !open ? -1 : undefined}
                               >
                                 <Icon name="edit" size={16} />
@@ -833,7 +844,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                                   if (used) askArchive(target);
                                   else setConfirmDelete(target);
                                 }}
-                                aria-label={used ? "Archive" : "Remove"}
+                                aria-label={used ? t("action.archive") : t("action.remove")}
                                 tabIndex={filteredOut || !open ? -1 : undefined}
                               >
                                 <Icon name={used ? "archive" : "trash"} size={16} />
@@ -848,13 +859,10 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
               );
             })
           ) : (
-            <EmptyState
-              title="No Categories"
-              sub="Add a category to start organizing transactions."
-            />
+            <EmptyState title={t("category.empty")} sub={t("category.emptyHint")} />
           )}
           {activeCategories.length && !visibleCount ? (
-            <EmptyState title="Nothing Matches" sub="Try a different filter." />
+            <EmptyState title={t("filter.noMatch")} sub={t("filter.tryOther")} />
           ) : null}
         </div>
       </section>
@@ -863,11 +871,8 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
         <section className="panel">
           <div className="panel-head" data-animate="fade-up">
             <div>
-              <h2>Archived</h2>
-              <p className="panel-sub">
-                Archived categories keep your history intact. Restore them or transfer their
-                transactions.
-              </p>
+              <h2>{t("state.archived")}</h2>
+              <p className="panel-sub">{t("category.archivedHint")}</p>
             </div>
           </div>
 
@@ -879,9 +884,11 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                     {displayGlyph(cat.glyph, cat.id)}
                   </span>
                   <div className="cat-archived-copy">
-                    <div className="cat-block-name">{cat.name}</div>
+                    <div className="cat-block-name">{categoryName(cat)}</div>
                     <div className="cat-block-tags">
-                      {cat.builtin ? <span className="wallet-badge">Built-in</span> : null}
+                      {cat.builtin ? (
+                        <span className="wallet-badge">{t("category.builtin")}</span>
+                      ) : null}
                       <span className="wallet-badge">{typeLabel(resolveCategoryType(cat))}</span>
                     </div>
                   </div>
@@ -894,11 +901,11 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                         void restore(
                           `cat:${cat.id}`,
                           restoreCategory(categories, cat.id),
-                          "Category",
+                          t("category.one"),
                         )
                       }
                     >
-                      {restoringId === `cat:${cat.id}` ? "Restoring…" : "Restore"}
+                      {restoringId === `cat:${cat.id}` ? t("state.restoring") : t("action.restore")}
                     </button>
                     <button
                       type="button"
@@ -906,7 +913,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                       disabled={busy || expenses === null || !!progress}
                       onClick={() => openTransfer({ type: "cat", catId: cat.id })}
                     >
-                      Transfer
+                      {t("category.transfer")}
                     </button>
                   </div>
                 </div>
@@ -914,7 +921,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                   <ul className="cat-archived-subs">
                     {cat.subs.map((sub) => (
                       <li key={sub.id} className="cat-archived-sub">
-                        <span>{sub.name}</span>
+                        <span>{subcategoryName(sub)}</span>
                         <button
                           type="button"
                           className="ghost-btn"
@@ -923,7 +930,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                             openTransfer({ type: "sub", catId: cat.id, subId: sub.id })
                           }
                         >
-                          Transfer
+                          {t("category.transfer")}
                         </button>
                       </li>
                     ))}
@@ -939,7 +946,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                 <div className="cat-archived-copy">
                   <div className="cat-block-name">{catSubLabel(cat, sub.id)}</div>
                   <div className="cat-block-tags">
-                    <span className="wallet-badge">Subcategory</span>
+                    <span className="wallet-badge">{t("category.sub")}</span>
                     <span className="wallet-badge">{typeLabel(resolveCategoryType(cat))}</span>
                   </div>
                 </div>
@@ -952,11 +959,11 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                       void restore(
                         `sub:${sub.id}`,
                         restoreSub(categories, cat.id, sub.id),
-                        "Subcategory",
+                        t("category.sub"),
                       )
                     }
                   >
-                    {restoringId === `sub:${sub.id}` ? "Restoring…" : "Restore"}
+                    {restoringId === `sub:${sub.id}` ? t("state.restoring") : t("action.restore")}
                   </button>
                   <button
                     type="button"
@@ -964,7 +971,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                     disabled={busy || expenses === null || !!progress}
                     onClick={() => openTransfer({ type: "sub", catId: cat.id, subId: sub.id })}
                   >
-                    Transfer
+                    {t("category.transfer")}
                   </button>
                 </div>
               </div>
@@ -994,12 +1001,12 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
             >
               <div ref={transferPanelRef} className="modal sm" role="dialog" aria-modal="true">
                 <div className="modal-head">
-                  <h3>Transfer</h3>
+                  <h3>{t("category.transferTitle")}</h3>
                   <button
                     className="icon-btn"
                     type="button"
                     onClick={dismissTransfer}
-                    aria-label="Close"
+                    aria-label={t("action.close")}
                   >
                     <Icon name="close" size={18} />
                   </button>
@@ -1007,10 +1014,12 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                 <div className="modal-body modal-scroll">
                   <div className="dm-sec">
                     <p className="panel-sub">
-                      Move {sourceLabelFor(transferSource)} onto another category. This will update{" "}
-                      {transferCount} {transferCount === 1 ? "transaction" : "transactions"}.
+                      {t("category.transferLead", {
+                        transferSource: sourceLabelFor(transferSource),
+                        transferCount,
+                      })}
                     </p>
-                    <label className="fld-label">Category</label>
+                    <label className="fld-label">{t("category.one")}</label>
                     <div className="cat-grid">
                       {destCategories.map((c) => (
                         <button
@@ -1030,11 +1039,11 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                           <span className="cc-glyph" style={{ color: c.color }}>
                             {displayGlyph(c.glyph, c.id)}
                           </span>
-                          <span className="cc-label">{c.name}</span>
+                          <span className="cc-label">{categoryName(c)}</span>
                         </button>
                       ))}
                     </div>
-                    <label className="fld-label">Subcategory</label>
+                    <label className="fld-label">{t("category.sub")}</label>
                     <div className="sub-row">
                       {transferDestSubs.map((s) => (
                         <button
@@ -1043,7 +1052,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                           className={"sub-chip" + (s.id === destSubId ? " active" : "")}
                           onClick={() => setDestSubId(s.id)}
                         >
-                          {s.name}
+                          {subcategoryName(s)}
                         </button>
                       ))}
                     </div>
@@ -1057,7 +1066,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                     ) : null}
                     <div className="wallet-form-actions">
                       <button className="ghost-btn full" type="button" onClick={dismissTransfer}>
-                        Cancel
+                        {t("action.cancel")}
                       </button>
                       <button
                         className="primary-btn full"
@@ -1072,7 +1081,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                           void runTransfer(transferSource, transferDestCat, destSubId);
                         }}
                       >
-                        Transfer
+                        {t("category.transfer")}
                       </button>
                     </div>
                   </div>
@@ -1095,7 +1104,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
               >
                 <div className="modal-head">
                   <h3 id="cat-transfer-title">
-                    {progress.inFlight ? "Transferring…" : "Transfer Paused"}
+                    {progress.inFlight ? t("state.transferring") : t("category.transferPaused")}
                   </h3>
                 </div>
                 <div className="modal-body">
@@ -1128,14 +1137,14 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                           setProgress(null);
                         }}
                       >
-                        Close
+                        {t("action.close")}
                       </button>
                       <button
                         className="primary-btn full"
                         type="button"
                         onClick={() => void retryTransfer()}
                       >
-                        Retry remaining
+                        {t("category.retry")}
                       </button>
                     </div>
                   ) : null}
@@ -1148,15 +1157,23 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
 
       {confirmDelete ? (
         <ConfirmDialog
-          title={confirmDelete.type === "cat" ? "Delete Category" : "Remove Subcategory"}
+          title={confirmDelete.type === "cat" ? t("category.delete") : t("category.removeSub")}
           message={
             confirmDelete.type === "cat"
-              ? `Delete "${categories.find((c) => c.id === confirmDelete.id)?.name ?? ""}"? This cannot be undone.`
-              : `Remove "${
-                  categories
-                    .find((c) => c.id === confirmDelete.catId)
-                    ?.subs.find((s) => s.id === confirmDelete.subId)?.name ?? ""
-                }" from ${categories.find((c) => c.id === confirmDelete.catId)?.name ?? "this category"}? This cannot be undone.`
+              ? t("category.deleteConfirm", {
+                  name: categoryName(
+                    categories.find((c) => c.id === confirmDelete.id) ?? { id: "", name: "" },
+                  ),
+                })
+              : t("category.removeConfirm", {
+                  name: subName(
+                    categories.find((c) => c.id === confirmDelete.catId),
+                    confirmDelete,
+                  ),
+                  parent: categoryName(
+                    categories.find((c) => c.id === confirmDelete.catId) ?? { id: "", name: "" },
+                  ),
+                })
           }
           onCancel={() => setConfirmDelete(null)}
           onConfirm={async () => {

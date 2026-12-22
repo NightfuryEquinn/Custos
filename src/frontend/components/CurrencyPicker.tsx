@@ -1,5 +1,6 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { useModalMotion } from "@/frontend/lib/animate";
-import { CURRENCIES, getCurrency } from "@/frontend/lib/data";
+import { currencyLabel, CURRENCIES, getCurrency } from "@/frontend/lib/data";
 import { CaretDown } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -22,6 +23,7 @@ export function CurrencyPicker({
   id,
   badgeFor,
 }: CurrencyPickerProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -66,7 +68,7 @@ export function CurrencyPicker({
           ref={panelRef}
           className="picker-menu picker-menu--currency"
           role="listbox"
-          aria-label="Currency"
+          aria-label={t("wallet.currency")}
         >
           <div className="picker-currency-list">
             {CURRENCIES.map((c) => {
@@ -84,7 +86,7 @@ export function CurrencyPicker({
                 >
                   <span className="pci-code num">{c.code}</span>
                   <span className="pci-label">
-                    {c.label}
+                    {currencyLabel(c)}
                     {badge ? <span className="pci-badge"> · {badge}</span> : null}
                   </span>
                   <span className="pci-sym num">{c.symbol}</span>
@@ -110,7 +112,7 @@ export function CurrencyPicker({
         <span className="picker-trigger-label">
           <span className="picker-currency-sym num">{selected.symbol}</span>
           <span className="num">{selected.code}</span>
-          <span className="picker-currency-name">{selected.label}</span>
+          <span className="picker-currency-name">{currencyLabel(selected)}</span>
         </span>
         <CaretDown size={16} aria-hidden />
       </button>

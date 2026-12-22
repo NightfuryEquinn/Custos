@@ -1,14 +1,10 @@
+import { formatLocale } from "@/lib/i18n";
+import { useT } from "@/frontend/lib/hooks/useT";
 import { ConfirmDialog, Icon } from "@/frontend/components/ui";
 import { api, type ApiSession } from "@/frontend/lib/api";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
 import { useOutboxEntries } from "@/frontend/lib/sync/useOutbox";
-import {
-  SHARING_CARD_DESCRIPTION,
-  SHARING_CARD_TITLE,
-  SHARING_OFF_STATUS,
-  SHARING_ON_STATUS,
-} from "@/lib/legal";
 import type { Account } from "@/frontend/lib/types";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -39,6 +35,7 @@ type DataPrivacyModalProps = {
 };
 
 export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyModalProps) {
+  const t = useT();
   /* Consent: server is the source of truth; localStorage is a warm cache. */
   const [consent, setConsentState] = useState(() => getConsent(account.address));
   const [consentBusy, setConsentBusy] = useState(false);
@@ -105,11 +102,11 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
       .catch(() => {
         /* Keep the warm cache when the network fails after a PWA restore. */
         if (!readCachedNotifyEmail()) {
-          setEmailError("Could not load email from the server. Try again online.");
+          setEmailError(t("privacy.emailLoadFailed"));
         }
       })
       .finally(() => setEmailLoading(false));
-  }, [account.address]);
+  }, [account.address, t]);
 
   /* ── Handlers ─────────────────────────────────────────────────── */
 
@@ -125,7 +122,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
       markSharingChoiceMade(account.address);
     } catch {
       setConsentState(!next); // revert on failure
-      setError("Could not update data sharing. Check your connection and try again.");
+      setError(t("privacy.sharingFailed"));
     } finally {
       setConsentBusy(false);
     }
@@ -140,7 +137,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
       await api.users.updateMe({ emailRemindersEnabled: next });
     } catch {
       setRemindersOn(!next); // revert on failure
-      setError("Could not update email reminders. Check your connection and try again.");
+      setError(t("privacy.remindersFailed"));
     } finally {
       setRemindersBusy(false);
     }
@@ -157,7 +154,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
     } catch {
       setBudgetAlertsOn(!next);
       writeCachedBudgetAlertsEnabled(!next);
-      setError("Could not update budget alerts. Check your connection and try again.");
+      setError(t("privacy.alertsFailed"));
     } finally {
       setBudgetAlertsBusy(false);
     }
@@ -168,7 +165,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
     const next = notifyEmailDraft.trim();
     if (next === notifyEmail) return;
     if (next && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)) {
-      setEmailError("Enter a valid email address.");
+      setEmailError(t("privacy.emailInvalid"));
       return;
     }
     setEmailError("");
@@ -182,7 +179,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
       emitNotifyEmailChanged();
     } catch {
       setNotifyEmailDraft(notifyEmail);
-      setEmailError("Could not save email. Try again.");
+      setEmailError(t("privacy.emailSaveFailed"));
     } finally {
       setEmailBusy(false);
     }
@@ -195,7 +192,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
     try {
       await api.auth.revokeSession(id);
       setSessions((prev) => prev.filter((s) => s.id !== id));
-      toast("Session revoked");
+      toast(t("privacy.revoked"));
     } finally {
       setRevoking(null);
     }
@@ -206,7 +203,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
     try {
       await api.auth.revokeOtherSessions();
       setSessions((prev) => prev.filter((s) => s.current));
-      toast("Other devices signed out");
+      toast(t("privacy.othersOut"));
     } finally {
       setRevoking(null);
     }
@@ -227,7 +224,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
       onSignedOut?.();
       onClose();
       if (!serverReached) {
-        toast("Cleared on this device. Other devices stay signed in until you're online.");
+        toast(t("privacy.clearedOffline"));
       }
     } finally {
       setClearBusy(false);
@@ -246,12 +243,12 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
     >
       <div ref={panelRef} className="modal sm modal--wide" role="dialog" aria-modal="true">
         <div className="modal-head">
-          <h3>Data &amp; Privacy</h3>
+          <h3>{t("privacy.title")}</h3>
           <button
             className="icon-btn"
             type="button"
             onClick={dismiss}
-            aria-label="Close"
+            aria-label={t("action.close")}
             disabled={clearBusy}
           >
             <Icon name="close" size={18} />
@@ -261,10 +258,8 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
         <div className="modal-body modal-scroll">
           {/* 1. Active sessions */}
           <div className="dm-sec">
-            <span className="fld-label">Active sessions</span>
-            <p className="dm-lead">
-              Signed-in devices and browsers. Revoke any you do not recognize.
-            </p>
+            <span className="fld-label">{t("privacy.sessions")}</span>
+            <p className="dm-lead">{t("privacy.sessionsHint")}</p>
             <div className="session-list">
               {sessions.length ? (
                 sessions.map((s) => (
@@ -272,10 +267,12 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
                     <div className="session-main">
                       <div className="session-device">
                         {s.device}
-                        {s.current ? " · This device" : ""}
+                        {s.current ? t("privacy.thisDevice") : ""}
                       </div>
                       <div className="session-meta num">
-                        Last active {new Date(s.lastSeenAt).toLocaleString()}
+                        {t("privacy.lastActive", {
+                          value: new Date(s.lastSeenAt).toLocaleString(formatLocale()),
+                        })}
                       </div>
                     </div>
                     {!s.current ? (
@@ -285,13 +282,13 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
                         disabled={sessionsBusy}
                         onClick={() => setConfirmRevoke(s.id)}
                       >
-                        {revoking === s.id ? "Revoking…" : "Revoke"}
+                        {revoking === s.id ? t("privacy.revoking") : t("privacy.revoke")}
                       </button>
                     ) : null}
                   </div>
                 ))
               ) : (
-                <p className="dm-note">No active sessions found.</p>
+                <p className="dm-note">{t("privacy.noSessions")}</p>
               )}
             </div>
             {sessions.some((s) => !s.current) ? (
@@ -301,7 +298,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
                 disabled={sessionsBusy}
                 onClick={() => setConfirmRevokeOthers(true)}
               >
-                {revoking === "others" ? "Signing Out…" : "Sign Out All Other Devices"}
+                {revoking === "others" ? t("state.signingOut") : t("privacy.signOutOthers")}
               </button>
             ) : null}
           </div>
@@ -310,20 +307,14 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
 
           {/* 2. Email reminders (global opt-out) */}
           <div className="dm-sec">
-            <span className="fld-label">Email reminders</span>
+            <span className="fld-label">{t("privacy.emailReminders")}</span>
             <div className="consent-card">
               <div className="consent-top">
                 <div>
                   <div className="consent-title" id={`${uid}-reminders`}>
-                    Allow Reminder Emails
+                    {t("privacy.allowEmails")}
                   </div>
-                  <p className="consent-desc">
-                    Events can send you email reminders when you turn them on per event. Those
-                    emails include the event name, budget hold and comments, so events with
-                    reminders on keep a readable copy on the server for delivery — turn an event's
-                    reminder off to delete it. Switching this off stops all reminder delivery at
-                    once, without editing each event.
-                  </p>
+                  <p className="consent-desc">{t("privacy.emailsNote")}</p>
                 </div>
                 <label className="switch">
                   <input
@@ -338,9 +329,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
               </div>
               <div className={`consent-status ${remindersOn ? "cs-on" : "cs-off"}`}>
                 <span className="cs-dot" />
-                {remindersOn
-                  ? "Enabled — events you opt into will email you"
-                  : "Disabled — no reminder emails will be sent"}
+                {remindersOn ? t("privacy.emailsOn") : t("privacy.emailsOff")}
               </div>
             </div>
           </div>
@@ -349,21 +338,15 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
 
           {/* 3. Budget alerts */}
           <div className="dm-sec">
-            <span className="fld-label">Budget alerts</span>
-            <p className="dm-lead">
-              When a category reaches 80% of its monthly budget (or goes over), Custos can notify
-              you. Spend amounts stay encrypted — only the alert summary is sent.
-            </p>
+            <span className="fld-label">{t("privacy.alerts")}</span>
+            <p className="dm-lead">{t("privacy.alertsHint")}</p>
             <div className="consent-card">
               <div className="consent-top">
                 <div>
                   <div className="consent-title" id={`${uid}-budget`}>
-                    Email When Nearing A Limit
+                    {t("privacy.alertsEmail")}
                   </div>
-                  <p className="consent-desc">
-                    Uses the notification email below. One email per category per month at the
-                    warning and exceeded levels.
-                  </p>
+                  <p className="consent-desc">{t("privacy.alertsEmailHint")}</p>
                 </div>
                 <label className="switch">
                   <input
@@ -380,20 +363,20 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
                 <span className="cs-dot" />
                 {budgetAlertsOn
                   ? notifyEmail
-                    ? `Enabled — alerts go to ${notifyEmail}`
-                    : "Enabled — add an email below to receive alerts"
-                  : "Disabled — no budget alert emails"}
+                    ? t("privacy.alertsOnTo", { notifyEmail })
+                    : t("privacy.alertsOnNoEmail")
+                  : t("privacy.alertsOff")}
               </div>
             </div>
 
             <label className="fld u-gap-top">
-              <p className="dm-subhead">Notification email</p>
+              <p className="dm-subhead">{t("privacy.email")}</p>
               <div className="settings-inline-row">
                 <input
                   className="text-in"
                   type="email"
                   placeholder="you@example.com"
-                  value={emailLoading ? "Loading…" : notifyEmailDraft}
+                  value={emailLoading ? t("state.loading") : notifyEmailDraft}
                   onChange={(e) => {
                     setNotifyEmailDraft(e.target.value);
                     if (emailError) setEmailError("");
@@ -418,7 +401,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
                   disabled={emailLoading || emailBusy || notifyEmailDraft.trim() === notifyEmail}
                   onClick={saveNotifyEmail}
                 >
-                  {emailBusy ? "Saving…" : "Save"}
+                  {emailBusy ? t("state.saving") : t("action.save")}
                 </button>
               </div>
               {emailError ? (
@@ -433,14 +416,14 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
 
           {/* 4. Third-party data sharing consent */}
           <div className="dm-sec">
-            <span className="fld-label">Third-party data sharing</span>
+            <span className="fld-label">{t("privacy.sharing")}</span>
             <div className="consent-card">
               <div className="consent-top">
                 <div>
                   <div className="consent-title" id={`${uid}-sharing`}>
-                    {SHARING_CARD_TITLE}
+                    {t("legal.shareTitle")}
                   </div>
-                  <p className="consent-desc">{SHARING_CARD_DESCRIPTION}</p>
+                  <p className="consent-desc">{t("legal.shareBody")}</p>
                 </div>
                 <label className="switch">
                   <input
@@ -455,31 +438,25 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
               </div>
               <div className={`consent-status ${consent ? "cs-on" : "cs-off"}`}>
                 <span className="cs-dot" />
-                {consent ? SHARING_ON_STATUS : SHARING_OFF_STATUS}
+                {consent ? t("legal.shareOn") : t("legal.shareOff")}
               </div>
             </div>
-            <p className="dm-note">
-              This saves your preference across devices. No data-sharing programme is active.
-            </p>
+            <p className="dm-note">{t("privacy.sharingNote")}</p>
           </div>
 
           <div className="dm-div" />
 
           {/* 5. Clear local data */}
           <div className="dm-sec">
-            <span className="fld-label">Cookies &amp; local data</span>
-            <p className="dm-lead">
-              Sign out everywhere and remove Ledger data stored in this browser, including saved
-              identities and preferences. Your ledger itself stays on the server — restore it
-              anytime with your recovery phrase.
-            </p>
+            <span className="fld-label">{t("privacy.local")}</span>
+            <p className="dm-lead">{t("privacy.localHint")}</p>
             <button
               className="ghost-btn danger full"
               type="button"
               disabled={clearBusy}
               onClick={() => setConfirmClear(true)}
             >
-              {clearBusy ? "Clearing…" : "Clear Sessions, Cookies & Local Data"}
+              {clearBusy ? t("state.clearing") : t("privacy.clear")}
             </button>
           </div>
 
@@ -492,9 +469,11 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
       </div>
       {confirmRevoke ? (
         <ConfirmDialog
-          title="Revoke Session"
-          message={`Sign "${sessions.find((s) => s.id === confirmRevoke)?.device ?? "this device"}" out? It can sign back in anytime.`}
-          confirmLabel="Sign Out"
+          title={t("privacy.revokeTitle")}
+          message={t("privacy.revokeConfirm", {
+            device: sessions.find((s) => s.id === confirmRevoke)?.device ?? "",
+          })}
+          confirmLabel={t("action.signOut")}
           pendingLabel="Signing Out…"
           onCancel={() => setConfirmRevoke(null)}
           onConfirm={async () => {
@@ -505,9 +484,9 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
       ) : null}
       {confirmRevokeOthers ? (
         <ConfirmDialog
-          title="Sign Out Other Devices"
-          message="Sign out every device except this one? They can sign back in anytime."
-          confirmLabel="Sign Out"
+          title={t("privacy.othersTitle")}
+          message={t("privacy.othersConfirm")}
+          confirmLabel={t("action.signOut")}
           pendingLabel="Signing Out…"
           onCancel={() => setConfirmRevokeOthers(false)}
           onConfirm={async () => {
@@ -518,14 +497,12 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
       ) : null}
       {confirmClear ? (
         <ConfirmDialog
-          title="Clear Local Data"
-          message={`Signs you out everywhere and removes Custos data stored in this browser, including every saved identity on this device and your preferences. ${
-            unsynced
-              ? `${unsynced} change${unsynced === 1 ? "" : "s"} not yet synced will be lost.`
-              : "Any changes not yet synced will be lost."
-          } Your ledger stays on the server, but you will need your recovery phrase to sign back in.`}
+          title={t("privacy.clearTitle")}
+          message={t(unsynced ? "privacy.clearMessageCount" : "privacy.clearMessage", {
+            count: unsynced ?? 0,
+          })}
           requireText="CLEAR"
-          confirmLabel="Clear Data"
+          confirmLabel={t("privacy.clearConfirm")}
           pendingLabel="Clearing…"
           onCancel={() => setConfirmClear(false)}
           onConfirm={async () => {

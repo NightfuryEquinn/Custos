@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { Donut, MiniSpark } from "@/frontend/charts";
 import { CatGlyph, EmptyState, Icon, glyphTint } from "@/frontend/components/ui";
@@ -37,6 +38,7 @@ export function Piggies({
   onAddDeposit,
   onWithdraw,
 }: PiggiesProps) {
+  const t = useT();
   const piggies = useMemo(
     () => buildPiggies(savingsTxns, categoryIndex),
     [savingsTxns, categoryIndex],
@@ -57,12 +59,9 @@ export function Piggies({
     return (
       <div className="view">
         {savingsLoading ? (
-          <EmptyState title="Loading Piggies…" sub="Fetching your savings history." />
+          <EmptyState title={t("piggy.loading")} sub={t("piggy.loadingHint")} />
         ) : (
-          <EmptyState
-            title="No Piggies Yet"
-            sub="Add a savings category in Categories to start tracking a piggy."
-          />
+          <EmptyState title={t("piggy.empty")} sub={t("piggy.emptyHint")} />
         )}
       </div>
     );
@@ -102,7 +101,7 @@ export function Piggies({
                 </span>
                 <div className="piggy-card-title">
                   <h3>{piggy.name}</h3>
-                  {piggy.archived ? <span className="piggy-tag">Archived</span> : null}
+                  {piggy.archived ? <span className="piggy-tag">{t("state.archived")}</span> : null}
                 </div>
               </div>
 
@@ -125,25 +124,23 @@ export function Piggies({
                   </ReadableValue>
                   <div className="piggy-target">
                     {piggy.target ? (
-                      <>
-                        of{" "}
-                        <ReadableValue className="numeric-inline">
-                          {money(piggy.target)}
-                        </ReadableValue>{" "}
-                        goal
-                      </>
+                      <ReadableValue className="numeric-inline">
+                        {t("piggy.goal", { amount: money(piggy.target) })}
+                      </ReadableValue>
                     ) : (
-                      "no goal set"
+                      t("piggy.noGoal")
                     )}
                   </div>
                   {piggy.deadline ? (
-                    <div className="piggy-deadline">Due {dayLabel(piggy.deadline)}</div>
+                    <div className="piggy-deadline">
+                      {t("piggy.due", { deadline: dayLabel(piggy.deadline) })}
+                    </div>
                   ) : null}
                   {pace?.onTrack === false ? (
-                    <div className="piggy-status piggy-status--warn">Behind pace</div>
+                    <div className="piggy-status piggy-status--warn">{t("plan.behind")}</div>
                   ) : null}
                   {pace?.onTrack === true ? (
-                    <div className="piggy-status piggy-status--ok">On track</div>
+                    <div className="piggy-status piggy-status--ok">{t("plan.onPace")}</div>
                   ) : null}
                 </div>
                 {spark.some((v) => v !== 0) ? (
@@ -157,7 +154,9 @@ export function Piggies({
                     <div key={p.subId} className="piglet-row">
                       <span className="piglet-name">
                         {p.name}
-                        {p.archived ? <span className="piggy-tag">Archived</span> : null}
+                        {p.archived ? (
+                          <span className="piggy-tag">{t("state.archived")}</span>
+                        ) : null}
                       </span>
                       <ReadableValue className="piglet-balance">{money(p.balance)}</ReadableValue>
                     </div>
@@ -173,7 +172,7 @@ export function Piggies({
                       className="ghost-btn"
                       onClick={() => onAddDeposit(piggy, primarySub)}
                     >
-                      <Icon name="plus" size={15} /> Add
+                      <Icon name="plus" size={15} /> {t("piggy.deposit")}
                     </button>
                   ) : null}
                   <button
@@ -182,7 +181,7 @@ export function Piggies({
                     disabled={!piggy.piglets.some((p) => p.balance > 0)}
                     onClick={() => onWithdraw(piggy)}
                   >
-                    Withdraw
+                    {t("piggy.withdraw")}
                   </button>
                 </div>
               ) : null}

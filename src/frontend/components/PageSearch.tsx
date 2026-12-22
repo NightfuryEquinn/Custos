@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { Icon } from "@/frontend/components/ui";
 import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { useModalMotion } from "@/frontend/lib/animate";
@@ -35,6 +36,7 @@ export function PageSearch(props: SearchProps) {
 
 /** Search account content locally, keeping download coverage distinct from match count. */
 function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
+  const t = useT();
   const { data, documents, loading, unavailable, retry } = useSearchData(address, ledger);
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
@@ -97,8 +99,11 @@ function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
   const groupOptions = useMemo(() => {
     const labels = [...new Set(documents.map((row) => row.group))];
 
-    return [{ id: "", label: "Everything" }, ...labels.map((label) => ({ id: label, label }))];
-  }, [documents]);
+    return [
+      { id: "", label: t("search.everything") },
+      ...labels.map((label) => ({ id: label, label })),
+    ];
+  }, [documents, t]);
   const ranked = keys.map((key) => byKey.get(key)).filter((row) => row !== undefined);
   const resultGroups = new Map<string, typeof ranked>();
   for (const row of ranked) {
@@ -137,8 +142,13 @@ function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
         aria-labelledby="global-search-title"
       >
         <div className="modal-head">
-          <h2 id="global-search-title">Search Custos</h2>
-          <button type="button" className="icon-btn" aria-label="Close search" onClick={dismiss}>
+          <h2 id="global-search-title">{t("search.title")}</h2>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t("search.close")}
+            onClick={dismiss}
+          >
             <Icon name="close" />
           </button>
         </div>
@@ -148,12 +158,12 @@ function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
             <input
               autoFocus
               role="combobox"
-              aria-label="Search Custos"
+              aria-label={t("search.title")}
               aria-autocomplete="list"
               aria-expanded="true"
               aria-controls="global-search-results"
               aria-activedescendant={visible[selected] ? `search-result-${selected}` : undefined}
-              placeholder="Search anything…"
+              placeholder={t("search.placeholder")}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -180,7 +190,7 @@ function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
           </div>
           <OptionPicker
             options={groupOptions}
-            label="Result type"
+            label={t("search.type")}
             className="search-group-picker"
             triggerLabel="Result type"
             value={group}
@@ -193,23 +203,23 @@ function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
         </div>
         <p className="global-search-status" role="status" aria-live="polite">
           {workerError
-            ? "Search could not start. Close and reopen to retry."
+            ? t("search.failed")
             : searching
-              ? "Searching…"
-              : `${matches.length} ${matches.length === 1 ? "result" : "results"}`}
+              ? t("search.searching")
+              : t("search.count", { count: matches.length })}
           {loading
-            ? " · Loading history…"
+            ? t("search.loadingHistory")
             : isOffline
-              ? " · Downloaded records only"
+              ? t("search.downloadedOnly")
               : unavailable.length
-                ? " · Some history unavailable"
-                : " · All wallets and dates"}
+                ? t("search.someMissing")
+                : t("search.allScopes")}
         </p>
         {!loading && unavailable.length > 0 && (
           <div className="global-search-status">
-            Unavailable: {unavailable.join(", ")}.{" "}
+            {t("search.unavailable", { value: unavailable.join(", ") })}
             <button className="text-btn" onClick={retry}>
-              Retry
+              {t("action.retry")}
             </button>
           </div>
         )}
@@ -217,7 +227,7 @@ function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
           className="modal-body global-search-results"
           id="global-search-results"
           role="listbox"
-          aria-label="Search results"
+          aria-label={t("search.results")}
           aria-busy={searching}
         >
           {visible.map((row, index) => (
@@ -247,15 +257,15 @@ function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
           {!visible.length && !searching && !workerError && (
             <p className="global-search-empty">
               {loading || unavailable.length || isOffline
-                ? "No matches in available records."
-                : "No matches. Try another word or date."}
+                ? t("search.noneAvailable")
+                : t("search.none")}
             </p>
           )}
         </div>
         {matches.length > limit && (
           <div className="modal-foot">
             <button className="ghost-btn" onClick={() => setLimit((value) => value + 40)}>
-              Show more results
+              {t("search.showMore")}
             </button>
           </div>
         )}

@@ -1,7 +1,9 @@
-import { useT } from "@/frontend/lib/hooks/useT";
+import { useLocale, useT } from "@/frontend/lib/hooks/useT";
 import { Icon } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
-import { RELEASE_NOTES, type ReleaseNotes } from "@/frontend/lib/whats-new";
+import { RELEASE_NOTES, type ReleaseNotes } from "@/frontend/lib/whats-new/release-notes";
+import { RELEASE_NOTES_ZH } from "@/frontend/lib/whats-new/release-notes-zh";
+import { formatLocale } from "@/lib/i18n";
 import { useRef } from "react";
 import { createPortal } from "react-dom";
 
@@ -12,7 +14,13 @@ type WhatsNewModalProps = {
 /** One version block inside the scrolling changelog. */
 function ReleaseSection({ notes }: { notes: ReleaseNotes }) {
   const t = useT();
-  const { version, date, lead, highlights } = notes;
+  const { version, highlights } = notes;
+  const [lead, ...items] =
+    (useLocale() === "zh-Hans" && RELEASE_NOTES_ZH[version]) || ([notes.lead] as const);
+  const date = new Date(`1 ${notes.date}`).toLocaleDateString(formatLocale(), {
+    month: "long",
+    year: "numeric",
+  });
 
   return (
     <section className="wn-release" aria-labelledby={`whatsnew-v${version}`}>
@@ -26,14 +34,14 @@ function ReleaseSection({ notes }: { notes: ReleaseNotes }) {
       <p className="dm-lead">{lead}</p>
 
       <div className="wn-list">
-        {highlights.map((item) => (
+        {highlights.map((item, index) => (
           <div className="wn-item" key={item.title}>
             <span className="wn-item-icon" aria-hidden>
               <Icon name={item.icon} size={18} />
             </span>
             <div className="wn-item-text">
-              <span className="wn-item-title">{item.title}</span>
-              <p className="legal-p">{item.body}</p>
+              <span className="wn-item-title">{items[index]?.[0] ?? item.title}</span>
+              <p className="legal-p">{items[index]?.[1] ?? item.body}</p>
             </div>
           </div>
         ))}

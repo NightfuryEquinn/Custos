@@ -40,7 +40,6 @@ import {
 import { writeCachedBudgetAlertsEnabled } from "@/frontend/lib/hooks/useBudgetAlertsEnabled";
 import { markSessionVerified } from "@/frontend/auth/lib/session-trust";
 import { hasSharingChoiceMade, markSharingChoiceMade, setConsent } from "./lib/consent";
-import { SHARING_SIGNUP_DESCRIPTION, SHARING_SIGNUP_TITLE, SIGNUP_LEAD } from "@/lib/legal";
 import { walletClient } from "./lib/wallet";
 import { TermsModal } from "./components/LegalModals";
 
@@ -834,11 +833,11 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       <>
         <AuthShell cardRef={cardRef} tight>
           <h2 className="auth-h2">{t("auth.beforeBegin")}</h2>
-          <p className="auth-lead">{SIGNUP_LEAD}</p>
+          <p className="auth-lead">{t("legal.signupLead")}</p>
 
           <div className="consent-card auth-share-card">
-            <div className="consent-title">{SHARING_SIGNUP_TITLE}</div>
-            <p className="consent-desc">{SHARING_SIGNUP_DESCRIPTION}</p>
+            <div className="consent-title">{t("legal.signupTitle")}</div>
+            <p className="consent-desc">{t("legal.signupBody")}</p>
             <div
               className="auth-share-choices"
               role="radiogroup"

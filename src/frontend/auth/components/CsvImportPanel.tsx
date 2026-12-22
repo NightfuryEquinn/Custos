@@ -1,3 +1,4 @@
+import { rich, useT } from "@/frontend/lib/hooks/useT";
 import { Icon } from "@/frontend/components/ui";
 import type { ImportRowError, ImportRowNotice } from "@/frontend/auth/lib/csv";
 import { useEffect, useRef, useState } from "react";
@@ -45,6 +46,7 @@ export function CsvImportPanel({
   error,
   footnote,
 }: CsvImportPanelProps) {
+  const t = useT();
   const [dragging, setDragging] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -74,7 +76,7 @@ export function CsvImportPanel({
     <div className="csv-data-panel">
       <button className="primary-btn full" type="button" onClick={onExport}>
         <Icon name={exported ? "check" : "download"} size={17} />
-        {exported ? "Downloaded" : exportLabel}
+        {exported ? t("state.downloaded") : exportLabel}
       </button>
       <p className="dm-note">{countNote}</p>
 
@@ -83,7 +85,7 @@ export function CsvImportPanel({
         className={`csv-dropzone${dragging ? " csv-dropzone--drag" : ""}`}
         role="button"
         tabIndex={0}
-        aria-label="Import CSV File"
+        aria-label={t("csv.choose")}
         onClick={() => fileRef.current?.click()}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -106,11 +108,13 @@ export function CsvImportPanel({
         <p className="csv-dropzone-text">
           {fileName ? (
             <>
-              Selected: <strong>{fileName}</strong>
+              {rich(t("csv.selected", { fileName }), { strong: (text) => <strong>{text}</strong> })}
             </>
           ) : (
             <>
-              Drop your CSV here or <span className="csv-dropzone-link">Choose a File</span>
+              {rich(t("csv.drop"), {
+                span: (text) => <span className="csv-dropzone-link">{text}</span>,
+              })}
             </>
           )}
         </p>
@@ -128,30 +132,32 @@ export function CsvImportPanel({
           <p className="csv-import-count">
             {preview.countLabel}
             {preview.extraStats ? ` · ${preview.extraStats}` : ""}
-            {preview.errors.length
-              ? ` · ${preview.errors.length} row${preview.errors.length === 1 ? "" : "s"} skipped`
-              : ""}
+            {preview.errors.length ? t("csv.skipped", { count: preview.errors.length }) : ""}
           </p>
           {preview.notices.length ? (
             <ul className="csv-import-notices">
               {preview.notices.slice(0, 5).map((notice) => (
                 <li key={`${notice.row}-${notice.message}`}>
-                  {notice.row > 0 ? `Row ${notice.row}: ` : ""}
+                  {notice.row > 0 ? t("csv.row", { row: notice.row }) : ""}
                   {notice.message}
                 </li>
               ))}
-              {preview.notices.length > 5 ? <li>…and {preview.notices.length - 5} more</li> : null}
+              {preview.notices.length > 5 ? (
+                <li>{t("csv.more", { count: preview.notices.length - 5 })}</li>
+              ) : null}
             </ul>
           ) : null}
           {preview.errors.length ? (
             <ul className="csv-import-errors">
               {preview.errors.slice(0, 5).map((err) => (
                 <li key={`${err.row}-${err.message}`}>
-                  {err.row > 0 ? `Row ${err.row}: ` : ""}
+                  {err.row > 0 ? t("csv.row", { row: err.row }) : ""}
                   {err.message}
                 </li>
               ))}
-              {preview.errors.length > 5 ? <li>…and {preview.errors.length - 5} more</li> : null}
+              {preview.errors.length > 5 ? (
+                <li>{t("csv.more", { count: preview.errors.length - 5 })}</li>
+              ) : null}
             </ul>
           ) : null}
           <div className="csv-import-actions">
@@ -161,10 +167,10 @@ export function CsvImportPanel({
               disabled={!preview.canImport || importBusy}
               onClick={onImport}
             >
-              {importBusy ? "Importing…" : preview.importButtonLabel}
+              {importBusy ? t("state.importing") : preview.importButtonLabel}
             </button>
             <button className="ghost-btn" type="button" disabled={importBusy} onClick={clear}>
-              Clear
+              {t("action.clear")}
             </button>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { getLocale, t, type MessageKey } from "@/lib/i18n";
+import { t, type MessageKey } from "@/lib/i18n";
 import { messages } from "@/lib/i18n/messages";
 
 type Named = { id: string; name: string };
@@ -21,5 +21,5 @@ export const subcategoryName = (entry: Named): string => builtinName("subcategor
  * its stored English text, so opening an editor in Chinese never renames data.
  */
 export function nameToStore(entry: Named | undefined, displayed: string, typed: string): string {
-  return entry && getLocale() !== "en" && typed === displayed ? entry.name : typed;
+  return entry && typed === displayed ? entry.name : typed;
 }

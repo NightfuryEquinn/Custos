@@ -1,3 +1,5 @@
+import { weekdayLabels } from "@/frontend/lib/data";
+import { useT } from "@/frontend/lib/hooks/useT";
 import { useMemo, useState } from "react";
 import type { DailyState } from "@/frontend/lib/hooks/useDaily";
 import { activityRoutines, historicalPeriod } from "@/lib/daily";
@@ -16,6 +18,7 @@ export function DailyActivity({
   initialDay?: string;
   initialRoutineId?: string;
 }) {
+  const t = useT();
   const [range, setRange] = useState<"7" | "14" | "28">("7");
   const span = Number(range);
   const [anchor, setAnchor] = useState(initialDay);
@@ -42,30 +45,28 @@ export function DailyActivity({
     <div className="daily-activity">
       <div className="daily-history-toolbar">
         <Segmented<"7" | "14" | "28">
-          label="Activity range"
+          label={t("daily.range")}
           value={range}
           onChange={setRange}
           options={[
-            { v: "7", label: "7 days" },
-            { v: "14", label: "14 days" },
-            { v: "28", label: "28 days" },
+            { v: "7", label: t("daily.range7") },
+            { v: "14", label: t("daily.range14") },
+            { v: "28", label: t("daily.range28") },
           ]}
         />
         <div className="daily-history-nav">
           <button
             className="icon-btn"
-            aria-label={`Earlier ${span} days`}
+            aria-label={t("daily.earlier", { span })}
             disabled={!routines.length || start <= first}
             onClick={() => setAnchor(shiftIso(start, -1))}
           >
             <Icon name="chevL" size={16} />
           </button>
-          <span aria-live="polite">
-            {start} to {end}
-          </span>
+          <span aria-live="polite">{t("date.range", { start, end })}</span>
           <button
             className="icon-btn"
-            aria-label={`Later ${span} days`}
+            aria-label={t("daily.later", { span })}
             disabled={!offset}
             onClick={() => setAnchor(offset === 1 ? undefined : shiftIso(end, span))}
           >
@@ -75,9 +76,7 @@ export function DailyActivity({
       </div>
       {!routines.length ? (
         <p className="panel-sub">
-          {tab === "today"
-            ? "No daily or weekday routine history yet."
-            : "No weekly routine history yet."}
+          {tab === "today" ? t("daily.noHistory") : t("daily.noWeeklyHistory")}
         </p>
       ) : null}
       {routines.map((routine) => {
@@ -86,10 +85,14 @@ export function DailyActivity({
           <div className="daily-history-routine" key={routine.id}>
             <h3>
               {routine.title}
-              {routine.archivedOn ? " · Archived" : ""}
+              {routine.archivedOn ? t("common.archivedSuffix") : ""}
             </h3>
-            <div role="group" className="daily-heatmap" aria-label={`${routine.title} activity`}>
-              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((name) => (
+            <div
+              role="group"
+              className="daily-heatmap"
+              aria-label={t("daily.activityOf", { title: routine.title })}
+            >
+              {weekdayLabels().map((name) => (
                 <span className="daily-weekday" key={name} aria-hidden="true">
                   {name}
                 </span>
@@ -101,7 +104,7 @@ export function DailyActivity({
                 const id = `${routine.id}:${period}`;
                 const checked = !!period && done.has(id);
                 const pending = daily.pending.some((e) => e.targetId === id);
-                const label = `${day}: ${duplicate ? "weekly occurrence shown on Monday" : !period ? "not scheduled" : checked ? "completed; mark incomplete" : "not completed; mark complete"}`;
+                const label = `${day}: ${duplicate ? t("daily.cellMonday") : !period ? t("daily.cellNone") : checked ? t("daily.cellDone") : t("daily.cellOpen")}`;
                 return (
                   <button
                     key={day}
@@ -122,7 +125,7 @@ export function DailyActivity({
                       try {
                         await daily.setHistoricalDone({ routine, period, done: !checked });
                       } catch (err) {
-                        setError(err instanceof Error ? err.message : "Could not save check-in");
+                        setError(err instanceof Error ? err.message : t("daily.checkInFailed"));
                       } finally {
                         setBusy((prev) => {
                           const next = new Set(prev);
@@ -145,11 +148,7 @@ export function DailyActivity({
           </div>
         );
       })}
-      {routines.length ? (
-        <p className="panel-sub">
-          Select a date to update its check-in. A check mark means complete.
-        </p>
-      ) : null}
+      {routines.length ? <p className="panel-sub">{t("daily.gridHint")}</p> : null}
       {error ? (
         <p role="alert" className="auth-error">
           {error}

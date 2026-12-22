@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { ledgerKeyStore } from "@/frontend/lib/crypto/key-store";
 import { usePendingOverlay } from "@/frontend/lib/sync/useOutbox";
@@ -65,7 +66,7 @@ export function useSearchData(address: string, ledger: SearchLedger) {
       })
       .catch(() => {
         if (!cancelled) {
-          setUnavailable(["history"]);
+          setUnavailable([t("search.history")]);
           setLoading(false);
         }
       });

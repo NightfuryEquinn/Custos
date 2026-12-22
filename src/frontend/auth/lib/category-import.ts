@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   buildCategoryIndex,
   isArchivedCategory,
@@ -59,7 +60,7 @@ function incomeCategory(categories: Category[]): Category {
     live.find((c) => c.id === "income") ??
     live[0] ??
     categories[0];
-  if (!found) throw new Error("No categories available to import into.");
+  if (!found) throw new Error(t("csv.noCategories"));
 
   return found;
 }
@@ -123,7 +124,7 @@ export function resolveImportSub(
   },
 ): ResolveImportSubResult {
   const subName = opts.subName.trim();
-  if (!subName) return { error: "Subcategory is required." };
+  if (!subName) return { error: t("csv.subRequired") };
 
   const catName = opts.catName.trim();
   const catId = opts.catId.trim();
@@ -132,7 +133,7 @@ export function resolveImportSub(
 
   if (opts.catType?.trim() && !typeMatchesKind(declaredType, opts.kind)) {
     return {
-      error: `Category type "${declaredType}" does not match a ${opts.kind} transaction.`,
+      error: t("csv.typeMismatch", { declaredType, kind: opts.kind }),
     };
   }
 
@@ -143,10 +144,10 @@ export function resolveImportSub(
   const isWithdrawal = opts.kind === "income" && declaredType === "savings";
 
   if (catId && !isValidTaxonomyId(catId)) {
-    return { error: `Invalid category ID "${catId}".` };
+    return { error: t("csv.catIdInvalid", { catId }) };
   }
   if (subId && !isValidTaxonomyId(subId)) {
-    return { error: `Invalid subcategory ID "${subId}".` };
+    return { error: t("csv.subIdInvalid", { subId }) };
   }
 
   let next = categories;
@@ -155,14 +156,14 @@ export function resolveImportSub(
   if (subId && subIdTaken(next, subId)) {
     const existing = buildCategoryIndex(next).subById[subId]!;
     const cat = findCategoryById(next, existing.catId);
-    if (!cat) return { error: `Subcategory ID "${subId}" is invalid.` };
+    if (!cat) return { error: t("csv.subIdBad", { subId }) };
     const kindOk =
       isSavingsCategory(cat) ||
       (opts.kind === "income" ? categoryKind(cat) === "income" : categoryKind(cat) !== "income");
     if (kindOk) {
       return { categories: next, subId, newCategory: false, newSubcategory: false };
     }
-    return { error: `Subcategory ID "${subId}" belongs to a different category type.` };
+    return { error: t("csv.subWrongType", { subId }) };
   }
 
   if (opts.kind === "income" && !isWithdrawal) {
@@ -174,7 +175,7 @@ export function resolveImportSub(
 
     const id = subId && !subIdTaken(next, subId) ? subId : slugId("sub", subName);
     if (subIdTaken(next, id)) {
-      return { error: `Subcategory ID "${id}" already exists.` };
+      return { error: t("csv.subExists", { id }) };
     }
 
     next = next.map((c) =>
@@ -200,7 +201,7 @@ export function resolveImportSub(
     // (below) stays restricted to live categories.
     targetCat = findCategoryById(next, catId);
     if (targetCat && categoryKind(targetCat) === "income") {
-      return { error: `Category ID "${catId}" is an income category.` };
+      return { error: t("csv.catIsIncome", { catId }) };
     }
     if (!targetCat) {
       const name = catName || subName;
@@ -257,7 +258,7 @@ export function resolveImportSub(
     name: subName,
   };
   if (subIdTaken(next, newSub.id)) {
-    return { error: `Subcategory ID "${newSub.id}" already exists.` };
+    return { error: t("csv.subExists", { id: newSub.id }) };
   }
 
   next = next.map((c) => (c.id === resolvedCat.id ? { ...c, subs: [...c.subs, newSub] } : c));

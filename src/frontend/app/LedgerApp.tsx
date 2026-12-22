@@ -1,7 +1,7 @@
 import { useT } from "@/frontend/lib/hooks/useT";
 import { AccountMenu } from "@/frontend/auth";
 import { TourWelcomeModal } from "@/frontend/auth/components/TourWelcomeModal";
-import { WhatsNewModal } from "@/frontend/auth/components/WhatsNewModal";
+
 import type { LedgerBackupPlain } from "@/frontend/auth/lib/encrypted-backup";
 import type { EventImportRow } from "@/frontend/auth/lib/import-events";
 import type { TodoImportList } from "@/frontend/auth/lib/import-todos";
@@ -79,6 +79,9 @@ import {
    opens Schedule or adds an event straight from Overview's quick-add. */
 const Schedule = lazy(() =>
   import("@/frontend/views/Schedule").then((m) => ({ default: m.Schedule })),
+);
+const WhatsNewModal = lazy(() =>
+  import("@/frontend/auth/components/WhatsNewModal").then((m) => ({ default: m.WhatsNewModal })),
 );
 const EventModal = lazy(() =>
   import("@/frontend/views/Schedule").then((m) => ({ default: m.EventModal })),
@@ -1231,7 +1234,11 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
             onClosed={() => setWelcomeOpen(false)}
           />
         ) : null}
-        {whatsNewOpen ? <WhatsNewModal onClose={closeWhatsNew} /> : null}
+        {whatsNewOpen ? (
+          <Suspense fallback={null}>
+            <WhatsNewModal onClose={closeWhatsNew} />
+          </Suspense>
+        ) : null}
       </div>
     </SearchRevealContext.Provider>
   );

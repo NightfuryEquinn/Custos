@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useFadeIn } from "@/frontend/lib/animate";
@@ -187,6 +188,7 @@ type TipSectionProps = {
 
 /** Total + per-source rows for one side (spend or income) of a tooltip. */
 function TipSection({ title, total, entries, dotColor, dotClass, empty, format }: TipSectionProps) {
+  const t = useT();
   const shown = entries.slice(0, TIP_ROWS);
   const rest = entries.length - shown.length;
 
@@ -218,7 +220,7 @@ function TipSection({ title, total, entries, dotColor, dotClass, empty, format }
               </ReadableValue>
             </li>
           ))}
-          {rest > 0 ? <li className="ctip-more">+{rest} more</li> : null}
+          {rest > 0 ? <li className="ctip-more">{t("chart.more", { rest })}</li> : null}
         </ul>
       ) : (
         <p className="ctip-empty">{empty}</p>
@@ -257,6 +259,7 @@ function AreaTrend({
   details = null,
   format = (n: number) => String(Math.round(n)),
 }: AreaTrendProps) {
+  const t = useT();
   const [hover, setHover] = useState<number | null>(null);
   const padL = 34,
     padR = 8,
@@ -439,19 +442,19 @@ function AreaTrend({
         <ChartTip className="chart-tip" style={tipAnchor(x(hoverIdx!) / W)}>
           <div className="ctip-day">{detail.label}</div>
           <TipSection
-            title="Spent"
+            title={t("money.spent")}
             total={detail.spent}
             entries={detail.spend}
             dotColor={accent}
-            empty="Nothing spent"
+            empty={t("chart.nothingSpent")}
             format={format}
           />
           <TipSection
-            title="Earned"
+            title={t("money.earned")}
             total={detail.earned}
             entries={detail.earn}
             dotClass="trend-dot--earn"
-            empty="Nothing earned"
+            empty={t("chart.nothingEarned")}
             format={format}
           />
         </ChartTip>
@@ -482,6 +485,7 @@ function MoMBars({
   budget,
   format = (n: number) => String(Math.round(n)),
 }: MoMBarsProps) {
+  const t = useT();
   const [hover, setHover] = useState<string | null>(null);
   const W = 720,
     H = height;
@@ -566,7 +570,7 @@ function MoMBars({
           <div className="ctip-day">{hovered.label}</div>
           <div className="ctip-line">
             <span className="ctip-key">
-              <i className="trend-dot" style={{ background: accent }} /> Total Spend
+              <i className="trend-dot" style={{ background: accent }} /> {t("chart.totalSpend")}
             </span>
             <ReadableValue as="span" className="ctip-total">
               {format(hovered.spent)}
@@ -574,14 +578,14 @@ function MoMBars({
           </div>
           <div className="ctip-line">
             <span className="ctip-key">
-              <i className="trend-dot trend-dot--earn" /> Total Income
+              <i className="trend-dot trend-dot--earn" /> {t("chart.totalIncome")}
             </span>
             <ReadableValue as="span" className="ctip-total">
               {format(hovered.earned || 0)}
             </ReadableValue>
           </div>
           <div className="ctip-line ctip-line--net">
-            <span className="ctip-key">Net</span>
+            <span className="ctip-key">{t("chart.net")}</span>
             <span
               className={
                 "ctip-total" + ((hovered.earned || 0) - hovered.spent < 0 ? " is-down" : " is-up")

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { CategoryIndex } from "./categories";
 import { monthLabel, monthsWindow, roundMoney } from "./data";
 import { clamp01, confidenceLevel, stats1D, topBin, type Confidence } from "./stat-helpers";
@@ -33,39 +34,75 @@ type IncomeStyleMeta = {
 export const INCOME_STYLES: Record<IncomeStyleId, IncomeStyleMeta> = {
   salaried: {
     id: "salaried",
-    title: "The Salaried Anchor",
-    trait: "Anchored",
-    temperament: "Predictable / Anchored",
+    get title() {
+      return t("incomeType.anchor.title");
+    },
+    get trait() {
+      return t("incomeType.anchor.trait");
+    },
+    get temperament() {
+      return t("incomeType.anchor.temper");
+    },
   },
   variable: {
     id: "variable",
-    title: "The Variable Earner",
-    trait: "Variable",
-    temperament: "Steady cadence / Shifting size",
+    get title() {
+      return t("incomeType.variable.title");
+    },
+    get trait() {
+      return t("incomeType.variable.trait");
+    },
+    get temperament() {
+      return t("incomeType.variable.temper");
+    },
   },
   projectBased: {
     id: "projectBased",
-    title: "The Project Earner",
-    trait: "Project",
-    temperament: "Lumpy / Deal-driven",
+    get title() {
+      return t("incomeType.project.title");
+    },
+    get trait() {
+      return t("incomeType.project.trait");
+    },
+    get temperament() {
+      return t("incomeType.project.temper");
+    },
   },
   portfolio: {
     id: "portfolio",
-    title: "The Portfolio Earner",
-    trait: "Portfolio",
-    temperament: "Diversified / Layered",
+    get title() {
+      return t("incomeType.portfolio.title");
+    },
+    get trait() {
+      return t("incomeType.portfolio.trait");
+    },
+    get temperament() {
+      return t("incomeType.portfolio.temper");
+    },
   },
   windfall: {
     id: "windfall",
-    title: "The Windfall Earner",
-    trait: "Windfall",
-    temperament: "Spike-driven / Uneven",
+    get title() {
+      return t("incomeType.windfall.title");
+    },
+    get trait() {
+      return t("incomeType.windfall.trait");
+    },
+    get temperament() {
+      return t("incomeType.windfall.temper");
+    },
   },
   emerging: {
     id: "emerging",
-    title: "The Emerging Stream",
-    trait: "Emerging",
-    temperament: "Early / Forming",
+    get title() {
+      return t("incomeType.emerging.title");
+    },
+    get trait() {
+      return t("incomeType.emerging.trait");
+    },
+    get temperament() {
+      return t("incomeType.emerging.temper");
+    },
   },
 };
 
@@ -359,12 +396,15 @@ function incomeConfidence(ranked: [IncomeStyleId, number][], m: IncomeMetrics): 
 
   const runnerUpTitle = ranked[1] ? INCOME_STYLES[ranked[1][0]].title : "";
   const reasons = [
-    `${m.monthsWithIncome} of ${m.monthsInWindow} months with income`,
-    `${m.txCount} payments`,
+    t("insights.monthsWithIncome", {
+      monthsWithIncome: m.monthsWithIncome,
+      monthsInWindow: m.monthsInWindow,
+    }),
+    t("insights.payments", { txCount: m.txCount }),
     runnerUpTitle
       ? margin >= 0.1
-        ? `clear lead over ${runnerUpTitle}`
-        : `close call with ${runnerUpTitle}`
+        ? t("insights.clearLead", { runnerUpTitle })
+        : t("insights.closeCall", { runnerUpTitle })
       : "",
   ].filter(Boolean);
 
@@ -389,7 +429,11 @@ export function incomeBlend(ranked: [IncomeStyleId, number][]): {
   const secondary = INCOME_STYLES[second[0]];
   const weight = top[1] + second[1] > 0 ? second[1] / (top[1] + second[1]) : 0;
 
-  return { secondary, weight, label: `${primaryTitle}, with a ${secondary.trait} streak` };
+  return {
+    secondary,
+    weight,
+    label: t("insights.typeWithStreak", { primaryTitle, trait: secondary.trait }),
+  };
 }
 
 /** Distinct months carrying income, from a pre-filtered list. */

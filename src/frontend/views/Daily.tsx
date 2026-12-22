@@ -1,3 +1,6 @@
+import { weekdayLabels } from "@/frontend/lib/data";
+import { rich, useT } from "@/frontend/lib/hooks/useT";
+import { t } from "@/lib/i18n";
 import { pushStatus } from "@/frontend/lib/push/subscribe";
 import { DailyActivity } from "@/frontend/components/DailyActivity";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
@@ -36,19 +39,34 @@ export type DailyHandle = { openAdd: () => void };
 
 type Tab = "today" | "week";
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 const KIND_OPTIONS: { v: DailyKind; label: string }[] = [
-  { v: "daily", label: "Every day" },
-  { v: "weekdays", label: "Selected days" },
-  { v: "weekly", label: "Weekly" },
+  {
+    v: "daily",
+    get label() {
+      return t("daily.everyDay");
+    },
+  },
+  {
+    v: "weekdays",
+    get label() {
+      return t("daily.selectedDays");
+    },
+  },
+  {
+    v: "weekly",
+    get label() {
+      return t("repeat.weekly");
+    },
+  },
 ];
 
 type Editor = { routineId: string | null } | null;
 
 /** "3 days" / "1 week" — the unit follows the routine's current recurrence. */
-const streakLabel = (n: number, unit: "day" | "week") => `${n} ${unit}${n === 1 ? "" : "s"}`;
+const streakLabel = (n: number, unit: "day" | "week") => t(`daily.streak.${unit}`, { n });
 
 export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Daily({ daily }, ref) {
+  const t = useT();
   const { routines, completions, today, pending } = daily;
   const [activitySearch, setActivitySearch] = useState<{
     day: string;
@@ -171,15 +189,15 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
     } catch (err) {
       setError({
         id: row.routine.id,
-        message: err instanceof Error ? err.message : "Could not update routine",
+        message: err instanceof Error ? err.message : t("daily.updateFailed"),
       });
     }
   };
 
   const submitEditor = async () => {
     if (!editor || !today || savingRef.current) return;
-    if (!title.trim()) return setEditorError("A title is required");
-    if (kind === "weekdays" && !weekdays.length) return setEditorError("Pick at least one weekday");
+    if (!title.trim()) return setEditorError(t("form.titleRequired"));
+    if (kind === "weekdays" && !weekdays.length) return setEditorError(t("daily.pickWeekday"));
 
     savingRef.current = true;
     setSaving(true);
@@ -210,10 +228,10 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
         await daily.saveRoutine({ ...created, reminder });
         setTab(kind === "weekly" ? "week" : "today");
       }
-      toast(editing ? "Routine updated" : "Routine added");
+      toast(editing ? t("daily.updated") : t("daily.added"));
       setEditor(null);
     } catch (err) {
-      setEditorError(err instanceof Error ? err.message : "Could not save routine");
+      setEditorError(err instanceof Error ? err.message : t("daily.saveFailed"));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -225,7 +243,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
     setArchiving(true);
     try {
       await daily.saveRoutine({ ...routine, archivedOn: today });
-      toast("Routine archived");
+      toast(t("daily.archived"));
       setEditor(null);
     } finally {
       setArchiving(false);
@@ -239,11 +257,11 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
     setRestoringError(null);
     try {
       await daily.saveRoutine(restoreRoutine(routine, doneSet, today));
-      toast("Routine restored");
+      toast(t("daily.restored"));
     } catch (err) {
       setRestoringError({
         id: routine.id,
-        message: err instanceof Error ? err.message : "Could not restore routine",
+        message: err instanceof Error ? err.message : t("daily.restoreFailed"),
       });
     } finally {
       setRestoring(null);
@@ -282,10 +300,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
   if (!daily.ready || !today) {
     return (
       <div className="view">
-        <EmptyState
-          title="Daily Isn't Available Offline Yet"
-          sub="Connect once to download your routines."
-        />
+        <EmptyState title={t("daily.offline")} sub={t("daily.offlineHint")} />
       </div>
     );
   }
@@ -305,10 +320,10 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
         <>
           <div className="daily-top">
             <Segmented
-              label="Routine period"
+              label={t("daily.period")}
               options={[
-                { v: "today", label: "Today" },
-                { v: "week", label: "This week" },
+                { v: "today", label: t("state.today") },
+                { v: "week", label: t("daily.thisWeek") },
               ]}
               value={tab}
               onChange={(next) => {
@@ -318,13 +333,16 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
             />
             <div className="daily-progress" data-tour="tour-daily-progress">
               <span className="daily-count">
-                <strong>
-                  {done}/{total}
-                </strong>{" "}
-                done
+                {rich(t("daily.doneCount", { done, total }), {
+                  strong: (text) => <strong>{text}</strong>,
+                })}
               </span>
-              <progress value={done} max={Math.max(total, 1)} aria-label="Progress" />
-              <span className="daily-points">{lifetime} points</span>
+              <progress
+                value={done}
+                max={Math.max(total, 1)}
+                aria-label={t("daily.progressShort")}
+              />
+              <span className="daily-points">{t("daily.points", { lifetime })}</span>
             </div>
           </div>
 
@@ -344,7 +362,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                         className={"todo-check" + (row.done ? " checked" : "")}
                         onClick={() => void toggle(row)}
                         aria-pressed={row.done}
-                        aria-label={`${row.routine.title}: ${row.done ? "mark incomplete" : "mark complete"}`}
+                        aria-label={`${row.routine.title}: ${row.done ? t("daily.toggleUndone") : t("daily.toggleDone")}`}
                       >
                         {row.done ? <Icon name="check" size={14} /> : null}
                       </button>
@@ -361,19 +379,22 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                         ) : null}
                         {sync ? (
                           <span className={"daily-sync" + (sync === "failed" ? " failed" : "")}>
-                            {sync === "failed" ? "Couldn't save" : "Syncing…"}
+                            {sync === "failed" ? t("sync.cantSave") : t("sync.inProgress")}
                           </span>
                         ) : null}
                         <span
                           className="daily-streak"
-                          aria-label={`Streak: ${streakLabel(row.streak.current, row.unit)}. Best: ${streakLabel(row.streak.best, row.unit)}`}
+                          aria-label={t("daily.streakLabel", {
+                            current: streakLabel(row.streak.current, row.unit),
+                            best: streakLabel(row.streak.best, row.unit),
+                          })}
                         >
                           {streakLabel(row.streak.current, row.unit)}
                         </span>
                         <button
                           type="button"
                           className="icon-btn"
-                          aria-label={`Edit ${row.routine.title}`}
+                          aria-label={t("common.editNamed", { title: row.routine.title })}
                           onClick={() => openEditor(row.routine)}
                         >
                           <Icon name="edit" size={14} />
@@ -388,18 +409,18 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                   );
                 })
               ) : (
-                <EmptyState title={tab === "today" ? "Nothing Due Today" : "No Weekly Routines"} />
+                <EmptyState title={tab === "today" ? t("daily.nothingDue") : t("daily.noWeekly")} />
               )}
             </div>
             {tab === "today" && idle.length ? (
               <details className="daily-idle">
-                <summary>Not Due Today ({idle.length})</summary>
+                <summary>{t("daily.notDue", { count: idle.length })}</summary>
                 {idle.map((routine) => (
                   <button
                     key={routine.id}
                     type="button"
                     className="daily-title daily-idle-row"
-                    aria-label={`Edit ${routine.title}`}
+                    aria-label={t("common.editNamed", { title: routine.title })}
                     onClick={() => openEditor(routine)}
                   >
                     <span>
@@ -412,7 +433,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
             ) : null}
             {total > 0 && done === total ? (
               <p className="daily-all-done" role="status">
-                {tab === "today" ? "All done for today" : "All done this week"}
+                {tab === "today" ? t("daily.allDone") : t("daily.weekDone")}
               </p>
             ) : null}
           </section>
@@ -420,7 +441,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
       ) : (
         <section className="panel" data-tour="tour-daily-list">
           <div data-tour="tour-daily-progress">
-            <EmptyState title="No Routines Yet" />
+            <EmptyState title={t("daily.none")} />
           </div>
         </section>
       )}
@@ -434,7 +455,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
             aria-controls="daily-activity"
             onClick={() => setShowActivity((open) => !open)}
           >
-            Activity <Icon name={showActivity ? "chevU" : "chevD"} size={15} />
+            {t("daily.activity")} <Icon name={showActivity ? "chevU" : "chevD"} size={15} />
           </button>
           <div id="daily-activity" hidden={!showActivity}>
             {showActivity ? (
@@ -459,7 +480,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
             aria-controls="daily-archived"
             onClick={() => setShowArchived((open) => !open)}
           >
-            Archived ({archived.length})
+            {t("daily.archivedCount", { count: archived.length })}
             <Icon name={showArchived ? "chevU" : "chevD"} size={15} />
           </button>
           <div id="daily-archived" hidden={!showArchived}>
@@ -477,23 +498,25 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                         <RoutineName routine={routine} />
                       </span>
                       <span className="daily-streak">
-                        Best {computeStreak(routine, doneSet, today).best} ·{" "}
-                        {doneSet.size * DAILY_POINTS} points
+                        {t("daily.bestPoints", {
+                          best: computeStreak(routine, doneSet, today).best,
+                          count: doneSet.size * DAILY_POINTS,
+                        })}
                       </span>
                       <div className="daily-archive-actions">
                         <button
                           type="button"
                           className="ghost-btn"
                           disabled={restoring !== null}
-                          aria-label={`Restore ${routine.title}`}
+                          aria-label={t("common.restoreNamed", { title: routine.title })}
                           onClick={() => void restore(routine, doneSet)}
                         >
-                          {restoring === routine.id ? "Restoring…" : "Restore"}
+                          {restoring === routine.id ? t("state.restoring") : t("action.restore")}
                         </button>
                         <button
                           type="button"
                           className="icon-btn"
-                          aria-label={`Delete ${routine.title}`}
+                          aria-label={t("common.deleteNamed", { title: routine.title })}
                           onClick={() => setDeleting(routine)}
                         >
                           <Icon name="trash" size={16} />
@@ -515,15 +538,18 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
 
       {deleting ? (
         <ConfirmDialog
-          title="Delete Routine"
-          message={`Delete "${deleting.title}" and its ${
-            completions.filter((c) => c.routineId === deleting.id && c.done).length * DAILY_POINTS
-          } points? This cannot be undone.`}
+          title={t("daily.delete")}
+          message={t("daily.deleteConfirm", {
+            title: deleting.title,
+            count:
+              completions.filter((c) => c.routineId === deleting.id && c.done).length *
+              DAILY_POINTS,
+          })}
           onCancel={() => setDeleting(null)}
           onConfirm={async () => {
             await daily.deleteRoutine(deleting.id);
             setDeleting(null);
-            toast("Routine deleted");
+            toast(t("daily.deleted"));
           }}
         />
       ) : null}
@@ -550,12 +576,12 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                 }}
               >
                 <div className="modal-head">
-                  <h3 id="daily-editor-title">{editing ? "Edit Routine" : "Add Routine"}</h3>
+                  <h3 id="daily-editor-title">{editing ? t("daily.edit") : t("routine.add")}</h3>
                   <button
                     className="icon-btn"
                     type="button"
                     onClick={dismiss}
-                    aria-label="Close"
+                    aria-label={t("action.close")}
                     disabled={saving || archiving}
                   >
                     <Icon name="close" size={18} />
@@ -565,7 +591,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                   <div className="editor-fields">
                     <div className="editor-field">
                       <label className="fld-label" htmlFor="daily-title">
-                        Title
+                        {t("form.title")}
                       </label>
                       <input
                         id="daily-title"
@@ -578,16 +604,16 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                     </div>
 
                     <div className="editor-field">
-                      <span className="fld-label">Repeats</span>
+                      <span className="fld-label">{t("event.repeats")}</span>
                       <Segmented
-                        label="Recurrence"
+                        label={t("daily.recurrence")}
                         options={KIND_OPTIONS}
                         value={kind}
                         onChange={setKind}
                       />
                       {kind === "weekdays" ? (
-                        <div className="sub-row" role="group" aria-label="Weekdays">
-                          {WEEKDAYS.map((label, i) => (
+                        <div className="sub-row" role="group" aria-label={t("daily.weekdays")}>
+                          {weekdayLabels().map((label, i) => (
                             <button
                               key={label}
                               type="button"
@@ -608,15 +634,15 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                       {editing ? (
                         <p className="fld-hint">
                           {scheduleFrom && scheduleFrom > today
-                            ? `New schedule from ${scheduleFrom}.`
-                            : "Schedule changes apply immediately."}
+                            ? t("daily.newSchedule", { scheduleFrom })
+                            : t("daily.appliesNow")}
                         </p>
                       ) : null}
                     </div>
 
                     <div className="editor-field">
                       <label className="fld-label" htmlFor="daily-notes">
-                        Notes
+                        {t("daily.notes")}
                       </label>
                       <textarea
                         id="daily-notes"
@@ -637,14 +663,14 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                           />
                           <span className="toggle-ui" />
                           <span>
-                            <Icon name="bell" size={15} /> Reminder
+                            <Icon name="bell" size={15} /> {t("daily.reminder")}
                           </span>
                         </label>
                       </div>
                       {reminderEnabled && (
                         <>
                           <label className="fld-label" htmlFor="daily-reminder-time">
-                            Reminder time ({daily.timeZone})
+                            {t("daily.reminderTime", { timeZone: daily.timeZone ?? "" })}
                           </label>
                           <input
                             id="daily-reminder-time"
@@ -653,11 +679,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                             value={reminderTime}
                             onChange={(event) => setReminderTime(event.target.value)}
                           />
-                          <p className="fld-hint">
-                            An unfinished routine can send a push on the next 15-minute check.
-                            Weekly reminders run on Monday. Custos uses your reminder time, schedule
-                            and check-in status. Your title and notes stay encrypted.
-                          </p>
+                          <p className="fld-hint">{t("daily.reminderNote")}</p>
                           {!subscribed && (
                             <button
                               type="button"
@@ -666,7 +688,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                                 window.dispatchEvent(new Event("custos:open-push-preferences"))
                               }
                             >
-                              Set up push in Account preferences
+                              {t("daily.setUpPush")}
                             </button>
                           )}
                         </>
@@ -696,14 +718,18 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                       onClick={dismiss}
                       disabled={saving || archiving}
                     >
-                      Cancel
+                      {t("action.cancel")}
                     </button>
                     <button
                       className="primary-btn"
                       type="submit"
                       disabled={saving || archiving || !title.trim()}
                     >
-                      {saving ? "Saving…" : editing ? "Save changes" : "Add routine"}
+                      {saving
+                        ? t("state.saving")
+                        : editing
+                          ? t("action.saveChanges")
+                          : t("routine.add")}
                     </button>
                   </div>
                 </div>
@@ -741,6 +767,7 @@ function ArchiveButton({
   disabled: boolean;
   onConfirm: () => Promise<unknown>;
 }) {
+  const t = useT();
   const [asking, setAsking] = useState(false);
 
   return (
@@ -751,13 +778,13 @@ function ArchiveButton({
         disabled={disabled}
         onClick={() => setAsking(true)}
       >
-        Archive
+        {t("action.archive")}
       </button>
       {asking ? (
         <ConfirmDialog
-          title="Archive Routine"
-          message={`Archive "${title}"? It stops appearing, and its history and points are kept.`}
-          confirmLabel="Archive"
+          title={t("daily.archive")}
+          message={t("daily.archiveConfirm", { title })}
+          confirmLabel={t("action.archive")}
           pendingLabel="Archiving…"
           danger={false}
           arm={false}

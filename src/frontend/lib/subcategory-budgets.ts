@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { mergeCategoryBudget } from "./category-retire";
 import type { Budgets, SubcategoryBudgets } from "./types";
 
@@ -35,7 +36,7 @@ export function setSubcategoryBudget(
     return {
       budgets,
       subcategoryBudgets: breakdown,
-      error: "This is above the category budget. Raise the category amount on this card first.",
+      error: t("budget.aboveCategory"),
     };
   }
 

@@ -47,7 +47,7 @@ export const account = {
   "account.copyAddress": ["Copy Address", "复制地址"],
   "account.recoveryPhrase": ["Recovery Phrase", "助记词"],
   "account.browserWallet": ["Browser Wallet", "Web3 钱包"],
-  "account.dataPrivacy": ["Data & Privacy", "数据与隐私"],
+  "account.dataPrivacy": ["Data & Privacy", "隐私设置"],
   "account.importExport": ["Exports & Imports", "导出与导入"],
   "account.terms": ["Terms & Conditions", "条款与条件"],
   "account.copyright": ["Copyright", "版权"],

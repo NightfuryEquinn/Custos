@@ -1,9 +1,12 @@
+import { useT } from "@/frontend/lib/hooks/useT";
+import { t } from "@/lib/i18n";
 import { useModalMotion } from "@/frontend/lib/animate";
 import {
   MAX_MONTH_KEY,
   MIN_MONTH_KEY,
   TODAY_ISO,
   fmtTime,
+  weekdayLabels,
   monthLabel,
   pad,
 } from "@/frontend/lib/data";
@@ -30,7 +33,6 @@ function PickerIcon({
   return <Glyph size={size} />;
 }
 
-const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
 const MINUTES = Array.from({ length: 60 }, (_, i) => i);
 
@@ -66,7 +68,7 @@ function getCalendarLayout(year: number, month: number) {
 
 /** Format an ISO date as y/m/d, or a placeholder when empty. */
 function datePickerLabel(iso: string) {
-  if (!iso) return "Optional";
+  if (!iso) return t("state.optional");
 
   const [y, m, d] = iso.split("-").map(Number);
 
@@ -107,6 +109,7 @@ type DatePickerProps = {
 };
 
 export function DatePicker({ value, onChange, className }: DatePickerProps) {
+  const t = useT();
   const { open, setOpen, rootRef, triggerRef, menuRef } = usePickerPortal();
   const scrimRef = useRef<HTMLDivElement>(null);
   const { requestClose } = useModalMotion(scrimRef, menuRef, { variant: "picker", active: open });
@@ -154,7 +157,7 @@ export function DatePicker({ value, onChange, className }: DatePickerProps) {
         className="picker-menu picker-menu--date"
         role="dialog"
         aria-modal="true"
-        aria-label="Choose a date"
+        aria-label={t("date.choose")}
       >
         <div className="picker-cal-head">
           <button
@@ -162,7 +165,7 @@ export function DatePicker({ value, onChange, className }: DatePickerProps) {
             className="picker-nav-btn"
             disabled={!canPrev}
             onClick={() => goMonth(-1)}
-            aria-label="Previous Month"
+            aria-label={t("date.prevMonth")}
           >
             <PickerIcon name="chevL" />
           </button>
@@ -172,13 +175,13 @@ export function DatePicker({ value, onChange, className }: DatePickerProps) {
             className="picker-nav-btn"
             disabled={!canNext}
             onClick={() => goMonth(1)}
-            aria-label="Next Month"
+            aria-label={t("date.nextMonth")}
           >
             <PickerIcon name="chevR" />
           </button>
         </div>
         <div className="picker-cal-wd">
-          {WD.map((d) => (
+          {weekdayLabels().map((d) => (
             <span key={d}>{d}</span>
           ))}
         </div>
@@ -237,6 +240,7 @@ type TimePickerProps = {
 };
 
 export function TimePicker({ value, onChange, className, disabled, placeholder }: TimePickerProps) {
+  const t = useT();
   const { open, setOpen, rootRef, triggerRef, menuRef } = usePickerPortal();
   const scrimRef = useRef<HTMLDivElement>(null);
   const { requestClose } = useModalMotion(scrimRef, menuRef, {
@@ -270,12 +274,12 @@ export function TimePicker({ value, onChange, className, disabled, placeholder }
           ref={menuRef}
           className="picker-menu picker-menu--time"
           role="dialog"
-          aria-label="Choose a time"
+          aria-label={t("time.choose")}
           aria-modal="true"
         >
           <div className="picker-time-cols">
             <div className="picker-time-col">
-              <span className="picker-time-label">Hour</span>
+              <span className="picker-time-label">{t("time.hour")}</span>
               <div className="picker-time-list">
                 {HOURS.map((h) => (
                   <button
@@ -291,7 +295,7 @@ export function TimePicker({ value, onChange, className, disabled, placeholder }
               </div>
             </div>
             <div className="picker-time-col">
-              <span className="picker-time-label">Min</span>
+              <span className="picker-time-label">{t("time.minute")}</span>
               <div className="picker-time-list">
                 {MINUTES.map((m) => (
                   <button

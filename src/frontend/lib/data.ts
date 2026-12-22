@@ -576,12 +576,15 @@ export function dayLabel(iso: string) {
   return d.toLocaleString(formatLocale(), { day: "numeric", month: "short" });
 }
 
+/** Short weekday names, Monday first. */
+export function weekdayLabels(): string[] {
+  // 2024-01-01 was a Monday.
+  return Array.from({ length: 7 }, (_, i) => weekdayLabel(`2024-01-0${i + 1}`));
+}
+
 /** Format an ISO date as a short weekday. */
 export function weekdayLabel(iso: string) {
   const d = new Date(iso + "T00:00:00");
 
   return d.toLocaleString(formatLocale(), { weekday: "short" });
 }
-/** Capitalize authored title words, including hyphenated words. */
-export const titleCase = (text: string) =>
-  text.replace(/(^|[\s-])(\w)/g, (_, gap: string, ch: string) => gap + ch.toUpperCase());

@@ -1,3 +1,6 @@
+import { getLocale } from "@/lib/i18n";
+import { TRANSPARENCY_ZH } from "@/lib/i18n/messages/transparency";
+import { useT } from "@/frontend/lib/hooks/useT";
 import { ACCOUNT_STALE_DAYS } from "@/lib/account-retention";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { useEffect, useId, useRef, useState } from "react";
@@ -18,7 +21,7 @@ type CollectionDoc = {
   fields: Field[];
 };
 
-const COLLECTIONS: CollectionDoc[] = [
+export const COLLECTIONS: CollectionDoc[] = [
   {
     name: "users",
     purpose: "Wallet identity and notification preferences",
@@ -554,12 +557,20 @@ const SYSTEM_CHART = `flowchart TB
   Vercel -->|"send push"| PushSvc
 `;
 
+/** Show technical text in the active language. */
+const tech = (text: string) => (getLocale() === "en" ? text : (TRANSPARENCY_ZH[text] ?? text));
+
+/** Translate the quoted labels inside a Mermaid chart. */
+const localizeChart = (chart: string) =>
+  chart.replace(/(?<=")[^"\n]+(?=")/g, (label) => label.split("<br/>").map(tech).join("<br/>"));
+
 /** Read the current color theme for Mermaid. */
 function readTheme(): "dark" | "neutral" {
   return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "neutral";
 }
 
 function MermaidDiagram({ chart, label }: { chart: string; label: string }) {
+  const t = useT();
   const hostRef = useRef<HTMLDivElement>(null);
   const reactId = useId().replace(/:/g, "");
   const [error, setError] = useState<string | null>(null);
@@ -594,7 +605,7 @@ function MermaidDiagram({ chart, label }: { chart: string; label: string }) {
         setError(null);
       } catch (err) {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Failed to render diagram");
+        setError(err instanceof Error ? err.message : t("transparency.diagramFailed"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -611,11 +622,11 @@ function MermaidDiagram({ chart, label }: { chart: string; label: string }) {
       cancelled = true;
       obs.disconnect();
     };
-  }, [chart, reactId]);
+  }, [chart, reactId, t]);
 
   return (
     <div className="transparency-diagram" role="img" aria-label={label}>
-      {loading ? <LoadingBloom label="Rendering diagram…" size="sm" /> : null}
+      {loading ? <LoadingBloom label={t("transparency.rendering")} size="sm" /> : null}
       {error ? <p className="transparency-error">{error}</p> : null}
       <div ref={hostRef} className="transparency-mermaid" />
     </div>
@@ -623,15 +634,18 @@ function MermaidDiagram({ chart, label }: { chart: string; label: string }) {
 }
 
 function CollectionCard({ doc }: { doc: CollectionDoc }) {
+  const t = useT();
   return (
     <article className="transparency-card" data-animate="fade-up">
       <header className="transparency-card-head">
         <h3>
           <code>{doc.name}</code>
         </h3>
-        {doc.encrypted ? <span className="transparency-badge">E2EE payload</span> : null}
+        {doc.encrypted ? (
+          <span className="transparency-badge">{t("transparency.e2ee")}</span>
+        ) : null}
       </header>
-      <p className="transparency-card-purpose">{doc.purpose}</p>
+      <p className="transparency-card-purpose">{tech(doc.purpose)}</p>
       <dl className="transparency-kv">
         {doc.fields.map((f) => (
           <div key={f.key} className="transparency-kv-row">
@@ -640,7 +654,7 @@ function CollectionCard({ doc }: { doc: CollectionDoc }) {
             </dt>
             <dd>
               <code>{f.value}</code>
-              {f.note ? <span className="transparency-note">{f.note}</span> : null}
+              {f.note ? <span className="transparency-note">{tech(f.note)}</span> : null}
             </dd>
           </div>
         ))}
@@ -650,51 +664,33 @@ function CollectionCard({ doc }: { doc: CollectionDoc }) {
 }
 
 export function Transparency() {
+  const t = useT();
   const [showDiagrams, setShowDiagrams] = useState(false);
 
   return (
     <div className="view transparency-view">
       <section className="panel" data-tour="tour-transparency-intro">
         <div className="panel-head" data-animate="fade-up">
-          <h2>What Stays Private?</h2>
+          <h2>{t("transparency.private")}</h2>
         </div>
-        <p className="panel-sub">
-          Your browser encrypts transaction amounts and notes, wallet names, and to-do text before
-          sending them to Custos. Your ledger key stays on your device. Older records may still
-          contain readable fields from before encryption was added.
-        </p>
+        <p className="panel-sub">{t("transparency.privateBody")}</p>
       </section>
 
       <section className="panel" data-tour="tour-transparency-infer">
         <div className="panel-head" data-animate="fade-up">
-          <h2>What Can Custos See?</h2>
+          <h2>{t("transparency.visible")}</h2>
         </div>
-        <p className="panel-sub">
-          Custos can see your sign-in address and any notification email you add. It can also see
-          record dates, whether a transaction is income or an expense, and when a calendar event
-          repeats. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with
-          their data.
-        </p>
+        <p className="panel-sub">{t("transparency.visibleBody", { ACCOUNT_STALE_DAYS })}</p>
       </section>
 
       <section className="panel" data-tour="tour-transparency-reminders">
         <div className="panel-head" data-animate="fade-up">
-          <h2>What Changes When I Enable Reminders?</h2>
+          <h2>{t("transparency.reminders")}</h2>
         </div>
         <ul className="transparency-reminders">
-          <li>
-            Calendar reminders keep a readable copy of the event title and any included comments or
-            reserved budget amount for delivery. Turning off reminders for the event removes that
-            copy.
-          </li>
-          <li>
-            Nudges keep a readable copy of the push notification text while reminders are on.
-            Turning them off removes that copy.
-          </li>
-          <li>
-            To request a budget alert email, your browser shares the category name, budget and
-            spending totals, and the wallet name if included.
-          </li>
+          <li>{t("transparency.remindersCalendar")}</li>
+          <li>{t("transparency.remindersNudge")}</li>
+          <li>{t("transparency.remindersBudget")}</li>
         </ul>
       </section>
 
@@ -702,11 +698,11 @@ export function Transparency() {
         className="panel editorial-details"
         onToggle={(event) => setShowDiagrams(event.currentTarget.open)}
       >
-        <summary>Technical Details</summary>
+        <summary>{t("transparency.technical")}</summary>
         <div className="transparency-diagram-stack">
           <section>
-            <h2 data-animate="fade-up">Data Fields</h2>
-            <p className="panel-sub">Examples of the fields Custos stores for each record type.</p>
+            <h2 data-animate="fade-up">{t("transparency.fields")}</h2>
+            <p className="panel-sub">{t("transparency.fieldsHint")}</p>
             <div className="transparency-grid">
               {COLLECTIONS.map((doc) => (
                 <CollectionCard key={doc.name} doc={doc} />
@@ -715,29 +711,35 @@ export function Transparency() {
           </section>
 
           <section>
-            <h2 data-animate="fade-up">Diagrams</h2>
+            <h2 data-animate="fade-up">{t("transparency.diagrams")}</h2>
             {showDiagrams && (
               <div className="transparency-diagram-stack">
                 <div>
                   <h3 className="transparency-diagram-title" data-animate="fade-up">
-                    Hosting And Jobs
-                  </h3>
-                  <MermaidDiagram chart={SYSTEM_CHART} label="System Hosting Flowchart" />
-                </div>
-                <div>
-                  <h3 className="transparency-diagram-title" data-animate="fade-up">
-                    Data Relationships
+                    {t("transparency.hosting")}
                   </h3>
                   <MermaidDiagram
-                    chart={RELATIONSHIP_CHART}
-                    label="Collection Relationship Flowchart"
+                    chart={localizeChart(SYSTEM_CHART)}
+                    label={t("transparency.hostingLabel")}
                   />
                 </div>
                 <div>
                   <h3 className="transparency-diagram-title" data-animate="fade-up">
-                    Encrypted Write Path
+                    {t("transparency.relations")}
                   </h3>
-                  <MermaidDiagram chart={E2EE_CHART} label="E2EE Save Flowchart" />
+                  <MermaidDiagram
+                    chart={localizeChart(RELATIONSHIP_CHART)}
+                    label={t("transparency.relationsLabel")}
+                  />
+                </div>
+                <div>
+                  <h3 className="transparency-diagram-title" data-animate="fade-up">
+                    {t("transparency.writePath")}
+                  </h3>
+                  <MermaidDiagram
+                    chart={localizeChart(E2EE_CHART)}
+                    label={t("transparency.writePathLabel")}
+                  />
                 </div>
               </div>
             )}

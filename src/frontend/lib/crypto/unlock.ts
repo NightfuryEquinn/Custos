@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { IdentityRecord } from "@/frontend/lib/types";
 import { walletClient } from "@/frontend/auth/lib/wallet";
 import { api } from "@/frontend/lib/api";
@@ -116,7 +117,7 @@ async function unlockLedgerKeyOnce(idn: IdentityRecord): Promise<UnlockResult> {
   const legacyOk = await keyDecryptsLedger(legacyKey);
 
   if (!legacyOk) {
-    throw new Error("Could not unlock ledger encryption key.");
+    throw new Error(t("auth.keyFailed"));
   }
 
   ledgerKeyStore.set(idn.address, legacyKey);
@@ -128,7 +129,7 @@ async function unlockLedgerKeyOnce(idn: IdentityRecord): Promise<UnlockResult> {
      be on the "custos" key generation), but fail loud rather than silently
      corrupt data if it somehow did. */
   if ((await listOutbox(idn.address)).length > 0) {
-    throw new Error("Cannot migrate the encryption key while offline changes are pending sync.");
+    throw new Error(t("auth.keyPending"));
   }
 
   const newKey = await deriveFromPrefix(idn, DERIVATION_MESSAGE_PREFIX);

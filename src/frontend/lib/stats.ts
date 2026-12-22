@@ -1,3 +1,5 @@
+import { categoryName } from "@/frontend/lib/category-name";
+import { t } from "@/lib/i18n";
 import {
   normalizeRecurring,
   recurringDueDay,
@@ -177,7 +179,7 @@ export function catMetaOf(sub: string, index?: CategoryIndex) {
 
   return {
     id: catId || "uncategorized",
-    name: cat?.name ?? (catId || "Uncategorized"),
+    name: cat ? categoryName(cat) : catId || t("category.none"),
     color: cat?.color ?? SUB_BY_ID[sub]?.color ?? "#8b93a1",
     glyph: displayGlyph(cat?.glyph, catId),
   };

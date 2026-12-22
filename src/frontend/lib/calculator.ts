@@ -5,6 +5,7 @@
  * category, up to (but not required to reach) net after tax.
  */
 
+import { t } from "@/lib/i18n";
 import type { FinancialWallet, SubcategoryBudgets } from "./types";
 
 export type TaxPresetLine = {
@@ -26,32 +27,80 @@ export type TaxPreset = {
 export const MY_TAX_PRESETS: TaxPreset[] = [
   {
     id: "my-epf-employee",
-    label: "MY · EPF employee (11%)",
-    description: "Employee EPF contribution at 11%.",
-    lines: [{ title: "EPF (employee)", pct: 11 }],
+    get label() {
+      return t("calc.epf.label");
+    },
+    get description() {
+      return t("calc.epf.desc");
+    },
+    lines: [
+      {
+        get title() {
+          return t("calc.epf.title");
+        },
+        pct: 11,
+      },
+    ],
   },
   {
     id: "my-socso-employee",
-    label: "MY · SOCSO employee (0.5%)",
-    description: "Employee SOCSO contribution (approx.).",
-    lines: [{ title: "SOCSO (employee)", pct: 0.5 }],
+    get label() {
+      return t("calc.socso.label");
+    },
+    get description() {
+      return t("calc.socso.desc");
+    },
+    lines: [
+      {
+        get title() {
+          return t("calc.socso.title");
+        },
+        pct: 0.5,
+      },
+    ],
   },
   {
     id: "my-eis-employee",
-    label: "MY · EIS employee (0.2%)",
-    description: "Employee EIS contribution (approx.).",
-    lines: [{ title: "EIS (employee)", pct: 0.2 }],
+    get label() {
+      return t("calc.eis.label");
+    },
+    get description() {
+      return t("calc.eis.desc");
+    },
+    lines: [
+      {
+        get title() {
+          return t("calc.eis.title");
+        },
+        pct: 0.2,
+      },
+    ],
   },
   {
     id: "my-pcb-ballpark",
-    label: "MY · PCB ballpark (10%)",
-    description: "Rough PCB withholding placeholder — adjust to your payslip.",
-    lines: [{ title: "PCB (estimate)", pct: 10 }],
+    get label() {
+      return t("calc.pcb.label");
+    },
+    get description() {
+      return t("calc.pcb.desc");
+    },
+    lines: [
+      {
+        get title() {
+          return t("calc.pcb.title");
+        },
+        pct: 10,
+      },
+    ],
   },
   {
     id: "my-sst",
-    label: "MY · SST (6%)",
-    description: "Service tax style line for taxable spend planning.",
+    get label() {
+      return t("calc.sst.label");
+    },
+    get description() {
+      return t("calc.sst.desc");
+    },
     lines: [{ title: "SST", pct: 6 }],
   },
 ];

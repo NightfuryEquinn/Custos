@@ -1,3 +1,4 @@
+import { rich, useT } from "@/frontend/lib/hooks/useT";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { EmptyState } from "@/frontend/components/ui";
 import { ViewShortcut } from "@/frontend/components/ViewShortcut";
@@ -17,6 +18,7 @@ export function DailyHomePanel({
   daily: DailyState;
   setView: (view: ViewId) => void;
 }) {
+  const t = useT();
   const rows =
     daily.ready && daily.today
       ? dueRows(daily.routines, daily.completions, daily.today, "today")
@@ -27,10 +29,10 @@ export function DailyHomePanel({
   return (
     <section className="panel">
       <div className="panel-head panel-head--row" data-animate="fade-up">
-        <h2>Daily</h2>
+        <h2>{t("nav.daily")}</h2>
         <ViewShortcut
           icon={ArrowRight}
-          label="Open Daily"
+          label={t("home.openDaily")}
           onClick={() => setView("daily")}
           tour="tour-home-open-daily"
         />
@@ -38,17 +40,16 @@ export function DailyHomePanel({
       {daily.loading ? (
         <LoadingBloom size="sm" />
       ) : !daily.ready ? (
-        <EmptyState title="Daily Isn't Available Yet" />
+        <EmptyState title={t("daily.unavailable")} />
       ) : total ? (
         <>
           <div className="daily-progress">
             <span className="daily-count">
-              <strong>
-                {done}/{total}
-              </strong>{" "}
-              done today
+              {rich(t("daily.doneToday", { done, total }), {
+                strong: (text) => <strong>{text}</strong>,
+              })}
             </span>
-            <progress value={done} max={total} aria-label="Daily progress" />
+            <progress value={done} max={total} aria-label={t("daily.progress")} />
           </div>
           <div className="recent-list">
             {left.length ? (
@@ -69,13 +70,13 @@ export function DailyHomePanel({
               ))
             ) : (
               <p className="daily-all-done" role="status">
-                All done for today
+                {t("daily.allDone")}
               </p>
             )}
           </div>
         </>
       ) : (
-        <EmptyState title={daily.routines.length ? "Nothing Due Today" : "No Routines Yet"} />
+        <EmptyState title={daily.routines.length ? t("daily.nothingDue") : t("daily.none")} />
       )}
     </section>
   );

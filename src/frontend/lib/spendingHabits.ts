@@ -1,4 +1,12 @@
-import { CURRENT_MONTH_KEY, TODAY_ISO, dayLabel, isoFromDate, monthsWindow } from "./data";
+import { formatLocale, t } from "@/lib/i18n";
+import {
+  CURRENT_MONTH_KEY,
+  TODAY_ISO,
+  dayLabel,
+  isoFromDate,
+  monthLabel,
+  monthsWindow,
+} from "./data";
 import type { CategoryIndex } from "./categories";
 import {
   clamp01,
@@ -25,53 +33,88 @@ type HabitStyleMeta = {
   title: string;
   /** Short trait label used in the blend line ("with a Burst streak"). */
   trait: string;
-  /** Four-letter tag under each habit-trail bar (e.g. DRIP, PEAK). */
-  tag: string;
+
   temperament: string;
 };
 
 export const HABIT_STYLES: Record<HabitStyleId, HabitStyleMeta> = {
   clockwork: {
     id: "clockwork",
-    title: "The Clockwork Spender",
-    trait: "Clockwork",
-    tag: "CLCK",
-    temperament: "Reserved / Predictable",
+    get title() {
+      return t("habit.clockwork.title");
+    },
+    get trait() {
+      return t("habit.clockwork.trait");
+    },
+
+    get temperament() {
+      return t("habit.clockwork.temper");
+    },
   },
   burst: {
     id: "burst",
-    title: "The Burst Spender",
-    trait: "Burst",
-    tag: "BRST",
-    temperament: "Impulsive / Reactive",
+    get title() {
+      return t("habit.burst.title");
+    },
+    get trait() {
+      return t("habit.burst.trait");
+    },
+
+    get temperament() {
+      return t("habit.burst.temper");
+    },
   },
   dripper: {
     id: "dripper",
-    title: "The Steady Dripper",
-    trait: "Drip",
-    tag: "DRIP",
-    temperament: "Habitual / Mindless",
+    get title() {
+      return t("habit.drip.title");
+    },
+    get trait() {
+      return t("habit.drip.trait");
+    },
+
+    get temperament() {
+      return t("habit.drip.temper");
+    },
   },
   peakValley: {
     id: "peakValley",
-    title: "The Peak-And-Valley Spender",
-    trait: "Peak-And-Valley",
-    tag: "PEAK",
-    temperament: "Cyclical / Thoughtful",
+    get title() {
+      return t("habit.peak.title");
+    },
+    get trait() {
+      return t("habit.peak.trait");
+    },
+
+    get temperament() {
+      return t("habit.peak.temper");
+    },
   },
   accumulator: {
     id: "accumulator",
-    title: "The Calculated Accumulator",
-    trait: "Batch",
-    tag: "BTCH",
-    temperament: "Strategic / Deliberate",
+    get title() {
+      return t("habit.batch.title");
+    },
+    get trait() {
+      return t("habit.batch.trait");
+    },
+
+    get temperament() {
+      return t("habit.batch.temper");
+    },
   },
   nomad: {
     id: "nomad",
-    title: "The Erratic Nomad",
-    trait: "Erratic",
-    tag: "ERRA",
-    temperament: "Chaotic / Unstructured",
+    get title() {
+      return t("habit.erratic.title");
+    },
+    get trait() {
+      return t("habit.erratic.trait");
+    },
+
+    get temperament() {
+      return t("habit.erratic.temper");
+    },
   },
 };
 
@@ -406,13 +449,13 @@ function habitConfidence(ranked: [HabitStyleId, number][], metrics: HabitMetrics
   );
   const level: HabitConfidenceLevel = confidenceLevel(value);
 
-  const reasons: string[] = [
-    `${metrics.activeDays} active day${metrics.activeDays === 1 ? "" : "s"}`,
-  ];
+  const reasons: string[] = [t("insights.activeDays", { activeDays: metrics.activeDays })];
   if (runnerUp) {
     const runnerUpTitle = HABIT_STYLES[runnerUp[0]].title;
     reasons.push(
-      margin >= 0.1 ? `clear lead over ${runnerUpTitle}` : `close call with ${runnerUpTitle}`,
+      margin >= 0.1
+        ? t("insights.clearLead", { runnerUpTitle })
+        : t("insights.closeCall", { runnerUpTitle }),
     );
   }
 
@@ -441,7 +484,7 @@ export function habitBlend(ranked: [HabitStyleId, number][]): {
   return {
     secondary,
     weight: secondScore,
-    label: `${primaryStyle.title}, with a ${secondary.trait} streak`,
+    label: t("insights.styleWithStreak", { title: primaryStyle.title, trait: secondary.trait }),
   };
 }
 
@@ -478,12 +521,10 @@ function rolling90Bounds(monthKey: string) {
 function habitPeriodLabel(period: HabitPeriod, monthKey: string) {
   if (period === "rolling90") {
     const { end } = rolling90Bounds(monthKey);
-    return `the 90 days to ${dayLabel(end)}`;
+    return t("insights.ninetyDays", { end: dayLabel(end) });
   }
   if (period === "year") return monthKey.slice(0, 4);
-  const [y, m] = monthKey.split("-").map(Number);
-  const name = new Date(y!, m! - 1, 1).toLocaleString("en", { month: "long" });
-  return `${name} ${y}`;
+  return monthLabel(monthKey, true);
 }
 
 /** Count of distinct calendar dates in an already date-sorted expense list. */
@@ -542,8 +583,7 @@ type HabitTrajectoryPoint = {
   monthKey: string;
   status: "insufficient" | "ready";
   styleId: HabitStyleId | null;
-  /** Four-letter chart tag, empty while the month is insufficient. */
-  tag: string;
+
   spend: number;
 };
 
@@ -575,21 +615,21 @@ export function habitTrajectory(
     const spend = list.reduce((s, e) => s + e.amount, 0);
 
     if (activeDays < HABIT_MIN_ACTIVE_DAYS) {
-      return { monthKey: mo.key, status: "insufficient", styleId: null, tag: "", spend };
+      return { monthKey: mo.key, status: "insufficient", styleId: null, spend };
     }
 
     const { scores } = computeHabitMetrics(list);
     const ranked = rankStyles(scores);
     const styleId = pickFromRanked(ranked);
 
-    return { monthKey: mo.key, status: "ready", styleId, tag: HABIT_STYLES[styleId].tag, spend };
+    return { monthKey: mo.key, status: "ready", styleId, spend };
   });
 }
 
 /** One-line summary of how the style has moved across a trajectory. */
 export function describeHabitShift(points: HabitTrajectoryPoint[]): string {
   const ready = points.filter((p) => p.status === "ready");
-  if (ready.length < 2) return "Not enough history to compare yet.";
+  if (ready.length < 2) return t("insights.noCompare");
 
   let runLength = 1;
   for (let i = ready.length - 1; i > 0; i--) {
@@ -601,13 +641,13 @@ export function describeHabitShift(points: HabitTrajectoryPoint[]): string {
   const currentTitle = HABIT_STYLES[current.styleId!].title;
 
   if (runLength >= 2) {
-    return `${currentTitle} for ${runLength} months running.`;
+    return t("insights.styleRun", { currentTitle, runLength });
   }
 
   const prev = ready[ready.length - 2]!;
   const prevTitle = HABIT_STYLES[prev.styleId!].title;
-  const prevLabel = new Date(2000, Number(prev.monthKey.slice(5, 7)) - 1, 1).toLocaleString("en", {
+  const prevLabel = new Date(prev.monthKey + "-01T00:00:00").toLocaleString(formatLocale(), {
     month: "long",
   });
-  return `Was ${prevTitle} in ${prevLabel} — now ${currentTitle}.`;
+  return t("insights.styleChanged", { prevTitle, prevLabel, currentTitle });
 }

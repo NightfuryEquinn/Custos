@@ -1,4 +1,5 @@
-import { roundMoney, titleCase } from "@/frontend/lib/data";
+import { t } from "@/lib/i18n";
+import { roundMoney } from "@/frontend/lib/data";
 import { pushInsight } from "@/frontend/lib/insights/build";
 import { rankInsights } from "@/frontend/lib/insights/rank";
 import type { Confidence, Insight } from "@/frontend/lib/insights/types";
@@ -23,71 +24,50 @@ type EnergyMode = "fuel" | "power";
  */
 type VehicleTypeMeta = {
   id: VehicleType;
-  label: string;
+  readonly label: string;
   mode: EnergyMode;
   glyph: string;
   unit: string;
-  unitLong: string;
-  fillNoun: string;
-  fillVerb: string;
+  readonly unitLong: string;
+  readonly fillNoun: string;
+  readonly fillVerb: string;
   efficiencyLabel: string;
-  unitPriceLabel: string;
-  stationNoun: string;
+  readonly unitPriceLabel: string;
+  readonly stationNoun: string;
 };
 
+/** Units and wording for one vehicle type, in the active language. */
+const vehicleType = (id: VehicleType, mode: "fuel" | "power", glyph: string): VehicleTypeMeta => ({
+  id,
+  mode,
+  glyph,
+  unit: mode === "power" ? "kWh" : "L",
+  efficiencyLabel: mode === "power" ? "kWh/100km" : "L/100km",
+  get label() {
+    return t(`vehicle.kind.${id}`);
+  },
+  get unitLong() {
+    return t(`vehicle.unitLong.${mode}`);
+  },
+  get fillNoun() {
+    return t(`vehicle.noun.${mode}`);
+  },
+  get fillVerb() {
+    return t(`vehicle.verb.${mode}`);
+  },
+  get unitPriceLabel() {
+    return t(`vehicle.perUnit.${mode}`);
+  },
+  get stationNoun() {
+    return t(`vehicle.place.${mode}`);
+  },
+});
+
 export const VEHICLE_TYPES: Record<VehicleType, VehicleTypeMeta> = {
-  car: {
-    id: "car",
-    label: "Car",
-    mode: "fuel",
-    glyph: "🚗",
-    unit: "L",
-    unitLong: "litre",
-    fillNoun: "fill-up",
-    fillVerb: "Fill up",
-    efficiencyLabel: "L/100km",
-    unitPriceLabel: "per litre",
-    stationNoun: "station",
-  },
-  ev: {
-    id: "ev",
-    label: "EV",
-    mode: "power",
-    glyph: "🔋",
-    unit: "kWh",
-    unitLong: "kWh",
-    fillNoun: "charge",
-    fillVerb: "Charge",
-    efficiencyLabel: "kWh/100km",
-    unitPriceLabel: "per kWh",
-    stationNoun: "charger",
-  },
-  bike: {
-    id: "bike",
-    label: "Bike",
-    mode: "fuel",
-    glyph: "🏍️",
-    unit: "L",
-    unitLong: "litre",
-    fillNoun: "fill-up",
-    fillVerb: "Fill up",
-    efficiencyLabel: "L/100km",
-    unitPriceLabel: "per litre",
-    stationNoun: "station",
-  },
-  van: {
-    id: "van",
-    label: "Van",
-    mode: "fuel",
-    glyph: "🚐",
-    unit: "L",
-    unitLong: "litre",
-    fillNoun: "fill-up",
-    fillVerb: "Fill up",
-    efficiencyLabel: "L/100km",
-    unitPriceLabel: "per litre",
-    stationNoun: "station",
-  },
+  car: vehicleType("car", "fuel", "🚗"),
+  ev: vehicleType("ev", "power", "🔋"),
+  bike: vehicleType("bike", "fuel", "🏍️"),
+  van: vehicleType("van", "fuel", "🚐"),
 };
 
 /** Minimum fills before cost metrics unlock. */
@@ -318,8 +298,8 @@ function fuelConfidence(metrics: FuelMetrics): Confidence {
     .map((s) => (s.quantity / s.distanceKm) * 100);
   const { cv } = stats1D(perSegmentConsumption);
   const reasons = [
-    `${metrics.segments.length} full-to-full segments`,
-    `${metrics.spanDays} days of history`,
+    t("fuel.reasonSegments", { n: metrics.segments.length }),
+    t("fuel.reasonDays", { n: metrics.spanDays }),
   ];
 
   const value = clamp01(
@@ -371,9 +351,18 @@ export function computeFuelInsights(
           id: "fuel-consumption-trend",
           kind: "fuel-consumption-trend",
           title: worse
-            ? `${meta.efficiencyLabel} Crept Up On Your Last ${titleCase(meta.fillNoun)}`
-            : `${meta.efficiencyLabel} Improved On Your Last ${titleCase(meta.fillNoun)}`,
-          body: `Your last stretch used ${lastPer100.toFixed(1)} ${meta.efficiencyLabel}, vs a ${baselinePer100.toFixed(1)} average before it (${worse ? "+" : ""}${Math.round(deltaPct * 100)}%).`,
+            ? t("fuel.creptUp", { efficiencyLabel: meta.efficiencyLabel, fillNoun: meta.fillNoun })
+            : t("fuel.improved", {
+                efficiencyLabel: meta.efficiencyLabel,
+                fillNoun: meta.fillNoun,
+              }),
+          body: t("fuel.trendBody", {
+            lastPer100: lastPer100.toFixed(1),
+            efficiencyLabel: meta.efficiencyLabel,
+            baselinePer100: baselinePer100.toFixed(1),
+            value: worse ? "+" : "",
+            deltaPct: Math.round(deltaPct * 100),
+          }),
           tone: worse ? "warning" : "positive",
           impact: clamp01(Math.abs(deltaPct)),
           confidence,
@@ -392,25 +381,37 @@ export function computeFuelInsights(
       id: "fuel-price-timing",
       kind: "fuel-price-timing",
       title: above
-        ? `Paid Above Your Usual Price ${meta.unitPriceLabel}`
-        : `Great Price On Your Last ${titleCase(meta.fillNoun)}`,
-      body: `${money(metrics.latestUnitPrice)} ${meta.unitPriceLabel} vs your usual ${money(metrics.unitPriceBaseline)} (${above ? "+" : ""}${Math.round(metrics.priceVsBaselinePct * 100)}%).`,
+        ? t("fuel.paidAbove", { unitPriceLabel: meta.unitPriceLabel })
+        : t("fuel.goodPrice", { fillNoun: meta.fillNoun }),
+      body: t("fuel.priceBody", {
+        latestUnitPrice: money(metrics.latestUnitPrice),
+        unitPriceLabel: meta.unitPriceLabel,
+        unitPriceBaseline: money(metrics.unitPriceBaseline),
+        value: above ? "+" : "",
+        priceVsBaselinePct: Math.round(metrics.priceVsBaselinePct * 100),
+      }),
       tone: above ? "warning" : "positive",
       impact: clamp01(Math.abs(metrics.priceVsBaselinePct)),
       confidence,
-      metric: { label: `Price ${meta.unitPriceLabel}`, value: money(metrics.latestUnitPrice) },
+      metric: {
+        label: t("fuel.price", { unitPriceLabel: meta.unitPriceLabel }),
+        value: money(metrics.latestUnitPrice),
+      },
     });
   }
 
   pushInsight(out, {
     id: "fuel-running-cost",
     kind: "fuel-running-cost",
-    title: "Running Cost Projection",
-    body: `You're spending about ${money(metrics.monthlyRunningCost)} a month on this vehicle — projected to ${money(metrics.projectedAnnualCost)} over a year.`,
+    title: t("fuel.running"),
+    body: t("fuel.runningBody", {
+      monthlyRunningCost: money(metrics.monthlyRunningCost),
+      projectedAnnualCost: money(metrics.projectedAnnualCost),
+    }),
     tone: "neutral",
     impact: 0.2,
     confidence,
-    metric: { label: "Projected annual cost", value: money(metrics.projectedAnnualCost) },
+    metric: { label: t("fuel.annual"), value: money(metrics.projectedAnnualCost) },
   });
 
   if (metrics.medianDaysBetweenFills > 0 && metrics.lastGapDays > 0) {
@@ -420,23 +421,30 @@ export function computeFuelInsights(
       pushInsight(out, {
         id: "fuel-cadence",
         kind: "fuel-cadence",
-        title: `Longer Than Usual Between ${titleCase(meta.fillNoun)}s`,
-        body: `${lastGapDays} days since your last one, vs a usual ${Math.round(metrics.medianDaysBetweenFills)} — could mean less driving, or a missed log.`,
+        title: t("fuel.longer", { fillNoun: meta.fillNoun }),
+        body: t("fuel.longerBody", {
+          lastGapDays,
+          medianDaysBetweenFills: Math.round(metrics.medianDaysBetweenFills),
+        }),
         tone: "neutral",
         impact: clamp01((ratio - 1) * 0.4),
         confidence,
-        metric: { label: "Days since last", value: `${lastGapDays}d` },
+        metric: { label: t("fuel.daysSince"), value: `${lastGapDays}d` },
       });
     } else if (ratio <= 0.5) {
       pushInsight(out, {
         id: "fuel-cadence",
         kind: "fuel-cadence",
-        title: `Sooner Than Usual Back At The ${titleCase(meta.stationNoun)}`,
-        body: `${lastGapDays} days since your last ${meta.fillNoun}, vs a usual ${Math.round(metrics.medianDaysBetweenFills)}.`,
+        title: t("fuel.sooner", { stationNoun: meta.stationNoun }),
+        body: t("fuel.soonerBody", {
+          lastGapDays,
+          fillNoun: meta.fillNoun,
+          medianDaysBetweenFills: Math.round(metrics.medianDaysBetweenFills),
+        }),
         tone: "neutral",
         impact: clamp01((1 - ratio) * 0.4),
         confidence,
-        metric: { label: "Days since last", value: `${lastGapDays}d` },
+        metric: { label: t("fuel.daysSince"), value: `${lastGapDays}d` },
       });
     }
   }
@@ -446,18 +454,23 @@ export function computeFuelInsights(
     pushInsight(out, {
       id: "fuel-odometer-coverage",
       kind: "fuel-odometer-coverage",
-      title: "Log Your Odometer To Unlock Efficiency",
-      body: `${metrics.missingOdometerCount} of ${metrics.fillCount} ${meta.fillNoun}s are missing an odometer reading — add it next time to see ${meta.efficiencyLabel}.`,
+      title: t("fuel.logOdometer"),
+      body: t("fuel.odometerBody", {
+        missingOdometerCount: metrics.missingOdometerCount,
+        fillCount: metrics.fillCount,
+        fillNoun: meta.fillNoun,
+        efficiencyLabel: meta.efficiencyLabel,
+      }),
       tone: "neutral",
       impact: 0.15,
       confidence: {
         level: confidenceLevel(1),
         value: 1,
         margin: 0,
-        reasons: ["direct count, no estimation"],
+        reasons: [t("fuel.reasonCount")],
       },
       metric: {
-        label: "Missing odometer",
+        label: t("fuel.missingOdometer"),
         value: `${metrics.missingOdometerCount}/${metrics.fillCount}`,
       },
     });

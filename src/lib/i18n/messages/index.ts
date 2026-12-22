@@ -1,7 +1,24 @@
+import { account } from "./account";
 import { common } from "./common";
 import { data } from "./data";
+import { everyday } from "./everyday";
+import { money } from "./money";
+import { plans } from "./plans";
 import { shell } from "./shell";
-import { account } from "./account";
+import { support } from "./support";
+import { tour } from "./tour";
+import { vehicles } from "./vehicles";
 
 /** Every interface message, as [English, 简体中文] pairs under semantic keys. */
-export const messages = { ...common, ...data, ...shell, ...account } as const;
+export const messages = {
+  ...common,
+  ...data,
+  ...shell,
+  ...account,
+  ...money,
+  ...plans,
+  ...everyday,
+  ...vehicles,
+  ...support,
+  ...tour,
+} as const;

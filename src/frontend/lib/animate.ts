@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { animate, type JSAnimation } from "animejs";
 import { bindRevealMotion, playEntrance, staggerChildren } from "@/lib/animation";
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
@@ -469,10 +470,10 @@ export function useModalMotion(
     if (!onDismiss) return;
     if (!dirty) return requestClose(onDismiss);
     openConfirm({
-      title: "Discard changes?",
-      message: "Your edits will not be saved.",
-      confirmLabel: "Discard",
-      pendingLabel: "Discarding…",
+      title: t("discard.title"),
+      message: t("discard.message"),
+      confirmLabel: t("discard.confirm"),
+      pendingLabel: t("discard.pending"),
       arm: false,
       onConfirm: () => requestClose(onDismiss),
     });

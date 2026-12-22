@@ -1,3 +1,6 @@
+import { monthLabel } from "@/frontend/lib/data";
+import { useT } from "@/frontend/lib/hooks/useT";
+import { t } from "@/lib/i18n";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import type { CapitalPace } from "@/frontend/lib/savingsInsights";
 
@@ -7,17 +10,22 @@ import type { CapitalPace } from "@/frontend/lib/savingsInsights";
  * budget has nothing to judge, and gets no chip at all.
  */
 function PaceStatus({ plan }: { plan: CapitalPace }) {
+  const t = useT();
   if (plan.overbudget) {
-    return <span className="capital-pace-status capital-pace-status--warn">Overpaid</span>;
+    return (
+      <span className="capital-pace-status capital-pace-status--warn">{t("plan.overpaid")}</span>
+    );
   }
   if (plan.funded) {
-    return <span className="capital-pace-status capital-pace-status--ok">Funded</span>;
+    return <span className="capital-pace-status capital-pace-status--ok">{t("plan.funded")}</span>;
   }
   if (plan.onTrack === true) {
-    return <span className="capital-pace-status capital-pace-status--ok">On pace</span>;
+    return <span className="capital-pace-status capital-pace-status--ok">{t("plan.onPace")}</span>;
   }
   if (plan.onTrack === false) {
-    return <span className="capital-pace-status capital-pace-status--warn">Behind pace</span>;
+    return (
+      <span className="capital-pace-status capital-pace-status--warn">{t("plan.behind")}</span>
+    );
   }
 
   return null;
@@ -30,22 +38,22 @@ type PaceMetric = {
 
 /** Collect the paced metrics shown under one Capitals plan name. */
 function paceMetrics(plan: CapitalPace, money: (n: number) => string): PaceMetric[] {
-  const metrics: PaceMetric[] = [{ label: "Set aside", value: money(plan.saved) }];
+  const metrics: PaceMetric[] = [{ label: t("plan.setAside"), value: money(plan.saved) }];
 
   if (plan.unspent !== plan.saved) {
-    metrics.push({ label: "Unspent", value: money(plan.unspent) });
+    metrics.push({ label: t("plan.unspent"), value: money(plan.unspent) });
   }
   if (plan.remainingNeed > 0) {
-    metrics.push({ label: "To go", value: money(plan.remainingNeed) });
+    metrics.push({ label: t("plan.toGo"), value: money(plan.remainingNeed) });
   }
   if (plan.monthlyPace > 0) {
-    metrics.push({ label: "Pace", value: `${money(plan.monthlyPace)}/mo` });
+    metrics.push({ label: t("plan.pace"), value: `${money(plan.monthlyPace)}` });
   }
   if (plan.requiredMonthly) {
-    metrics.push({ label: "Needed", value: `${money(plan.requiredMonthly)}/mo` });
+    metrics.push({ label: t("plan.needed"), value: `${money(plan.requiredMonthly)}` });
   }
   if (plan.projectedCompletion) {
-    metrics.push({ label: "Projected", value: plan.projectedCompletion });
+    metrics.push({ label: t("plan.projected"), value: monthLabel(plan.projectedCompletion, true) });
   }
 
   return metrics;

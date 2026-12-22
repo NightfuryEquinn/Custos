@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 /**
  * Nudges: repeating reminders (drink water, stretch) with a daily count goal.
  *
@@ -143,7 +144,9 @@ export function everyLabel(everyMin: number): string {
   const h = Math.floor(everyMin / 60);
   const m = everyMin % 60;
 
-  return `Every ${[h ? `${h} h` : "", m ? `${m} min` : ""].filter(Boolean).join(" ")}`;
+  if (!h) return t("nudge.everyMinutes", { m });
+
+  return m ? t("nudge.everyBoth", { h, m }) : t("nudge.everyHours", { h });
 }
 
 /** Body text of the push: the goal, then the description when there is one. */

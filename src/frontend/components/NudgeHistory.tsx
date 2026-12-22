@@ -1,6 +1,7 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { useState } from "react";
 import { monthLog, type Nudge } from "@/lib/nudge";
-import { monthLabel } from "@/frontend/lib/data";
+import { monthLabel, weekdayLabels } from "@/frontend/lib/data";
 import { weekdayOf } from "@/lib/daily";
 import { Icon } from "./ui";
 
@@ -52,6 +53,7 @@ export function NudgeHistory({
   month: string;
   initialDay?: string;
 }) {
+  const t = useT();
   const [month, setMonth] = useState(initialDay?.slice(0, 7) ?? initialMonth);
   const [selectedDay, setDay] = useState<string | null>(initialDay ?? null);
   const day = selectedDay?.startsWith(month)
@@ -80,7 +82,7 @@ export function NudgeHistory({
           <button
             type="button"
             className="icon-btn"
-            aria-label={`${row.title}: previous month`}
+            aria-label={t("nudge.prevMonth", { title: row.title })}
             disabled={month <= earliest}
             onClick={() => browse(-1)}
           >
@@ -89,7 +91,7 @@ export function NudgeHistory({
           <button
             type="button"
             className="icon-btn"
-            aria-label={`${row.title}: next month`}
+            aria-label={t("nudge.nextMonth", { title: row.title })}
             disabled={month >= today.slice(0, 7)}
             onClick={() => browse(1)}
           >
@@ -99,9 +101,9 @@ export function NudgeHistory({
       </div>
       <div className="nudge-calendar-scroll">
         <div className="nudge-calendar" aria-label={`${row.title}: ${monthLabel(month, true)}`}>
-          {["M", "T", "W", "T", "F", "S", "S"].map((label, index) => (
-            <span key={index} aria-hidden="true">
-              {label}
+          {weekdayLabels().map((label) => (
+            <span key={label} aria-hidden="true">
+              {label.replace("周", "").slice(0, 1)}
             </span>
           ))}
           {Array.from({ length: days }, (_, index) => {
@@ -134,9 +136,7 @@ export function NudgeHistory({
           {counts[day] ?? 0} {row.unit}
         </span>
       </div>
-      <p className="panel-sub">
-        Shading uses your current goal: {row.target} {row.unit}.
-      </p>
+      <p className="panel-sub">{t("nudge.shading", { target: row.target, unit: row.unit })}</p>
     </div>
   );
 }
