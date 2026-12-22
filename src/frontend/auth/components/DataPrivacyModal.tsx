@@ -474,7 +474,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
             device: sessions.find((s) => s.id === confirmRevoke)?.device ?? "",
           })}
           confirmLabel={t("action.signOut")}
-          pendingLabel="Signing Out…"
+          pendingLabel={t("state.signingOut")}
           onCancel={() => setConfirmRevoke(null)}
           onConfirm={async () => {
             await revokeSession(confirmRevoke);
@@ -487,7 +487,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
           title={t("privacy.othersTitle")}
           message={t("privacy.othersConfirm")}
           confirmLabel={t("action.signOut")}
-          pendingLabel="Signing Out…"
+          pendingLabel={t("state.signingOut")}
           onCancel={() => setConfirmRevokeOthers(false)}
           onConfirm={async () => {
             await revokeOthers();
@@ -503,7 +503,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
           })}
           requireText="CLEAR"
           confirmLabel={t("privacy.clearConfirm")}
-          pendingLabel="Clearing…"
+          pendingLabel={t("state.clearing")}
           onCancel={() => setConfirmClear(false)}
           onConfirm={async () => {
             await clearEverything();

@@ -45,7 +45,7 @@
 .global-search-status {
   margin: 0;
   padding: var(--sp-2) var(--modal-pad);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
   flex: none;
@@ -60,7 +60,7 @@
 
 .global-search-group {
   margin: var(--sp-4) 0 var(--sp-2);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-soft);
 }
 
@@ -98,7 +98,7 @@
 .global-search-result small {
   margin-top: var(--sp-1);
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .global-search-result[aria-selected="true"] {
@@ -185,7 +185,7 @@
   border-radius: var(--r-md);
   background: transparent;
   color: var(--ink-soft);
-  font: 500 12px / 1.25 var(--font-body);
+  font: 500 13px / 1.25 var(--font-body);
   text-align: center;
   text-decoration: none;
 }
@@ -230,7 +230,7 @@
   .sidebar h2 {
     margin-bottom: var(--sp-1);
     color: var(--ink-faint);
-    font: 500 12px / 1.5 var(--font-body);
+    font: 500 13px / 1.5 var(--font-body);
   }
   .sidebar ul {
     margin: 0;
@@ -246,7 +246,7 @@
     padding: var(--sp-1) var(--sp-3);
     border-radius: var(--r-md);
     color: var(--ink-soft);
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.4;
     text-decoration: none;
     transition:
@@ -490,7 +490,7 @@
   display: block;
   color: var(--ink-soft);
   text-transform: none;
-  font: 10px var(--font-body);
+  font: 12px var(--font-body);
 
   margin: var(--sp-6) 0;
 }
@@ -531,7 +531,7 @@
   padding-left: 0;
 }
 .journal-note {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--ink-soft);
   margin: var(--sp-3) 0;
@@ -541,7 +541,7 @@
   margin: var(--sp-4) auto 0;
   max-width: var(--journal-measure);
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   padding: var(--sp-3) var(--sp-4);
   border-left: 2px solid var(--accent);
@@ -635,7 +635,7 @@
   flex-wrap: wrap;
   gap: var(--sp-2) var(--sp-3);
   min-width: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-soft);
 }
 .daily-progress progress {
@@ -662,7 +662,7 @@
   font-weight: 500;
 }
 .daily-points {
-  font: 11px var(--font-mono);
+  font: 12px var(--font-mono);
 }
 .daily-title {
   display: flex;
@@ -689,7 +689,7 @@
 /* Notes stay readable beneath the title, including on Home. */
 .daily-note {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--ink-soft);
   line-height: 1.6;
@@ -705,7 +705,7 @@
 .daily-streak,
 .daily-sync {
   flex: none;
-  font: 11px var(--font-mono);
+  font: 12px var(--font-mono);
   color: var(--ink-soft);
 }
 .daily-sync.failed {
@@ -713,7 +713,7 @@
 }
 .daily-plus {
   flex: none;
-  font: 500 12px var(--font-mono);
+  font: 500 13px var(--font-mono);
   color: var(--accent);
   animation: daily-plus 1.2s ease-out forwards;
 }
@@ -734,7 +734,7 @@
 }
 .daily-all-done {
   margin: var(--sp-3) 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-soft);
 }
 .daily-archive-list {
@@ -769,14 +769,14 @@
   width: fit-content;
   min-height: 44px;
   align-content: center;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 .daily-idle-row {
   width: 100%;
   max-width: 100%;
   min-height: 44px;
-  font-size: 14px;
+  font-size: 15px;
   padding-bottom: 16px;
 }
 
@@ -849,7 +849,7 @@
 
 .nudge-notice-copy p {
   margin: var(--sp-1) 0 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--ink-soft);
 }
@@ -906,7 +906,7 @@
 }
 
 .nudge-desc {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
@@ -930,7 +930,7 @@
 }
 
 .nudge-count span {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
 }
@@ -954,7 +954,7 @@
 
 .nudge-meta {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
@@ -969,7 +969,7 @@
   gap: var(--sp-2);
 }
 .nudge-reminder-label {
-  font-size: 13px;
+  font-size: 14px;
 }
 .nudge-history-disclosure {
   border-top: 1px solid var(--hair);
@@ -1015,12 +1015,12 @@
   border: 0;
   background: transparent;
   color: var(--ink);
-  font: 500 14px var(--font-body);
+  font: 500 15px var(--font-body);
   text-align: left;
   cursor: pointer;
 }
 .daily-history-section > .disclosure-btn {
-  font: 700 22px var(--font-display);
+  font: 500 clamp(20px, 1.8vw, 24px) / 1.4 var(--font-display);
 }
 .daily-activity {
   padding-top: var(--sp-4);
@@ -1087,7 +1087,7 @@
   flex: none;
   min-width: 112px;
   text-align: right;
-  font: 12px var(--font-mono);
+  font: 13px var(--font-mono);
   color: var(--ink-soft);
 }
 
@@ -1103,7 +1103,7 @@
 }
 
 .nudge-hours > span {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-soft);
 }
 
@@ -1220,9 +1220,8 @@
 .journal-sync {
   display: flex;
   align-items: center;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
   flex-wrap: wrap;
-  width: 100%;
 }
 .journal-sync-details {
   position: relative;
@@ -1241,7 +1240,7 @@
   display: none;
 }
 .journal-readiness {
-  font: 10px var(--font-mono);
+  font: 12px var(--font-mono);
   color: var(--ink-soft);
 }
 .journal-sync-panel {
@@ -1271,7 +1270,7 @@
   justify-content: space-between;
   padding: var(--sp-4) 0;
   border-top: 1px solid var(--hair);
-  font-size: 12px;
+  font-size: 13px;
 }
 .journal-sync-panel li > span {
   min-width: 0;
@@ -1320,7 +1319,7 @@
   background: none;
 }
 .auth-wrap .auth-lead {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.8;
 }
 .modal h3,
@@ -1363,25 +1362,6 @@
     max-height: var(--visual-height, 100dvh);
     border-radius: 0;
     border-left: 1px solid var(--border);
-  }
-  .journal-app .txn-group {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--vgap);
-  }
-
-  .journal-app .txn-group-head {
-    grid-column: 1 / -1;
-  }
-
-  .journal-app .piggy-grid,
-  .journal-app .capital-grid,
-  .journal-app .budget-edit-list,
-  .journal-app .cat-tree {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--vgap);
-    align-items: start;
   }
 }
 @media (max-width: 1023px) {
@@ -1429,7 +1409,7 @@
     gap: var(--sp-1) var(--sp-3);
   }
   .journal-readiness {
-    font-size: 9px;
+    font-size: 12px;
   }
   .journal-command-scrim {
     padding: 0;
@@ -1451,15 +1431,14 @@
     height: var(--visual-height, 100dvh);
     max-height: var(--visual-height, 100dvh);
   }
-  /* Phone rows: two lines. Glyph, main text and amount share one grid; the second line carries the
-     actions (transactions) or the amount (recurring), always flush with the page edge. */
+  /* Phone rows: glyph, main text, then the amount with its actions beneath, flush with the page edge. */
   .journal-app .txn {
     display: grid;
     grid-template-columns: 36px minmax(0, 1fr) auto;
     grid-template-areas:
       "glyph main amt"
-      "actions actions actions";
-    gap: var(--sp-2) var(--sp-3);
+      "glyph main actions";
+    gap: 0 var(--sp-3);
   }
   .journal-app .txn-glyph {
     grid-area: glyph;
@@ -1548,7 +1527,7 @@
     padding-inline: var(--sp-4);
     border: 1px solid var(--border);
     color: var(--ink-soft);
-    font-size: 14px;
+    font-size: 15px;
   }
   .masthead-search span {
     display: block;
@@ -1612,7 +1591,7 @@
 }
 .journal-active-wallet {
   margin-top: var(--sp-2);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
 }
@@ -1621,10 +1600,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 var(--sp-3);
-}
-.journal-status .journal-sync {
-  width: auto;
-  flex: 1 1 240px;
 }
 .journal-status .page-refresh-status {
   text-align: left;
@@ -1887,7 +1862,7 @@
   }
   .journal-app .ms-label-btn {
     min-width: 0;
-    font-size: 12px;
+    font-size: 13px;
     padding-inline: var(--sp-2);
   }
   .journal-app .ms-label-btn > svg {
@@ -1896,7 +1871,7 @@
   .journal-app .tb-context-tools .wallet-chip {
     padding-inline: var(--sp-2);
     gap: var(--sp-1);
-    font-size: 12px;
+    font-size: 13px;
   }
   .journal-app .tb-context-tools .wallet-chip-cur {
     display: none;
@@ -1931,10 +1906,6 @@
   overflow: visible;
   text-overflow: clip;
   vertical-align: bottom;
-}
-.journal-app .journal-status .journal-active-wallet {
-  flex: 1 1 100%;
-  margin-block: var(--sp-2);
 }
 .journal-app :is(.piggy-balance, .piglet-balance, .capital-item-cost) {
   min-width: 0;
@@ -2086,5 +2057,5 @@
   min-height: 44px;
   cursor: pointer;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 15px;
 }

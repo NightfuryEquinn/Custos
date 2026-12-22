@@ -778,10 +778,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
               </div>
             </div>
           ) : (
-            <InsightFeed
-              insights={insights}
-              emptyLabel="Nothing stands out for this vehicle right now."
-            />
+            <InsightFeed insights={insights} emptyLabel={t("insights.nothing")} />
           )}
         </section>
       ) : null}

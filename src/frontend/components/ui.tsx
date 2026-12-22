@@ -433,7 +433,7 @@ function scrollIsInsideMenu(menu: HTMLElement | null, target: EventTarget | null
   return !!(menu && target instanceof Node && (target === menu || menu.contains(target)));
 }
 
-/** Position a fixed dropdown while open; dismiss it on outside click or outer scroll. */
+/** Position a fixed dropdown while open; dismiss it on Escape, outside click or outer scroll. */
 function useAnchoredMenu(
   open: boolean,
   setOpen: (open: boolean) => void,
@@ -453,11 +453,19 @@ function useAnchoredMenu(
       if (rootRef.current?.contains(t) || menuRef.current?.contains(t)) return;
       setOpen(false);
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setOpen(false);
+      rootRef.current?.querySelector<HTMLElement>("[aria-expanded]")?.focus();
+    };
     window.addEventListener("resize", placeMenu);
+    window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("scroll", onScroll, true);
     document.addEventListener("mousedown", onMouseDown);
     return () => {
       window.removeEventListener("resize", placeMenu);
+      window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("scroll", onScroll, true);
       document.removeEventListener("mousedown", onMouseDown);
     };

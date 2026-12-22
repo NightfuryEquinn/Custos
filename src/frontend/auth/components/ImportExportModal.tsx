@@ -559,7 +559,7 @@ export function ImportExportModal({
               <CsvImportPanel
                 importLead={t("csv.txnLead")}
                 exported={txnExported}
-                exportLabel="Export Transactions"
+                exportLabel={t("csv.txnExport")}
                 onExport={exportTransactions}
                 countNote={t("csv.txnCount", { txnCount })}
                 onReadFile={(file) => guard("txn", () => readTxnFile(file), t("csv.readFailed"))}
@@ -609,7 +609,7 @@ export function ImportExportModal({
               <CsvImportPanel
                 importLead={t("csv.eventLead")}
                 exported={schedExported}
-                exportLabel="Export Schedule"
+                exportLabel={t("csv.eventExport")}
                 onExport={exportSchedule}
                 countNote={t("csv.eventCount", { eventCount })}
                 onReadFile={(file) =>
@@ -655,7 +655,7 @@ export function ImportExportModal({
               <CsvImportPanel
                 importLead={t("csv.taskLead")}
                 exported={todoExported}
-                exportLabel="Export To-Do Lists"
+                exportLabel={t("csv.todoExport")}
                 onExport={exportTodos}
                 countNote={t("csv.taskCount", { count: todoLists.length, todoTaskCount })}
                 onReadFile={(file) => guard("todo", () => readTodoFile(file), t("csv.readFailed"))}

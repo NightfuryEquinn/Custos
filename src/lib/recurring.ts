@@ -1,5 +1,7 @@
 /** Shared recurring-expense cadence helpers (UI projections + cron materialization). */
 
+import { t } from "@/lib/i18n";
+
 export const RECURRING_INTERVALS = ["monthly", "quarterly", "yearly"] as const;
 export type RecurringInterval = (typeof RECURRING_INTERVALS)[number];
 export type RecurringField = RecurringInterval | false;
@@ -15,9 +17,9 @@ export function normalizeRecurring(value: unknown): RecurringField {
 
 export function recurringLabel(freq: RecurringField | unknown) {
   const f = normalizeRecurring(freq);
-  if (f === "monthly") return "Monthly";
-  if (f === "quarterly") return "Quarterly";
-  if (f === "yearly") return "Yearly";
+  if (f === "monthly") return t("chart.monthly");
+  if (f === "quarterly") return t("chart.quarterly");
+  if (f === "yearly") return t("chart.yearly");
   return "";
 }
 

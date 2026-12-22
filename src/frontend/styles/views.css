@@ -1,0 +1,540 @@
+/*
+ * Page layouts, one section per view. Loaded after the shell (journal.css), so a view's
+ * composition lives here and its small parts (buttons, fields, chips) stay in ledger.css.
+ * Groups are separated by space; related figures and rows stay close and share one edge.
+ */
+
+/* ── Page heading ─────────────────────────────────────────────────── */
+.journal-app .journal-status .journal-active-wallet {
+  flex: 0 1 auto;
+  margin-block: 0;
+}
+.journal-app .journal-status .journal-sync {
+  flex: 0 1 auto;
+}
+.journal-app .view {
+  gap: var(--sp-8);
+}
+.journal-app .panel {
+  padding-block: 0;
+}
+.journal-app .panel-head {
+  margin-bottom: var(--sp-4);
+}
+
+/* ── Home ─────────────────────────────────────────────────────────── */
+.journal-app .journal-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-6) var(--sp-7);
+  margin: 0;
+  padding: 0 0 var(--sp-7);
+  border-bottom: 1px solid var(--hair);
+}
+.journal-app .journal-summary .trend-total {
+  gap: var(--sp-1);
+}
+.journal-app .journal-summary .trend-total:first-child {
+  grid-column: 1 / -1;
+  padding: 0;
+  border: 0;
+}
+.journal-summary .trend-key {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.journal-app .journal-summary .trend-now {
+  font: 500 clamp(18px, 1.6vw, 22px) / 1.4 var(--font-num);
+}
+.journal-app .journal-summary .trend-total:first-child .trend-now {
+  font-size: clamp(36px, 4.4vw, 56px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+.journal-timeline {
+  gap: var(--sp-8);
+}
+
+/* ── Transactions, Recurring ──────────────────────────────────────── */
+.journal-app .txn-toolbar {
+  gap: var(--sp-3);
+}
+.journal-app .view > .txn-filters {
+  margin-top: calc(var(--sp-3) - var(--sp-8));
+}
+.journal-app .txn-group {
+  display: block;
+}
+.journal-app .txn-group + .txn-group {
+  margin-top: var(--sp-6);
+}
+.journal-app .txn-group-head {
+  align-items: baseline;
+  padding: 0 0 var(--sp-2);
+  border-bottom: 1px solid var(--border);
+}
+.journal-app .txn-group-head .txn-date {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+.journal-app .txn-day {
+  font:
+    500 24px / 1.3 var(--font-latin-display),
+    serif;
+}
+.journal-app :is(.txn-wd, .txn-group-total) {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.journal-app :is(.txn-note, .rr-note, .rec-note, .ag-title, .todo-task-title, .piglet-name) {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.journal-app :is(.txn-amt, .rr-amt, .rec-amt) {
+  font-size: 16px;
+  font-weight: 500;
+}
+/* Edit and delete sit before the amount, so every amount ends on the page edge. */
+@media (min-width: 640px) {
+  .journal-app .txn-amt {
+    order: 1;
+  }
+}
+.journal-app .txn-group .txn:last-child {
+  border-bottom: 0;
+}
+
+/* ── Budgets ──────────────────────────────────────────────────────── */
+.journal-app .bedit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+  padding: var(--sp-6) 0;
+  border-color: var(--hair);
+}
+.journal-app .bedit:first-child {
+  padding-top: var(--sp-2);
+}
+.journal-app .bedit:last-child {
+  border-bottom: 0;
+}
+.journal-app .bedit > * {
+  margin: 0;
+}
+.journal-app .be-name {
+  font-size: 16px;
+}
+.journal-app .bedit .br-track.tall {
+  height: 6px;
+}
+.journal-app .be-meta {
+  gap: var(--sp-3);
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.journal-app .be-subs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 0 var(--sp-9);
+}
+.journal-app .be-sub-row {
+  min-height: 36px;
+}
+
+/* ── Savings, Big Expenses ────────────────────────────────────────── */
+.journal-app :is(.piggy-grid, .capital-grid) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-8);
+  margin: 0;
+}
+.journal-app :is(.piggy-card, .capital-card) {
+  gap: var(--sp-6);
+  padding: var(--sp-6) 0 0;
+  border-block-start: 1px solid var(--border);
+}
+.journal-app :is(.piggy-card, .capital-card):first-child {
+  padding-top: 0;
+  border-block-start: 0;
+}
+.journal-app :is(.piggy-card-title, .capital-card-title) h3 {
+  font: 500 22px / 1.4 var(--font-display);
+  white-space: normal;
+}
+.journal-app .piggy-balance {
+  font-size: 28px;
+  font-weight: 400;
+}
+.journal-app :is(.piggy-target, .piggy-deadline, .piggy-status) {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.journal-app .piggy-status--warn {
+  color: var(--danger);
+}
+.journal-app .piggy-status--ok {
+  color: var(--ok);
+}
+.journal-app .piglet-row {
+  min-height: 44px;
+  align-items: center;
+  border-bottom: 1px solid var(--hair);
+}
+.journal-app .cap-stat-label,
+.journal-app :is(.cap-band-label, .cap-band-sub) {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.journal-app .cap-stat-value {
+  font-size: 18px;
+}
+
+.journal-app .cap-band {
+  border-color: var(--border);
+  border-width: 1px 0;
+  border-radius: 0;
+  background: transparent;
+}
+.journal-app .cap-band-cell {
+  padding: var(--sp-4) 0;
+  background: transparent;
+}
+.journal-app .cap-band-value {
+  font-size: 24px;
+  font-weight: 500;
+}
+@media (min-width: 1024px) {
+  /* Figures lead on the left; the parts they are made of read down the right. */
+  .journal-app .piggy-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--sp-9);
+    align-items: start;
+  }
+  .journal-app .piggy-card-head {
+    grid-column: 1 / -1;
+  }
+  .journal-app .piggy-card-actions {
+    grid-column: 1;
+  }
+  .journal-app .piggy-piglets {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .journal-app .capital-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--sp-9);
+    align-items: start;
+  }
+  .journal-app .capital-card-head {
+    grid-column: 1 / -1;
+  }
+  .journal-app .capital-card > :is(.cap-stats, .cap-progress, .cap-band) {
+    grid-column: 1;
+  }
+  .journal-app .capital-card > .cap-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .journal-app .capital-card > .capital-item-list {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+  .journal-app .capital-card > :is(.capital-add-item-btn, .todo-add-row, .fld-error) {
+    grid-column: 2;
+  }
+}
+
+/* ── To-Do, Daily ─────────────────────────────────────────────────── */
+.journal-app .todo-list-tabs {
+  gap: 0 var(--sp-6);
+  border-bottom: 1px solid var(--border);
+}
+.journal-app .todo-tab {
+  min-height: 48px;
+  margin-bottom: -1px;
+  padding: var(--sp-2) 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  font-size: 16px;
+}
+.journal-app .todo-tab.active {
+  border-color: var(--accent);
+  background: transparent;
+}
+.journal-app .todo-tab-count {
+  padding: 0;
+  background: transparent;
+  color: var(--ink-soft);
+}
+.journal-app .todo-panel-icon {
+  width: auto;
+  height: auto;
+  background: transparent;
+}
+.journal-app .todo-task-list {
+  gap: 0;
+}
+.journal-app .todo-task {
+  gap: var(--sp-2);
+  min-height: 60px;
+  padding: var(--sp-2) 0;
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+  border-radius: 0;
+  background: transparent;
+}
+/* The tick box, not its 44px hit area, sits on the page edge. */
+.journal-app .todo-task > .todo-check {
+  margin-inline-start: -10px;
+}
+.journal-app .todo-task > .ghost-btn {
+  border-color: transparent;
+  background: transparent;
+}
+.journal-app .todo-task > .ghost-btn:hover {
+  background: var(--surface-2);
+}
+
+/* ── Schedule ─────────────────────────────────────────────────────── */
+.journal-app .cal-wd {
+  gap: 0;
+}
+.journal-app .cal-wd-c {
+  color: var(--ink-soft);
+  font-size: 13px;
+  text-align: start;
+}
+.journal-app .cal-grid {
+  gap: 0;
+  border-top: 1px solid var(--border);
+}
+.journal-app .cal-cell,
+.journal-app .cal-cell.empty {
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-1) var(--sp-3);
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.journal-app .cal-cell:not(.empty):hover {
+  background: var(--surface-2);
+}
+.journal-app .cal-daynum {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  font: 500 14px / 1 var(--font-num);
+}
+.journal-app .cal-cell.today .cal-daynum {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.journal-app .cal-cell.selected {
+  background: var(--surface-2);
+  box-shadow: inset 0 2px var(--accent);
+}
+.journal-app .agenda-dnum {
+  font:
+    500 24px / 1.3 var(--font-latin-display),
+    serif;
+}
+
+/* ── Categories ───────────────────────────────────────────────────── */
+.journal-app .cat-block {
+  padding: var(--sp-6) 0;
+  border-color: var(--hair);
+}
+
+@media (min-width: 1024px) {
+  .journal-app .cat-tree {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--sp-9);
+    align-items: start;
+  }
+}
+
+/* ── Vehicles ─────────────────────────────────────────────────────── */
+.journal-app .capital-card.is-selected {
+  padding-top: var(--sp-6);
+  border-block-start: 1px solid var(--accent);
+}
+
+/* ── Transparency, long prose ─────────────────────────────────────── */
+.journal-app .transparency-view :is(p, li) {
+  max-width: 44em;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+@media (min-width: 1024px) {
+  .journal-app .summary-grid.sg-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0 var(--sp-6);
+  }
+  .journal-app .summary-grid.sg-5 .sc-value {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 639px) {
+  .journal-app .daily-task-row {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+  .journal-app .daily-task-row > .todo-check {
+    grid-row: 1;
+  }
+  .journal-app .daily-task-row > .daily-task-meta {
+    grid-column: 3;
+  }
+  .journal-app .daily-task-row > .daily-task-error {
+    grid-column: 2 / -1;
+  }
+  .journal-app .journal-page-heading {
+    padding-top: var(--sp-4);
+  }
+  .journal-app .view {
+    gap: var(--sp-7);
+  }
+  .journal-app .view > .txn-filters {
+    margin-top: calc(var(--sp-3) - var(--sp-7));
+  }
+  .journal-app .journal-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-4);
+    padding-bottom: var(--sp-6);
+  }
+  /* Summary figures become one ledger row each: label at the start, amount at the end. */
+  .journal-app .summary-grid {
+    border-bottom: 0;
+  }
+  .journal-app .summary-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--sp-3);
+    padding: var(--sp-3) 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .journal-app .summary-card + .summary-card {
+    border-top: 0;
+  }
+  .journal-app .summary-card::before {
+    display: none;
+  }
+  .journal-app .summary-card > :is(.sc-value, .sc-label) {
+    margin: 0;
+  }
+  .journal-app .summary-card > :is(.sc-sub, .sc-foot) {
+    flex-basis: 100%;
+  }
+  .journal-app .cal-cell {
+    min-height: 60px;
+    padding-inline: 2px;
+  }
+}
+
+/* ── Sign-in and dialogs ──────────────────────────────────────────── */
+.auth-wrap :is(.auth-h1, .auth-h2, .auth-lead) {
+  text-wrap: balance;
+}
+.modal .modal-head {
+  margin-bottom: var(--sp-4);
+}
+.modal .fchip.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+@media (max-width: 639px) {
+  .auth-wrap {
+    padding-top: calc(env(safe-area-inset-top) + 80px);
+  }
+  .auth-wrap .auth-h1 {
+    font-size: 36px;
+  }
+}
+.modal .accent-swatches {
+  flex-wrap: wrap;
+}
+.modal .accent-swatch {
+  flex: none;
+  min-height: 0;
+  position: relative;
+}
+.modal .accent-swatch::after {
+  position: absolute;
+  inset: -7px;
+  content: "";
+}
+.modal .legal-p a {
+  color: var(--accent);
+}
+.modal :is([data-autofocus]:not(input), .modal-panel):focus,
+.modal:focus {
+  outline: none;
+}
+
+/* ── Tablet ───────────────────────────────────────────────────────── */
+.donut-stage svg {
+  width: 100%;
+  height: 100%;
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .journal-app .tb-row--context .page-title-row {
+    flex: 1 0 auto;
+    flex-wrap: nowrap;
+  }
+  .journal-app .cal-chip {
+    padding-inline: var(--sp-1);
+  }
+  .journal-app .cal-chip-glyph {
+    display: none;
+  }
+}
+
+/* ── Very small phones: one header row, whole words in the tab bar ─── */
+@media (max-width: 379px) {
+  .journal-app .journal-masthead .journal-brand {
+    width: 44px;
+    overflow: hidden;
+    font-size: 0;
+  }
+  .journal-app .journal-masthead .tb-actions {
+    flex-wrap: nowrap;
+  }
+  .journal-app .tb-row--context .tb-context-tools {
+    gap: var(--sp-2);
+  }
+  .journal-app .tb-context-tools .wallet-chip > svg:first-child {
+    display: none;
+  }
+  .journal-app .tb-context-tools .ms-label-btn {
+    padding-inline: 0;
+  }
+  .modal .cat-chip {
+    gap: var(--sp-1);
+    padding-inline: var(--sp-2);
+    font-size: 13px;
+  }
+  .tabbar > :is(a, button) {
+    flex: 1 1 auto;
+    padding-inline: 2px;
+  }
+  .tabbar span {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}

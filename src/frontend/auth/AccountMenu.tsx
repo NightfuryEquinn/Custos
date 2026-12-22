@@ -166,8 +166,17 @@ export function AccountMenu({
       if (target?.closest?.(".picker-scrim")) return;
       if (ref.current && target && !ref.current.contains(target)) setOpen(false);
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !menuRef.current || document.querySelector(".picker-scrim")) return;
+      setOpen(false);
+      ref.current?.querySelector<HTMLElement>(".acct-chip")?.focus();
+    };
     document.addEventListener("mousedown", onMouseDown);
-    return () => document.removeEventListener("mousedown", onMouseDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
   const saveTimezone = async (next: string) => {

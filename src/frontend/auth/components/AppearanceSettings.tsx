@@ -46,7 +46,7 @@ export function AppearanceSettings() {
 
   return (
     <>
-      <div className="dm-sec" data-search-id="language">
+      <div className="dm-sec" data-search-id="language" tabIndex={-1} data-autofocus>
         <span className="fld-label">{t("common.language")}</span>
         <LanguageSelect />
         <p className="fld-hint">{t("prefs.languageHint")}</p>

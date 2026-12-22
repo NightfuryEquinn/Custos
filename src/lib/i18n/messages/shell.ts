@@ -1,6 +1,6 @@
 /** Shell messages. */
 export const shell = {
-  "shell.sessionExpired": ["Session expired — signing you out…", "登录已过期，正在退出…"],
+  "shell.sessionExpired": ["Session expired. Signing you out…", "登录已过期，正在退出…"],
   "shell.rateLimited": [
     "Too many requests. Please wait a moment and reload.",
     "请求过于频繁，请稍后重新加载。",
@@ -15,7 +15,7 @@ export const shell = {
   ],
   "transaction.updated": ["Transaction updated", "已更新收支记录"],
   "transaction.added": ["Transaction added", "已记下这笔收支"],
-  "event.logPayment": ["Log Payment: {name}", "记录付款：{name}"],
+  "event.logPayment": ["Log payment: {name}", "记录付款：{name}"],
   "transaction.deleted": ["Transaction deleted", "已删除收支记录"],
   "event.updated": ["Event updated", "已更新日程"],
   "event.added": ["Event added", "已添加日程"],
@@ -79,7 +79,7 @@ export const shell = {
   "sync.allSynced": ["All changes synced.", "所有更改都已同步。"],
   "sync.readyOffline": ["Ready offline", "可离线使用"],
   "sync.notReadyOffline": ["Offline preparation incomplete", "离线准备未完成"],
-  "sync.updateReady": ["Update ready — reload", "有新版本，重新加载"],
+  "sync.updateReady": ["Update ready. Reload", "有新版本，重新加载"],
   "sync.whenOnline": ["{message} · syncs when online", "{message}（联网后同步）"],
   "shell.searchHint": ["Search transactions, tasks and events", "搜索收支记录、待办事项和日程"],
   "vehicle.add": ["Add vehicle", "添加车辆"],

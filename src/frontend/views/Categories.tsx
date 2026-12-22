@@ -165,7 +165,7 @@ function CategoryEditor({
   const valid = !!name.trim() && !targetInvalid;
   const title =
     mode.type === "add-cat"
-      ? t("category.addType", { catType: typeLabel(catType) })
+      ? t("category.addType", { catType: typeLabel(catType).toLowerCase() })
       : mode.type === "add-sub"
         ? t("category.addSub")
         : mode.type === "edit-cat"

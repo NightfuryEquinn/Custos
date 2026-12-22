@@ -547,7 +547,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
             title: deleteTarget?.tasks.find((t) => t.id === confirmDelete.taskId)?.title ?? "",
           })}
           confirmLabel={t("action.remove")}
-          pendingLabel="Removing…"
+          pendingLabel={t("state.removing")}
           onCancel={() => setConfirmDelete(null)}
           onConfirm={async () => {
             await removeTask(confirmDelete.listId, confirmDelete.taskId);

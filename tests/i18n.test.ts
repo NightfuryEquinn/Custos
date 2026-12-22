@@ -111,3 +111,11 @@ test("the bundled Chinese faces cover every character in the interface", async (
   );
   expect(missing).toEqual([]);
 });
+
+test("every slot in every message is well formed", () => {
+  const broken = Object.entries(messages).filter(([, texts]) =>
+    texts.some((text) => /[{}]/.test(text.replace(/\{\w+(?:#[^|{}]*\|[^{}]*)?\}/g, ""))),
+  );
+
+  expect(broken).toEqual([]);
+});

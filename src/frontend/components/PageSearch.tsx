@@ -192,7 +192,7 @@ function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
             options={groupOptions}
             label={t("search.type")}
             className="search-group-picker"
-            triggerLabel="Result type"
+            triggerLabel={t("search.type")}
             value={group}
             onChange={(next) => {
               setGroup(next);

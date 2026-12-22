@@ -115,10 +115,10 @@ export const support = {
   "privacy.revoked": ["Session revoked", "已退出该设备"],
   "privacy.othersOut": ["Other devices signed out", "已退出其他设备"],
   "privacy.clearedOffline": [
-    "Cleared on this device. Other devices stay signed in until you're online.",
+    "Cleared on this device. Other devices stay signed in until you’re online.",
     "已清除这台设备的数据。其他设备会在你联网后退出登录。",
   ],
-  "privacy.title": ["Data & Privacy", "隐私设置"],
+  "privacy.title": ["Data & privacy", "隐私设置"],
   "privacy.sessions": ["Active sessions", "已登录的设备"],
   "privacy.sessionsHint": [
     "Signed-in devices and browsers. Revoke any you do not recognize.",
@@ -129,9 +129,9 @@ export const support = {
   "privacy.revoking": ["Revoking…", "正在退出…"],
   "privacy.revoke": ["Revoke", "退出"],
   "privacy.noSessions": ["No active sessions found.", "没有已登录的设备。"],
-  "privacy.signOutOthers": ["Sign Out All Other Devices", "退出所有其他设备"],
+  "privacy.signOutOthers": ["Sign out all other devices", "退出所有其他设备"],
   "privacy.emailReminders": ["Email reminders", "邮件提醒"],
-  "privacy.allowEmails": ["Allow Reminder Emails", "允许提醒邮件"],
+  "privacy.allowEmails": ["Allow reminder emails", "允许提醒邮件"],
   "privacy.emailsNote": [
     "Events can send you email reminders when you turn them on per event. Those emails include the event name, budget hold and comments, so events with reminders on keep a readable copy on the server for delivery. Turn an event’s reminder off to delete it. Switching this off stops all reminder delivery at once, without editing each event.",
     "你可以为单项日程开启邮件提醒。邮件包含日程名称、预留预算和评论，因此开启提醒的日程会在服务器保留可读副本；关闭该日程的提醒即可删除副本。关闭这里的开关会一次停止所有提醒邮件，不用逐项修改。",
@@ -146,7 +146,7 @@ export const support = {
     "When a category reaches 80% of its monthly budget, or goes over, Custos can notify you. Spend amounts stay encrypted. Only the alert summary is sent.",
     "当某个分类用到每月预算的 80% 或超出预算时，Custos 可以通知你。支出金额始终加密，只会发送提醒摘要。",
   ],
-  "privacy.alertsEmail": ["Email When Nearing A Limit", "接近预算上限时发送邮件"],
+  "privacy.alertsEmail": ["Email when nearing a limit", "接近预算上限时发送邮件"],
   "privacy.alertsEmailHint": [
     "Uses the notification email below. One email per category per month at the warning and exceeded levels.",
     "发送到下方的通知邮箱。每个分类每月在接近和超出预算时各发送一封。",
@@ -169,16 +169,16 @@ export const support = {
     "在所有设备上退出登录，并清除这个浏览器中保存的账本数据，包括身份和偏好设置。你的账本仍保留在服务器上，可随时用恢复短语找回。",
   ],
   "state.clearing": ["Clearing…", "正在清除…"],
-  "privacy.clear": ["Clear Sessions, Cookies & Local Data", "清除登录状态、Cookies 和本地数据"],
+  "privacy.clear": ["Clear sessions, cookies & local data", "清除登录状态、Cookies 和本地数据"],
   "privacy.revokeTitle": ["Sign out this device", "退出这台设备"],
-  "privacy.othersTitle": ["Sign Out Other Devices", "退出其他设备"],
+  "privacy.othersTitle": ["Sign out other devices", "退出其他设备"],
   "privacy.othersConfirm": [
     "Sign out every device except this one? They can sign back in anytime.",
     "要退出这台设备以外的所有设备吗？它们可以随时重新登录。",
   ],
-  "privacy.clearTitle": ["Clear Local Data", "清除本地数据"],
-  "privacy.clearConfirm": ["Clear Data", "清除数据"],
-  "legal.terms": ["Terms & Conditions", "条款与条件"],
+  "privacy.clearTitle": ["Clear local data", "清除本地数据"],
+  "privacy.clearConfirm": ["Clear data", "清除数据"],
+  "legal.terms": ["Terms & conditions", "条款与条件"],
   "legal.updated": [
     "Last updated {TERMS_UPDATED}. By using Custos you agree to these terms.",
     "更新日期：{TERMS_UPDATED}。使用 Custos 即表示你同意这些条款。",
@@ -188,20 +188,20 @@ export const support = {
     "Custos is a private expense ledger and schedule app. You sign in with a Web3 wallet identity. We do not require an email or password. You are responsible for safeguarding your wallet keys and recovery phrase. Prefer creating a ledger-only identity in the app rather than reconnecting a funded exchange or hot wallet, so the login address is less likely to be correlated with on-chain activity.",
     "Custos 是私密的记账和日程应用。你使用 Web3 钱包身份登录，无需邮箱或密码。你需要自行妥善保管钱包密钥和恢复短语。建议在应用中创建记账专用身份，不要连接存有资金的交易所钱包或热钱包，以减少登录地址与链上活动的关联。",
   ],
-  "legal.hosted": ["Hosted Service", "托管服务"],
+  "legal.hosted": ["Hosted service", "托管服务"],
   "legal.hostedBody": [
-    "The public may use the Licensor's official hosted app free of charge with full features. That free path applies only to the official host. Self-hosting, rebranding, claiming Custos as your product, or offering a competing product or hosted service requires a written commercial agreement with the Licensor (monthly fee, collaboration, or copyright buyout). Contact <a>xianzyip8@gmail.com</a>.",
+    "The public may use the Licensor’s official hosted app free of charge with full features. That free path applies only to the official host. Self-hosting, rebranding, claiming Custos as your product, or offering a competing product or hosted service requires a written commercial agreement with the Licensor (monthly fee, collaboration, or copyright buyout). Contact <a>xianzyip8@gmail.com</a>.",
     "公众可以免费使用许可方的官方托管应用及其全部功能。此免费许可仅适用于官方托管版本。自行托管、更换品牌、声称 Custos 为自己的产品，或提供竞争产品或托管服务，均须与许可方签订书面商业协议（月费、合作或版权买断）。请联系 <a>xianzyip8@gmail.com</a>。",
   ],
-  "legal.data": ["Your Data", "你的数据"],
+  "legal.data": ["Your data", "你的数据"],
   "legal.dataBody": [
     "Ledger data you create (transactions, budgets, events, categories, and related preferences) is stored with your account. You can export a CSV copy and manage sessions, reminder preferences, and third-party sharing from Data & Privacy. Clearing local browser data does not delete your server-side ledger. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their associated data.",
     "你创建的账本数据（收支记录、预算、日程、分类和相关偏好）会保存在你的账户中。你可以在“隐私设置”中导出 CSV 副本，并管理登录设备、提醒偏好和第三方共享。清除浏览器的本地数据不会删除服务器上的账本。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其相关数据可能会被删除。",
   ],
-  "legal.sharing": ["Freemium & Data Sharing", "免费使用与数据共享"],
-  "legal.use": ["Acceptable Use", "使用规范"],
+  "legal.sharing": ["Freemium & data sharing", "免费使用与数据共享"],
+  "legal.use": ["Acceptable use", "使用规范"],
   "legal.useBody": [
-    "Use the service only for lawful expense tracking and scheduling. Do not attempt to disrupt the service, circumvent security controls, or access another person's account.",
+    "Use the service only for lawful expense tracking and scheduling. Do not attempt to disrupt the service, circumvent security controls, or access another person’s account.",
     "请仅将本服务用于合法的记账和日程安排。不得干扰服务、规避安全措施，或访问他人的账户。",
   ],
   "legal.license": ["Software License", "软件许可"],
@@ -209,7 +209,7 @@ export const support = {
     "The Custos source code is proprietary (Custos Proprietary License). The repository is public for transparency and evaluation. Using this hosted service does not grant you rights to copy, modify, redistribute, self-host, rebrand, or offer Custos as a competing commercial product or hosted service except under a separate written commercial agreement with the Licensor. See the project LICENSE file and Copyright notice.",
     "Custos 源代码为专有代码（Custos Proprietary License）。代码仓库公开，是为了透明度和供人评估。除非与许可方另有书面商业协议，使用本托管服务并不授予你复制、修改、再分发、自行托管、更换品牌，或将 Custos 作为竞争性商业产品或托管服务提供的权利。请参阅项目的 LICENSE 文件和版权声明。",
   ],
-  "legal.availability": ["Availability & Disclaimer", "可用性与免责声明"],
+  "legal.availability": ["Availability & disclaimer", "可用性与免责声明"],
   "legal.availabilityBody": [
     "The service is provided as-is. We may change or discontinue features. Custos is not financial, tax, or legal advice. Reminder emails may be delayed or skipped depending on your settings and scheduling infrastructure.",
     "本服务按现状提供。我们可能会更改或停止部分功能。Custos 不提供财务、税务或法律建议。提醒邮件可能会因你的设置和定时系统而延迟或未发送。",
@@ -224,7 +224,7 @@ export const support = {
     "© 2026 Yip Zi Xian / Custos。除书面协议另有授权外，保留所有权利。",
   ],
   "legal.rightsBody": [
-    "Custos and its accompanying materials are licensed under the Custos Proprietary License. The source repository is public for transparency and private evaluation. You may use the Licensor's official hosted app free of charge with full features under the Terms & Conditions.",
+    "Custos and its accompanying materials are licensed under the Custos Proprietary License. The source repository is public for transparency and private evaluation. You may use the Licensor’s official hosted app free of charge with full features under the Terms & Conditions.",
     "Custos 及其附带材料依据 Custos Proprietary License 授权。源代码仓库公开，仅供透明度和私人评估之用。你可以根据条款与条件，免费使用许可方的官方托管应用及其全部功能。",
   ],
   "legal.rightsLimits": [
@@ -249,7 +249,7 @@ export const support = {
     "请先解锁账本，再恢复备份。",
   ],
   "backup.readFailed": ["Could not read this backup.", "无法读取这份备份。"],
-  "backup.restoreTitle": ["Restore Backup", "恢复备份"],
+  "backup.restoreTitle": ["Restore backup", "恢复备份"],
   "backup.restoreConfirm": [
     "This replaces your categories and account settings (notification email, timezone, accent, navigation layout, data-sharing choice) with the backup’s. Wallets, transactions, events, to-do lists, savings and vehicles are merged: ones you already have are kept, and the rest are added.",
     "备份中的分类和账户设置（通知邮箱、时区、强调色、页面导航、数据共享选择）会替换现有设置。记账钱包、收支记录、日程、待办清单、储蓄和车辆会合并：已有的会保留，其余会添加。",
@@ -279,7 +279,7 @@ export const support = {
   ],
   "csv.taskNone": ["No valid tasks found", "没有有效的待办事项"],
   "csv.taskImport": ["Import tasks ({todoTaskReady})", "导入待办事项（{todoTaskReady}）"],
-  "backup.title": ["Exports & Imports", "导出与导入"],
+  "backup.title": ["Exports & imports", "导出与导入"],
   "backup.lead": [
     "Back up your ledger or move records to a spreadsheet.",
     "备份账本，或将记录导出为表格。",
@@ -291,9 +291,9 @@ export const support = {
   ],
   "state.working": ["Working…", "正在处理…"],
   "state.downloaded": ["Downloaded", "已下载"],
-  "backup.download": ["Download Encrypted Backup", "下载加密备份"],
-  "backup.reading": ["Reading Backup…", "正在读取备份…"],
-  "backup.restore": ["Restore Encrypted Backup", "恢复加密备份"],
+  "backup.download": ["Download encrypted backup", "下载加密备份"],
+  "backup.reading": ["Reading backup…", "正在读取备份…"],
+  "backup.restore": ["Restore encrypted backup", "恢复加密备份"],
   "csv.transactions": ["Transactions (CSV)", "收支记录（CSV）"],
   "csv.txnCount": [
     "{txnCount} transaction{txnCount#|s} across all wallets.",
@@ -301,27 +301,27 @@ export const support = {
   ],
   "csv.readFailed": ["Could not read this file.", "无法读取这个文件。"],
   "csv.importFailed": ["Import failed. Please try again.", "导入失败，请重试。"],
-  "csv.txnExport": ["Export Transactions", "导出收支记录"],
+  "csv.txnExport": ["Export transactions", "导出收支记录"],
   "csv.eventCount": [
     "{eventCount} event{eventCount#|s} in your calendar.",
     "日程中共有 {eventCount} 项。",
   ],
-  "csv.eventExport": ["Export Schedule", "导出日程"],
+  "csv.eventExport": ["Export schedule", "导出日程"],
   "csv.todos": ["To-do lists", "待办清单"],
   "csv.taskCount": [
     "{count} list{count#|s} · {todoTaskCount} task{todoTaskCount#|s}.",
     "{count} 个清单 · {todoTaskCount} 项待办事项。",
   ],
-  "csv.todoExport": ["Export To-Do Lists", "导出待办清单"],
+  "csv.todoExport": ["Export To-Do lists", "导出待办清单"],
   "csv.savingsExport": ["Export savings", "导出储蓄"],
   "csv.savingsHint": [
     "Every savings category and subcategory with its current balance, target, and deadline. A report, not a re-importable source.",
     "包含每个储蓄分类和子分类的目前余额、目标金额和目标日期。这是报告，不能重新导入。",
   ],
-  "csv.choose": ["Import CSV File", "导入 CSV 文件"],
+  "csv.choose": ["Import CSV file", "导入 CSV 文件"],
   "csv.selected": ["Selected: <strong>{fileName}</strong>", "已选择：<strong>{fileName}</strong>"],
   "csv.drop": [
-    "Drop your CSV here or <span>Choose a File</span>",
+    "Drop your CSV here or <span>Choose a file</span>",
     "将 CSV 拖到这里，或<span>选择文件</span>",
   ],
   "csv.skipped": [" · {count} row{count#|s} skipped", " · 已跳过 {count} 行"],
@@ -435,7 +435,7 @@ export const support = {
     "这份备份属于另一个钱包地址。",
   ],
   "backup.dailyLoading": [
-    "Daily hasn't finished loading. Reconnect and try again.",
+    "Daily hasn’t finished loading. Reconnect and try again.",
     "日常打卡尚未加载完成，请联网后重试。",
   ],
   "backup.nudgeLoading": [
@@ -457,7 +457,7 @@ export const support = {
     "这个浏览器无法接收推送通知。在 iPhone 或 iPad 上，请先将 Custos 添加到主屏幕。",
   ],
   "push.denied": [
-    "Notifications are blocked for this site. Allow them in your browser's site settings, then try again.",
+    "Notifications are blocked for this site. Allow them in your browser’s site settings, then try again.",
     "这个网站的通知已被阻止。请在浏览器的网站设置中允许通知，然后重试。",
   ],
   "push.unconfigured": [

@@ -785,7 +785,7 @@ function ArchiveButton({
           title={t("daily.archive")}
           message={t("daily.archiveConfirm", { title })}
           confirmLabel={t("action.archive")}
-          pendingLabel="Archiving…"
+          pendingLabel={t("state.archiving")}
           danger={false}
           arm={false}
           onCancel={() => setAsking(false)}

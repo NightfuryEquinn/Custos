@@ -198,10 +198,10 @@ export function Overview({
   const loadedAt = useMemo(() => new Date(refreshedAt || Date.now()), [refreshedAt]);
   const st = useMemo(
     () =>
-      monthStats(expenses, budgets, wallet ?? EMPTY_WALLET, month, categoryIndex, undefined, {
+      monthStats(expenses, budgets, wallet ?? EMPTY_WALLET, month, categoryIndex, events, {
         balanceExpenses,
       }),
-    [expenses, budgets, wallet, month, categoryIndex, balanceExpenses],
+    [expenses, budgets, wallet, month, categoryIndex, events, balanceExpenses],
   );
   const pendingTodos = useMemo(() => pendingTodoLists(todoLists), [todoLists]);
   const todayEvents = useMemo(() => todaysEvents(events, loadedAt), [events, loadedAt]);
@@ -240,10 +240,15 @@ export function Overview({
             {fmtMoney(st.saved, { currency })}
           </ReadableValue>
         </div>
+        <div className="trend-total" data-animate="fade-up">
+          <span className="trend-key">{t("budget.reserved")}</span>
+          <ReadableValue as="strong" className="trend-now">
+            {fmtMoney(st.totalHeld, { currency })}
+          </ReadableValue>
+        </div>
       </section>
       <div className="journal-columns">
         <section className="journal-timeline" aria-label={t("home.todayLabel")}>
-          {daily}
           <section className="panel">
             <div className="panel-head panel-head--row" data-animate="fade-up">
               <h2>{t("home.agenda")}</h2>
@@ -325,6 +330,7 @@ export function Overview({
               )}
             </div>
           </section>
+          {daily}
         </section>
         <div className="journal-margin">
           <section className="panel">

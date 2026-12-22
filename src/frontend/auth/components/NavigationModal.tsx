@@ -151,7 +151,7 @@ export function NavigationModal({
               {t("navPrefs.start")}
             </span>
             <div className="sub-row" role="radiogroup" aria-labelledby="nav-start-label">
-              {sidebarItems.map(([id, label]) => (
+              {sidebarItems.map(([id]) => (
                 <button
                   key={id}
                   type="button"
@@ -163,7 +163,7 @@ export function NavigationModal({
                     setStartTouched(true);
                   }}
                 >
-                  {label}
+                  {navLabel(id)}
                 </button>
               ))}
             </div>

@@ -967,18 +967,9 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
           </header>
 
           <div className="scroll">
-            {compactHeader && (
-              <div className="journal-page-heading">
-                {titleRow}
-                {activeWallet && tools.includes("w") && (
-                  <p className="journal-active-wallet">
-                    {activeWallet.name} &middot; {activeWallet.currency}
-                  </p>
-                )}
-              </div>
-            )}
+            {compactHeader && <div className="journal-page-heading">{titleRow}</div>}
             <div className="journal-status">
-              {!compactHeader && activeWallet && tools.includes("w") && (
+              {activeWallet && tools.includes("w") && (
                 <p className="journal-active-wallet">
                   {activeWallet.name} &middot; {activeWallet.currency}
                 </p>
