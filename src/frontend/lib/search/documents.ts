@@ -1,7 +1,7 @@
 import type { useLedger } from "@/frontend/lib/hooks/useLedger";
 import type { Expense, LedgerEvent, FuelFill } from "@/frontend/lib/types";
 import type { NudgeCheckIn } from "@/lib/nudge";
-import { NAV_ITEMS } from "@/frontend/lib/nav";
+import { NAV_ITEMS, navLabel } from "@/frontend/lib/nav";
 import type { SearchDocument, SearchTarget } from "./model";
 
 export type SearchLedger = ReturnType<typeof useLedger>;
@@ -57,8 +57,8 @@ export function buildSearchDocuments(
       target,
     });
   };
-  for (const [id, label] of NAV_ITEMS)
-    add(label, "Page", id, "Pages", { kind: "page", view: id, id });
+  for (const [id] of NAV_ITEMS)
+    add(navLabel(id), "Page", id, "Pages", { kind: "page", view: id, id });
   for (const [id, title, text] of SEARCH_SETTINGS)
     add(title, "Account", text, "Settings", { kind: "setting", view: "overview", id });
   const wallets = new Map(ledger.wallets.map((wallet) => [wallet.id, wallet]));

@@ -1,19 +1,37 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { Icon } from "@/frontend/components/ui";
-import type { NavItem } from "@/frontend/lib/nav";
+import { Seal } from "@/frontend/components/Seal";
+import { navLabel, type resolveNav, type NavItem } from "@/frontend/lib/nav";
 import { dismissActiveTour } from "@/frontend/lib/tour";
 import { bindMegaMenu } from "@/lib/mega-menu";
 import type { ViewId } from "@/lib/views";
 import { List } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 
-type Group = { label: string; items: readonly NavItem[] };
+type Group = ReturnType<typeof resolveNav>["groups"][number];
+type NavProps = { view: ViewId; favorites: readonly NavItem[]; setView: (view: ViewId) => void };
 
-function MenuGroup({ label, items, view }: Group & { view: ViewId }) {
+/** Follow a view link in place, leaving modified clicks to the browser. */
+function followLink(event: MouseEvent, id: ViewId, setView: NavProps["setView"]) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  setView(id);
+}
+
+function MenuGroup({
+  label,
+  items,
+  view,
+}: {
+  label: string;
+  items: readonly NavItem[];
+  view: ViewId;
+}) {
   return (
     <section className="mega-menu-group">
       <h3>{label}</h3>
       <ul>
-        {items.map(([id, name, icon]) => (
+        {items.map(([id, icon]) => (
           <li key={id}>
             <a
               className="mega-menu-link"
@@ -21,7 +39,7 @@ function MenuGroup({ label, items, view }: Group & { view: ViewId }) {
               aria-current={view === id ? "page" : undefined}
             >
               <Icon name={icon} size={20} />
-              <span>{name}</span>
+              <span>{navLabel(id)}</span>
             </a>
           </li>
         ))}
@@ -30,17 +48,87 @@ function MenuGroup({ label, items, view }: Group & { view: ViewId }) {
   );
 }
 
+/** Desktop navigation: favorites first, then every other view by group. */
+export function Sidebar({
+  view,
+  favorites,
+  groups,
+  setView,
+}: NavProps & { groups: readonly Group[] }) {
+  const t = useT();
+  const sections = [
+    { id: "favorites", label: t("nav.favorites"), items: favorites },
+    ...groups.map(({ id, items }) => ({ id, label: t(`nav.group.${id}`), items })),
+  ];
+
+  return (
+    <aside className="sidebar">
+      <button
+        type="button"
+        className="journal-brand"
+        onClick={() => setView("overview")}
+        aria-label={`Custos — ${t("nav.overview")}`}
+      >
+        <Seal size={30} />
+        Custos
+      </button>
+      <nav aria-label={t("nav.pages")} data-tour="tour-nav">
+        {sections.map(({ id: section, label, items }) => (
+          <section key={section}>
+            <h2>{label}</h2>
+            <ul>
+              {items.map(([id, icon]) => (
+                <li key={id}>
+                  <a
+                    className="sidebar-link"
+                    href={`#${id}`}
+                    aria-current={view === id ? "page" : undefined}
+                    onClick={(event) => followLink(event, id, setView)}
+                  >
+                    <Icon name={icon} size={18} />
+                    {navLabel(id)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </nav>
+    </aside>
+  );
+}
+
+/** Phone and tablet navigation: the favorite views, with everything else behind Menu. */
+export function TabBar({ children, ...props }: NavProps & { children: ReactNode }) {
+  const t = useT();
+  const { view, favorites, setView } = props;
+
+  return (
+    <nav className="tabbar" aria-label={t("nav.favorites")}>
+      {favorites.map(([id, icon]) => (
+        <a
+          key={id}
+          href={`#${id}`}
+          aria-current={view === id ? "page" : undefined}
+          onClick={(event) => followLink(event, id, setView)}
+        >
+          <Icon name={icon} size={21} />
+          <span>{navLabel(id)}</span>
+        </a>
+      ))}
+      {children}
+    </nav>
+  );
+}
+
+/** Every view in one full-screen menu, opened from the tab bar. */
 export function MegaMenu({
   view,
   favorites,
   groups,
   setView,
-}: {
-  view: ViewId;
-  favorites: readonly NavItem[];
-  groups: readonly Group[];
-  setView: (view: ViewId) => void;
-}) {
+}: NavProps & { groups: readonly Group[] }) {
+  const t = useT();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -65,8 +153,8 @@ export function MegaMenu({
         aria-controls="journal-menu"
         data-tour="tour-nav"
       >
-        <List size={20} aria-hidden="true" />
-        Menu
+        <List size={21} aria-hidden="true" />
+        <span>{t("nav.menu")}</span>
       </button>
       <dialog
         ref={dialogRef}
@@ -76,19 +164,24 @@ export function MegaMenu({
       >
         <div className="mega-menu-panel">
           <header className="mega-menu-head">
-            <h2 id="journal-menu-title">Pages</h2>
+            <h2 id="journal-menu-title">{t("nav.pages")}</h2>
             <button type="button" className="mega-menu-control" data-mega-close>
               <Icon name="close" size={18} />
-              Close
+              {t("action.close")}
             </button>
           </header>
-          <nav className="mega-menu-body" aria-label="Pages">
+          <nav className="mega-menu-body" aria-label={t("nav.pages")}>
             <div className="mega-menu-favorites">
-              <MenuGroup label="Favorites" items={favorites} view={view} />
+              <MenuGroup label={t("nav.favorites")} items={favorites} view={view} />
             </div>
             <div className="mega-menu-groups">
               {groups.map((group) => (
-                <MenuGroup key={group.label} {...group} view={view} />
+                <MenuGroup
+                  key={group.id}
+                  label={t(`nav.group.${group.id}`)}
+                  items={group.items}
+                  view={view}
+                />
               ))}
             </div>
           </nav>

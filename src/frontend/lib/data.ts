@@ -1,4 +1,5 @@
 import { DEFAULT_CATEGORIES } from "@/lib/default-categories";
+import { formatLocale, getLocale, t } from "@/lib/i18n";
 import { spanDaysBetween } from "@/lib/event-rules";
 import { occurrenceStartFor, spanDays } from "@/lib/schedule";
 import type { MonthEntry } from "./types";
@@ -36,6 +37,18 @@ export const CURRENCIES = [
   { code: "VND", symbol: "₫", label: "Vietnamese Dong" },
   { code: "ZAR", symbol: "R", label: "South African Rand" },
 ] as const;
+
+/** Currency name in the active language. The ISO code and symbol never change. */
+export function currencyLabel(currency: { code: string; label: string }): string {
+  if (getLocale() === "en") return currency.label;
+  /* The platform's own data says 林吉特; Malaysian usage is 令吉. */
+  if (currency.code === "MYR") return "马来西亚令吉";
+
+  return (
+    new Intl.DisplayNames([formatLocale()], { type: "currency" }).of(currency.code) ??
+    currency.label
+  );
+}
 
 const CURRENCY_BY_CODE = Object.fromEntries(CURRENCIES.map((c) => [c.code, c]));
 
@@ -138,14 +151,32 @@ export function monthsBetween(fromKey: string, toKey: string): number {
 
 // ── Schedule: event types, recurrence, reminders ────────────────────
 
+/** An event type whose `name` follows the active language; `csvName` is the fixed export text. */
+function eventCat(
+  id: "bill" | "income" | "savings" | "renewal" | "appointment" | "personal" | "custom",
+  csvName: string,
+  color: string,
+  glyph: string,
+) {
+  return {
+    id: id as string,
+    csvName,
+    color,
+    glyph,
+    get name(): string {
+      return t(`eventType.${id}`);
+    },
+  };
+}
+
 export const EVENT_CATS = [
-  { id: "bill", name: "Bill / Payment", color: "#4f8a7b", glyph: "🧾" },
-  { id: "income", name: "Income", color: "#6f8b6f", glyph: "💵" },
-  { id: "savings", name: "Savings", color: "#7a6fa5", glyph: "🐷" },
-  { id: "renewal", name: "Renewal", color: "#5b7a8a", glyph: "🔄" },
-  { id: "appointment", name: "Appointment", color: "#4a6fa5", glyph: "📅" },
-  { id: "personal", name: "Personal", color: "#a06f95", glyph: "📌" },
-  { id: "custom", name: "Custom", color: "#8a7355", glyph: "✨" },
+  eventCat("bill", "Bill / Payment", "#4f8a7b", "🧾"),
+  eventCat("income", "Income", "#6f8b6f", "💵"),
+  eventCat("savings", "Savings", "#7a6fa5", "🐷"),
+  eventCat("renewal", "Renewal", "#5b7a8a", "🔄"),
+  eventCat("appointment", "Appointment", "#4a6fa5", "📅"),
+  eventCat("personal", "Personal", "#a06f95", "📌"),
+  eventCat("custom", "Custom", "#8a7355", "✨"),
 ];
 
 const EVENT_CAT_BY_ID = Object.fromEntries(EVENT_CATS.map((c) => [c.id, c]));
@@ -159,6 +190,7 @@ export function eventCatMeta(ev: { catId: string; customLabel?: string; customGl
     return {
       ...base,
       name: ev.customLabel?.trim() || base.name,
+      csvName: ev.customLabel?.trim() || base.csvName,
       glyph: ev.customGlyph?.trim() || base.glyph,
     };
   }
@@ -166,27 +198,30 @@ export function eventCatMeta(ev: { catId: string; customLabel?: string; customGl
   return base;
 }
 
-export const REPEATS = [
-  { id: "once", label: "One-time", adj: "Once" },
-  { id: "daily", label: "Daily", adj: "Daily" },
-  { id: "weekly", label: "Weekly", adj: "Weekly" },
-  { id: "biweekly", label: "Biweekly", adj: "Biweekly" },
-  { id: "monthly", label: "Monthly", adj: "Monthly" },
-  { id: "yearly", label: "Yearly", adj: "Yearly" },
-];
+export const REPEATS = (["once", "daily", "weekly", "biweekly", "monthly", "yearly"] as const).map(
+  (id) => ({
+    id: id as string,
+    get label(): string {
+      return t(`repeat.${id}`);
+    },
+  }),
+);
 
 const REPEAT_BY_ID = Object.fromEntries(REPEATS.map((r) => [r.id, r]));
 
-const LEAD_TIMES = [
-  { id: "at", label: "At time of event", short: "on time" },
-  { id: "15m", label: "15 minutes before", short: "15 min before" },
-  { id: "30m", label: "30 minutes before", short: "30 min before" },
-  { id: "1h", label: "1 hour before", short: "1 hr before" },
-  { id: "6h", label: "6 hours before", short: "6 hr before" },
-  { id: "12h", label: "12 hours before", short: "12 hr before" },
-  { id: "1d", label: "1 day before", short: "1 day before" },
-  { id: "2d", label: "2 days before", short: "2 days before" },
-] as const;
+type LeadTime = { id: string; readonly label: string; readonly short: string };
+
+const LEAD_TIMES: LeadTime[] = (["at", "15m", "30m", "1h", "6h", "12h", "1d", "2d"] as const).map(
+  (id) => ({
+    id,
+    get label() {
+      return t(`lead.${id}`);
+    },
+    get short() {
+      return t(`leadShort.${id}`);
+    },
+  }),
+);
 
 const LEAD_BY_ID = Object.fromEntries(LEAD_TIMES.map((l) => [l.id, l]));
 
@@ -196,11 +231,15 @@ const ALL_DAY_LEAD_SET = new Set(["at", "1d", "2d"]);
  * All-day events have no clock time, so "at" means the morning of the event
  * itself — the server sends it at 09:00 in the account timezone.
  */
-const ALL_DAY_AT_LEAD = {
+const ALL_DAY_AT_LEAD: LeadTime = {
   id: "at",
-  label: "On the day (9:00 AM)",
-  short: "on the day",
-} as const;
+  get label() {
+    return t("lead.allDay");
+  },
+  get short() {
+    return t("leadShort.allDay");
+  },
+};
 
 /** Reminder dropdown options for the event modal. */
 export function leadTimesForEvent(allDay: boolean) {
@@ -419,14 +458,13 @@ export function collapseRecurringToNext<T extends DayEvent & { id: string }>(
 }
 
 /** Format HH:MM as a 12-hour clock string. */
-export function fmtTime(t: string | null | undefined) {
-  if (!t) return "";
+export function fmtTime(hm: string | null | undefined) {
+  if (!hm) return "";
 
-  const [h, m] = t.split(":").map(Number);
-  const ap = h! < 12 ? "AM" : "PM";
+  const [h, m] = hm.split(":").map(Number);
   const hh = ((h! + 11) % 12) + 1;
 
-  return `${hh}:${pad(m!)} ${ap}`;
+  return t(h! < 12 ? "time.am" : "time.pm", { time: `${hh}:${pad(m!)}` });
 }
 
 /**
@@ -445,13 +483,13 @@ export function eventTimeLabel(ev: DayEvent, day?: { dayIndex: number; span: num
   const span = day?.span ?? spanDays(ev);
   const multiDay = span > 1;
 
-  if (ev.allDay) return "All day";
+  if (ev.allDay) return t("time.allDay");
   if (dayIndex > 0) {
     const last = dayIndex === span - 1;
 
-    return last && ev.endTime ? `until ${fmtTime(ev.endTime)}` : "All day";
+    return last && ev.endTime ? t("time.until", { time: fmtTime(ev.endTime) }) : t("time.allDay");
   }
-  if (multiDay) return ev.endTime ? `from ${fmtTime(ev.time)}` : fmtTime(ev.time);
+  if (multiDay) return ev.endTime ? t("time.from", { time: fmtTime(ev.time) }) : fmtTime(ev.time);
 
   return ev.endTime ? `${fmtTime(ev.time)} – ${fmtTime(ev.endTime)}` : fmtTime(ev.time);
 }
@@ -460,7 +498,7 @@ export function eventTimeLabel(ev: DayEvent, day?: { dayIndex: number; span: num
 export function eventSpanLabel(day: { dayIndex: number; span: number }): string {
   if (day.span <= 1) return "";
 
-  return `Day ${day.dayIndex + 1} of ${day.span}`;
+  return t("time.dayOf", { day: day.dayIndex + 1, total: day.span });
 }
 
 /** Human-readable repeat label for an event. */
@@ -481,7 +519,7 @@ export function leadLabel(id: string, allDay = false) {
 export function fmtCommentTime(iso: string) {
   const d = new Date(iso);
 
-  return d.toLocaleString("en-US", {
+  return d.toLocaleString(formatLocale(), {
     month: "short",
     day: "numeric",
     hour: "numeric",
@@ -515,9 +553,9 @@ export function isBudgetSet(n: unknown): n is number {
   return typeof n === "number" && Number.isFinite(n) && n > 0;
 }
 
-/** Format a budget limit, or "Unset" when none is set. */
+/** Format a budget limit, or say that none is set. */
 export function fmtBudgetLimit(n: unknown, opts: { currency?: string } = {}) {
-  return isBudgetSet(n) ? fmtMoney(n, opts) : "Unset";
+  return isBudgetSet(n) ? fmtMoney(n, opts) : t("budget.notSet");
 }
 
 /** Format a YYYY-MM key as a month label. */
@@ -525,7 +563,7 @@ export function monthLabel(key: string, long?: boolean) {
   const [y, mm] = key.split("-").map(Number);
   const d = new Date(y!, mm! - 1, 1);
 
-  return d.toLocaleString("en-US", {
+  return d.toLocaleString(formatLocale(), {
     month: long ? "long" : "short",
     year: long ? "numeric" : undefined,
   });
@@ -535,14 +573,14 @@ export function monthLabel(key: string, long?: boolean) {
 export function dayLabel(iso: string) {
   const d = new Date(iso + "T00:00:00");
 
-  return d.toLocaleString("en-US", { day: "numeric", month: "short" });
+  return d.toLocaleString(formatLocale(), { day: "numeric", month: "short" });
 }
 
 /** Format an ISO date as a short weekday. */
 export function weekdayLabel(iso: string) {
   const d = new Date(iso + "T00:00:00");
 
-  return d.toLocaleString("en-US", { weekday: "short" });
+  return d.toLocaleString(formatLocale(), { weekday: "short" });
 }
 /** Capitalize authored title words, including hyphenated words. */
 export const titleCase = (text: string) =>

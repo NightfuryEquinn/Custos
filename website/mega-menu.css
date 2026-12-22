@@ -81,7 +81,7 @@ html:has(.mega-menu[open]) {
 }
 .mega-menu-head h2 {
   margin: 0;
-  font: 700 clamp(24px, 3vw, 32px) / 1.2 var(--font-display);
+  font: 500 clamp(28px, 3vw, 40px) / 1.2 var(--font-display);
   overflow-wrap: anywhere;
 }
 .mega-menu-body {
@@ -160,45 +160,6 @@ html:has(.mega-menu[open]) {
   }
   .mega-menu-body {
     padding-block-end: max(32px, env(safe-area-inset-bottom));
-  }
-}
-@media (max-width: 1023px) {
-  .mega-menu-trigger,
-  .mega-menu-head [data-mega-close] {
-    justify-content: center;
-    min-width: 88px;
-    padding-inline: 12px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--surface, var(--bg));
-  }
-  .mega-menu-trigger {
-    position: fixed;
-    z-index: 20;
-    inset-inline-end: max(20px, env(safe-area-inset-right));
-    inset-block-end: calc(12px + env(safe-area-inset-bottom));
-  }
-  .folio-masthead:has([data-public-menu]:not([hidden])) {
-    /* Keep the fixed Menu above the main content's view-transition layer. */
-    position: relative;
-    z-index: 1;
-  }
-  html:has([data-public-menu]:not([hidden])) {
-    scrollbar-gutter: stable;
-  }
-  body:has([data-public-menu]:not([hidden])) {
-    padding-block-end: calc(68px + env(safe-area-inset-bottom));
-  }
-  .mega-menu-head [data-mega-close] {
-    flex: none;
-  }
-}
-@media (min-width: 640px) and (max-width: 1023px) {
-  .mega-menu-trigger {
-    inset-inline-end: max(var(--pad), env(safe-area-inset-right));
-  }
-  .mega-menu-trigger[data-public-menu] {
-    inset-inline-end: max(var(--gutter), env(safe-area-inset-right));
   }
 }
 @media (min-width: 1024px) {

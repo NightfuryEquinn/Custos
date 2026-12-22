@@ -138,18 +138,141 @@
 }
 /* Tiers: phone <=639, tablet 640-1023, laptop 1024-1279, desktop >=1280 (extra-small phone <=379). */
 :root {
-  --journal-measure: 1184px;
-  --pad: clamp(20px, 4vw, 64px);
-  --vgap: clamp(var(--sp-7), 4vw, 56px);
+  --journal-measure: 1120px;
+  --sidebar: 224px;
+  --pad: clamp(16px, 4vw, 56px);
+  --vgap: clamp(var(--sp-7), 4vw, var(--sp-9));
 }
 .journal-app {
   /* Hover/focus fill of interactive rows bleeds this far past the content edge; it must stay inside --pad (>=20px). */
   --row-bleed: var(--sp-3);
 }
+/* Shell: the sidebar leads on desktop; phones and tablets keep a tab bar under the page. */
+.journal-app {
+  display: flex;
+  flex-direction: column;
+}
 .journal-app .main {
-  margin-left: 0;
-  width: 100%;
-  padding-bottom: 0;
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.sidebar {
+  display: none;
+}
+.seal {
+  flex: none;
+}
+.tabbar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  flex: none;
+  padding: var(--sp-1) max(var(--sp-1), env(safe-area-inset-right))
+    calc(var(--sp-1) + env(safe-area-inset-bottom)) max(var(--sp-1), env(safe-area-inset-left));
+  border-top: 1px solid var(--hair);
+  background: var(--bg);
+}
+.tabbar > :is(a, button) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--sp-1);
+  min-width: 0;
+  min-height: 52px;
+  padding: var(--sp-2) 2px var(--sp-1);
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--ink-soft);
+  font: 500 12px / 1.25 var(--font-body);
+  text-align: center;
+  text-decoration: none;
+}
+.tabbar span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.tabbar svg {
+  flex: none;
+}
+.tabbar > a[aria-current] {
+  color: var(--accent);
+  font-weight: 700;
+}
+@media (min-width: 640px) {
+  .tabbar {
+    grid-template-columns: repeat(5, minmax(0, 120px));
+    justify-content: center;
+  }
+}
+@media (min-width: 1024px) {
+  .journal-app {
+    display: grid;
+    grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  }
+  .tabbar {
+    display: none;
+  }
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-6);
+    height: 100dvh;
+    padding: var(--sp-6) var(--sp-3) var(--sp-6) var(--sp-6);
+    overflow-y: auto;
+    border-right: 1px solid var(--hair);
+  }
+  .sidebar nav {
+    display: grid;
+    gap: var(--sp-6);
+  }
+  .sidebar h2 {
+    margin-bottom: var(--sp-1);
+    color: var(--ink-faint);
+    font: 500 12px / 1.5 var(--font-body);
+  }
+  .sidebar ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-height: 36px;
+    margin-left: calc(-1 * var(--sp-3));
+    padding: var(--sp-1) var(--sp-3);
+    border-radius: var(--r-md);
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.4;
+    text-decoration: none;
+    transition:
+      color var(--dur-fast) var(--ease),
+      background-color var(--dur-fast) var(--ease);
+  }
+  .sidebar-link svg {
+    flex: none;
+  }
+  .sidebar-link[aria-current] {
+    background: var(--surface-2);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .sidebar-link[aria-current] svg {
+    color: var(--accent);
+  }
+  .main .journal-brand {
+    display: none;
+  }
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .sidebar-link:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
 }
 .journal-app .topbar {
   padding: var(--sp-3) var(--pad);
@@ -167,23 +290,25 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: var(--sp-2);
-  border-bottom: 1px solid var(--border);
   gap: var(--sp-3);
 }
 .journal-brand {
   display: flex;
-  align-items: baseline;
-  gap: var(--sp-6);
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0;
   background: none;
   border: 0;
   color: var(--ink);
-  font: 700 30px var(--font-display);
+  font:
+    500 24px / 1.2 var(--font-latin-display),
+    serif;
+  letter-spacing: 0.03em;
   cursor: pointer;
   min-height: 44px;
 }
 .journal-app .page-title {
-  font: 700 clamp(24px, 2vw, 30px)/1.3 var(--font-display);
+  font: 500 clamp(28px, 2.6vw, 40px) / 1.25 var(--font-display);
 
   white-space: normal;
   overflow-wrap: anywhere;
@@ -197,14 +322,8 @@
 .journal-app .view {
   max-width: calc(var(--journal-measure) + 2 * var(--pad));
 }
-/* Keep the last row clear of the home indicator and the compact Menu button. */
 .journal-app .scroll {
-  padding-bottom: calc(var(--sp-6) + env(safe-area-inset-bottom));
-}
-@media (max-width: 1023px) {
-  .journal-app .scroll {
-    padding-bottom: calc(68px + env(safe-area-inset-bottom));
-  }
+  padding-bottom: var(--sp-8);
 }
 .journal-app .panel {
   border: 0;
@@ -218,7 +337,7 @@
   overflow: visible;
 }
 .journal-app .panel-head h2 {
-  font: 700 clamp(20px, 2vw, 26px)/1.4 var(--font-display);
+  font: 500 clamp(20px, 1.8vw, 24px) / 1.4 var(--font-display);
 }
 /* Summary cards are ruled columns: text starts on the page edge and the divider sits in the
    column gap, so a card that wraps to a new row is as flush as the first one. */
@@ -1416,21 +1535,34 @@
 .journal-app .tb-actions {
   gap: var(--sp-1);
 }
+.masthead-search span {
+  display: none;
+}
 @media (min-width: 1024px) {
-  .journal-masthead :is(.mega-menu-trigger, .masthead-search) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    height: 44px;
-    line-height: 1;
-  }
-  .journal-masthead .mega-menu-trigger {
-    padding-inline: var(--sp-2);
-    border-radius: var(--r-md);
-  }
-  .journal-masthead .mega-menu-trigger svg {
+  .journal-app .masthead-search {
+    display: flex;
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    width: min(360px, 40%);
+    margin-right: auto;
+    padding-inline: var(--sp-4);
+    border: 1px solid var(--border);
     color: var(--ink-soft);
+    font-size: 14px;
+  }
+  .masthead-search span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .journal-app .main .tb-actions {
+    flex: 1;
+    min-width: 0;
+  }
+  .journal-app .topbar {
+    padding-block: var(--sp-4) var(--sp-3);
+    gap: var(--sp-6);
   }
 }
 .journal-app .page-refresh-btn--main {

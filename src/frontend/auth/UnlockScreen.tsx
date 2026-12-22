@@ -1,3 +1,5 @@
+import { useT } from "@/frontend/lib/hooks/useT";
+import { t } from "@/lib/i18n";
 import { useEnter, useRevealMotion } from "@/frontend/lib/animate";
 import { Brand } from "@/frontend/components/Brand";
 import { Icon } from "@/frontend/components/ui";
@@ -41,7 +43,7 @@ async function materializeIdentity(
   }
 
   if (idn.vault) {
-    if (!passphrase) throw new Error("Enter your device passphrase.");
+    if (!passphrase) throw new Error(t("auth.enterPassphrase"));
     const secrets = await unwrapSecrets(passphrase, idn.vault);
     sessionSecrets.set(idn.address, secrets);
 
@@ -65,10 +67,10 @@ async function materializeIdentity(
   /* Legacy plaintext in memory only — require passphrase to vault before unlock. */
   if (idn.privateKey && idn.mnemonic) {
     if (!passphrase) {
-      throw new Error("Set a device passphrase to encrypt your local key.");
+      throw new Error(t("auth.setPassphrase"));
     }
     if (!isValidPassphrase(passphrase)) {
-      throw new Error("Passphrase must be at least 8 characters.");
+      throw new Error(t("auth.passphraseShort"));
     }
     const vault = await wrapSecrets(passphrase, {
       mnemonic: idn.mnemonic,
@@ -98,6 +100,7 @@ export function UnlockScreen({
   onSignOut,
   signingOut = false,
 }: UnlockScreenProps) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [passphrase, setPassphrase] = useState("");
@@ -133,7 +136,7 @@ export function UnlockScreen({
 
   async function unlock(passphraseOverride?: string, viaBiometric = false) {
     if (!idn) {
-      setError("No local identity found. Sign in again to unlock your ledger.");
+      setError(t("auth.noIdentity"));
       return;
     }
     setError("");
@@ -154,7 +157,7 @@ export function UnlockScreen({
       }
       onUnlocked();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not unlock encryption key.");
+      setError(e instanceof Error ? e.message : t("auth.keyFailed"));
     }
     setBusy(false);
   }
@@ -172,7 +175,7 @@ export function UnlockScreen({
       pass = await unlockWithBiometric(idn.address, controller.signal);
     } catch (e) {
       if (controller.signal.aborted) return;
-      if (!silent) setError(e instanceof Error ? e.message : "Could not unlock with Face ID.");
+      if (!silent) setError(e instanceof Error ? e.message : t("auth.faceIdUnlockFailed"));
       setBusy(false);
       return;
     }
@@ -201,9 +204,9 @@ export function UnlockScreen({
         idn.codename || codenameFor(idn.address),
         passphrase,
       );
-      if (!enrolled) setOfferError("Face ID isn't available on this device.");
+      if (!enrolled) setOfferError(t("auth.faceIdUnavailable"));
     } catch {
-      setOfferError("Could not set up Face ID.");
+      setOfferError(t("auth.faceIdFailed"));
     }
     setOfferBusy(false);
     if (!enrolled) return;
@@ -221,7 +224,7 @@ export function UnlockScreen({
       <div className="auth-wrap">
         <div ref={cardRef} className="auth-card">
           <Brand />
-          <h1 className="auth-h1">Use Face ID On This Device?</h1>
+          <h1 className="auth-h1">{t("auth.offerFaceId")}</h1>
           {offerError ? <p className="auth-error">{offerError}</p> : null}
           <button
             type="button"
@@ -229,7 +232,8 @@ export function UnlockScreen({
             disabled={offerBusy}
             onClick={() => void acceptBiometricOffer()}
           >
-            <Icon name="shield" size={17} /> {offerBusy ? "Setting up…" : "Enable Face ID"}
+            <Icon name="shield" size={17} />{" "}
+            {offerBusy ? t("auth.settingUp") : t("auth.enableFaceId")}
           </button>
           <button
             type="button"
@@ -237,7 +241,7 @@ export function UnlockScreen({
             disabled={offerBusy}
             onClick={declineBiometricOffer}
           >
-            Not Now
+            {t("auth.notNow")}
           </button>
         </div>
       </div>
@@ -248,7 +252,7 @@ export function UnlockScreen({
     <div className="auth-wrap">
       <div ref={cardRef} className="auth-card">
         <Brand />
-        <h1 className="auth-h1">Unlock Your Ledger</h1>
+        <h1 className="auth-h1">{t("auth.unlockLedger")}</h1>
         {canBiometricUnlock ? (
           <button
             type="button"
@@ -256,16 +260,16 @@ export function UnlockScreen({
             disabled={busy}
             onClick={() => void biometricUnlock()}
           >
-            <Icon name="shield" size={17} /> Unlock with Face ID
+            <Icon name="shield" size={17} /> {t("auth.unlockFaceId")}
           </button>
         ) : null}
         {needsPassphrase ? (
           <label className="fld-label" data-animate="fade-up">
             {migrating
-              ? "New device passphrase"
+              ? t("auth.newPassphrase")
               : canBiometricUnlock
-                ? "Or enter your passphrase"
-                : "Device passphrase"}
+                ? t("auth.orPassphrase")
+                : t("auth.devicePassphrase")}
             <input
               className="text-in"
               type="password"
@@ -285,7 +289,7 @@ export function UnlockScreen({
           disabled={busy || (needsPassphrase && !passphrase)}
           onClick={() => void unlock()}
         >
-          {busy ? "Unlocking…" : needsWalletSign ? "Sign to Unlock" : "Unlock"}
+          {busy ? t("auth.unlocking") : needsWalletSign ? t("auth.signUnlock") : t("auth.unlock")}
         </button>
         {!idn && walletClient.hasInjected() && (
           <button
@@ -294,7 +298,7 @@ export function UnlockScreen({
             disabled={busy}
             onClick={() => void unlock()}
           >
-            Connect Wallet
+            {t("auth.connectWallet")}
           </button>
         )}
         <button
@@ -303,7 +307,7 @@ export function UnlockScreen({
           disabled={busy || signingOut}
           onClick={onSignOut}
         >
-          {signingOut ? "Signing Out…" : "Sign Out"}
+          {signingOut ? t("state.signingOut") : t("action.signOut")}
         </button>
       </div>
     </div>

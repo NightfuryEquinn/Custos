@@ -1,4 +1,5 @@
-import { NAV_ITEM_BY_ID } from "@/frontend/lib/nav";
+import { useT } from "@/frontend/lib/hooks/useT";
+import { navLabel } from "@/frontend/lib/nav";
 import type { ViewId } from "@/lib/views";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { useRef, useState } from "react";
@@ -28,6 +29,7 @@ export function TourWelcomeModal({
   onStartView,
   onClosed,
 }: TourWelcomeModalProps) {
+  const t = useT();
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const { requestClose } = useModalMotion(scrimRef, panelRef, { variant: "center" });
@@ -64,14 +66,14 @@ export function TourWelcomeModal({
         aria-labelledby="tour-welcome-title"
       >
         <div className="modal-head">
-          <h3 id="tour-welcome-title">Welcome To Custos</h3>
+          <h3 id="tour-welcome-title">{t("welcome.title")}</h3>
         </div>
 
         <div className="modal-body">
-          <p className="dm-lead">Take a short tour, or explore on your own.</p>
+          <p className="dm-lead">{t("welcome.lead")}</p>
 
           <span className="fld-label" id="tour-start-label">
-            Open Custos on
+            {t("welcome.openOn")}
           </span>
           <div className="sub-row" role="radiogroup" aria-labelledby="tour-start-label">
             {START_CHOICES.map((id) => (
@@ -87,11 +89,11 @@ export function TourWelcomeModal({
                   setStartTouched(true);
                 }}
               >
-                {NAV_ITEM_BY_ID.get(id)![1]}
+                {navLabel(id)}
               </button>
             ))}
           </div>
-          <p className="fld-hint">The ? beside any page title replays that page's tour.</p>
+          <p className="fld-hint">{t("welcome.hint")}</p>
         </div>
 
         <div className="modal-foot modal-foot-stacked">
@@ -103,7 +105,7 @@ export function TourWelcomeModal({
               onClick={() => void choose("explore", onExplore)}
             >
               <span className="btn-label">
-                {choosing === "explore" ? "Saving…" : "I'll explore"}
+                {choosing === "explore" ? t("state.saving") : t("welcome.explore")}
               </span>
             </button>
             <button
@@ -113,7 +115,7 @@ export function TourWelcomeModal({
               onClick={() => void choose("guided", onGuided)}
             >
               <span className="btn-label">
-                {choosing === "guided" ? "Saving…" : "Show me around"}
+                {choosing === "guided" ? t("state.saving") : t("welcome.guided")}
               </span>
             </button>
           </div>

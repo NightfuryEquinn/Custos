@@ -1,3 +1,5 @@
+import { useT } from "@/frontend/lib/hooks/useT";
+import { t } from "@/lib/i18n";
 import { Icon } from "@/frontend/components/ui";
 import { openConfirm } from "@/frontend/lib/feedback";
 import { useNetworkStatus } from "@/frontend/lib/hooks/useNetworkStatus";
@@ -13,12 +15,12 @@ const UPDATE_TAKEOVER_MS = 4000;
 
 /** Panel sentence for the offline-preparation state. */
 function prepNote(prep: OfflinePrep) {
-  if (prep === "ready") return "This month and daily tools are ready offline.";
+  if (prep === "ready") return t("sync.prepReady");
   if (prep === "shell") {
-    return "Your records are saved on this device. Stay online until Custos finishes saving the app for offline use.";
+    return t("sync.prepSaving");
   }
 
-  return "Offline preparation is incomplete. Connect and wait for your records to finish loading.";
+  return t("sync.prepIncomplete");
 }
 
 /** True while an update click is waiting to see if that worker takes control. */
@@ -80,6 +82,7 @@ export function OfflineBanner({
   dataReady: boolean;
   saving: boolean;
 }) {
+  const t = useT();
   const { status } = useNetworkStatus();
   const entries = useOutboxEntries(address);
   const names = useReadableLabels(address, entries);
@@ -92,12 +95,12 @@ export function OfflineBanner({
   const failed = entries.some((e) => e.status === "failed" || e.status === "blocked");
   const syncing = entries.some((e) => e.status === "inflight");
   const label = failed
-    ? "Needs attention"
+    ? t("sync.needsAttention")
     : entries.length
       ? syncing
-        ? "Syncing"
-        : "Saved on device"
-      : "Synced";
+        ? t("sync.syncing")
+        : t("sync.savedOnDevice")
+      : t("sync.synced");
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
     let cancelled = false;
@@ -143,7 +146,7 @@ export function OfflineBanner({
       await retryOutbox(id);
       void drainOutbox(address);
     } catch {
-      setError("Could not retry this change. Try again.");
+      setError(t("sync.retryFailed"));
     }
   };
   /** Ask first; a failure shows inline in the confirm dialog. */
@@ -154,14 +157,13 @@ export function OfflineBanner({
     ).length;
     setError("");
     openConfirm({
-      title: "Discard Offline Changes",
-      message: `"${nameOf(entry)}" has not synced to the server. Discarding it loses this change for good.${
-        dependents
-          ? ` ${dependents} other change${dependents === 1 ? " that depends" : "s that depend"} on it will then need attention too.`
-          : ""
-      }`,
-      confirmLabel: "Discard",
-      pendingLabel: "Discarding…",
+      title: t("sync.discardTitle"),
+      message: [
+        t("sync.discardBody", { name: nameOf(entry) }),
+        dependents ? t("sync.discardDependents", { count: dependents }) : "",
+      ].join(" "),
+      confirmLabel: t("action.discard"),
+      pendingLabel: t("sync.discarding"),
       onConfirm: () => discardOutbox(entry.opId),
     });
   };
@@ -171,18 +173,15 @@ export function OfflineBanner({
         <summary className="offline-banner">
           <Icon name={status === "offline" ? "wifi-off" : "lock"} size={15} />
           <span>
-            {status === "offline" ? "Offline / " : ""}
-            {label}
+            {status === "offline" ? t("sync.offlinePrefix", { status: label }) : label}
             {entries.length ? ` / ${entries.length}` : ""}
           </span>
         </summary>
         <div className="journal-sync-panel">
-          <h3>Your Changes</h3>
+          <h3>{t("sync.yourChanges")}</h3>
           <p className="journal-note">{prepNote(prep)}</p>
           <p className="journal-note">
-            {status === "offline"
-              ? "Keep going. Changes sync when you reconnect and open Custos."
-              : "Pending changes sync automatically. An expired session requires signing in again."}
+            {status === "offline" ? t("sync.offlineNote") : t("sync.pendingNote")}
           </p>
           {entries.length ? (
             <ul>
@@ -192,12 +191,12 @@ export function OfflineBanner({
                     {nameOf(entry)}
                     <small>
                       {entry.status === "inflight"
-                        ? "Syncing"
+                        ? t("sync.syncing")
                         : entry.status === "pending"
-                          ? "Saved on device"
+                          ? t("sync.savedOnDevice")
                           : entry.status === "blocked"
-                            ? "Waiting for a related change"
-                            : "Needs attention"}
+                            ? t("sync.waitingRelated")
+                            : t("sync.needsAttention")}
                     </small>
                   </span>
                   {(entry.status === "failed" || entry.status === "blocked") && (
@@ -208,14 +207,14 @@ export function OfflineBanner({
                         disabled={status === "offline" || entry.status === "blocked"}
                         onClick={() => void retry(entry.opId)}
                       >
-                        Retry
+                        {t("action.retry")}
                       </button>
                       <button
                         type="button"
                         className="mini-btn"
                         onClick={() => confirmDiscard(entry)}
                       >
-                        Discard
+                        {t("action.discard")}
                       </button>
                     </span>
                   )}
@@ -223,13 +222,13 @@ export function OfflineBanner({
               ))}
             </ul>
           ) : (
-            <p>All changes synced.</p>
+            <p>{t("sync.allSynced")}</p>
           )}
           {error && <p role="alert">{error}</p>}
         </div>
       </details>
       <span className="journal-readiness" role="status">
-        {prep === "ready" ? "Ready offline" : "Offline preparation incomplete"}
+        {prep === "ready" ? t("sync.readyOffline") : t("sync.notReadyOffline")}
       </span>
       {waiting && (
         <button
@@ -238,7 +237,7 @@ export function OfflineBanner({
           disabled={saving}
           onClick={() => activateWaitingWorker(waiting)}
         >
-          Update ready / Reload
+          {t("sync.updateReady")}
         </button>
       )}
     </div>

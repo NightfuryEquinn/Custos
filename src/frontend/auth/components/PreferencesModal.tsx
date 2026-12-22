@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { Icon } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
 import {
@@ -18,13 +19,14 @@ import {
 } from "../lib/biometric";
 import { keepUnlockedEnabled, setKeepUnlocked } from "@/frontend/lib/crypto/unlock-persist";
 import { unwrapSecrets } from "../lib/device-vault";
+import { AppearanceSettings } from "./AppearanceSettings";
 import { identityStorage } from "../lib/identity-storage";
 import { codenameFor } from "../lib/codename";
 
 /*
  * Preferences modal
  * ──────────────────
- * Per-device settings:
+ * Language and colors, then per-device settings:
  *   1. Push notifications — Web Push reminders for this device
  *   2. Stay unlocked      — keep the unlock keys on this device for 12 hours
  *   3. Face ID            — biometric unlock instead of the device passphrase
@@ -36,6 +38,7 @@ type PreferencesModalProps = {
 };
 
 export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
+  const t = useT();
   const [status, setStatus] = useState<PushStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const uid = useId();
@@ -102,7 +105,7 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
       } catch {
         /* Prompt cancelled or unavailable; nothing was saved. */
       }
-      setBioError("Wrong passphrase.");
+      setBioError(t("auth.wrongPassphrase"));
       setBioBusy(false);
       return;
     }
@@ -113,10 +116,10 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
         setBioConfirming(false);
         setBioConfirmPass("");
       } else {
-        setBioError("Face ID isn't available on this device.");
+        setBioError(t("auth.faceIdUnavailable"));
       }
     } catch {
-      setBioError("Could not set up Face ID.");
+      setBioError(t("auth.faceIdFailed"));
     } finally {
       setBioBusy(false);
     }
@@ -160,12 +163,12 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
         aria-labelledby="preferences-title"
       >
         <div className="modal-head">
-          <h3 id="preferences-title">Preferences</h3>
+          <h3 id="preferences-title">{t("account.preferences")}</h3>
           <button
             className="icon-btn"
             type="button"
             onClick={dismiss}
-            aria-label="Close"
+            aria-label={t("action.close")}
             disabled={modalBusy}
           >
             <Icon name="close" size={18} />
@@ -173,21 +176,17 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
         </div>
 
         <div className="modal-body modal-scroll">
+          <AppearanceSettings />
+          <div className="dm-div" />
           <div className="dm-sec">
             <div className="consent-card">
               <div className="consent-top">
                 <div>
                   <div className="consent-title" id={`${uid}-push`}>
-                    Notifications On This Device
+                    {t("prefs.push")}
                   </div>
-                  <p className="consent-desc">
-                    Get event reminders and Nudges while Custos is closed. Checked every 15 minutes;
-                    this setting affects only this device.
-                  </p>
-                  <p className="consent-desc">
-                    Notifications may show event names, times, budget holds and comments, or a
-                    Nudge's title, goal and description. Email reminders are managed separately.
-                  </p>
+                  <p className="consent-desc">{t("prefs.pushHint")}</p>
+                  <p className="consent-desc">{t("prefs.pushContent")}</p>
                 </div>
                 <label className="switch">
                   <input
@@ -203,12 +202,12 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
               <div className={`consent-status ${on ? "cs-on" : "cs-off"}`}>
                 <span className="cs-dot" />
                 {status === null
-                  ? "Checking this device…"
+                  ? t("prefs.pushChecking")
                   : unsupported
-                    ? "Not available in this browser"
+                    ? t("prefs.pushUnsupported")
                     : on
-                      ? "Enabled — reminders will notify this device"
-                      : "Disabled — no push notifications on this device"}
+                      ? t("prefs.pushOn")
+                      : t("prefs.pushOff")}
               </div>
             </div>
             {note ? <p className="dm-note">{note}</p> : null}
@@ -221,14 +220,9 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
               <div className="consent-top">
                 <div>
                   <div className="consent-title" id={`${uid}-keep`}>
-                    Stay Unlocked On This Device
+                    {t("prefs.stay")}
                   </div>
-                  <p className="consent-desc">
-                    Skip the passphrase when you reload within 12 hours. This stores your unlock
-                    keys in this browser's storage until they expire; anyone who copies this browser
-                    profile in that time could read your data. Leave it off on shared computers.
-                    Signing out removes the keys.
-                  </p>
+                  <p className="consent-desc">{t("prefs.stayHint")}</p>
                 </div>
                 <label className="switch">
                   <input
@@ -242,9 +236,7 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
               </div>
               <div className={`consent-status ${keepOn ? "cs-on" : "cs-off"}`}>
                 <span className="cs-dot" />
-                {keepOn
-                  ? "Enabled — reloads stay unlocked for up to 12 hours"
-                  : "Disabled — you unlock each time you open Custos"}
+                {keepOn ? t("prefs.stayOn") : t("prefs.stayOff")}
               </div>
             </div>
           </div>
@@ -257,14 +249,9 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
                   <div className="consent-top">
                     <div>
                       <div className="consent-title" id={`${uid}-bio`}>
-                        Unlock With Face ID
+                        {t("prefs.faceId")}
                       </div>
-                      <p className="consent-desc">
-                        The prompt appears when you open Custos. Your passphrase is encrypted with a
-                        key tied to your biometric check and stays on this device. Turning this off
-                        removes it from Custos; remove the saved entry from your device settings
-                        separately.
-                      </p>
+                      <p className="consent-desc">{t("prefs.faceIdHint")}</p>
                     </div>
                     <label className="switch">
                       <input
@@ -280,15 +267,15 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
                   <div className={`consent-status ${bioOn ? "cs-on" : "cs-off"}`}>
                     <span className="cs-dot" />
                     {!bioSupported
-                      ? "Not available on this device"
+                      ? t("prefs.faceIdUnsupported")
                       : bioOn
-                        ? "Enabled — Face ID can unlock this device"
-                        : "Disabled — use your device passphrase to unlock"}
+                        ? t("prefs.faceIdOn")
+                        : t("prefs.faceIdOff")}
                   </div>
                 </div>
                 {bioConfirming ? (
                   <label className="fld u-gap-top">
-                    <p className="dm-subhead">Confirm your device passphrase</p>
+                    <p className="dm-subhead">{t("prefs.confirmPassphrase")}</p>
                     <div className="settings-inline-row">
                       <input
                         className="text-in"
@@ -307,7 +294,7 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
                         disabled={bioBusy || !bioConfirmPass}
                         onClick={() => void confirmBioEnroll()}
                       >
-                        {bioBusy ? "Checking…" : "Confirm"}
+                        {bioBusy ? t("state.checking") : t("action.confirm")}
                       </button>
                     </div>
                   </label>

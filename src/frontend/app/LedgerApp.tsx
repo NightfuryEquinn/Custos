@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { AccountMenu } from "@/frontend/auth";
 import { TourWelcomeModal } from "@/frontend/auth/components/TourWelcomeModal";
 import { WhatsNewModal } from "@/frontend/auth/components/WhatsNewModal";
@@ -12,7 +13,8 @@ import { armSyncTriggers, drainOutbox } from "@/frontend/lib/sync/engine";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { OfflineBanner } from "@/frontend/components/OfflineBanner";
 import { toast } from "@/frontend/lib/feedback";
-import { MegaMenu } from "@/frontend/components/Navigation";
+import { MegaMenu, Sidebar, TabBar } from "@/frontend/components/Navigation";
+import { Seal } from "@/frontend/components/Seal";
 import { DailyHomePanel } from "@/frontend/components/DailyHomePanel";
 import { SearchRevealContext } from "@/frontend/lib/search/reveal";
 import type { SearchTarget } from "@/frontend/lib/search/model";
@@ -22,8 +24,8 @@ import { resolveStartView, useJournalNavigation } from "@/frontend/lib/journal-n
 import { ThemeToggle } from "@/frontend/components/ThemeToggle";
 import { WalletManageModal, WalletSwitcher } from "@/frontend/components/Wallets";
 import { AddExpenseModal, Icon, MonthSwitcher } from "@/frontend/components/ui";
-import { CURRENT_MONTH_KEY, MONTHS, TODAY_ISO, titleCase } from "@/frontend/lib/data";
-import { NAV_ITEM_BY_ID, VIEW_CONTROLS, resolveNav } from "@/frontend/lib/nav";
+import { CURRENT_MONTH_KEY, MONTHS, TODAY_ISO } from "@/frontend/lib/data";
+import { NAV_ITEM_BY_ID, VIEW_CONTROLS, navLabel, resolveNav } from "@/frontend/lib/nav";
 import { releaseHoldForOccurrence, restoreHoldForOccurrence } from "@/frontend/lib/envelope-holds";
 import { api, ApiError } from "@/frontend/lib/api";
 import { useLedger } from "@/frontend/lib/hooks/useLedger";
@@ -121,9 +123,6 @@ type LedgerAppProps = {
   signingOut?: boolean;
 };
 
-/** One name per page, shared with navigation and search. */
-const viewTitle = (view: ViewId) => NAV_ITEM_BY_ID.get(view)![1];
-
 /** Animated page title; remounts when `view` changes so enter motion replays. */
 function PageTitle({ view }: { view: ViewId }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -132,9 +131,9 @@ function PageTitle({ view }: { view: ViewId }) {
   return (
     <h1 ref={titleRef} className="page-title" tabIndex={-1} data-tour={`tour-nav-${view}`}>
       <span className="page-title-icon" aria-hidden="true">
-        <Icon name={NAV_ITEM_BY_ID.get(view)?.[2] ?? "overview"} size={23} />
+        <Icon name={NAV_ITEM_BY_ID.get(view)?.[1] ?? "overview"} size={23} />
       </span>
-      {viewTitle(view)}
+      {navLabel(view)}
     </h1>
   );
 }
@@ -162,6 +161,7 @@ function JournalViewContent({
 }
 
 export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppProps) {
+  const t = useT();
   const [compactHeader, setCompactHeader] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches,
   );
@@ -180,7 +180,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
   );
   const { view, setView, noteLoaded } = useJournalNavigation();
   const masthead = useRef<HTMLDivElement>(null);
-  useStagger(masthead, ".journal-brand, .tb-actions > .icon-btn", {
+  useStagger(masthead, ".tb-actions > .icon-btn", {
     duration: MOTION.page,
     y: -6,
   });
@@ -374,17 +374,17 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
          before Root swaps back to AuthScreen. */
       return (
         <div className="app app--loading">
-          <LoadingBloom label="Session expired — signing you out…" />
+          <LoadingBloom label={t("shell.sessionExpired")} />
         </div>
       );
     }
 
     const message =
       authErrorStatus === 429
-        ? "Too many requests. Please wait a moment and reload."
+        ? t("shell.rateLimited")
         : authErrorStatus !== undefined && authErrorStatus >= 500
-          ? "The server hit an error. Try again in a moment."
-          : "Could not reach the server. Check your connection and try again.";
+          ? t("shell.serverError")
+          : t("shell.unreachable");
 
     return (
       <div className="app app--loading">
@@ -463,7 +463,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       }
     }
     setModal(null);
-    toast(data.id ? "Transaction updated" : "Transaction added");
+    toast(data.id ? t("transaction.updated") : t("transaction.added"));
   };
 
   /** Open the transaction modal prefilled to log a capital plan item's payment. */
@@ -474,7 +474,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       kind: "expense",
       note: item.name,
       amount: item.estimatedCost || undefined,
-      title: `Log Payment: ${item.name}`,
+      title: t("event.logPayment", { name: item.name }),
     });
   };
 
@@ -486,9 +486,9 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       add: true,
       kind: "expense",
       date: fill.date,
-      note: `${meta.fillVerb} · ${vehicle.name}`,
+      note: `${t(`vehicle.verb.${meta.mode}`)} · ${vehicle.name}`,
       amount: fill.price,
-      title: `Log ${titleCase(meta.fillNoun)}: ${vehicle.name}`,
+      title: t(`vehicle.log.${meta.mode}`, { name: vehicle.name }),
     });
   };
 
@@ -719,14 +719,14 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     await unlinkCapitalItems(deletedIds);
 
     setModal(null);
-    toast("Transaction deleted");
+    toast(t("transaction.deleted"));
   };
 
   const saveEvent = async (data: LedgerEvent & { id?: string }) => {
     await ledger.saveEvent(data);
     setEvModal(null);
     setEvOccurrenceIso(undefined);
-    toast(data.id ? "Event updated" : "Event added");
+    toast(data.id ? t("event.updated") : t("event.added"));
   };
 
   const deleteEvent = async (
@@ -736,7 +736,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     await ledger.deleteEvent(id, opts);
     setEvModal(null);
     setEvOccurrenceIso(undefined);
-    toast("Event deleted");
+    toast(t("event.deleted"));
   };
 
   /** Open an event for edit with the calendar occurrence under the cursor. */
@@ -759,7 +759,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       kind: "income",
       sub: funded[0]!.subId,
       withdrawFrom: Object.fromEntries(funded.map((p) => [p.subId, p.balance])),
-      title: `Withdraw From ${piggy.name}`,
+      title: t("piggy.withdrawFrom", { name: piggy.name }),
     });
   };
 
@@ -773,34 +773,34 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
   };
 
   const tools = VIEW_CONTROLS[view] ?? "";
-  const addTxn = { label: "Add transaction", run: () => setModal({ add: true }) };
+  const addTxn = { label: t("transaction.add"), run: () => setModal({ add: true }) };
   const PAGE_ACTIONS: Partial<
     Record<ViewId, { label: string; run: () => void; disabled?: boolean }>
   > = {
     overview: addTxn,
     transactions: addTxn,
     schedule: {
-      label: "Add event",
+      label: t("event.add"),
       run: () => {
         setEvOccurrenceIso(undefined);
         setEvModal({ add: true, date: scheduleDayRef.current ?? TODAY_ISO });
       },
     },
     daily: {
-      label: "Add routine",
+      label: t("routine.add"),
       run: () => dailyRef.current?.openAdd(),
       disabled: !ledger.daily.ready,
     },
     nudge: {
-      label: "Add nudge",
+      label: t("nudge.add"),
       run: () => nudgeRef.current?.openAdd(),
       disabled: !ledger.nudges.ready,
     },
-    todos: { label: "Add list", run: () => todoListRef.current?.openAdd() },
-    capitals: { label: "Add plan", run: () => capitalsRef.current?.openAdd() },
-    categories: { label: "Add category", run: () => categoriesRef.current?.openAdd() },
+    todos: { label: t("todo.addList"), run: () => todoListRef.current?.openAdd() },
+    capitals: { label: t("plan.add"), run: () => capitalsRef.current?.openAdd() },
+    categories: { label: t("category.add"), run: () => categoriesRef.current?.openAdd() },
     ...(ledger.vehicles.length
-      ? { vehicles: { label: "Add fill-up", run: () => vehiclesRef.current?.openAddFill() } }
+      ? { vehicles: { label: t("vehicle.addFill"), run: () => vehiclesRef.current?.openAddFill() } }
       : {}),
   };
   const pageAction = PAGE_ACTIONS[view];
@@ -812,7 +812,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       <button
         type="button"
         className="tour-help-btn"
-        aria-label={`Tour ${viewTitle(view)}`}
+        aria-label={t("shell.tour", { view: navLabel(view) })}
         onClick={() => startViewTour(view)}
       >
         <Icon name="info" size={17} />
@@ -836,7 +836,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
   /** Resolve records across wallets before handing off to an existing editor. */
   const selectSearchResult = (target: SearchTarget, history: SearchHistory) => {
     if (target.walletId && !wallets.some((row) => row.id === target.walletId)) {
-      toast("This wallet is no longer available.");
+      toast(t("search.walletGone"));
       return;
     }
     if (target.walletId) setActiveWalletId(target.walletId);
@@ -854,11 +854,11 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     if (target.kind === "expense") {
       const row = history.expenses.find((row) => row.id === target.id);
       if (row) setModal(row);
-      else toast("This transaction is no longer available.");
+      else toast(t("search.transactionGone"));
     } else if (target.kind === "event") {
       const row = history.events.find((row) => row.id === target.id);
       if (row) openEvent(row, target.date);
-      else toast("This event is no longer available.");
+      else toast(t("search.eventGone"));
     } else if (target.kind !== "page") {
       if (target.kind === "fill")
         setSearchFill(history.fills.find((row) => row.id === target.id) ?? null);
@@ -872,6 +872,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       value={{ target: searchTarget, handled: () => setSearchTarget(null) }}
     >
       <div className="app journal-app">
+        <Sidebar view={view} favorites={tabItems} groups={moreGroups} setView={setView} />
         <main className="main">
           <header className="topbar">
             <div ref={masthead} className="journal-masthead">
@@ -879,25 +880,26 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                 type="button"
                 className="journal-brand"
                 onClick={() => setView("overview")}
-                aria-label="Home"
+                aria-label={t("nav.overview")}
               >
-                custos
+                <Seal size={28} />
+                Custos
               </button>
               <div className="tb-actions">
-                <MegaMenu view={view} favorites={tabItems} groups={moreGroups} setView={setView} />
                 <button
                   type="button"
                   className="icon-btn masthead-search"
-                  aria-label="Search Custos"
+                  aria-label={t("shell.search")}
                   aria-haspopup="dialog"
                   onClick={() => setSearchOpen(true)}
                 >
                   <Icon name="search" size={20} />
+                  <span>{t("shell.searchHint")}</span>
                 </button>
                 <button
                   type="button"
                   className="icon-btn page-refresh-btn page-refresh-btn--main"
-                  aria-label={`Refresh ${viewTitle(view)}`}
+                  aria-label={t("shell.refresh", { view: navLabel(view) })}
                   aria-busy={ledger.refreshingView !== null}
                   disabled={ledger.refreshingView !== null || isSaving || isMonthPending}
                   onClick={() => void ledger.refreshPage(view)}
@@ -988,7 +990,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                 (ledger.refreshMessageView === view && ledger.refreshMessage)) && (
                 <span className="page-refresh-status" role="status" aria-live="polite">
                   {ledger.refreshingView === view
-                    ? `Refreshing ${viewTitle(view)}...`
+                    ? t("shell.refreshing", { view: navLabel(view) })
                     : ledger.refreshMessage}
                 </span>
               )}
@@ -996,15 +998,13 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
 
             {ledger.unavailableResources.length > 0 && (
               <p className="journal-data-notice" role="status">
-                Some content is unavailable: {ledger.unavailableResources.join(", ")}. Connect to
-                download it; empty sections may not reflect your records.
+                {t("shell.unavailable", {
+                  value: ledger.unavailableResources.join(t("common.listSeparator")),
+                })}
               </p>
             )}
             {view === "recurring" && (
-              <p className="journal-data-notice">
-                Editing a recurring transaction series requires a connection. New entries can be
-                saved offline.
-              </p>
+              <p className="journal-data-notice">{t("recurring.needsConnection")}</p>
             )}
             <Suspense
               fallback={
@@ -1143,6 +1143,9 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
             </Suspense>
           </div>
         </main>
+        <TabBar view={view} favorites={tabItems} setView={setView}>
+          <MegaMenu view={view} favorites={tabItems} groups={moreGroups} setView={setView} />
+        </TabBar>
 
         <PageSearch
           address={account.address}

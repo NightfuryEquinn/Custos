@@ -1,3 +1,4 @@
+import { apiErrorText } from "@/lib/i18n";
 import type { Account, FinancialWallet, ViewId } from "./types";
 import type {
   CapitalPlanWire,
@@ -149,7 +150,7 @@ export async function apiFetch<T>(path: string, opts: RequestOptions = {}): Prom
     const retryAfterMs = retryHeader ? Number(retryHeader) * 1000 : undefined;
     throw new ApiError(
       res.status,
-      payload.error ?? res.statusText,
+      apiErrorText(payload.error ?? res.statusText),
       Number.isFinite(retryAfterMs) && retryAfterMs! > 0 ? retryAfterMs : undefined,
     );
   }

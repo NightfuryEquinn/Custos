@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { Icon } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
@@ -5,6 +6,7 @@ import {
   NAV_GROUPS,
   NAV_ITEM_BY_ID,
   NAV_ITEMS,
+  navLabel,
   resolveNav,
   type NavItem,
 } from "@/frontend/lib/nav";
@@ -46,6 +48,7 @@ export function NavigationModal({
   onSave,
   onClose,
 }: NavigationModalProps) {
+  const t = useT();
   const [order, setOrder] = useState<ViewId[]>(() => sidebarItems.map(([id]) => id));
   const [tabs, setTabs] = useState<ViewId[]>(() => tabItems.map(([id]) => id));
   /* Show where Custos really opens: accounts that never chose land on their first favorite on
@@ -100,12 +103,10 @@ export function NavigationModal({
         navTabs: tabs,
         ...(startTouched ? { startView: start } : {}),
       });
-      toast("Navigation saved");
+      toast(t("navPrefs.saved"));
       requestClose(onClose);
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "Could not save. Check your connection and try again.",
-      );
+      setError(e instanceof Error ? e.message : t("error.saveOffline"));
     } finally {
       setBusy(false);
     }
@@ -132,12 +133,12 @@ export function NavigationModal({
         }}
       >
         <div className="modal-head">
-          <h3 id="nav-modal-title">Navigation</h3>
+          <h3 id="nav-modal-title">{t("navPrefs.title")}</h3>
           <button
             className="icon-btn"
             type="button"
             onClick={dismiss}
-            aria-label="Close"
+            aria-label={t("action.close")}
             disabled={busy}
           >
             <Icon name="close" size={18} />
@@ -147,7 +148,7 @@ export function NavigationModal({
         <div className="modal-body modal-scroll">
           <div className="dm-sec">
             <span className="fld-label" id="nav-start-label">
-              Start page
+              {t("navPrefs.start")}
             </span>
             <div className="sub-row" role="radiogroup" aria-labelledby="nav-start-label">
               {sidebarItems.map(([id, label]) => (
@@ -171,13 +172,13 @@ export function NavigationModal({
           <div className="dm-div" />
 
           <div className="dm-sec">
-            <span className="fld-label">Favorites</span>
-            <p className="dm-lead">Four pages at the top of the Menu.</p>
+            <span className="fld-label">{t("nav.favorites")}</span>
+            <p className="dm-lead">{t("navPrefs.favoritesHint")}</p>
             <div className="nav-tab-preview">
               {tabs.map((id) => (
                 <span key={id} className="nav-tab-preview-item">
-                  <Icon name={NAV_ITEM_BY_ID.get(id)![2]} size={16} />
-                  {NAV_ITEM_BY_ID.get(id)![1]}
+                  <Icon name={NAV_ITEM_BY_ID.get(id)![1]} size={16} />
+                  {navLabel(id)}
                 </span>
               ))}
               {Array.from({ length: TAB_SLOTS - tabs.length }).map((_, i) => (
@@ -187,7 +188,7 @@ export function NavigationModal({
               ))}
             </div>
             <div className="sub-row">
-              {NAV_ITEMS.map(([id, label]) => {
+              {NAV_ITEMS.map(([id]) => {
                 const picked = tabs.indexOf(id);
                 return (
                   <button
@@ -198,7 +199,7 @@ export function NavigationModal({
                     onClick={() => toggleTab(id)}
                   >
                     {picked >= 0 ? `${picked + 1}. ` : ""}
-                    {label}
+                    {navLabel(id)}
                   </button>
                 );
               })}
@@ -208,15 +209,16 @@ export function NavigationModal({
           <div className="dm-div" />
 
           <div className="dm-sec">
-            <span className="fld-label">Order within each group</span>
-            {NAV_GROUPS.map(([groupLabel, groupIds]) => {
+            <span className="fld-label">{t("navPrefs.order")}</span>
+            {NAV_GROUPS.map(([groupId, groupIds]) => {
               const ids = order.filter((id) => groupIds.includes(id));
               return (
-                <div key={groupLabel}>
-                  <span className="journal-eyebrow">{groupLabel}</span>
+                <div key={groupId}>
+                  <span className="journal-eyebrow">{t(`nav.group.${groupId}`)}</span>
                   <ul className="nav-order-list">
                     {ids.map((id, i) => {
-                      const [, label, icon] = NAV_ITEM_BY_ID.get(id)!;
+                      const [, icon] = NAV_ITEM_BY_ID.get(id)!;
+                      const label = navLabel(id);
                       return (
                         <li key={id} className="nav-order-row">
                           <Icon name={icon} size={18} />
@@ -249,9 +251,7 @@ export function NavigationModal({
           </div>
 
           {!canSave ? (
-            <p className="fld-hint">
-              Pick {TAB_SLOTS} favorites to save ({tabs.length} selected).
-            </p>
+            <p className="fld-hint">{t("navPrefs.pick", { TAB_SLOTS, count: tabs.length })}</p>
           ) : null}
           {error ? (
             <p className="auth-error auth-error--gap" role="alert">
@@ -262,14 +262,14 @@ export function NavigationModal({
 
         <div className="modal-foot">
           <button className="ghost-btn" type="button" disabled={busy} onClick={resetDefaults}>
-            Reset to Defaults
+            {t("action.resetDefaults")}
           </button>
           <div className="mf-right">
             <button className="ghost-btn" type="button" disabled={busy} onClick={dismiss}>
-              Cancel
+              {t("action.cancel")}
             </button>
             <button className="primary-btn" type="submit" disabled={busy || !canSave}>
-              {busy ? "Saving…" : "Save Changes"}
+              {busy ? t("state.saving") : t("action.saveChanges")}
             </button>
           </div>
         </div>

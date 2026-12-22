@@ -85,7 +85,7 @@ function resolveEventCategory(
   }
 
   if (name) {
-    const byName = EVENT_CATS.find((c) => c.name.toLowerCase() === name);
+    const byName = EVENT_CATS.find((c) => c.csvName.toLowerCase() === name);
     if (byName) {
       if (byName.id === "custom") {
         if (!label) return { error: "CustomLabel is required for custom event types." };

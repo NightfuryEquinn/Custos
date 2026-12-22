@@ -390,47 +390,35 @@ h6 {
 .brand {
   display: flex;
   align-items: center;
-  padding: var(--sp-2) var(--sp-1) var(--sp-6);
-  flex: none;
-}
-
-.brand--auth {
+  gap: var(--sp-3);
   margin-bottom: var(--sp-7);
-  padding: 0;
-}
-
-.brand-logo {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  border-radius: var(--r-xl);
-}
-
-.brand--sidebar .brand-logo {
-  max-width: 196px;
-}
-
-.brand--auth .brand-logo {
-  max-width: min(280px, 100%);
-  border-radius: 12px;
-}
-
-:root[data-theme="dark"] .brand-logo {
-  border-radius: var(--r-md);
+  font:
+    500 28px / 1.2 var(--font-latin-display),
+    serif;
+  letter-spacing: 0.03em;
 }
 
 .theme-toggle {
   flex: none;
 }
 
-/* Specificity must beat .icon-btn[aria-label]'s `position: relative` below,
-   or the toggle drops out of its fixed corner on the auth screen. */
-.icon-btn.auth-theme-toggle[aria-label] {
+/* Language and theme sit above every signed-out screen. */
+.auth-tools {
   position: fixed;
-  top: max(16px, env(safe-area-inset-top));
-  right: max(16px, env(safe-area-inset-right));
+  top: max(var(--sp-4), env(safe-area-inset-top));
+  right: max(var(--sp-4), env(safe-area-inset-right));
   z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.language-select {
+  width: fit-content;
+}
+
+.language-select .seg-btn {
+  min-height: 36px;
 }
 
 /* Main column & topbar */

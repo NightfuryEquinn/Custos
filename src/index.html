@@ -15,6 +15,26 @@
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <script>
       (function () {
+        // Language: ?lang, then the saved choice, then the browser, then English. The app reads
+        // the answer back from <html lang>, so this is the only resolver.
+        var root = document.documentElement;
+        var supported = function (tag) {
+          tag = String(tag || "").toLowerCase();
+          if (/^en(-|$)/.test(tag)) return "en";
+          return /^zh(-hans(-|$)|-(cn|sg|my)$|$)/.test(tag) ? "zh-Hans" : "";
+        };
+        var url = new URL(location.href);
+        var asked = supported(url.searchParams.get("lang"));
+        var lang = asked || supported(localStorage.getItem("ledger:lang"));
+        (navigator.languages || [navigator.language]).forEach(function (tag) {
+          lang = lang || supported(tag);
+        });
+        root.lang = lang || "en";
+        if (asked) localStorage.setItem("ledger:lang", asked);
+        if (url.searchParams.has("lang")) {
+          url.searchParams.delete("lang");
+          history.replaceState(history.state, "", url);
+        }
         var pref = localStorage.getItem("ledger:theme");
         var dark =
           pref === "dark" ||

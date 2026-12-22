@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { trefoil } from "ldrs";
 import { useTheme } from "@/frontend/lib/hooks/useTheme";
 
@@ -9,24 +10,16 @@ const TREFOIL_SIZE: Record<"sm" | "md", number> = { sm: 48, md: 100 };
 
 /** Playful copy for open-ended waits (app boot, ledger fetch) — a fixed label overrides this. */
 const RANDOM_MESSAGES = [
-  "Preparing your ledger…",
-  "Finding your budgets…",
-  "Transactions inbound…",
-  "Tallying your totals…",
-  "Balancing the books…",
-  "Counting your cents…",
-  "Sorting your categories…",
-  "Gathering your accounts…",
-  "Crunching the numbers…",
-  "Aligning your wallets…",
-  "Reconciling your records…",
-  "Unpacking your insights…",
-  "Syncing your savings…",
-  "Adding up your expenses…",
-];
+  "loading.ledger",
+  "loading.budgets",
+  "loading.transactions",
+  "loading.totals",
+  "loading.categories",
+  "loading.wallets",
+] as const;
 
 function randomMessage() {
-  return RANDOM_MESSAGES[Math.floor(Math.random() * RANDOM_MESSAGES.length)];
+  return t(RANDOM_MESSAGES[Math.floor(Math.random() * RANDOM_MESSAGES.length)]!);
 }
 
 /* Picked once per page load, not per mount — a login flow can render this

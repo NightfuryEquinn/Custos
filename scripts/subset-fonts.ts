@@ -16,7 +16,7 @@ const COPY = ["src/lib/i18n", "src/frontend", "website"];
 
 /* Han, CJK punctuation, full-width forms, and the marks Chinese sets full width. */
 const CHINESE = /[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/g;
-const SHARED_MARKS = "·—‘’“”…";
+const SHARED_MARKS = "—‘’“”…";
 
 const sourceDir = process.argv[2];
 if (!sourceDir) throw new Error("Pass the folder that holds the upstream font files.");
