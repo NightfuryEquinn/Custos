@@ -1,6 +1,6 @@
 // Loaded as a blocking <head> script so the saved theme applies before first paint.
 const STORAGE_KEY = "custos-site:theme";
-const THEME_COLORS = { light: "#f7f4eb", dark: "#191d22" } as const;
+const THEME_COLORS = { light: "#f8f7f2", dark: "#191c19" } as const;
 
 type Theme = keyof typeof THEME_COLORS;
 
@@ -31,14 +31,12 @@ function resolve(): Theme {
   return getSaved() ?? (osDark.matches ? "dark" : "light");
 }
 
-/** Label the toggle with the action it will perform. */
+/** Label the toggle with the action it will perform, in the page language. */
 function syncButton(theme: Theme) {
-  const button = document.querySelector<HTMLButtonElement>(".folio-theme");
+  const button = document.querySelector<HTMLButtonElement>(".theme-toggle");
 
-  button?.setAttribute(
-    "aria-label",
-    theme === "dark" ? "Switch to light mode" : "Switch to dark mode",
-  );
+  if (!button) return;
+  button.ariaLabel = (theme === "dark" ? button.dataset.light : button.dataset.dark) ?? "";
 }
 
 /** Apply a theme to <html>, the browser chrome colour and the toggle label. */
@@ -55,7 +53,7 @@ osDark.addEventListener("change", () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-  const button = document.querySelector<HTMLButtonElement>(".folio-theme");
+  const button = document.querySelector<HTMLButtonElement>(".theme-toggle");
 
   if (!button) return;
 

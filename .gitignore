@@ -37,3 +37,6 @@ api/handler.js
 
 # Locally bundled public-site Anime.js (built by Pages CI).
 website/generated/
+
+# Chinese pages of the public site (built by scripts/build-website.ts).
+website/zh-hans/

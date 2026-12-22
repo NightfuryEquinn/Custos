@@ -3,3 +3,4 @@ node_modules
 bun.lock
 .vercel
 website/generated
+website/zh-hans/

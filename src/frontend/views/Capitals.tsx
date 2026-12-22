@@ -564,7 +564,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                     id: "unspent",
                     label: t("plan.unspent"),
                     value: Math.min(m.unspent, m.outstanding),
-                    color: "var(--ok)",
+                    color: "color-mix(in srgb, var(--saved) 45%, var(--bg))",
                   },
                   {
                     id: "remain",

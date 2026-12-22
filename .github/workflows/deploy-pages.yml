@@ -8,6 +8,7 @@ on:
       - "scripts/build-website.ts"
       - "src/frontend/assets/fonts/**"
       - "src/frontend/styles/fonts.css"
+      - "src/frontend/styles/fonts-zh.css"
       - "src/lib/mega-menu.ts"
       - "src/lib/motion.ts"
       - "src/lib/animation.ts"
@@ -46,11 +47,11 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Build local website motion
+      - name: Build website scripts and Chinese pages
         run: bun scripts/build-website.ts
 
       - name: Drop website source files from the artifact
-        run: rm website/motion.ts website/theme.ts
+        run: rm website/motion.ts website/theme.ts website/zh-hans.ts
 
       - name: Upload website folder as Pages artifact
         uses: actions/upload-pages-artifact@v3

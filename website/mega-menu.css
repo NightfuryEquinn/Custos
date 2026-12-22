@@ -1,4 +1,3 @@
-/* Hallmark · Custos journal · Ma and Kanso · component: navigation overlay */
 /* Critique: Leave space between groups and let each list end at its last link. */
 .mega-menu-control {
   display: inline-flex;
@@ -132,10 +131,7 @@ html:has(.mega-menu[open]) {
   text-decoration-thickness: 1px;
   text-decoration-color: var(--accent);
 }
-.mega-menu-group .folio-open {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+.mega-menu-group .btn {
   margin-top: 24px;
 }
 .mega-menu-fallback {

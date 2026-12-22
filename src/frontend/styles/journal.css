@@ -165,7 +165,7 @@
 }
 .tabbar {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(min-content, 1fr));
   flex: none;
   padding: var(--sp-1) max(var(--sp-1), env(safe-area-inset-right))
     calc(var(--sp-1) + env(safe-area-inset-bottom)) max(var(--sp-1), env(safe-area-inset-left));
@@ -191,7 +191,7 @@
 }
 .tabbar span {
   max-width: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .tabbar svg {
   flex: none;
@@ -1965,10 +1965,6 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 639px) {
-  .journal-app .piglet-balance {
-    flex: 1 1 100%;
-    text-align: right;
-  }
   /* Capital item: the name line carries check, name, Log and remove; the cost sits under the name. */
   .journal-app .capital-item-row {
     display: grid;

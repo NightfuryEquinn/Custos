@@ -14,7 +14,6 @@ export const MOTION = {
   dialog: { open: 220, close: 160 },
   picker: { open: 200, close: 150 },
   megaMenu: { open: 220, close: 160, stagger: 20 },
-  journalHighlight: 420,
   enterEase: cubicBezier(...entranceCurve),
   enterCSS: `cubic-bezier(${entranceCurve.join(",")})`,
   exitCSS: "cubic-bezier(0.37,0,0.63,1)",

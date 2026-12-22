@@ -3,29 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Custos | Private Money, Plans And Routines</title>
+    <title data-i18n="home.title">Custos | Private money, plans and routines</title>
     <meta
       name="description"
       content="Track spending, plan your days and build routines in one private app. Search across wallets and history, with on-device encryption and offline access after setup."
+      data-i18n-content="home.description"
     />
     <link rel="canonical" href="https://intro-custos.nightfuryequinn.app/" />
+    <link rel="alternate" hreflang="en" href="https://intro-custos.nightfuryequinn.app/" />
+    <link
+      rel="alternate"
+      hreflang="zh-Hans"
+      href="https://intro-custos.nightfuryequinn.app/zh-hans/"
+    />
+    <link rel="alternate" hreflang="x-default" href="https://intro-custos.nightfuryequinn.app/" />
     <meta
       name="robots"
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
     <meta name="author" content="NightfuryEquinn" />
-    <meta name="theme-color" content="#f7f4eb" />
+    <meta name="theme-color" content="#f8f7f2" />
     <meta name="google-site-verification" content="4aKGLqSDZRkT9CG58mWhhfvgwvcJvmdiADJzvAIzBD4" />
 
     <!-- Open Graph / Facebook / LinkedIn / WhatsApp / Discord -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Custos" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content="en_MY" />
     <meta property="og:url" content="https://intro-custos.nightfuryequinn.app/" />
-    <meta property="og:title" content="Custos | Private Money, Plans And Routines" />
+    <meta
+      property="og:title"
+      content="Custos | Private money, plans and routines"
+      data-i18n-content="home.title"
+    />
     <meta
       property="og:description"
-      content="Your money, plans and routines in one quiet place. Budgets, savings, Daily routines, Nudges and private global search. Free on the official host."
+      content="Your money, plans and routines in one quiet place, in English and Simplified Chinese. Free on the official host."
+      data-i18n-content="home.social"
     />
     <meta property="og:image" content="https://intro-custos.nightfuryequinn.app/og-image.png" />
     <meta property="og:image:type" content="image/png" />
@@ -33,28 +46,35 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Custos keeps your money and schedule encrypted end-to-end."
+      content="Ink-wash hills above still water, with the words: A little less noise. A little more life."
+      data-i18n-content="og.alt"
     />
     <meta property="og:see_also" content="https://custos.nightfuryequinn.app" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Custos | Private Money, Plans And Routines" />
+    <meta
+      name="twitter:title"
+      content="Custos | Private money, plans and routines"
+      data-i18n-content="home.title"
+    />
     <meta
       name="twitter:description"
-      content="Your money, plans and routines in one quiet place. Budgets, savings, Daily routines, Nudges and private global search. Free on the official host."
+      content="Your money, plans and routines in one quiet place, in English and Simplified Chinese. Free on the official host."
+      data-i18n-content="home.social"
     />
     <meta name="twitter:image" content="https://intro-custos.nightfuryequinn.app/og-image.png" />
     <meta
       name="twitter:image:alt"
-      content="Custos keeps your money and schedule encrypted end-to-end."
+      content="Ink-wash hills above still water, with the words: A little less noise. A little more life."
+      data-i18n-content="og.alt"
     />
 
     <link rel="icon" href="logo.png" type="image/png" />
     <link rel="apple-touch-icon" href="logo.png" />
     <link rel="stylesheet" href="generated/fonts.css" />
+    <link rel="stylesheet" href="generated/fonts-zh.css" />
     <link rel="stylesheet" href="site.css" />
-    <link rel="stylesheet" href="folio.css" />
     <link rel="stylesheet" href="mega-menu.css" />
     <link rel="stylesheet" href="motion.css" />
     <script src="generated/theme.js"></script>
@@ -74,7 +94,7 @@
             "url": "https://intro-custos.nightfuryequinn.app/",
             "name": "Custos",
             "description": "Custos brings spending, budgets, savings, schedules, tasks and routines together. Search across wallets and saved history, with financial content encrypted on your device.",
-            "inLanguage": "en",
+            "inLanguage": ["en", "zh-Hans"],
             "publisher": {
               "@id": "https://intro-custos.nightfuryequinn.app/#author"
             }
@@ -93,10 +113,10 @@
             "applicationSubCategory": "Personal budgeting and expense tracking",
             "operatingSystem": "Web browser, Android, iOS",
             "browserRequirements": "Requires a modern browser with WebCrypto support",
-            "softwareVersion": "8.2.0",
+            "softwareVersion": "9.0.0",
             "description": "Custos brings spending, budgets, savings, schedules, tasks and routines together. Search across wallets and saved history, with financial content encrypted on your device.",
             "image": "https://intro-custos.nightfuryequinn.app/og-image.png",
-            "inLanguage": "en",
+            "inLanguage": ["en", "zh-Hans"],
             "isAccessibleForFree": true,
             "author": {
               "@id": "https://intro-custos.nightfuryequinn.app/#author"
@@ -122,13 +142,14 @@
               "Recurring transactions and recurring scheduled events",
               "Calendar and agenda views with budget holds for upcoming bills",
               "Email and Web Push reminders with per-event lead times",
-              "Piggies savings goals and Capitals plans for large one-off expenses",
+              "Savings goals and plans for big expenses",
               "Spending, saving, transaction, and fuel insights",
               "Vehicles with fuel and charging cost tracking",
               "Budget alerts and multiple named to-do lists",
               "Encrypted backup, CSV export and import",
               "Installable PWA with an offline write queue",
-              "Light and dark themes, keyboard navigation and reduced-motion support"
+              "Light and dark themes, keyboard navigation and reduced-motion support",
+              "English and Simplified Chinese"
             ]
           },
           {
@@ -167,36 +188,50 @@
                   "text": "No. Your recovery phrase is the way to restore your identity on another device. Custos cannot reset it. Keep your phrase and encrypted backups somewhere safe."
                 }
               }
-            ]
+            ],
+            "inLanguage": "en"
           }
         ]
       }
     </script>
   </head>
-  <body class="marketing-home folio">
-    <a class="folio-skip" href="#journal">Skip to content</a>
-    <header class="folio-masthead">
-      <a
-        class="folio-brand"
-        href="index.html"
-        data-animate="fade-down"
-        data-animate-on="load"
-        data-animate-duration="850"
-        >custos<span>A little room for life.</span></a
-      ><span
-        class="folio-edition"
-        data-animate="fade-down"
-        data-animate-on="load"
-        data-animate-duration="850"
-        >A private everyday journal <span class="ver">v8.2.0</span></span
+  <body class="site site--home">
+    <a class="skip" href="#journal" data-i18n="skip">Skip to content</a>
+    <header class="masthead">
+      <a class="brand" href="index.html"
+        ><svg class="seal" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <rect width="32" height="32" rx="5" fill="var(--accent)" />
+          <path
+            d="M21.6 9.4a8.6 8.6 0 1 0 2.5 9"
+            fill="none"
+            stroke="var(--accent-contrast)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+          <circle cx="16.4" cy="16" r="2.3" fill="var(--accent-contrast)" /></svg
+        ><span>Custos</span></a
       >
-      <button type="button" class="folio-theme" aria-label="Switch theme" hidden>
-        <svg class="folio-theme-moon" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
+      <nav class="langs" aria-label="Language" data-i18n-aria-label="language">
+        <a href="index.html" hreflang="en" lang="en" aria-current="true">English</a>
+        <a href="zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+      </nav>
+      <button
+        type="button"
+        class="theme-toggle"
+        aria-label="Switch to dark mode"
+        data-dark="Switch to dark mode"
+        data-light="Switch to light mode"
+        data-i18n-aria-label="theme.dark"
+        data-i18n-data-dark="theme.dark"
+        data-i18n-data-light="theme.light"
+        hidden
+      >
+        <svg class="moon" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
           <path
             d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"
           />
         </svg>
-        <svg class="folio-theme-sun" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
+        <svg class="sun" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
           <path
             d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"
           />
@@ -206,46 +241,69 @@
         type="button"
         class="mega-menu-control mega-menu-trigger"
         data-public-menu
-        data-animate="fade-down"
-        data-animate-on="load"
-        data-animate-duration="850"
         aria-haspopup="dialog"
         aria-expanded="false"
         aria-controls="public-menu"
+        data-i18n="menu"
         hidden
       >
-        <span aria-hidden="true">☰</span> Menu
+        Menu
       </button>
+      <a
+        class="btn btn--quiet masthead-open"
+        href="https://custos.nightfuryequinn.app/?lang=en"
+        data-i18n="open"
+        >Open Custos</a
+      >
     </header>
     <details class="mega-menu-fallback">
-      <summary>Menu</summary>
-      <nav class="mega-menu-body mega-menu-groups" aria-label="Explore Custos">
+      <summary data-i18n="menu">Menu</summary>
+      <nav
+        class="mega-menu-body mega-menu-groups"
+        aria-label="Explore Custos"
+        data-i18n-aria-label="menu.title"
+      >
         <section class="mega-menu-group">
-          <h3>Journal</h3>
+          <h3>Custos</h3>
           <ul>
             <li>
-              <a class="mega-menu-link" href="index.html" aria-current="page">Journal home</a>
+              <a class="mega-menu-link" href="index.html" aria-current="page" data-i18n="menu.home"
+                >Home</a
+              >
             </li>
-            <li><a class="mega-menu-link" href="#a-day">Everyday</a></li>
-            <li><a class="mega-menu-link" href="#features">Money</a></li>
-            <li><a class="mega-menu-link" href="#schedule">Time</a></li>
-            <li><a class="mega-menu-link" href="#goals">Intentions</a></li>
+            <li><a class="mega-menu-link" href="#features" data-i18n="menu.money">Money</a></li>
+            <li><a class="mega-menu-link" href="#schedule" data-i18n="menu.time">Time</a></li>
+            <li><a class="mega-menu-link" href="#goals" data-i18n="menu.savings">Savings</a></li>
+            <li>
+              <a class="mega-menu-link" href="#tools" data-i18n="menu.tools">Everyday tools</a>
+            </li>
+            <li><a class="mega-menu-link" href="#privacy" data-i18n="menu.privacy">Privacy</a></li>
+            <li><a class="mega-menu-link" href="#faq" data-i18n="menu.questions">Questions</a></li>
           </ul>
         </section>
         <section class="mega-menu-group">
-          <h3>Explore</h3>
+          <h3 data-i18n="menu.more">More</h3>
           <ul>
-            <li><a class="mega-menu-link" href="offers.html">Support &amp; offers</a></li>
             <li>
-              <a class="mega-menu-link" href="services.html">Commercial &amp; self-hosting</a>
+              <a class="mega-menu-link" href="offers.html" data-i18n="menu.offers"
+                >Support &amp; offers</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="services.html" data-i18n="menu.services"
+                >Commercial &amp; self-hosting</a
+              >
+            </li>
+            <li>
+              <a
+                class="mega-menu-link"
+                href="https://github.com/NightfuryEquinn/Custos"
+                data-i18n="menu.source"
+                >Source &amp; license</a
+              >
             </li>
           </ul>
-          <a
-            class="folio-open"
-            href="https://custos.nightfuryequinn.app"
-            data-animate="fade-up"
-            data-animate-on="load"
-            data-animate-delay="140"
+          <a class="btn" href="https://custos.nightfuryequinn.app/?lang=en" data-i18n="open"
             >Open Custos</a
           >
         </section>
@@ -258,218 +316,458 @@
     >
       <div class="mega-menu-panel">
         <header class="mega-menu-head">
-          <h2 id="public-menu-title">Explore Custos</h2>
-          <button type="button" class="mega-menu-control" data-mega-close>
-            <span aria-hidden="true">×</span> Close
+          <h2 id="public-menu-title" data-i18n="menu.title">Explore Custos</h2>
+          <button type="button" class="mega-menu-control" data-mega-close data-i18n="menu.close">
+            Close
           </button>
         </header>
       </div>
     </dialog>
     <main id="journal">
-      <div class="folio-opening">
-        <section class="folio-hero">
-          <h1>
-            <span
-              class="folio-hero-line"
-              data-animate="fade-up"
-              data-animate-on="load"
-              data-animate-duration="1400"
-              >Life Happens.</span
-            ><br /><span
-              class="folio-hero-line"
-              data-animate="fade-up"
-              data-animate-on="load"
-              data-animate-duration="1400"
-              >Give It A Little Room.</span
-            >
+      <section class="hero">
+        <div class="hero-art" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <h1 data-i18n="hero.heading">
+            <span data-animate="fade-up" data-animate-on="load">A little less noise.</span>
+            <span data-animate="fade-up" data-animate-on="load">A little more life.</span>
           </h1>
-          <p
-            class="folio-lead"
-            data-animate="fade-up"
-            data-animate-on="load"
-            data-animate-delay="80"
-          >
-            A private journal for your spending, plans and daily routines.
-          </p>
-          <div class="folio-actions">
-            <a class="folio-open" href="https://custos.nightfuryequinn.app">Open Custos</a
-            ><a
-              class="folio-inline"
-              href="#a-day"
-              data-animate="fade-up"
-              data-animate-on="load"
-              data-animate-delay="220"
-              >Turn the page <img src="icons/ArrowRight.svg" alt="" width="18" height="18"
-            /></a>
-          </div>
-          <p class="folio-caption">
-            Encrypted on your device. Offline after setup. Free on the official host.
-          </p>
-        </section>
-        <aside
-          class="folio-sample"
-          data-animate="scale-in"
-          data-animate-on="load"
-          data-animate-delay="275"
-          data-animate-duration="1400"
-          aria-label="Illustrative journal with sample data"
-        >
-          <div class="folio-sample-head">
-            <span>A Thursday, yours.</span><small>Sample journal</small>
-          </div>
-          <div class="folio-sample-balance">
-            <span>A little breathing room</span><strong>RM 1,842.00</strong
-            ><small>Remaining this month</small>
-          </div>
-          <div class="folio-entry">
-            <time>08:40</time>
-            <div><strong>The usual coffee</strong><span>Everyday spending</span></div>
-            <b>&minus; 12.00</b>
-          </div>
-          <div class="folio-entry">
-            <time>12:00</time>
-            <div><strong>Lunch with Maya</strong><span>Schedule</span></div>
-            <span aria-hidden="true">&#9675;</span>
-          </div>
-          <div class="folio-entry">
-            <time>Later</time>
-            <div><strong>Book the train tickets</strong><span>Travel to-do</span></div>
-            <span aria-hidden="true">&#9633;</span>
-          </div>
-          <div class="folio-sample-foot">
-            <span>Saved on device</span><span>Your day, at your pace.</span>
-          </div>
-        </aside>
-        <section class="folio-chapter" id="a-day">
-          <div class="folio-chapter-label">
-            <span>Everyday</span><a href="#features">Money</a><a href="#schedule">Time</a
-            ><a href="#goals">Intentions</a>
-          </div>
-          <div class="folio-story" id="features">
-            <h2 data-animate="fade-up">Notice Where<br />Your Money Goes.</h2>
-            <p data-animate="fade-up">
-              Keep a ledger across wallets and 29 currencies. Give categories a budget. Find the
-              patterns behind everyday spending, without turning your life into a spreadsheet.
+          <div class="hero-lead" data-animate="fade-up" data-animate-on="load">
+            <p data-i18n="hero.lead">
+              A private journal for your spending, plans and daily routines.
             </p>
-            <p class="folio-caption">
-              Transactions / budgets / insights / recurring entries / subcategory calculator
-            </p>
+            <a class="btn" href="https://custos.nightfuryequinn.app/?lang=en" data-i18n="open"
+              >Open Custos</a
+            >
           </div>
-          <div class="folio-story" id="schedule">
-            <h2 data-animate="fade-up">Make Time.<br />Leave Some Space.</h2>
-            <p data-animate="fade-up">
-              Bring bills, appointments, and tasks into view. Set recurring events, reserve a budget
-              for a commitment, and link its payment when it happens.
-            </p>
-            <p class="folio-caption">
-              Agenda / calendar / task lists / budget holds / email &amp; push reminders
-            </p>
-          </div>
-          <div class="folio-story" id="goals">
-            <h2 data-animate="fade-up">Small Steps.<br />Bigger Possibilities.</h2>
-            <p data-animate="fade-up">
-              Build savings goals, plan big expenses, and keep vehicle costs in perspective. A quiet
-              record of progress toward what matters to you.
-            </p>
-            <p class="folio-caption">
-              Savings (Piggies) / Big Expenses (Capitals) / vehicle &amp; fuel insights
-            </p>
-          </div>
-        </section>
-      </div>
-      <section class="folio-chapter" id="routines">
-        <div class="folio-story">
-          <h2 data-animate="fade-up">Make It A Habit.<br />See It Grow.</h2>
-          <p data-animate="fade-up">
-            Check off routines and follow your streaks. Grow a Nudge bloom with each check-in. Open
-            Activity or History when you want to look back.
-          </p>
-          <p class="folio-caption">
-            Daily / activity history / Nudge goals / optional push reminders
-          </p>
         </div>
-        <div class="folio-story" id="search">
-          <h2 data-animate="fade-up">Find The Little Things.</h2>
-          <p data-animate="fade-up">
-            A payment, a task, a note from months ago. Search across wallets and saved history, then
-            open the record directly. Pages and settings are a search away, too.
+      </section>
+
+      <section class="wrap philosophy" id="a-day">
+        <div class="philosophy-art" aria-hidden="true" data-animate="fade-up"></div>
+        <div class="philosophy-copy">
+          <h2 data-animate="fade-up" data-i18n="philosophy.heading">
+            Life needs room. So do the things that matter.
+          </h2>
+          <p data-animate="fade-up" data-i18n="philosophy.text">
+            Custos keeps your money, your calendar and your routines in one quiet place. It opens on
+            today. The rest waits until you need it.
           </p>
-          <p class="folio-caption">
-            Search stays on your device. Offline results cover downloaded records.
+          <p data-animate="fade-up" data-i18n="philosophy.free">
+            Every feature is free on the official host. Tips are optional and never unlock anything.
           </p>
         </div>
       </section>
-      <section class="folio-chapter folio-privacy" id="privacy">
-        <div class="folio-story">
-          <h2 data-animate="fade-up">Private By Design.<br />Useful Without Wi-Fi.</h2>
-          <p data-animate="fade-up">
-            Your financial content is encrypted on your device. Once the app and records are
-            downloaded, keep logging offline. Changes sync when you reconnect and open Custos.
-          </p>
-          <p>
-            Enabled reminders share delivery details with the server, including a Nudge’s title,
-            goal and description. Reminders, wallet administration and recurring-series edits need a
-            connection. See Transparency in the app for the full privacy map.
-          </p>
-          <p class="folio-caption">
-            Local passphrase vault / optional device access with biometrics / encrypted backups /
-            CSV import &amp; export
+
+      <section class="wrap money" id="features">
+        <div class="chapter-copy">
+          <h2 data-animate="fade-up" data-i18n="money.heading">
+            Understand where your money goes.
+          </h2>
+          <p data-animate="fade-up" data-i18n="money.text">
+            Write down what you spend and earn, and see how much is left this month.
           </p>
         </div>
+        <figure class="shots shots--money" data-animate="fade-up">
+          <div class="shot shot--wide">
+            <img
+              class="shot-light"
+              src="previews/home-en-light.webp"
+              width="1770"
+              height="1110"
+              loading="lazy"
+              decoding="async"
+              alt="The Custos home page with sample data: RM 5,063.71 remaining this month, today’s schedule and recent transactions."
+              data-i18n-alt="money.alt.home"
+            />
+            <img
+              class="shot-dark"
+              src="previews/home-en-dark.webp"
+              width="1770"
+              height="1110"
+              loading="lazy"
+              decoding="async"
+              alt="The Custos home page with sample data: RM 5,063.71 remaining this month, today’s schedule and recent transactions."
+              data-i18n-alt="money.alt.home"
+            />
+          </div>
+          <div class="shot shot--phone">
+            <img
+              class="shot-light"
+              src="previews/budgets-en-light.webp"
+              width="780"
+              height="1560"
+              loading="lazy"
+              decoding="async"
+              alt="The Budgets page with sample data: totals for budget, spending, savings and reserved money, then each category."
+              data-i18n-alt="money.alt.budgets"
+            />
+            <img
+              class="shot-dark"
+              src="previews/budgets-en-dark.webp"
+              width="780"
+              height="1560"
+              loading="lazy"
+              decoding="async"
+              alt="The Budgets page with sample data: totals for budget, spending, savings and reserved money, then each category."
+              data-i18n-alt="money.alt.budgets"
+            />
+          </div>
+          <figcaption data-i18n="sample">Shown with sample data.</figcaption>
+        </figure>
+        <dl class="points">
+          <div>
+            <dt data-i18n="money.wallets">Wallets</dt>
+            <dd data-i18n="money.wallets.text">
+              Keep separate wallets, each in its own currency. Custos supports 29.
+            </dd>
+          </div>
+          <div>
+            <dt data-i18n="money.budgets">Budgets</dt>
+            <dd data-i18n="money.budgets.text">
+              Give a category a limit, then see what is spent, reserved and still available.
+            </dd>
+          </div>
+          <div>
+            <dt data-i18n="money.insights">Insights</dt>
+            <dd data-i18n="money.insights.text">
+              Compare months and find the habits that cost you most.
+            </dd>
+          </div>
+        </dl>
       </section>
-      <section class="folio-chapter" id="faq">
-        <div class="folio-chapter-label"><span>Questions</span></div>
-        <div class="folio-questions">
-          <details data-animate="fade-up">
-            <summary>How Do I Get Started?</summary>
-            <p>
+
+      <section class="wrap time" id="schedule">
+        <div class="chapter-copy">
+          <h2 data-animate="fade-up" data-i18n="time.heading">Make time for what matters.</h2>
+          <p data-animate="fade-up" data-i18n="time.text">
+            Bills, appointments and plans share one calendar. Reserve money for a bill before it is
+            due, then link the payment when you make it.
+          </p>
+        </div>
+        <figure class="shots shots--time" data-animate="fade-up">
+          <div class="shot shot--wide">
+            <img
+              class="shot-light"
+              src="previews/schedule-en-light.webp"
+              width="1770"
+              height="1110"
+              loading="lazy"
+              decoding="async"
+              alt="The Schedule page with sample data: a month calendar with appointments, a reserved electricity bill and a weekend away."
+              data-i18n-alt="time.alt.schedule"
+            />
+            <img
+              class="shot-dark"
+              src="previews/schedule-en-dark.webp"
+              width="1770"
+              height="1110"
+              loading="lazy"
+              decoding="async"
+              alt="The Schedule page with sample data: a month calendar with appointments, a reserved electricity bill and a weekend away."
+              data-i18n-alt="time.alt.schedule"
+            />
+          </div>
+          <div class="shot shot--phone">
+            <img
+              class="shot-light"
+              src="previews/daily-en-light.webp"
+              width="780"
+              height="1560"
+              loading="lazy"
+              decoding="async"
+              alt="The Daily page with sample data: two routines completed today."
+              data-i18n-alt="time.alt.daily"
+            />
+            <img
+              class="shot-dark"
+              src="previews/daily-en-dark.webp"
+              width="780"
+              height="1560"
+              loading="lazy"
+              decoding="async"
+              alt="The Daily page with sample data: two routines completed today."
+              data-i18n-alt="time.alt.daily"
+            />
+          </div>
+          <figcaption data-i18n="sample">Shown with sample data.</figcaption>
+        </figure>
+        <dl class="points">
+          <div>
+            <dt data-i18n="time.tasks">Tasks</dt>
+            <dd data-i18n="time.tasks.text">
+              Keep a list for the week, another for groceries, and as many more as you need.
+            </dd>
+          </div>
+          <div id="routines">
+            <dt data-i18n="time.routines">Routines</dt>
+            <dd data-i18n="time.routines.text">
+              Check off daily and weekly habits, follow your streaks and look back at past weeks.
+            </dd>
+          </div>
+          <div>
+            <dt data-i18n="time.reminders">Reminders</dt>
+            <dd data-i18n="time.reminders.text">
+              Get event reminders by email or push. Routines and habits can remind you by push.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="wrap savings" id="goals">
+        <div class="chapter-copy">
+          <h2 data-animate="fade-up" data-i18n="savings.heading">
+            Small steps, meaningful progress.
+          </h2>
+          <p data-animate="fade-up" data-i18n="savings.text">
+            Set a savings goal, add to it when you can, and see whether you are on pace.
+          </p>
+          <p data-animate="fade-up" data-i18n="savings.plans">
+            For a trip, a car or a wedding, list each cost in a plan. Custos works out how much to
+            save each month.
+          </p>
+        </div>
+        <figure class="shots shots--savings" data-animate="fade-up">
+          <div class="shot shot--phone">
+            <img
+              class="shot-light"
+              src="previews/savings-en-light.webp"
+              width="780"
+              height="1560"
+              loading="lazy"
+              decoding="async"
+              alt="The Savings page with sample data: RM 3,500.00 saved of a RM 12,000.00 goal."
+              data-i18n-alt="savings.alt.goal"
+            />
+            <img
+              class="shot-dark"
+              src="previews/savings-en-dark.webp"
+              width="780"
+              height="1560"
+              loading="lazy"
+              decoding="async"
+              alt="The Savings page with sample data: RM 3,500.00 saved of a RM 12,000.00 goal."
+              data-i18n-alt="savings.alt.goal"
+            />
+          </div>
+          <div class="shot shot--phone">
+            <img
+              class="shot-light"
+              src="previews/plan-en-light.webp"
+              width="780"
+              height="1560"
+              loading="lazy"
+              decoding="async"
+              alt="The Big Expenses page with sample data: a trip with a RM 9,500.00 budget and RM 1,290.00 to save each month."
+              data-i18n-alt="savings.alt.plan"
+            />
+            <img
+              class="shot-dark"
+              src="previews/plan-en-dark.webp"
+              width="780"
+              height="1560"
+              loading="lazy"
+              decoding="async"
+              alt="The Big Expenses page with sample data: a trip with a RM 9,500.00 budget and RM 1,290.00 to save each month."
+              data-i18n-alt="savings.alt.plan"
+            />
+          </div>
+          <figcaption data-i18n="sample">Shown with sample data.</figcaption>
+        </figure>
+      </section>
+
+      <section class="band" id="tools">
+        <div class="wrap tools">
+          <h2 data-animate="fade-up" data-i18n="tools.heading">Tools for everyday life.</h2>
+          <figure class="tool" data-animate="fade-up">
+            <div class="shot shot--crop">
+              <img
+                class="shot-light"
+                src="previews/vehicle-en-light.webp"
+                width="780"
+                height="1560"
+                loading="lazy"
+                decoding="async"
+                alt="The Vehicles page with sample data: yearly running cost and fuel use for one car."
+                data-i18n-alt="tools.alt.vehicle"
+              />
+              <img
+                class="shot-dark"
+                src="previews/vehicle-en-dark.webp"
+                width="780"
+                height="1560"
+                loading="lazy"
+                decoding="async"
+                alt="The Vehicles page with sample data: yearly running cost and fuel use for one car."
+                data-i18n-alt="tools.alt.vehicle"
+              />
+            </div>
+            <figcaption>
+              <h3 data-i18n="tools.vehicles">Vehicle records</h3>
+              <p data-i18n="tools.vehicles.text">
+                Log fuel or charging and see what each vehicle costs to run.
+              </p>
+            </figcaption>
+          </figure>
+          <figure class="tool" data-animate="fade-up">
+            <div class="shot shot--crop">
+              <img
+                class="shot-light"
+                src="previews/calculator-en-light.webp"
+                width="780"
+                height="1560"
+                loading="lazy"
+                decoding="async"
+                alt="The Calculator page with sample data: a gross amount of RM 6,800 and common Malaysian deductions."
+                data-i18n-alt="tools.alt.calculator"
+              />
+              <img
+                class="shot-dark"
+                src="previews/calculator-en-dark.webp"
+                width="780"
+                height="1560"
+                loading="lazy"
+                decoding="async"
+                alt="The Calculator page with sample data: a gross amount of RM 6,800 and common Malaysian deductions."
+                data-i18n-alt="tools.alt.calculator"
+              />
+            </div>
+            <figcaption>
+              <h3 data-i18n="tools.calculator">Budget calculator</h3>
+              <p data-i18n="tools.calculator.text">
+                Estimate deductions such as EPF, SOCSO, EIS and PCB, then divide what is left
+                between your budgets.
+              </p>
+            </figcaption>
+          </figure>
+          <div class="tool-search" id="search" data-animate="fade-up">
+            <h3 data-i18n="tools.search">Search</h3>
+            <p data-i18n="tools.search.text">
+              Find a payment, a task or a note from months ago. Search runs on your device. Offline,
+              it covers the records you have downloaded.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap privacy" id="privacy">
+        <div class="chapter-copy">
+          <h2 data-animate="fade-up" data-i18n="privacy.heading">Your life is yours.</h2>
+          <p data-animate="fade-up" data-i18n="privacy.text">
+            You sign in with a key that you hold. Custos has no copy of it and cannot reset it.
+          </p>
+        </div>
+        <dl class="points points--stack">
+          <div>
+            <dt data-i18n="privacy.encrypted">What is encrypted</dt>
+            <dd data-i18n="privacy.encrypted.text">
+              Your device encrypts transaction amounts and notes, wallet names and to-do text before
+              sending them. Records from before encryption was added may still have readable fields.
+            </dd>
+          </div>
+          <div>
+            <dt data-i18n="privacy.visible">What Custos can see</dt>
+            <dd data-i18n="privacy.visible.text">
+              Your sign-in address, and a notification email if you add one. Record dates, whether
+              an entry is income or an expense, and when an event repeats. Accounts inactive for
+              over 90 days may be deleted along with their data.
+            </dd>
+          </div>
+          <div>
+            <dt data-i18n="privacy.reminders">What reminders share</dt>
+            <dd data-i18n="privacy.reminders.text">
+              A reminder needs readable text to reach you, such as an event’s title or a Nudge’s
+              title, goal and description. Turning the reminder off removes that copy. A budget
+              alert email shares the category name and totals.
+            </dd>
+          </div>
+          <div>
+            <dt data-i18n="privacy.offline">What works offline</dt>
+            <dd data-i18n="privacy.offline.text">
+              Once your records are downloaded, keep adding entries, tasks and events. Changes sync
+              when you reconnect and open Custos. Reminders, wallet administration and edits to a
+              recurring series need a connection.
+            </dd>
+          </div>
+        </dl>
+        <p class="aside" data-i18n="privacy.more">
+          The Transparency page in the app lists every stored field.
+        </p>
+      </section>
+
+      <section class="wrap faq" id="faq">
+        <h2 data-animate="fade-up" data-i18n="faq.heading">Questions</h2>
+        <div>
+          <details>
+            <summary data-i18n="faq.start">How do I get started?</summary>
+            <p data-i18n="faq.start.text">
               Open Custos and create an identity or restore your recovery phrase. Save the phrase
               safely, protect this device with a passphrase, and set up your wallet. No email
               address is required for sign-in.
             </p>
           </details>
-          <details data-animate="fade-up">
-            <summary>What Works Offline?</summary>
-            <p>
+          <details>
+            <summary data-i18n="faq.offline">What works offline?</summary>
+            <p data-i18n="faq.offline.text">
               After the app and records finish downloading, daily expense entries, tasks, events,
               budget edits, and supported savings and vehicle workflows work offline. Check the
               Ready offline status before disconnecting. Uncached history and server-dependent
               actions require a connection.
             </p>
           </details>
-          <details data-animate="fade-up">
-            <summary>Is It Free?</summary>
-            <p>
+          <details>
+            <summary data-i18n="faq.free">Is it free?</summary>
+            <p data-i18n="faq.free.text">
               All features are free on the official host. Optional tips never gate a feature. The
               source is public for transparency under the Custos Proprietary License; self-hosting
               or rebranding requires a written commercial agreement.
             </p>
           </details>
-          <details data-animate="fade-up">
-            <summary>Can You Recover My Key?</summary>
-            <p>
+          <details>
+            <summary data-i18n="faq.key">Can you recover my key?</summary>
+            <p data-i18n="faq.key.text">
               No. Your recovery phrase is the way to restore your identity on another device. Custos
               cannot reset it. Keep your phrase and encrypted backups somewhere safe.
             </p>
           </details>
         </div>
       </section>
-      <section class="folio-ending">
-        <h2 data-animate="fade-up">A Little Less Noise.<br />A Little More Life.</h2>
-        <a class="folio-inline" href="https://custos.nightfuryequinn.app" data-animate="fade-up"
-          >Open Custos</a
-        >
+
+      <section class="closing">
+        <div class="closing-copy">
+          <h2 data-animate="fade-up" data-i18n="closing.heading">
+            Give the things that matter a little more room.
+          </h2>
+          <a class="btn" href="https://custos.nightfuryequinn.app/?lang=en" data-i18n="open"
+            >Open Custos</a
+          >
+        </div>
+        <div class="closing-art" aria-hidden="true"></div>
       </section>
     </main>
-    <footer class="folio-footer">
-      <a data-animate="fade-up" class="folio-brand" href="index.html">custos</a>
-      <div data-animate="fade-up">
-        <a href="offers.html">Support &amp; offers</a
-        ><a href="services.html">Commercial &amp; self-hosting</a
-        ><a href="https://github.com/NightfuryEquinn/Custos">Source &amp; license</a>
-      </div>
-      <p data-animate="fade-up">
-        &copy; 2026 Yip Zi Xian. Custos v8.2.0 is free on the official host.
+    <footer class="footer">
+      <a class="brand" href="index.html"
+        ><svg class="seal" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+          <rect width="32" height="32" rx="5" fill="var(--accent)" />
+          <path
+            d="M21.6 9.4a8.6 8.6 0 1 0 2.5 9"
+            fill="none"
+            stroke="var(--accent-contrast)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+          <circle cx="16.4" cy="16" r="2.3" fill="var(--accent-contrast)" /></svg
+        ><span>Custos</span></a
+      >
+      <nav aria-label="Footer" data-i18n-aria-label="footer.label">
+        <a href="offers.html" data-i18n="menu.offers">Support &amp; offers</a>
+        <a href="services.html" data-i18n="menu.services">Commercial &amp; self-hosting</a>
+        <a href="https://github.com/NightfuryEquinn/Custos" data-i18n="menu.source"
+          >Source &amp; license</a
+        >
+      </nav>
+      <p data-i18n="footer.legal">
+        &copy; 2026 Yip Zi Xian. Custos v9.0.0 is free on the official host. The source is public
+        for transparency under the
         <a href="https://github.com/NightfuryEquinn/Custos/blob/develop/LICENSE"
           >Custos Proprietary License</a
         >. Licensing: <a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>.

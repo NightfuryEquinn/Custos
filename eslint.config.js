@@ -13,6 +13,7 @@ export default tseslint.config(
       "api/handler.js",
       ".vercel/**",
       "website/generated/**",
+      "website/zh-hans/**",
     ],
   },
   js.configs.recommended,

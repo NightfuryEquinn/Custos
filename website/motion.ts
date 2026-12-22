@@ -1,7 +1,5 @@
 import { bindMegaMenu } from "../src/lib/mega-menu";
 import { bindRevealMotion, playPageEntrance } from "../src/lib/animation";
-import { MOTION } from "../src/lib/motion";
-import { animate, createScope, type JSAnimation } from "animejs";
 
 const navigation = performance.getEntriesByType("navigation")[0] as
   PerformanceNavigationTiming | undefined;
@@ -23,82 +21,9 @@ window.addEventListener("pagehide", (event) => {
   if (!event.persisted) disposeReveals();
 });
 
-const opening = document.querySelector<HTMLElement>(".folio-opening");
-if (opening) {
-  const entries = [...opening.querySelectorAll<HTMLElement>(".folio-entry")];
-  const chapters = [...opening.querySelectorAll<HTMLElement>("#a-day .folio-story")];
-  const scope = createScope({
-    root: opening,
-    mediaQueries: {
-      journal:
-        "(min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)",
-    },
-  });
-  scope.add((self) => {
-    if (
-      !self?.matches.journal ||
-      !entries.length ||
-      entries.length !== chapters.length ||
-      typeof IntersectionObserver === "undefined"
-    )
-      return;
-    opening.classList.add("has-motion");
-    let active = -1;
-    let highlight: JSAnimation | undefined;
-    function settleHighlight() {
-      highlight?.revert();
-      highlight = undefined;
-    }
-
-    function focusEntry() {
-      const midpoint = window.innerHeight / 2;
-      let index = 0;
-      chapters.forEach((chapter, i) => {
-        if (chapter.getBoundingClientRect().top <= midpoint) index = i;
-      });
-      if (index === active) return;
-      const changed = active !== -1;
-      active = index;
-      entries.forEach((entry, i) => entry.classList.toggle("is-current", i === index));
-      if (changed) {
-        settleHighlight();
-        highlight = animate(entries[index]!, {
-          translateX: [-4, 0],
-          duration: MOTION.journalHighlight,
-          ease: MOTION.enterEase,
-        });
-      }
-    }
-    let observer: IntersectionObserver | undefined;
-    function observeMidpoint() {
-      observer?.disconnect();
-      const midpoint = Math.floor(window.innerHeight / 2);
-      observer = new IntersectionObserver(focusEntry, {
-        rootMargin: `-${midpoint}px 0px -${window.innerHeight - midpoint - 1}px 0px`,
-      });
-      chapters.forEach((chapter) => observer?.observe(chapter));
-      focusEntry();
-    }
-    window.addEventListener("resize", observeMidpoint);
-    window.addEventListener("hashchange", focusEntry);
-    window.addEventListener("pageshow", focusEntry);
-    window.addEventListener("pagehide", settleHighlight);
-    observeMidpoint();
-    return () => {
-      observer?.disconnect();
-      settleHighlight();
-      window.removeEventListener("resize", observeMidpoint);
-      window.removeEventListener("hashchange", focusEntry);
-      window.removeEventListener("pageshow", focusEntry);
-      window.removeEventListener("pagehide", settleHighlight);
-      opening.classList.remove("has-motion");
-      entries.forEach((entry) => entry.classList.remove("is-current"));
-    };
-  });
-  window.addEventListener("pagehide", (event) => {
-    if (!event.persisted) scope.revert();
-  });
-}
+/* Keep the reader at the same section when they switch language. */
+for (const link of document.querySelectorAll<HTMLAnchorElement>(".langs a"))
+  link.addEventListener("click", () => (link.hash = window.location.hash));
 
 const menuTrigger = document.querySelector<HTMLButtonElement>("[data-public-menu]");
 const menuDialog = document.querySelector<HTMLDialogElement>("#public-menu");
