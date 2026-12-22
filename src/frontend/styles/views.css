@@ -191,6 +191,7 @@
 }
 
 .journal-app .cap-band {
+  column-gap: var(--sp-4);
   border-color: var(--border);
   border-width: 1px 0;
   border-radius: 0;
