@@ -539,3 +539,18 @@
     white-space: nowrap;
   }
 }
+
+/* ── Touch screens: the switchers fill their 44px frame, so the whole frame is the target ── */
+@media (max-width: 1023px) {
+  .journal-app .tb-context-tools :is(.wallet-switch, .month-switch) {
+    padding-block: 0;
+  }
+  .journal-app .tb-context-tools :is(.wallet-chip, .msbtn, .ms-label-btn) {
+    height: 42px;
+    min-height: 42px;
+  }
+  .journal-app .cat-expand {
+    width: 44px;
+    height: 44px;
+  }
+}
