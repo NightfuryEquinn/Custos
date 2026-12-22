@@ -56,7 +56,7 @@ async function deriveVaultKey(
   version: number = VAULT_VERSION,
 ): Promise<CryptoKey> {
   const iterations = PBKDF2_ITERATIONS_BY_VERSION[version];
-  if (!iterations) throw new Error("Unsupported vault format.");
+  if (!iterations) throw new Error(t("vault.format"));
 
   const material = await crypto.subtle.importKey(
     "raw",
@@ -93,7 +93,7 @@ export function isValidPassphrase(passphrase: string): boolean {
 /** Encrypt mnemonic + privateKey for on-device storage. */
 export async function wrapSecrets(passphrase: string, secrets: VaultSecrets): Promise<VaultBlob> {
   if (!isValidPassphrase(passphrase)) {
-    throw new Error("Passphrase must be at least 8 characters.");
+    throw new Error(t("vault.passphraseShort"));
   }
 
   const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
@@ -113,7 +113,7 @@ export async function wrapSecrets(passphrase: string, secrets: VaultSecrets): Pr
 /** Decrypt a vault blob with the device passphrase. Accepts any known vault version. */
 export async function unwrapSecrets(passphrase: string, vault: VaultBlob): Promise<VaultSecrets> {
   if (!PBKDF2_ITERATIONS_BY_VERSION[vault.v]) {
-    throw new Error("Unsupported vault format.");
+    throw new Error(t("vault.format"));
   }
 
   const salt = base64ToBytes(vault.salt);
@@ -129,12 +129,12 @@ export async function unwrapSecrets(passphrase: string, vault: VaultBlob): Promi
     const parsed = JSON.parse(new TextDecoder().decode(plaintext)) as VaultSecrets;
 
     if (!parsed?.mnemonic || !parsed?.privateKey) {
-      throw new Error("Vault contents are incomplete.");
+      throw new Error(t("vault.incomplete"));
     }
 
     return parsed;
   } catch {
-    throw new Error("Wrong passphrase or corrupted vault.");
+    throw new Error(t("vault.wrong"));
   }
 }
 
@@ -166,3 +166,4 @@ export function checkQuizAnswers(
     return !!expected && expected === got;
   });
 }
+import { t } from "@/lib/i18n";

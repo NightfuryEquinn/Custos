@@ -11,62 +11,62 @@
 export const ACCENTS = {
   clay: {
     label: "Persimmon",
-    light: "#8e432d",
-    dark: "#e6a08a",
+    light: "#a44935",
+    dark: "#db927e",
     contrastLight: "#ffffff",
-    contrastDark: "#191d22",
+    contrastDark: "#191c19",
   },
   moss: {
     label: "Moss",
     light: "#425836",
     dark: "#b2c999",
     contrastLight: "#ffffff",
-    contrastDark: "#191d22",
+    contrastDark: "#191c19",
   },
   azure: {
     label: "Indigo",
     light: "#294567",
     dark: "#abc8ed",
     contrastLight: "#ffffff",
-    contrastDark: "#191d22",
+    contrastDark: "#191c19",
   },
   berry: {
     label: "Azuki",
     light: "#773f4a",
     dark: "#e3a7b0",
     contrastLight: "#ffffff",
-    contrastDark: "#191d22",
+    contrastDark: "#191c19",
   },
   plum: {
     label: "Plum",
     light: "#624567",
     dark: "#d0acd3",
     contrastLight: "#ffffff",
-    contrastDark: "#191d22",
+    contrastDark: "#191c19",
   },
   teal: {
     label: "Celadon",
     light: "#325e56",
     dark: "#9dcabc",
     contrastLight: "#ffffff",
-    contrastDark: "#191d22",
+    contrastDark: "#191c19",
   },
   amber: {
     label: "Ochre",
     light: "#6c5020",
     dark: "#dfbb80",
     contrastLight: "#ffffff",
-    contrastDark: "#191d22",
+    contrastDark: "#191c19",
   },
   steel: {
     label: "Iron gray",
     light: "#46535a",
     dark: "#b1c1c8",
     contrastLight: "#ffffff",
-    contrastDark: "#191d22",
+    contrastDark: "#191c19",
   },
 } as const;
 
 export type AccentName = keyof typeof ACCENTS;
 export const ACCENT_NAMES = Object.keys(ACCENTS) as AccentName[];
-export const DEFAULT_ACCENT_NAME: AccentName = "azure";
+export const DEFAULT_ACCENT_NAME: AccentName = "clay";

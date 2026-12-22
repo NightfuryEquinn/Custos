@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   isArchivedCategory,
   isArchivedSub,
@@ -11,10 +12,10 @@ export type RetireResult = { ok: true; categories: Category[] } | { ok: false; e
 
 /** Human label for a category type. */
 export function typeLabel(type: CategoryType) {
-  if (type === "income") return "Income";
-  if (type === "savings") return "Savings";
+  if (type === "income") return t("money.income");
+  if (type === "savings") return t("nav.piggies");
 
-  return "Expense";
+  return t("money.expense");
 }
 
 /** True when history is still loading — treated as in-use so we never hard-delete. */
@@ -50,16 +51,18 @@ export function retireCategory(
   usedSubIds: Set<string> | null,
 ): RetireResult {
   if (historyStillLoading(usedSubIds)) {
-    return { ok: false, error: "Still loading your transaction history — try again in a moment." };
+    return { ok: false, error: t("category.historyLoading") };
   }
 
   const cat = categories.find((c) => c.id === catId);
-  if (!cat) return { ok: false, error: "Category not found." };
+  if (!cat) return { ok: false, error: t("category.notFound") };
 
   if (isLastLiveOfType(categories, cat)) {
     return {
       ok: false,
-      error: `Keep at least one ${typeLabel(resolveCategoryType(cat)).toLowerCase()} category.`,
+      error: t("category.keepOne", {
+        toLowerCase: typeLabel(resolveCategoryType(cat)).toLowerCase(),
+      }),
     };
   }
 
@@ -107,14 +110,14 @@ export function retireSub(
   usedSubIds: Set<string> | null,
 ): RetireResult {
   if (historyStillLoading(usedSubIds)) {
-    return { ok: false, error: "Still loading your transaction history — try again in a moment." };
+    return { ok: false, error: t("category.historyLoading") };
   }
 
   const cat = categories.find((c) => c.id === catId);
-  if (!cat) return { ok: false, error: "Category not found." };
+  if (!cat) return { ok: false, error: t("category.notFound") };
 
   const sub = cat.subs.find((s) => s.id === subId);
-  if (!sub) return { ok: false, error: "Subcategory not found." };
+  if (!sub) return { ok: false, error: t("category.subNotFound") };
 
   const live = liveSubs(cat);
   const isLastLive = live.length <= 1 && !isArchivedSub(sub);
@@ -147,7 +150,9 @@ export function retireSub(
     if (isLastLiveOfType(next, parent)) {
       return {
         ok: false,
-        error: `Keep at least one ${typeLabel(resolveCategoryType(parent)).toLowerCase()} category.`,
+        error: t("category.keepOne", {
+          toLowerCase: typeLabel(resolveCategoryType(parent)).toLowerCase(),
+        }),
       };
     }
 

@@ -38,6 +38,28 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "9.0.0",
+    date: "December 2026",
+    lead: "Custos has a calmer look, and you can now use it in Simplified Chinese.",
+    highlights: [
+      {
+        icon: "sparkle",
+        title: "A calmer design",
+        body: "Every page has more space, larger text and fewer boxes, in light and dark. New profiles start with a warm red. If you chose an accent or surface color, it stays.",
+      },
+      {
+        icon: "info",
+        title: "简体中文",
+        body: "Switch between English and Simplified Chinese under Account → Preferences. The choice applies to this device and works offline. Your own names and notes are never translated. Reminder emails and server notifications stay in English.",
+      },
+      {
+        icon: "list",
+        title: "Clearer page names",
+        body: "Piggies is now Savings, and Capitals is now Big expenses. Your records, exports and backups are unchanged.",
+      },
+    ],
+  },
+  {
     version: "8.2.0",
     date: "December 2026",
     lead: "Choose when each Daily routine reminds you and review your activity a week at a time.",

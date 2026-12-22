@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { Nudge, NudgeCheckIn } from "@/lib/nudge";
 import type { DailyCompletion, DailyRoutine } from "@/lib/daily";
 /**
@@ -144,13 +145,13 @@ export async function decryptBackup(
   file: EncryptedBackupFile,
 ): Promise<LedgerBackupPlain> {
   if (!isKnownBackupFormat(file.format) || file.version !== BACKUP_VERSION) {
-    throw new Error("Unsupported backup format.");
+    throw new Error(t("backup.format"));
   }
 
   const plain = await decryptJson<LedgerBackupPlain>(key, file.payload);
 
   if (!isKnownBackupFormat(plain.format) || plain.version !== BACKUP_VERSION) {
-    throw new Error("Backup contents are invalid.");
+    throw new Error(t("backup.invalid"));
   }
 
   return plain;
@@ -163,7 +164,7 @@ export function parseBackupFile(raw: string): EncryptedBackupFile {
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new Error("Backup file is not valid JSON.");
+    throw new Error(t("backup.notJson"));
   }
 
   const file = parsed as EncryptedBackupFile;
@@ -175,7 +176,7 @@ export function parseBackupFile(raw: string): EncryptedBackupFile {
     typeof file.payload !== "string" ||
     typeof file.address !== "string"
   ) {
-    throw new Error("Not a Custos encrypted backup.");
+    throw new Error(t("backup.notCustos"));
   }
 
   return file;

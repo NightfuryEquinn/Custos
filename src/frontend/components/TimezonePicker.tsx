@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { timezoneOptions, timezoneShortName } from "@/lib/timezone";
 import { CaretDown } from "@phosphor-icons/react";
@@ -17,6 +18,7 @@ type TimezonePickerProps = {
 };
 
 export function TimezonePicker({ value, onChange, className, disabled, id }: TimezonePickerProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -63,7 +65,7 @@ export function TimezonePicker({ value, onChange, className, disabled, id }: Tim
           ref={panelRef}
           className="picker-menu picker-menu--timezone"
           role="listbox"
-          aria-label="Timezone"
+          aria-label={t("time.zone")}
         >
           <div className="picker-timezone-list">
             {options.map((tz) => {

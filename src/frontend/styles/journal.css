@@ -45,7 +45,7 @@
 .global-search-status {
   margin: 0;
   padding: var(--sp-2) var(--modal-pad);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
   flex: none;
@@ -60,7 +60,7 @@
 
 .global-search-group {
   margin: var(--sp-4) 0 var(--sp-2);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-soft);
 }
 
@@ -98,7 +98,7 @@
 .global-search-result small {
   margin-top: var(--sp-1);
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .global-search-result[aria-selected="true"] {
@@ -138,18 +138,141 @@
 }
 /* Tiers: phone <=639, tablet 640-1023, laptop 1024-1279, desktop >=1280 (extra-small phone <=379). */
 :root {
-  --journal-measure: 1184px;
-  --pad: clamp(20px, 4vw, 64px);
-  --vgap: clamp(var(--sp-7), 4vw, 56px);
+  --journal-measure: 1120px;
+  --sidebar: 224px;
+  --pad: clamp(16px, 4vw, 56px);
+  --vgap: clamp(var(--sp-7), 4vw, var(--sp-9));
 }
 .journal-app {
   /* Hover/focus fill of interactive rows bleeds this far past the content edge; it must stay inside --pad (>=20px). */
   --row-bleed: var(--sp-3);
 }
+/* Shell: the sidebar leads on desktop; phones and tablets keep a tab bar under the page. */
+.journal-app {
+  display: flex;
+  flex-direction: column;
+}
 .journal-app .main {
-  margin-left: 0;
-  width: 100%;
-  padding-bottom: 0;
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.sidebar {
+  display: none;
+}
+.seal {
+  flex: none;
+}
+.tabbar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(min-content, 1fr));
+  flex: none;
+  padding: var(--sp-1) max(var(--sp-1), env(safe-area-inset-right))
+    calc(var(--sp-1) + env(safe-area-inset-bottom)) max(var(--sp-1), env(safe-area-inset-left));
+  border-top: 1px solid var(--hair);
+  background: var(--bg);
+}
+.tabbar > :is(a, button) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--sp-1);
+  min-width: 0;
+  min-height: 52px;
+  padding: var(--sp-2) 2px var(--sp-1);
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--ink-soft);
+  font: 500 13px / 1.25 var(--font-body);
+  text-align: center;
+  text-decoration: none;
+}
+.tabbar span {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+.tabbar svg {
+  flex: none;
+}
+.tabbar > a[aria-current] {
+  color: var(--accent);
+  font-weight: 700;
+}
+@media (min-width: 640px) {
+  .tabbar {
+    grid-template-columns: repeat(5, minmax(0, 120px));
+    justify-content: center;
+  }
+}
+@media (min-width: 1024px) {
+  .journal-app {
+    display: grid;
+    grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  }
+  .tabbar {
+    display: none;
+  }
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-6);
+    height: 100dvh;
+    padding: var(--sp-6) var(--sp-3) var(--sp-6) var(--sp-6);
+    overflow-y: auto;
+    border-right: 1px solid var(--hair);
+  }
+  .sidebar nav {
+    display: grid;
+    gap: var(--sp-6);
+  }
+  .sidebar h2 {
+    margin-bottom: var(--sp-1);
+    color: var(--ink-faint);
+    font: 500 13px / 1.5 var(--font-body);
+  }
+  .sidebar ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-height: 36px;
+    margin-left: calc(-1 * var(--sp-3));
+    padding: var(--sp-1) var(--sp-3);
+    border-radius: var(--r-md);
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 1.4;
+    text-decoration: none;
+    transition:
+      color var(--dur-fast) var(--ease),
+      background-color var(--dur-fast) var(--ease);
+  }
+  .sidebar-link svg {
+    flex: none;
+  }
+  .sidebar-link[aria-current] {
+    background: var(--surface-2);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .sidebar-link[aria-current] svg {
+    color: var(--accent);
+  }
+  .main .journal-brand {
+    display: none;
+  }
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .sidebar-link:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
 }
 .journal-app .topbar {
   padding: var(--sp-3) var(--pad);
@@ -167,23 +290,25 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: var(--sp-2);
-  border-bottom: 1px solid var(--border);
   gap: var(--sp-3);
 }
 .journal-brand {
   display: flex;
-  align-items: baseline;
-  gap: var(--sp-5);
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0;
   background: none;
   border: 0;
   color: var(--ink);
-  font: 700 30px var(--font-display);
+  font:
+    500 24px / 1.2 var(--font-latin-display),
+    serif;
+  letter-spacing: 0.03em;
   cursor: pointer;
   min-height: 44px;
 }
 .journal-app .page-title {
-  font: 700 clamp(24px, 2vw, 30px)/1.3 var(--font-display);
+  font: 500 clamp(28px, 2.6vw, 40px) / 1.25 var(--font-display);
 
   white-space: normal;
   overflow-wrap: anywhere;
@@ -197,14 +322,8 @@
 .journal-app .view {
   max-width: calc(var(--journal-measure) + 2 * var(--pad));
 }
-/* Keep the last row clear of the home indicator and the compact Menu button. */
 .journal-app .scroll {
-  padding-bottom: calc(var(--sp-6) + env(safe-area-inset-bottom));
-}
-@media (max-width: 1023px) {
-  .journal-app .scroll {
-    padding-bottom: calc(68px + env(safe-area-inset-bottom));
-  }
+  padding-bottom: var(--sp-8);
 }
 .journal-app .panel {
   border: 0;
@@ -218,7 +337,7 @@
   overflow: visible;
 }
 .journal-app .panel-head h2 {
-  font: 700 clamp(20px, 2vw, 26px)/1.4 var(--font-display);
+  font: 500 clamp(20px, 1.8vw, 24px) / 1.4 var(--font-display);
 }
 /* Summary cards are ruled columns: text starts on the page edge and the divider sits in the
    column gap, so a card that wraps to a new row is as flush as the first one. */
@@ -371,16 +490,16 @@
   display: block;
   color: var(--ink-soft);
   text-transform: none;
-  font: 10px var(--font-body);
+  font: 12px var(--font-body);
 
-  margin: var(--sp-5) 0;
+  margin: var(--sp-6) 0;
 }
 .journal-summary {
   display: grid;
   align-items: end;
   grid-template-columns: minmax(0, 1.65fr) repeat(3, minmax(0, 1fr));
-  gap: var(--sp-5);
-  padding: var(--sp-5) 0 var(--vgap);
+  gap: var(--sp-6);
+  padding: var(--sp-6) 0 var(--vgap);
   margin-bottom: var(--sp-6);
   border-bottom: 1px solid var(--border);
 }
@@ -412,7 +531,7 @@
   padding-left: 0;
 }
 .journal-note {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--ink-soft);
   margin: var(--sp-3) 0;
@@ -422,7 +541,7 @@
   margin: var(--sp-4) auto 0;
   max-width: var(--journal-measure);
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   padding: var(--sp-3) var(--sp-4);
   border-left: 2px solid var(--accent);
@@ -451,14 +570,6 @@
 .journal-command .modal-head h2 {
   font: 700 26px/1.3 var(--font-display);
 }
-/* The inset gives the 2px + 4px-offset focus ring room inside the scroll box. */
-.journal-command-body {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: var(--sp-2);
-  margin: calc(-1 * var(--sp-2));
-}
 
 .journal-search {
   display: flex;
@@ -480,27 +591,6 @@
 .journal-search input:focus-visible {
   outline: none;
 }
-.journal-index button {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-4);
-  width: 100%;
-  min-height: 52px;
-  padding: var(--sp-3) 0;
-  border: 0;
-  border-bottom: 1px solid var(--hair);
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-  text-align: left;
-}
-.journal-index button > span {
-  flex: 1;
-}
-.journal-index button[aria-current],
-.journal-index button:hover {
-  color: var(--accent);
-}
 /* Daily */
 .daily-top {
   display: flex;
@@ -516,7 +606,7 @@
   flex-wrap: wrap;
   gap: var(--sp-2) var(--sp-3);
   min-width: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-soft);
 }
 .daily-progress progress {
@@ -543,7 +633,7 @@
   font-weight: 500;
 }
 .daily-points {
-  font: 11px var(--font-mono);
+  font: 12px var(--font-mono);
 }
 .daily-title {
   display: flex;
@@ -570,7 +660,7 @@
 /* Notes stay readable beneath the title, including on Home. */
 .daily-note {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--ink-soft);
   line-height: 1.6;
@@ -586,7 +676,7 @@
 .daily-streak,
 .daily-sync {
   flex: none;
-  font: 11px var(--font-mono);
+  font: 12px var(--font-mono);
   color: var(--ink-soft);
 }
 .daily-sync.failed {
@@ -594,7 +684,7 @@
 }
 .daily-plus {
   flex: none;
-  font: 500 12px var(--font-mono);
+  font: 500 13px var(--font-mono);
   color: var(--accent);
   animation: daily-plus 1.2s ease-out forwards;
 }
@@ -615,7 +705,7 @@
 }
 .daily-all-done {
   margin: var(--sp-3) 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-soft);
 }
 .daily-archive-list {
@@ -650,14 +740,14 @@
   width: fit-content;
   min-height: 44px;
   align-content: center;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 .daily-idle-row {
   width: 100%;
   max-width: 100%;
   min-height: 44px;
-  font-size: 14px;
+  font-size: 15px;
   padding-bottom: 16px;
 }
 
@@ -730,7 +820,7 @@
 
 .nudge-notice-copy p {
   margin: var(--sp-1) 0 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--ink-soft);
 }
@@ -787,7 +877,7 @@
 }
 
 .nudge-desc {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
@@ -811,7 +901,7 @@
 }
 
 .nudge-count span {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
 }
@@ -835,7 +925,7 @@
 
 .nudge-meta {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
@@ -850,7 +940,7 @@
   gap: var(--sp-2);
 }
 .nudge-reminder-label {
-  font-size: 13px;
+  font-size: 14px;
 }
 .nudge-history-disclosure {
   border-top: 1px solid var(--hair);
@@ -896,12 +986,12 @@
   border: 0;
   background: transparent;
   color: var(--ink);
-  font: 500 14px var(--font-body);
+  font: 500 15px var(--font-body);
   text-align: left;
   cursor: pointer;
 }
 .daily-history-section > .disclosure-btn {
-  font: 700 22px var(--font-display);
+  font: 500 clamp(20px, 1.8vw, 24px) / 1.4 var(--font-display);
 }
 .daily-activity {
   padding-top: var(--sp-4);
@@ -968,7 +1058,7 @@
   flex: none;
   min-width: 112px;
   text-align: right;
-  font: 12px var(--font-mono);
+  font: 13px var(--font-mono);
   color: var(--ink-soft);
 }
 
@@ -984,7 +1074,7 @@
 }
 
 .nudge-hours > span {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-soft);
 }
 
@@ -1022,7 +1112,7 @@
 .editor-fields {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
+  gap: var(--sp-6);
 }
 .editor-field {
   display: flex;
@@ -1101,9 +1191,8 @@
 .journal-sync {
   display: flex;
   align-items: center;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
   flex-wrap: wrap;
-  width: 100%;
 }
 .journal-sync-details {
   position: relative;
@@ -1122,7 +1211,7 @@
   display: none;
 }
 .journal-readiness {
-  font: 10px var(--font-mono);
+  font: 12px var(--font-mono);
   color: var(--ink-soft);
 }
 .journal-sync-panel {
@@ -1152,7 +1241,7 @@
   justify-content: space-between;
   padding: var(--sp-4) 0;
   border-top: 1px solid var(--hair);
-  font-size: 12px;
+  font-size: 13px;
 }
 .journal-sync-panel li > span {
   min-width: 0;
@@ -1193,7 +1282,7 @@
 
 @media (max-width: 639px) {
   .auth-wrap .auth-card {
-    padding: var(--sp-5);
+    padding: var(--sp-6);
   }
 }
 
@@ -1201,7 +1290,7 @@
   background: none;
 }
 .auth-wrap .auth-lead {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.8;
 }
 .modal h3,
@@ -1245,25 +1334,6 @@
     border-radius: 0;
     border-left: 1px solid var(--border);
   }
-  .journal-app .txn-group {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--vgap);
-  }
-
-  .journal-app .txn-group-head {
-    grid-column: 1 / -1;
-  }
-
-  .journal-app .piggy-grid,
-  .journal-app .capital-grid,
-  .journal-app .budget-edit-list,
-  .journal-app .cat-tree {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--vgap);
-    align-items: start;
-  }
 }
 @media (max-width: 1023px) {
   .journal-detail-scrim.center {
@@ -1287,7 +1357,7 @@
     border-top: 1px solid var(--border);
   }
   .journal-command {
-    padding: var(--sp-5);
+    padding: var(--sp-6);
   }
 }
 @media (max-width: 639px) {
@@ -1310,7 +1380,7 @@
     gap: var(--sp-1) var(--sp-3);
   }
   .journal-readiness {
-    font-size: 9px;
+    font-size: 12px;
   }
   .journal-command-scrim {
     padding: 0;
@@ -1332,15 +1402,14 @@
     height: var(--visual-height, 100dvh);
     max-height: var(--visual-height, 100dvh);
   }
-  /* Phone rows: two lines. Glyph, main text and amount share one grid; the second line carries the
-     actions (transactions) or the amount (recurring), always flush with the page edge. */
+  /* Phone rows: glyph, main text, then the amount with its actions beneath, flush with the page edge. */
   .journal-app .txn {
     display: grid;
     grid-template-columns: 36px minmax(0, 1fr) auto;
     grid-template-areas:
       "glyph main amt"
-      "actions actions actions";
-    gap: var(--sp-2) var(--sp-3);
+      "glyph main actions";
+    gap: 0 var(--sp-3);
   }
   .journal-app .txn-glyph {
     grid-area: glyph;
@@ -1416,21 +1485,34 @@
 .journal-app .tb-actions {
   gap: var(--sp-1);
 }
+.masthead-search span {
+  display: none;
+}
 @media (min-width: 1024px) {
-  .journal-masthead :is(.mega-menu-trigger, .masthead-search) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    height: 44px;
-    line-height: 1;
-  }
-  .journal-masthead .mega-menu-trigger {
-    padding-inline: var(--sp-2);
-    border-radius: var(--r-md);
-  }
-  .journal-masthead .mega-menu-trigger svg {
+  .journal-app .masthead-search {
+    display: flex;
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    width: min(360px, 40%);
+    margin-right: auto;
+    padding-inline: var(--sp-4);
+    border: 1px solid var(--border);
     color: var(--ink-soft);
+    font-size: 15px;
+  }
+  .masthead-search span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .journal-app .main .tb-actions {
+    flex: 1;
+    min-width: 0;
+  }
+  .journal-app .topbar {
+    padding-block: var(--sp-4) var(--sp-3);
+    gap: var(--sp-6);
   }
 }
 .journal-app .page-refresh-btn--main {
@@ -1476,11 +1558,11 @@
   margin-inline: auto;
 }
 .journal-page-heading {
-  padding-top: clamp(var(--sp-5), 3vw, 40px);
+  padding-top: clamp(var(--sp-6), 3vw, 40px);
 }
 .journal-active-wallet {
   margin-top: var(--sp-2);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
 }
@@ -1490,16 +1572,12 @@
   align-items: center;
   gap: 0 var(--sp-3);
 }
-.journal-status .journal-sync {
-  width: auto;
-  flex: 1 1 240px;
-}
 .journal-status .page-refresh-status {
   text-align: left;
   overflow-wrap: anywhere;
 }
 .journal-app .view {
-  padding-top: var(--sp-5);
+  padding-top: var(--sp-6);
 }
 .wallet-chip-compact {
   display: none;
@@ -1569,16 +1647,7 @@
   outline-offset: 2px;
 }
 .journal-app
-  :is(
-    .panel,
-    .capital-card,
-    .piggy-card,
-    .bedit,
-    .trend-total,
-    .cap-band-cell,
-    .insight-card,
-    .calculator-tax-card
-  ) {
+  :is(.panel, .capital-card, .piggy-card, .bedit, .trend-total, .cap-band-cell, .insight-card) {
   min-width: 0;
 }
 .journal-app :is(.summary-grid.sg-2, .summary-grid.sg-3, .summary-grid.sg-4, .summary-grid.sg-5) {
@@ -1593,18 +1662,8 @@
 }
 
 /* Content names and prose remain fully readable, including unbroken strings. */
-:is(
-    .journal-app,
-    .modal,
-    .picker-menu,
-    .wallet-menu,
-    .acct-menu,
-    .month-pick-menu,
-    .picker-currency-menu,
-    .picker-tz-menu
-  )
+:is(.journal-app, .modal, .picker-menu, .wallet-menu, .acct-menu, .month-pick-menu)
   :is(
-    .offline-failed-label,
     .wmi-name,
     .pci-label,
     .picker-currency-name,
@@ -1655,7 +1714,7 @@
   height: auto;
 }
 .journal-app :is(.panel-head, .txn-group-head, .be-top, .capital-card-head, .piggy-card-head),
-.modal :is(.modal-actions, .modal-foot, .modal-footer, .form-actions) {
+.modal :is(.modal-foot) {
   flex-wrap: wrap;
   gap: var(--sp-3);
 }
@@ -1755,7 +1814,7 @@
   }
   .journal-app .ms-label-btn {
     min-width: 0;
-    font-size: 12px;
+    font-size: 13px;
     padding-inline: var(--sp-2);
   }
   .journal-app .ms-label-btn > svg {
@@ -1764,7 +1823,7 @@
   .journal-app .tb-context-tools .wallet-chip {
     padding-inline: var(--sp-2);
     gap: var(--sp-1);
-    font-size: 12px;
+    font-size: 13px;
   }
   .journal-app .tb-context-tools .wallet-chip-cur {
     display: none;
@@ -1799,10 +1858,6 @@
   overflow: visible;
   text-overflow: clip;
   vertical-align: bottom;
-}
-.journal-app .journal-status .journal-active-wallet {
-  flex: 1 1 100%;
-  margin-block: var(--sp-2);
 }
 .journal-app :is(.piggy-balance, .piglet-balance, .capital-item-cost) {
   min-width: 0;
@@ -1855,17 +1910,13 @@
   height: auto;
   max-width: 100%;
 }
-.modal :is(.modal-head, .modal-actions, .modal-foot, .modal-footer) > * {
+.modal :is(.modal-head, .modal-foot) > * {
   min-width: 0;
 }
-.modal :is(h2, h3, p, .field-help, .fld-help, .error) {
+.modal :is(h2, h3, p, .error) {
   overflow-wrap: anywhere;
 }
 @media (max-width: 639px) {
-  .journal-app .piglet-balance {
-    flex: 1 1 100%;
-    text-align: right;
-  }
   /* Capital item: the name line carries check, name, Log and remove; the cost sits under the name. */
   .journal-app .capital-item-row {
     display: grid;
@@ -1954,5 +2005,5 @@
   min-height: 44px;
   cursor: pointer;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 15px;
 }

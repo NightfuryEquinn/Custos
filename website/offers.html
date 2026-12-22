@@ -3,99 +3,123 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Custos | Support & Offers</title>
+    <title data-i18n="offers.title">Custos | Support &amp; offers</title>
     <meta
       name="description"
       content="Optional ways to support Custos through tips and a couple of disclosed affiliate offers. Free features never depend on any of this."
+      data-i18n-content="offers.description"
     />
     <link rel="canonical" href="https://intro-custos.nightfuryequinn.app/offers.html" />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://intro-custos.nightfuryequinn.app/offers.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="zh-Hans"
+      href="https://intro-custos.nightfuryequinn.app/zh-hans/offers.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://intro-custos.nightfuryequinn.app/offers.html"
+    />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#f7f4eb" />
+    <meta name="author" content="NightfuryEquinn" />
+    <meta name="theme-color" content="#f8f7f2" />
+
+    <!-- Open Graph / Facebook / LinkedIn / WhatsApp / Discord -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Custos" />
+    <meta property="og:locale" content="en_MY" />
+    <meta property="og:url" content="https://intro-custos.nightfuryequinn.app/offers.html" />
+    <meta
+      property="og:title"
+      content="Custos | Support &amp; offers"
+      data-i18n-content="offers.title"
+    />
+    <meta
+      property="og:description"
+      content="Optional ways to support Custos through tips and a couple of disclosed affiliate offers. Free features never depend on any of this."
+      data-i18n-content="offers.description"
+    />
+    <meta property="og:image" content="https://intro-custos.nightfuryequinn.app/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Ink-wash hills above still water, with the words: A little less noise. A little more life."
+      data-i18n-content="og.alt"
+    />
+    <meta property="og:see_also" content="https://custos.nightfuryequinn.app" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Custos | Support &amp; offers"
+      data-i18n-content="offers.title"
+    />
+    <meta
+      name="twitter:description"
+      content="Optional ways to support Custos through tips and a couple of disclosed affiliate offers. Free features never depend on any of this."
+      data-i18n-content="offers.description"
+    />
+    <meta name="twitter:image" content="https://intro-custos.nightfuryequinn.app/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Ink-wash hills above still water, with the words: A little less noise. A little more life."
+      data-i18n-content="og.alt"
+    />
+
     <link rel="icon" href="logo.png" type="image/png" />
     <link rel="apple-touch-icon" href="logo.png" />
     <link rel="stylesheet" href="generated/fonts.css" />
+    <link rel="stylesheet" href="generated/fonts-zh.css" />
     <link rel="stylesheet" href="site.css" />
-    <link rel="stylesheet" href="folio.css" />
     <link rel="stylesheet" href="mega-menu.css" />
     <link rel="stylesheet" href="motion.css" />
     <script src="generated/theme.js"></script>
-    <style>
-      .disclosure {
-        display: flex;
-        align-items: flex-start;
-        gap: var(--sp-3);
-        padding: var(--sp-4) var(--sp-5);
-        background: var(--bg-alt);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        color: var(--text-dim);
-        font-size: 0.9rem;
-        line-height: 1.6;
-      }
-      .disclosure b {
-        color: var(--text);
-      }
-      .disclosure img {
-        flex: none;
-        width: 22px;
-        height: 22px;
-      }
-      .disclosure div {
-        min-width: 0;
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        column-gap: var(--sp-7);
-      }
-      .card {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        padding-block: var(--sp-6);
-        border-top: 1px solid var(--border);
-      }
-      .card h3 {
-        display: flex;
-        align-items: center;
-        gap: var(--sp-3);
-      }
-      .card h3 img {
-        flex: none;
-        width: 22px;
-        height: 22px;
-      }
-      .card p {
-        flex: 1;
-        margin: var(--sp-2) 0 var(--sp-5);
-        color: var(--text-dim);
-        font-size: 0.9rem;
-      }
-      @media (min-width: 640px) {
-        .grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-    </style>
   </head>
-  <body class="marketing-offers">
-    <a class="folio-skip" href="#content">Skip to content</a>
-    <header class="folio-masthead">
-      <a
-        class="folio-brand"
-        href="index.html"
-        data-animate="fade-down"
-        data-animate-on="load"
-        data-animate-duration="850"
-        >custos<span>A little room for life.</span></a
+  <body class="site">
+    <a class="skip" href="#content" data-i18n="skip">Skip to content</a>
+    <header class="masthead">
+      <a class="brand" href="index.html"
+        ><svg class="seal" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <rect width="32" height="32" rx="5" fill="var(--accent)" />
+          <path
+            d="M21.6 9.4a8.6 8.6 0 1 0 2.5 9"
+            fill="none"
+            stroke="var(--accent-contrast)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+          <circle cx="16.4" cy="16" r="2.3" fill="var(--accent-contrast)" /></svg
+        ><span>Custos</span></a
       >
-      <button type="button" class="folio-theme" aria-label="Switch theme" hidden>
-        <svg class="folio-theme-moon" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
+      <nav class="langs" aria-label="Language" data-i18n-aria-label="language">
+        <a href="offers.html" hreflang="en" lang="en" aria-current="true">English</a>
+        <a href="zh-hans/offers.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+      </nav>
+      <button
+        type="button"
+        class="theme-toggle"
+        aria-label="Switch to dark mode"
+        data-dark="Switch to dark mode"
+        data-light="Switch to light mode"
+        data-i18n-aria-label="theme.dark"
+        data-i18n-data-dark="theme.dark"
+        data-i18n-data-light="theme.light"
+        hidden
+      >
+        <svg class="moon" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
           <path
             d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"
           />
         </svg>
-        <svg class="folio-theme-sun" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
+        <svg class="sun" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
           <path
             d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"
           />
@@ -105,43 +129,87 @@
         type="button"
         class="mega-menu-control mega-menu-trigger"
         data-public-menu
-        data-animate="fade-down"
-        data-animate-on="load"
-        data-animate-duration="850"
         aria-haspopup="dialog"
         aria-expanded="false"
         aria-controls="public-menu"
+        data-i18n="menu"
         hidden
       >
-        <span aria-hidden="true">☰</span> Menu
+        Menu
       </button>
+      <a
+        class="btn btn--quiet masthead-open"
+        href="https://custos.nightfuryequinn.app/?lang=en"
+        data-i18n="open"
+        >Open Custos</a
+      >
     </header>
     <details class="mega-menu-fallback">
-      <summary>Menu</summary>
-      <nav class="mega-menu-body mega-menu-groups" aria-label="Explore Custos">
+      <summary data-i18n="menu">Menu</summary>
+      <nav
+        class="mega-menu-body mega-menu-groups"
+        aria-label="Explore Custos"
+        data-i18n-aria-label="menu.title"
+      >
         <section class="mega-menu-group">
-          <h3>Journal</h3>
+          <h3>Custos</h3>
           <ul>
-            <li><a class="mega-menu-link" href="index.html">Journal home</a></li>
-            <li><a class="mega-menu-link" href="index.html#a-day">Everyday</a></li>
-            <li><a class="mega-menu-link" href="index.html#features">Money</a></li>
-            <li><a class="mega-menu-link" href="index.html#schedule">Time</a></li>
-            <li><a class="mega-menu-link" href="index.html#goals">Intentions</a></li>
+            <li><a class="mega-menu-link" href="index.html" data-i18n="menu.home">Home</a></li>
+            <li>
+              <a class="mega-menu-link" href="index.html#features" data-i18n="menu.money">Money</a>
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#schedule" data-i18n="menu.time">Time</a>
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#goals" data-i18n="menu.savings">Savings</a>
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#tools" data-i18n="menu.tools"
+                >Everyday tools</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#privacy" data-i18n="menu.privacy"
+                >Privacy</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#faq" data-i18n="menu.questions"
+                >Questions</a
+              >
+            </li>
           </ul>
         </section>
         <section class="mega-menu-group">
-          <h3>Explore</h3>
+          <h3 data-i18n="menu.more">More</h3>
           <ul>
             <li>
-              <a class="mega-menu-link" href="offers.html" aria-current="page"
+              <a
+                class="mega-menu-link"
+                href="offers.html"
+                aria-current="page"
+                data-i18n="menu.offers"
                 >Support &amp; offers</a
               >
             </li>
             <li>
-              <a class="mega-menu-link" href="services.html">Commercial &amp; self-hosting</a>
+              <a class="mega-menu-link" href="services.html" data-i18n="menu.services"
+                >Commercial &amp; self-hosting</a
+              >
+            </li>
+            <li>
+              <a
+                class="mega-menu-link"
+                href="https://github.com/NightfuryEquinn/Custos"
+                data-i18n="menu.source"
+                >Source &amp; license</a
+              >
             </li>
           </ul>
-          <a class="folio-open" href="https://custos.nightfuryequinn.app">Open Custos</a>
+          <a class="btn" href="https://custos.nightfuryequinn.app/?lang=en" data-i18n="open"
+            >Open Custos</a
+          >
         </section>
       </nav>
     </details>
@@ -152,120 +220,137 @@
     >
       <div class="mega-menu-panel">
         <header class="mega-menu-head">
-          <h2 id="public-menu-title">Explore Custos</h2>
-          <button type="button" class="mega-menu-control" data-mega-close>
-            <span aria-hidden="true">×</span> Close
+          <h2 id="public-menu-title" data-i18n="menu.title">Explore Custos</h2>
+          <button type="button" class="mega-menu-control" data-mega-close data-i18n="menu.close">
+            Close
           </button>
         </header>
       </div>
     </dialog>
-
-    <main id="content" class="sub">
-      <h1 data-animate="fade-up" data-animate-on="load">Support & Offers</h1>
-      <p class="lede" data-animate="fade-up" data-animate-on="load">
-        Custos is free on the official host with full features, and always will be. Everything on
-        this page is optional and never gates a feature. Tips keep the lights on; the affiliate
-        offers below are how the free version of the site itself is funded.
+    <main id="content" class="wrap page">
+      <header class="page-head">
+        <h1 data-i18n="offers.heading" data-animate="fade-up" data-animate-on="load">
+          Support &amp; offers
+        </h1>
+        <p data-i18n="offers.lead" data-animate="fade-up" data-animate-on="load">
+          Custos is free on the official host with full features, and always will be. Everything on
+          this page is optional and never gates a feature. Tips keep the lights on. The affiliate
+          offers below are how the free version of the site itself is funded.
+        </p>
+      </header>
+      <p class="disclosure" id="support" data-i18n="offers.disclosure">
+        <strong>Disclosure:</strong> the offers on this page are affiliate links. Custos may earn a
+        commission if you use one, at no extra cost to you. They are generic and non-personalized.
+        Nothing here is chosen from your ledger, which under end-to-end encryption would not even be
+        possible.
       </p>
-
-      <div class="disclosure" id="support" data-animate="fade-up">
-        <img src="icons/ShieldCheck.svg" alt="" />
-        <div>
-          <b>Disclosure:</b> the offers on this page are affiliate links. Custos may earn a
-          commission if you use one, at no extra cost to you. They are generic and non-personalized;
-          nothing here is chosen from your ledger, which under end-to-end encryption would not even
-          be possible.
+      <section class="catalogue">
+        <div class="catalogue-head">
+          <h2 data-i18n="offers.tips">Send a tip</h2>
+          <p data-i18n="offers.tips.text">A one-off or recurring tip, whatever feels right.</p>
         </div>
-      </div>
-
-      <section>
-        <h2 data-animate="fade-up">Send A Tip</h2>
-        <p class="lede" data-animate="fade-up">A one-off or recurring tip, whatever feels right.</p>
-        <div class="grid">
-          <div class="card" data-animate="fade-up">
-            <h3><img src="icons/Coffee.svg" alt="" /> Ko-fi</h3>
-            <p>One-off or monthly, no account needed.</p>
+        <div>
+          <article class="entry" data-animate="fade-up">
+            <h3 data-i18n="offers.kofi">Ko-fi</h3>
+            <p data-i18n="offers.kofi.text">One-off or monthly, no account needed.</p>
             <a
-              class="cta"
+              class="btn btn--quiet"
               href="https://ko-fi.com/nightfuryequinn"
               target="_blank"
               rel="noreferrer noopener"
+              data-i18n="offers.kofi.link"
               >Tip on Ko-fi</a
             >
-          </div>
-          <div class="card" data-animate="fade-up">
-            <h3><img src="icons/GithubLogo.svg" alt="" /> GitHub Sponsors</h3>
-            <p>Sponsor the project directly on GitHub.</p>
+          </article>
+          <article class="entry" data-animate="fade-up">
+            <h3 data-i18n="offers.github">GitHub Sponsors</h3>
+            <p data-i18n="offers.github.text">Sponsor the project directly on GitHub.</p>
             <a
-              class="cta"
+              class="btn btn--quiet"
               href="https://github.com/sponsors/NightfuryEquinn"
               target="_blank"
               rel="noreferrer noopener"
-              >Sponsor</a
+              data-i18n="offers.github.link"
+              >Sponsor on GitHub</a
             >
-          </div>
+          </article>
         </div>
       </section>
-
       <!--
-        Placeholder cards below. Swap in real affiliate programs and their
-        real tracking links before this page goes live. Keep it to 2-3,
-        generic and non-personalized, per the plan this page was built from.
-      -->
-      <section>
-        <h2 data-animate="fade-up">Affiliate Offers</h2>
-        <p class="lede" data-animate="fade-up">
-          Tools worth knowing about if you’re already tracking your money seriously. The disclosure
-          above applies to these offers.
-        </p>
-        <div class="grid">
-          <div class="card" data-animate="fade-up">
-            <h3><img src="icons/LockKey.svg" alt="" /> A Hardware Wallet</h3>
-            <p>If you hold crypto and want a ledger-only signer that never touches a hot wallet.</p>
+  Placeholder entries below. Swap in real affiliate programs and their real tracking links before
+  relying on this section. Keep it to 2-3, generic and non-personalized.
+-->
+      <section class="catalogue">
+        <div class="catalogue-head">
+          <h2 data-i18n="offers.affiliate">Affiliate offers</h2>
+          <p data-i18n="offers.affiliate.text">
+            Tools worth knowing about if you already track your money seriously. The disclosure
+            above applies to these offers.
+          </p>
+        </div>
+        <div>
+          <article class="entry" data-animate="fade-up">
+            <h3 data-i18n="offers.wallet">A hardware wallet</h3>
+            <p data-i18n="offers.wallet.text">
+              If you hold crypto and want a ledger-only signer that never touches a hot wallet.
+            </p>
             <a
-              class="cta"
+              class="btn btn--quiet"
               href="https://ko-fi.com/nightfuryequinn"
               target="_blank"
               rel="noreferrer noopener"
+              data-i18n="offers.recommend"
               >See recommendation</a
             >
-          </div>
-          <div class="card" data-animate="fade-up">
-            <h3><img src="icons/ShieldCheck.svg" alt="" /> A Password Manager</h3>
-            <p>For the recovery-phrase-adjacent stuff Custos deliberately doesn’t store.</p>
+          </article>
+          <article class="entry" data-animate="fade-up">
+            <h3 data-i18n="offers.passwords">A password manager</h3>
+            <p data-i18n="offers.passwords.text">
+              For the things near your recovery phrase that Custos deliberately does not store.
+            </p>
             <a
-              class="cta"
+              class="btn btn--quiet"
               href="https://ko-fi.com/nightfuryequinn"
               target="_blank"
               rel="noreferrer noopener"
+              data-i18n="offers.recommend"
               >See recommendation</a
             >
-          </div>
+          </article>
         </div>
       </section>
-
-      <p class="note" data-animate="fade-up">
-        Looking for paid self-hosting, private deployment, or custom privacy work instead? See
-        <a href="services.html">Commercial & self-hosting</a>.
+      <p class="aside" data-i18n="offers.services">
+        Looking for paid self-hosting, private deployment or custom privacy work? See
+        <a href="services.html">Commercial &amp; self-hosting</a>.
       </p>
     </main>
-
-    <footer class="folio-footer">
-      <a data-animate="fade-up" class="folio-brand" href="index.html">custos</a>
-      <div data-animate="fade-up">
-        <a href="offers.html" aria-current="page">Support &amp; offers</a
-        ><a href="services.html">Commercial &amp; self-hosting</a
-        ><a href="https://github.com/NightfuryEquinn/Custos">Source &amp; license</a>
-      </div>
-      <p data-animate="fade-up">
-        © 2026 Yip Zi Xian. Custos is a private expense ledger, schedule, and to-do app. Source
-        public for transparency under the
-        <a
-          href="https://github.com/NightfuryEquinn/Custos/blob/develop/LICENSE"
-          target="_blank"
-          rel="noopener"
+    <footer class="footer">
+      <a class="brand" href="index.html"
+        ><svg class="seal" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+          <rect width="32" height="32" rx="5" fill="var(--accent)" />
+          <path
+            d="M21.6 9.4a8.6 8.6 0 1 0 2.5 9"
+            fill="none"
+            stroke="var(--accent-contrast)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+          <circle cx="16.4" cy="16" r="2.3" fill="var(--accent-contrast)" /></svg
+        ><span>Custos</span></a
+      >
+      <nav aria-label="Footer" data-i18n-aria-label="footer.label">
+        <a href="offers.html" aria-current="page" data-i18n="menu.offers">Support &amp; offers</a>
+        <a href="services.html" data-i18n="menu.services">Commercial &amp; self-hosting</a>
+        <a href="https://github.com/NightfuryEquinn/Custos" data-i18n="menu.source"
+          >Source &amp; license</a
+        >
+      </nav>
+      <p data-i18n="footer.legal">
+        &copy; 2026 Yip Zi Xian. Custos v9.0.0 is free on the official host. The source is public
+        for transparency under the
+        <a href="https://github.com/NightfuryEquinn/Custos/blob/develop/LICENSE"
           >Custos Proprietary License</a
-        >. <a href="index.html">Back to the site</a>.
+        >. Licensing: <a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>.
       </p>
     </footer>
     <script type="module" src="generated/journal-motion.js"></script>

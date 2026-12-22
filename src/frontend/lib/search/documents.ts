@@ -1,7 +1,10 @@
+import { categoryName, subcategoryName } from "@/frontend/lib/category-name";
+import { t, type MessageKey } from "@/lib/i18n";
+import { messages } from "@/lib/i18n/messages";
 import type { useLedger } from "@/frontend/lib/hooks/useLedger";
 import type { Expense, LedgerEvent, FuelFill } from "@/frontend/lib/types";
 import type { NudgeCheckIn } from "@/lib/nudge";
-import { NAV_ITEMS } from "@/frontend/lib/nav";
+import { NAV_ITEMS, navLabel } from "@/frontend/lib/nav";
 import type { SearchDocument, SearchTarget } from "./model";
 
 export type SearchLedger = ReturnType<typeof useLedger>;
@@ -18,20 +21,23 @@ export type SearchHistory = {
   fills: FuelFill[];
   checkIns: NudgeCheckIn[];
 };
-export const SEARCH_SETTINGS = [
-  ["preferences", "Preferences", "notifications push reminders biometric Face ID Touch ID"],
-  ["navigation", "Navigation", "favorites start page order"],
-  ["privacy", "Data & privacy", "sessions devices consent local data"],
-  ["exports", "Exports & imports", "backup restore CSV download"],
-  ["recovery", "Recovery phrase", "identity recovery"],
-  ["support", "Support Custos", "tips donations"],
-  ["terms", "Terms of use", "legal license"],
-  ["copyright", "Copyright", "license ownership"],
-  ["tour", "Take a tour", "help guide walkthrough"],
-  ["timezone", "Timezone", "account time zone"],
-  ["appearance", "Appearance", "theme light dark mode"],
-  ["whats-new", "What's new", "release updates"],
+const SEARCH_SETTINGS = [
+  "preferences",
+  "navigation",
+  "privacy",
+  "exports",
+  "recovery",
+  "support",
+  "terms",
+  "copyright",
+  "tour",
+  "timezone",
+  "appearance",
+  "whats-new",
 ] as const;
+
+/** A label in every language, so a page or setting is found by either name. */
+const everyName = (key: MessageKey) => messages[key].join(" ");
 
 /** Build only user-facing searchable fields; keys and account secrets never enter the index. */
 export function buildSearchDocuments(
@@ -57,57 +63,80 @@ export function buildSearchDocuments(
       target,
     });
   };
-  for (const [id, label] of NAV_ITEMS)
-    add(label, "Page", id, "Pages", { kind: "page", view: id, id });
-  for (const [id, title, text] of SEARCH_SETTINGS)
-    add(title, "Account", text, "Settings", { kind: "setting", view: "overview", id });
+  for (const [id] of NAV_ITEMS)
+    add(navLabel(id), t("search.page"), `${id} ${everyName(`nav.${id}`)}`, t("search.pages"), {
+      kind: "page",
+      view: id,
+      id,
+    });
+  for (const id of SEARCH_SETTINGS)
+    add(
+      t(`search.set.${id}`),
+      t("search.account"),
+      `${everyName(`search.set.${id}`)} ${everyName(`search.set.${id}.words`)}`,
+      t("nav.settings"),
+      {
+        kind: "setting",
+        view: "overview",
+        id,
+      },
+    );
   const wallets = new Map(ledger.wallets.map((wallet) => [wallet.id, wallet]));
   const { catById, subById, allCategories } = ledger.categoryIndex;
+  /** Names as shown. The stored English name goes into the searchable text instead. */
+  const catName = (id: string) => (catById[id] ? categoryName(catById[id]) : id);
+  const subName = (id: string) => (subById[id] ? subcategoryName(subById[id]) : id);
   for (const wallet of ledger.wallets) {
-    add(wallet.name, wallet.currency, `${wallet.income} ${wallet.startingBalance}`, "Wallets", {
-      kind: "wallet",
-      view: "overview",
-      id: wallet.id,
-      walletId: wallet.id,
-    });
+    add(
+      wallet.name,
+      wallet.currency,
+      `${wallet.income} ${wallet.startingBalance}`,
+      t("wallet.title"),
+      {
+        kind: "wallet",
+        view: "overview",
+        id: wallet.id,
+        walletId: wallet.id,
+      },
+    );
     for (const [id, amount] of Object.entries(wallet.budgets)) {
       add(
-        catById[id]?.name ?? id,
+        catName(id),
         `${wallet.name} · ${amount} ${wallet.currency}`,
-        "budget allocation",
-        "Budgets",
+        `${catById[id]?.name ?? ""} budget allocation`,
+        t("nav.budgets"),
         { kind: "budget", view: "budgets", id, walletId: wallet.id },
       );
     }
     for (const [parentId, allocations] of Object.entries(wallet.subcategoryBudgets ?? {})) {
       for (const [id, amount] of Object.entries(allocations))
         add(
-          subById[id]?.name ?? id,
+          subName(id),
           `${wallet.name} · ${amount} ${wallet.currency}`,
-          `${catById[parentId]?.name ?? ""} budget allocation`,
-          "Budgets",
+          `${subById[id]?.name ?? ""} ${catById[parentId]?.name ?? ""} ${catName(parentId)} budget allocation`,
+          t("nav.budgets"),
           { kind: "budget", view: "budgets", id: parentId, parentId: id, walletId: wallet.id },
         );
     }
   }
   for (const category of allCategories) {
     add(
-      category.name,
+      categoryName(category),
       category.archived
-        ? "Archived category"
+        ? t("search.archivedCategory")
         : category.type === "savings"
-          ? "Savings goal"
-          : "Category",
-      `${category.type ?? "expense"} ${category.target ?? ""} ${category.deadline ?? ""} piggies`,
-      "Categories",
+          ? t("search.savingsGoal")
+          : t("category.one"),
+      `${category.name} ${category.type ?? "expense"} ${category.target ?? ""} ${category.deadline ?? ""} piggies`,
+      t("nav.categories"),
       { kind: "category", view: "categories", id: category.id },
     );
     for (const sub of category.subs)
       add(
-        sub.name,
-        `${category.name}${sub.archived ? " · Archived" : ""}`,
-        `${sub.target ?? ""} ${sub.deadline ?? ""}`,
-        "Categories",
+        subcategoryName(sub),
+        `${categoryName(category)}${sub.archived ? t("common.archivedSuffix") : ""}`,
+        `${sub.name} ${category.name} ${sub.target ?? ""} ${sub.deadline ?? ""}`,
+        t("nav.categories"),
         { kind: "category", view: "categories", id: sub.id, parentId: category.id },
       );
   }
@@ -115,10 +144,10 @@ export function buildSearchDocuments(
     const wallet = wallets.get(expense.walletId);
     const sub = subById[expense.sub];
     add(
-      expense.note || sub?.name || "Transaction",
-      `${expense.amount} ${wallet?.currency ?? ""} · ${expense.date} · ${wallet?.name ?? "Wallet unavailable"}`,
-      `${expense.kind} ${sub?.name ?? ""} ${catById[sub?.catId ?? ""]?.name ?? ""} ${expense.recurring ? "recurring" : ""}`,
-      "Transactions",
+      expense.note || (sub ? subcategoryName(sub) : t("transaction.untitled")),
+      `${expense.amount} ${wallet?.currency ?? ""} · ${expense.date} · ${wallet?.name ?? t("search.noWallet")}`,
+      `${expense.kind} ${sub ? `${sub.name} ${subcategoryName(sub)} ${catById[sub.catId]?.name ?? ""} ${catName(sub.catId)}` : ""} ${expense.recurring ? "recurring" : ""}`,
+      t("nav.transactions"),
       {
         kind: "expense",
         view: "transactions",
@@ -131,35 +160,45 @@ export function buildSearchDocuments(
   for (const event of history.events)
     add(
       event.title,
-      `${event.date} · ${event.time ?? "All day"}`,
+      `${event.date} · ${event.time ?? t("time.allDay")}`,
       `${event.customLabel ?? event.catId} ${event.endDate ?? ""} ${event.comments.map((comment) => comment.text).join(" ")} ${event.budgetHoldAmount ?? ""}`,
-      "Schedule",
+      t("nav.schedule"),
       { kind: "event", view: "schedule", id: event.id, date: event.date },
     );
   for (const list of ledger.todoLists) {
-    add(list.name, "To-do list", "tasks", "To-do", { kind: "todo", view: "todos", id: list.id });
+    add(list.name, t("search.list"), "tasks", t("nav.todos"), {
+      kind: "todo",
+      view: "todos",
+      id: list.id,
+    });
     for (const task of list.tasks)
-      add(task.title, `${list.name} · ${task.done ? "Completed" : "To do"}`, "task", "To-do", {
-        kind: "todo",
-        view: "todos",
-        id: task.id,
-        parentId: list.id,
-      });
+      add(
+        task.title,
+        `${list.name} · ${task.done ? t("search.completed") : t("search.open")}`,
+        "task",
+        t("nav.todos"),
+        {
+          kind: "todo",
+          view: "todos",
+          id: task.id,
+          parentId: list.id,
+        },
+      );
   }
   for (const routine of ledger.daily.routines) {
     add(
       routine.title,
-      routine.archivedOn ? "Archived routine" : "Daily routine",
+      routine.archivedOn ? t("search.archivedRoutine") : t("search.routine"),
       routine.notes,
-      "Daily",
+      t("nav.daily"),
       { kind: "daily", view: "daily", id: routine.id },
     );
     for (const completion of ledger.daily.completions.filter((row) => row.routineId === routine.id))
       add(
         routine.title,
-        `${completion.period} · ${completion.done ? "Completed" : "Incomplete"}`,
+        `${completion.period} · ${completion.done ? t("search.completed") : t("search.incomplete")}`,
         routine.notes,
-        "Daily",
+        t("nav.daily"),
         { kind: "daily", view: "daily", id: routine.id, date: completion.period },
         completion.id,
       );
@@ -168,9 +207,9 @@ export function buildSearchDocuments(
   for (const nudge of nudges.values()) {
     add(
       nudge.title,
-      `${nudge.target} ${nudge.unit} · ${nudge.enabled ? "On" : "Paused"}`,
+      `${nudge.target} ${nudge.unit} · ${nudge.enabled ? t("state.on") : t("search.paused")}`,
       nudge.description,
-      "Nudges",
+      t("nav.nudge"),
       { kind: "nudge", view: "nudge", id: nudge.id },
     );
     const days = { ...nudge.history, [nudge.progress.day]: nudge.progress.count };
@@ -179,7 +218,7 @@ export function buildSearchDocuments(
         nudge.title,
         `${date} · ${count} ${nudge.unit}`,
         nudge.description,
-        "Nudges",
+        t("nav.nudge"),
         { kind: "nudge", view: "nudge", id: nudge.id, date },
         date,
       );
@@ -191,7 +230,7 @@ export function buildSearchDocuments(
         nudge.title,
         `${event.day} · ${event.delta > 0 ? "+" : ""}${event.delta} ${event.unit} · ${event.at}`,
         `${event.count} ${event.target} ${nudge.description}`,
-        "Nudges",
+        t("nav.nudge"),
         { kind: "nudge", view: "nudge", id: nudge.id, date: event.day },
         event.id,
       );
@@ -199,17 +238,17 @@ export function buildSearchDocuments(
   for (const plan of ledger.capitalPlans) {
     add(
       plan.name,
-      "Big expense plan",
+      t("search.plan"),
       `${plan.targetDate ?? ""} ${plan.initialBudget ?? ""} capitals`,
-      "Big Expenses",
+      t("nav.capitals"),
       { kind: "capital", view: "capitals", id: plan.id },
     );
     for (const item of plan.items)
       add(
         item.name,
-        `${plan.name} · ${item.paid ? "Paid" : "Unpaid"}`,
+        `${plan.name} · ${item.paid ? t("plan.paid") : t("search.unpaid")}`,
         `${item.notes ?? ""} ${item.estimatedCost} ${item.actualCost ?? ""} ${item.dueDate ?? ""}`,
-        "Big Expenses",
+        t("nav.capitals"),
         { kind: "capital", view: "capitals", id: item.id, parentId: plan.id },
       );
   }
@@ -219,15 +258,15 @@ export function buildSearchDocuments(
       vehicle.name,
       vehicle.model,
       `${vehicle.plate ?? ""} ${vehicle.notes ?? ""} ${vehicle.type}`,
-      "Vehicles",
+      t("nav.vehicles"),
       { kind: "vehicle", view: "vehicles", id: vehicle.id },
     );
   for (const fill of history.fills)
     add(
-      fill.station || "Fill-up",
-      `${vehicles.get(fill.vehicleId)?.name ?? "Vehicle"} · ${fill.date} · ${fill.price}`,
+      fill.station || t("search.fill"),
+      `${vehicles.get(fill.vehicleId)?.name ?? t("search.vehicle")} · ${fill.date} · ${fill.price}`,
       `${fill.quantity} ${fill.odometer ?? ""}`,
-      "Vehicles",
+      t("nav.vehicles"),
       { kind: "fill", view: "vehicles", id: fill.id, parentId: fill.vehicleId, date: fill.date },
     );
   return documents;

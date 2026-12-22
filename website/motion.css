@@ -1,15 +1,7 @@
 :root {
   --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --motion-hover: 275ms;
-  --motion-page: 550ms;
-}
-
-.folio-hero-line {
-  display: inline-block;
-}
-
-.folio-sample-balance strong {
-  font-variant-numeric: tabular-nums;
+  --motion-hover: 180ms;
+  --motion-page: 220ms;
 }
 
 .motion-sr-only {
@@ -34,11 +26,11 @@
     navigation: auto;
   }
 
-  .folio-masthead {
+  .masthead {
     view-transition-name: custos-masthead;
   }
 
-  .folio main {
+  .site main {
     view-transition-name: custos-public-content;
   }
 
@@ -71,7 +63,7 @@
     view-transition-name: custos-app-content;
   }
 
-  .folio :is(.folio-open, .btn-primary, .cta),
+  .site .btn,
   .journal-app :is(.primary-btn, .ghost-btn, .icon-btn),
   .mega-menu-control {
     transition-property: color, background-color, border-color, box-shadow, scale;
@@ -80,7 +72,6 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .folio .card:has(a[href]),
     .journal-app .capital-card:has(button),
     .journal-app .piggy-card:has(button) {
       transition:
@@ -89,14 +80,13 @@
         box-shadow var(--motion-hover) var(--motion-ease);
     }
 
-    .folio .card:has(a[href]):hover,
     .journal-app .capital-card:has(button):hover,
     .journal-app .piggy-card:has(button):hover {
       translate: 0 -2px;
     }
   }
 
-  .folio :is(.folio-open, .btn-primary, .cta):active,
+  .site .btn:active,
   .journal-app :is(.primary-btn, .ghost-btn, .icon-btn):not(:disabled):active {
     scale: 0.99;
   }

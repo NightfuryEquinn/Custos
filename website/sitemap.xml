@@ -1,23 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://intro-custos.nightfuryequinn.app/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://intro-custos.nightfuryequinn.app/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://intro-custos.nightfuryequinn.app/zh-hans/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intro-custos.nightfuryequinn.app/" />
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://intro-custos.nightfuryequinn.app/zh-hans/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://intro-custos.nightfuryequinn.app/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://intro-custos.nightfuryequinn.app/zh-hans/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intro-custos.nightfuryequinn.app/" />
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://intro-custos.nightfuryequinn.app/offers.html</loc>
-    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://intro-custos.nightfuryequinn.app/offers.html" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://intro-custos.nightfuryequinn.app/zh-hans/offers.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intro-custos.nightfuryequinn.app/offers.html" />
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://intro-custos.nightfuryequinn.app/zh-hans/offers.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://intro-custos.nightfuryequinn.app/offers.html" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://intro-custos.nightfuryequinn.app/zh-hans/offers.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intro-custos.nightfuryequinn.app/offers.html" />
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://intro-custos.nightfuryequinn.app/services.html</loc>
-    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://intro-custos.nightfuryequinn.app/services.html" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://intro-custos.nightfuryequinn.app/zh-hans/services.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intro-custos.nightfuryequinn.app/services.html" />
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://intro-custos.nightfuryequinn.app/zh-hans/services.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://intro-custos.nightfuryequinn.app/services.html" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://intro-custos.nightfuryequinn.app/zh-hans/services.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intro-custos.nightfuryequinn.app/services.html" />
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
 </urlset>
-<!-- retrigger GitHub Pages after run 43577559899 artifact flake -->
-

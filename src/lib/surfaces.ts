@@ -11,7 +11,7 @@
  * in ledger.css.
  */
 export const SURFACES = {
-  bone: { label: "Washi", swatchLight: "#f7f4eb", swatchDark: "#191d22" },
+  bone: { label: "Washi", swatchLight: "#f8f7f2", swatchDark: "#191c19" },
   slate: { label: "Blue-gray", swatchLight: "#eff3f5", swatchDark: "#141e25" },
   sage: { label: "Pale sage", swatchLight: "#f1f3e9", swatchDark: "#182019" },
   ink: { label: "Sumi", swatchLight: "#f2f1ee", swatchDark: "#171918" },

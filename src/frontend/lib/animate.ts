@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { animate, type JSAnimation } from "animejs";
 import { bindRevealMotion, playEntrance, staggerChildren } from "@/lib/animation";
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
@@ -110,8 +111,8 @@ function lockPageScroll() {
 /** Escape closes only the topmost managed modal. */
 function onEscape(event: KeyboardEvent) {
   if (event.key !== "Escape" || event.defaultPrevented) return;
-  // Pickers and the native navigation dialog handle their own Escape events.
-  if (document.querySelector(".picker-scrim, dialog[open]")) return;
+  // Pickers, menus and the native navigation dialog handle their own Escape events.
+  if (document.querySelector(".picker-scrim, .wallet-menu, .month-pick-menu, dialog[open]")) return;
   const top = dialogStack.at(-1);
   if (!top) return;
   event.preventDefault();
@@ -275,9 +276,7 @@ export function useModalMotion(
       const initial =
         panel.querySelector<HTMLElement>(
           '[data-autofocus], input:not([type="hidden"]):not(:disabled), textarea:not(:disabled)',
-        ) ??
-        panel.querySelector<HTMLElement>(".modal-foot button:not(:disabled)") ??
-        panel.querySelector<HTMLElement>("button");
+        ) ?? panel.querySelector<HTMLElement>(".modal-foot button:not(:disabled)");
       if (initial) initial.focus();
       else {
         panel.tabIndex = -1;
@@ -469,10 +468,10 @@ export function useModalMotion(
     if (!onDismiss) return;
     if (!dirty) return requestClose(onDismiss);
     openConfirm({
-      title: "Discard changes?",
-      message: "Your edits will not be saved.",
-      confirmLabel: "Discard",
-      pendingLabel: "Discarding…",
+      title: t("discard.title"),
+      message: t("discard.message"),
+      confirmLabel: t("discard.confirm"),
+      pendingLabel: t("discard.pending"),
       arm: false,
       onConfirm: () => requestClose(onDismiss),
     });

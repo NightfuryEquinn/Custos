@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { HexColorInput, HexColorPicker } from "react-colorful";
 
 type CategoryColorPickerProps = {
@@ -7,6 +8,7 @@ type CategoryColorPickerProps = {
 
 /** Category color picker with a visual swatch, hex input, and live preview. */
 export function CategoryColorPicker({ value, onChange }: CategoryColorPickerProps) {
+  const t = useT();
   return (
     <div className="cat-color-row">
       <HexColorPicker className="cat-color-picker" color={value} onChange={onChange} />
@@ -16,7 +18,7 @@ export function CategoryColorPicker({ value, onChange }: CategoryColorPickerProp
           color={value}
           onChange={onChange}
           prefixed
-          aria-label="Category color hex"
+          aria-label={t("form.hex")}
         />
         <span className="cat-color-preview" style={{ background: value }} aria-hidden />
       </div>

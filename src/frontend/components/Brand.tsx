@@ -1,14 +1,11 @@
-import logoUrl from "@/frontend/assets/logo.png";
+import { Seal } from "./Seal";
 
-type BrandProps = {
-  variant?: "sidebar" | "auth";
-};
-
-/** Render the product mark for sidebar or auth hero placements. */
-export function Brand({ variant = "sidebar" }: BrandProps) {
+/** The seal and wordmark that open the sign-in and unlock screens. */
+export function Brand() {
   return (
-    <div className={"brand brand--" + variant}>
-      <img src={logoUrl} alt="Custos" className="brand-logo" />
+    <div className="brand">
+      <Seal size={40} />
+      <span>Custos</span>
     </div>
   );
 }

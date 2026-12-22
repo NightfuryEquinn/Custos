@@ -1,3 +1,7 @@
+import { rich } from "@/frontend/lib/hooks/useT";
+import { useT } from "@/frontend/lib/hooks/useT";
+import { t } from "@/lib/i18n";
+import { categoryName, subcategoryName } from "@/frontend/lib/category-name";
 import { liveSubs } from "@/frontend/lib/categories";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { useModalMotion } from "@/frontend/lib/animate";
@@ -72,7 +76,7 @@ function newTaxId(): string {
 function emptyTaxLine(index: number): TaxLine {
   return {
     id: newTaxId(),
-    title: index === 0 ? "Tax" : `Tax ${index + 1}`,
+    title: index === 0 ? t("calc.tax") : t("calc.taxN", { index: index + 1 }),
     mode: "pct",
     value: "",
   };
@@ -86,6 +90,7 @@ export function Calculator({
   currency,
   categoryIndex,
 }: CalculatorProps) {
+  const t = useT();
   const expenseCategories = categoryIndex.expenseCategories;
   const grossDirty = useRef(false);
   const draftWallet = useRef<string | undefined>(undefined);
@@ -271,9 +276,9 @@ export function Calculator({
       await setBudgets(nextBudgets, nextBreakdown);
       setConfirmOpen(false);
       setApplied(true);
-      toast("Budgets applied");
+      toast(t("calc.applied"));
     } catch (e) {
-      setApplyError(e instanceof Error ? e.message : "Couldn't apply budgets. Please try again.");
+      setApplyError(e instanceof Error ? e.message : t("calc.applyFailed"));
     } finally {
       applyingRef.current = false;
       setApplying(false);
@@ -292,9 +297,13 @@ export function Calculator({
   return (
     <div className="view">
       <div className="summary-grid sg-2" data-tour="tour-calculator-summary">
-        <SummaryCard label="Tax Total" tone="spent" value={fmtMoney(taxAmount, { currency })} />
         <SummaryCard
-          label="Net After Tax"
+          label={t("calc.taxTotal")}
+          tone="spent"
+          value={fmtMoney(taxAmount, { currency })}
+        />
+        <SummaryCard
+          label={t("calc.net")}
           tone={taxOk ? "ok" : "danger"}
           value={fmtMoney(net, { currency })}
         />
@@ -303,9 +312,9 @@ export function Calculator({
       <div className="calculator-setup-grid">
         <section className="panel" data-tour="tour-calculator-income">
           <div className="panel-head" data-animate="fade-up">
-            <h2>Income</h2>
+            <h2>{t("money.income")}</h2>
           </div>
-          <label className="fld-label">Gross amount</label>
+          <label className="fld-label">{t("calc.gross")}</label>
           <div className="amount-field">
             <span className="amount-cur">{cur.symbol}</span>
             <input
@@ -328,9 +337,9 @@ export function Calculator({
 
         <section className="panel" data-tour="tour-calculator-tax">
           <div className="panel-head" data-animate="fade-up">
-            <h2>Deductions</h2>
+            <h2>{t("calc.deductions")}</h2>
           </div>
-          <div className="calculator-presets" role="group" aria-label="Tax presets">
+          <div className="calculator-presets" role="group" aria-label={t("calc.presets")}>
             {MY_TAX_PRESETS.map((preset) => {
               const pressed = activeTaxPresetIds.has(preset.id);
 
@@ -352,12 +361,12 @@ export function Calculator({
             {taxLines.map((line) => (
               <div key={line.id} className="calculator-tax-row" data-animate="fade-up">
                 <div className="calculator-tax-title">
-                  <label className="fld-label">Title</label>
+                  <label className="fld-label">{t("calc.title")}</label>
                   <input
                     className="text-in"
                     type="text"
                     value={line.title}
-                    placeholder="Tax name"
+                    placeholder={t("calc.taxName")}
                     onChange={(e) => {
                       markDirty();
                       patchTax(line.id, { title: e.target.value });
@@ -365,7 +374,9 @@ export function Calculator({
                   />
                 </div>
                 <div className="calculator-tax-value">
-                  <label className="fld-label">{line.mode === "pct" ? "Percent" : "Amount"}</label>
+                  <label className="fld-label">
+                    {line.mode === "pct" ? t("calc.percent") : t("calc.amount")}
+                  </label>
                   <div className="calculator-field">
                     <input
                       type="number"
@@ -387,9 +398,9 @@ export function Calculator({
                   </div>
                 </div>
                 <div className="calculator-tax-mode">
-                  <label className="fld-label">Type</label>
+                  <label className="fld-label">{t("transaction.type")}</label>
                   <Segmented
-                    label="Deduction type"
+                    label={t("calc.deductionType")}
                     options={[
                       { v: "pct", label: "%" },
                       { v: "fixed", label: cur.symbol },
@@ -404,7 +415,7 @@ export function Calculator({
                 <button
                   type="button"
                   className="icon-btn calculator-tax-remove"
-                  aria-label="Remove Tax Line"
+                  aria-label={t("calc.removeLine")}
                   disabled={taxLines.length <= 1}
                   onClick={() => {
                     markDirty();
@@ -418,9 +429,7 @@ export function Calculator({
           </div>
           {!taxOk ? (
             <p className="calculator-warn" role="status">
-              {!isValidTaxTotal([taxed.pctSum])
-                ? "Tax percentages cannot exceed 100%."
-                : "Tax cannot exceed the gross amount."}
+              {!isValidTaxTotal([taxed.pctSum]) ? t("calc.pctOver") : t("calc.taxOver")}
             </p>
           ) : null}
           <div className="calculator-row-actions">
@@ -432,17 +441,19 @@ export function Calculator({
                 addTax();
               }}
             >
-              Add Tax Line
+              {t("calc.addLine")}
             </button>
             <span className="calculator-meta">
-              Total tax{" "}
-              {[
-                taxed.pctSum > 0 ? formatPct(taxed.pctSum) : null,
-                taxed.fixedSum > 0 ? fmtMoney(taxed.fixedSum, { currency }) : null,
-              ]
-                .filter(Boolean)
-                .join(" + ") || formatPct(0)}
-              {taxOk && taxAmount > 0 ? ` = ${fmtMoney(taxAmount, { currency })}` : ""}
+              {t("calc.totalTax", {
+                value:
+                  [
+                    taxed.pctSum > 0 ? formatPct(taxed.pctSum) : null,
+                    taxed.fixedSum > 0 ? fmtMoney(taxed.fixedSum, { currency }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" + ") || formatPct(0),
+                value2: taxOk && taxAmount > 0 ? ` = ${fmtMoney(taxAmount, { currency })}` : "",
+              })}
             </span>
           </div>
         </section>
@@ -450,14 +461,11 @@ export function Calculator({
 
       <section className="panel" data-tour="tour-calculator-allocate">
         <div className="panel-head" data-animate="fade-up">
-          <h2>Allocate By Category</h2>
+          <h2>{t("calc.allocate")}</h2>
         </div>
 
         {!expenseCategories.length ? (
-          <EmptyState
-            title="No Expense Categories"
-            sub="Add categories first, then return here to allocate."
-          />
+          <EmptyState title={t("calc.noCategories")} sub={t("calc.noCategoriesHint")} />
         ) : (
           <>
             <div
@@ -470,15 +478,20 @@ export function Calculator({
                     : " calculator-alloc-progress--under")
               }
               role="status"
-              aria-label={`Allocated ${fmtMoney(allocAmtSum, { currency })} of ${fmtMoney(net, { currency })}`}
+              aria-label={t("calc.allocatedOf", {
+                allocAmtSum: fmtMoney(allocAmtSum, { currency }),
+                net: fmtMoney(net, { currency }),
+              })}
             >
               <div className="calculator-alloc-progress-head">
-                <span>Allocation</span>
+                <span>{t("calc.allocation")}</span>
                 <span className="num">
                   {fmtMoney(allocAmtSum, { currency })}
                   {allocOk
-                    ? " — ready"
-                    : ` — ${fmtMoney(Math.abs(remainingAmt), { currency })} ${remainingAmt > 0 ? "left" : "over"}`}
+                    ? t("calc.ready")
+                    : t(remainingAmt > 0 ? "calc.left" : "calc.over", {
+                        amount: fmtMoney(Math.abs(remainingAmt), { currency }),
+                      })}
                 </span>
               </div>
               <div className="calculator-alloc-track" aria-hidden="true">
@@ -500,7 +513,7 @@ export function Calculator({
                   >
                     <div className="calculator-alloc-name">
                       <CatGlyph glyph={c.glyph} id={c.id} />
-                      <span>{c.name}</span>
+                      <span>{categoryName(c)}</span>
                     </div>
                     <div className="calculator-alloc-summary">
                       <strong className="num">{fmtMoney(amount, { currency })}</strong>
@@ -509,14 +522,14 @@ export function Calculator({
                       </ReadableValue>
                     </div>
                     <div className="calculator-alloc-controls">
-                      <span>Category budget</span>
+                      <span>{t("calc.categoryBudget")}</span>
                       <div className="calculator-field calculator-amt-field">
                         <input
                           type="number"
                           min="0"
                           step="0.01"
                           inputMode="decimal"
-                          placeholder="Subcategory total"
+                          placeholder={t("calc.subTotal")}
                           value={ceilingByCat[c.id] ?? ""}
                           onChange={(e) => {
                             markDirty();
@@ -527,19 +540,19 @@ export function Calculator({
                           }}
                           onKeyDown={preventNegativeKeys}
                           onWheel={preventWheelChange}
-                          aria-label={`${c.name} category budget`}
+                          aria-label={t("calc.categoryBudgetOf", { name: c.name })}
                         />
                         <span className="calculator-field-suffix">{cur.symbol}</span>
                       </div>
                     </div>
                     {overCategoryIds.includes(c.id) ? (
                       <p className="calculator-warn" role="status">
-                        Category amount is below the subcategory total.
+                        {t("calc.belowSubs")}
                       </p>
                     ) : null}
                     {liveSubs(c).map((sub) => (
                       <label className="calculator-sub-allocation" key={sub.id}>
-                        <span>{sub.name}</span>
+                        <span>{subcategoryName(sub)}</span>
                         <div className="calculator-field calculator-amt-field">
                           <input
                             type="number"
@@ -557,7 +570,7 @@ export function Calculator({
                             }}
                             onKeyDown={preventNegativeKeys}
                             onWheel={preventWheelChange}
-                            aria-label={`${c.name}: ${sub.name} amount`}
+                            aria-label={t("calc.subAmountOf", { name: c.name, name2: sub.name })}
                           />
                           <span className="calculator-field-suffix">{cur.symbol}</span>
                         </div>
@@ -574,7 +587,7 @@ export function Calculator({
       <div className="calculator-apply" data-tour="tour-calculator-apply">
         {overCategoryIds.length > 0 ? (
           <p className="calculator-warn" role="status">
-            A category amount is below its subcategory total.
+            {t("calc.someBelow")}
           </p>
         ) : null}
         <button
@@ -583,7 +596,7 @@ export function Calculator({
           disabled={!canApply || applied}
           onClick={openApply}
         >
-          {applied ? "Apply Successful" : "Apply to Budgets"}
+          {applied ? t("calc.applySuccess") : t("calc.apply")}
         </button>
       </div>
 
@@ -604,27 +617,27 @@ export function Calculator({
                 aria-labelledby={titleId}
               >
                 <div className="modal-head">
-                  <h3 id={titleId}>Apply Budgets?</h3>
+                  <h3 id={titleId}>{t("calc.applyTitle")}</h3>
                   <button
                     className="icon-btn"
                     type="button"
                     onClick={dismiss}
                     disabled={busy}
-                    aria-label="Close"
+                    aria-label={t("action.close")}
                   >
                     <Icon name="close" size={18} />
                   </button>
                 </div>
                 <div className="modal-body modal-scroll">
                   <p className="calculator-confirm-lead">
-                    This replaces the active budgets on{" "}
-                    <strong>{wallet?.name ?? "this wallet"}</strong>. A blank category amount uses
-                    the subcategory total. A higher category amount leaves the difference
-                    unallocated. Blank and zero allocations clear the saved budget and its
-                    breakdown.
+                    {rich(t("calc.applyLead", { wallet: wallet?.name ?? "" }), {
+                      strong: (name) => <strong>{name}</strong>,
+                    })}
                   </p>
                   <p className="calculator-confirm-lead">
-                    <strong>Total Budget {fmtMoney(allocAmtSum, { currency })}</strong>
+                    <strong>
+                      {t("calc.totalBudget", { allocAmtSum: fmtMoney(allocAmtSum, { currency }) })}
+                    </strong>
                   </p>
                   <ul className="calculator-confirm-list">
                     {expenseCategories.map((c) => {
@@ -651,16 +664,20 @@ export function Calculator({
                           <div className="calculator-confirm-row">
                             <span className="calculator-confirm-name">
                               <CatGlyph glyph={c.glyph} id={c.id} />
-                              <span>{c.name}</span>
+                              <span>{categoryName(c)}</span>
                             </span>
                             <span className="num calculator-confirm-amt">
                               {before !== after ? `${fmtMoney(before, { currency })} → ` : ""}
                               {fmtMoney(after, { currency })}
                               {clearing ? (
-                                <small className="allocation-confirm-subs">Will be cleared</small>
+                                <small className="allocation-confirm-subs">
+                                  {t("calc.willClear")}
+                                </small>
                               ) : unallocated > 0 ? (
                                 <small className="allocation-confirm-subs">
-                                  Unallocated {fmtMoney(unallocated, { currency })}
+                                  {t("budget.unallocated", {
+                                    budget: fmtMoney(unallocated, { currency }),
+                                  })}
                                 </small>
                               ) : null}
                             </span>
@@ -669,7 +686,7 @@ export function Calculator({
                             <ul className="allocation-confirm-subs">
                               {subs.map((sub) => (
                                 <li key={sub.id}>
-                                  {sub.name}:{" "}
+                                  {subcategoryName(sub)}:{" "}
                                   {fmtMoney(beforeBreakdown?.[sub.id] ?? 0, { currency })} →{" "}
                                   {fmtMoney(afterBreakdown?.[sub.id] ?? 0, { currency })}
                                 </li>
@@ -690,7 +707,7 @@ export function Calculator({
                   <span />
                   <div className="mf-right">
                     <button type="button" className="ghost-btn" disabled={busy} onClick={dismiss}>
-                      Cancel
+                      {t("action.cancel")}
                     </button>
                     <button
                       type="button"
@@ -698,7 +715,7 @@ export function Calculator({
                       disabled={busy}
                       onClick={() => void applyBudgets()}
                     >
-                      {applying ? "Applying…" : "Confirm Apply"}
+                      {applying ? t("calc.applying") : t("calc.confirmApply")}
                     </button>
                   </div>
                 </div>

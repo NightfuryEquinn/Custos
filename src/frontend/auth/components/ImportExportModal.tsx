@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { loadEventsBackup } from "@/frontend/auth/lib/backup-history";
 import { loadNudgeBackup } from "@/frontend/auth/lib/nudge-backup";
 import type { DailyCompletion, DailyRoutine } from "@/lib/daily";
@@ -92,6 +93,7 @@ export function ImportExportModal({
   onRestoreBackup,
   onClose,
 }: ImportExportModalProps) {
+  const t = useT();
   const [txnExported, setTxnExported] = useState(false);
   const [schedExported, setSchedExported] = useState(false);
   const [todoExported, setTodoExported] = useState(false);
@@ -196,7 +198,7 @@ export function ImportExportModal({
     setExportBusy(true);
     try {
       const key = ledgerKeyStore.get(accountAddress);
-      if (!key) throw new Error("Unlock your ledger before exporting a backup.");
+      if (!key) throw new Error(t("backup.unlockExport"));
       const [{ user }, { profile }, { consent }] = await Promise.all([
         api.users.me(),
         api.profile.get(),
@@ -238,7 +240,7 @@ export function ImportExportModal({
       downloadEncryptedBackup(file);
       flash(setBackupExported);
     } catch (e) {
-      setBackupError(e instanceof Error ? e.message : "Could not export backup.");
+      setBackupError(e instanceof Error ? e.message : t("backup.exportFailed"));
     }
     setExportBusy(false);
   };
@@ -252,10 +254,10 @@ export function ImportExportModal({
     let plain: LedgerBackupPlain;
     try {
       const key = ledgerKeyStore.get(accountAddress);
-      if (!key) throw new Error("Unlock your ledger before restoring a backup.");
+      if (!key) throw new Error(t("backup.unlockRestore"));
       plain = await decryptBackup(key, parseBackupFile(await file.text()));
     } catch (e) {
-      setBackupError(e instanceof Error ? e.message : "Could not read this backup.");
+      setBackupError(e instanceof Error ? e.message : t("backup.readFailed"));
       setRestorePhase(null);
       return;
     }
@@ -263,11 +265,10 @@ export function ImportExportModal({
     /* restoreBackupToLedger: categories and account settings are overwritten;
        every other record is skipped when its id already exists, else added. */
     openConfirm({
-      title: "Restore Backup",
-      message:
-        "This replaces your categories and account settings (notification email, timezone, accent, navigation layout, data-sharing choice) with the backup's. Wallets, transactions, events, to-do lists, piggies and vehicles are merged: ones you already have are kept, and the rest are added.",
-      confirmLabel: "Restore",
-      pendingLabel: "Restoring…",
+      title: t("backup.restoreTitle"),
+      message: t("backup.restoreConfirm"),
+      confirmLabel: t("action.restore"),
+      pendingLabel: t("state.restoring"),
       danger: true,
       onConfirm: async () => {
         setBackupError("");
@@ -275,7 +276,7 @@ export function ImportExportModal({
         try {
           setBackupResult(await onRestoreBackup(plain));
         } catch (e) {
-          setBackupError(e instanceof Error ? e.message : "Could not restore backup.");
+          setBackupError(e instanceof Error ? e.message : t("backup.restoreFailed"));
           throw e;
         } finally {
           setRestorePhase(null);
@@ -289,7 +290,7 @@ export function ImportExportModal({
     if (!isCsvFile(file)) {
       setTxnPreview({
         rows: [],
-        errors: [{ row: 0, message: "Please choose a .csv file." }],
+        errors: [{ row: 0, message: t("csv.chooseFile") }],
         notices: [],
         categories: categoryIndex.allCategories,
         stats: { newCategories: 0, newSubcategories: 0, walletRemapped: 0 },
@@ -313,7 +314,7 @@ export function ImportExportModal({
     if (!isCsvFile(file)) {
       setSchedPreview({
         rows: [],
-        errors: [{ row: 0, message: "Please choose a .csv file." }],
+        errors: [{ row: 0, message: t("csv.chooseFile") }],
         notices: [],
         stats: { skipped: 0 },
       });
@@ -334,7 +335,7 @@ export function ImportExportModal({
     if (!isCsvFile(file)) {
       setTodoPreview({
         lists: [],
-        errors: [{ row: 0, message: "Please choose a .csv file." }],
+        errors: [{ row: 0, message: t("csv.chooseFile") }],
         notices: [],
         stats: { newLists: 0, newTasks: 0 },
       });
@@ -385,13 +386,13 @@ export function ImportExportModal({
   const txnExtraStats = txnPreview
     ? [
         txnPreview.stats.newCategories > 0
-          ? `${txnPreview.stats.newCategories} new categories`
+          ? t("csv.newCategories", { newCategories: txnPreview.stats.newCategories })
           : "",
         txnPreview.stats.newSubcategories > 0
-          ? `${txnPreview.stats.newSubcategories} new subcategories`
+          ? t("csv.newSubcategories", { newSubcategories: txnPreview.stats.newSubcategories })
           : "",
         txnPreview.stats.walletRemapped > 0
-          ? `${txnPreview.stats.walletRemapped} wallet remapped`
+          ? t("csv.walletRemapped", { walletRemapped: txnPreview.stats.walletRemapped })
           : "",
       ]
         .filter(Boolean)
@@ -401,25 +402,25 @@ export function ImportExportModal({
   const txnPanelPreview: CsvImportPreview | null = txnPreview
     ? {
         countLabel: txnPreview.rows.length
-          ? `${txnPreview.rows.length} transaction${txnPreview.rows.length === 1 ? "" : "s"} ready to import`
-          : "No valid transactions found",
+          ? t("csv.txnReady", { count: txnPreview.rows.length })
+          : t("csv.txnNone"),
         extraStats: txnExtraStats || undefined,
         errors: txnPreview.errors,
         notices: txnPreview.notices,
         canImport: txnPreview.rows.length > 0,
-        importButtonLabel: `Import ${txnPreview.rows.length || ""} transaction${txnPreview.rows.length === 1 ? "" : "s"}`,
+        importButtonLabel: t("csv.txnImport", { count: txnPreview.rows.length || "" }),
       }
     : null;
 
   const schedPanelPreview: CsvImportPreview | null = schedPreview
     ? {
         countLabel: schedPreview.rows.length
-          ? `${schedPreview.rows.length} event${schedPreview.rows.length === 1 ? "" : "s"} ready to import`
-          : "No valid events found",
+          ? t("csv.eventReady", { count: schedPreview.rows.length })
+          : t("csv.eventNone"),
         errors: schedPreview.errors,
         notices: schedPreview.notices,
         canImport: schedPreview.rows.length > 0,
-        importButtonLabel: `Import ${schedPreview.rows.length || ""} event${schedPreview.rows.length === 1 ? "" : "s"}`,
+        importButtonLabel: t("csv.eventImport", { count: schedPreview.rows.length || "" }),
       }
     : null;
 
@@ -427,10 +428,10 @@ export function ImportExportModal({
   const todoExtraStats = todoPreview
     ? [
         todoPreview.stats.newLists > 0
-          ? `${todoPreview.stats.newLists} new list${todoPreview.stats.newLists === 1 ? "" : "s"}`
+          ? t("csv.newLists", { newLists: todoPreview.stats.newLists })
           : "",
         todoPreview.stats.newTasks > 0
-          ? `${todoPreview.stats.newTasks} new task${todoPreview.stats.newTasks === 1 ? "" : "s"}`
+          ? t("csv.newTasks", { newTasks: todoPreview.stats.newTasks })
           : "",
       ]
         .filter(Boolean)
@@ -440,13 +441,13 @@ export function ImportExportModal({
   const todoPanelPreview: CsvImportPreview | null = todoPreview
     ? {
         countLabel: todoTaskReady
-          ? `${todoTaskReady} task${todoTaskReady === 1 ? "" : "s"} across ${todoPreview.lists.length} list${todoPreview.lists.length === 1 ? "" : "s"}`
-          : "No valid tasks found",
+          ? t("csv.taskReady", { todoTaskReady, count: todoPreview.lists.length })
+          : t("csv.taskNone"),
         extraStats: todoExtraStats || undefined,
         errors: todoPreview.errors,
         notices: todoPreview.notices,
         canImport: todoPreview.lists.length > 0 && todoTaskReady > 0,
-        importButtonLabel: `Import ${todoTaskReady || ""} task${todoTaskReady === 1 ? "" : "s"}`,
+        importButtonLabel: t("csv.taskImport", { todoTaskReady: todoTaskReady || "" }),
       }
     : null;
 
@@ -466,12 +467,12 @@ export function ImportExportModal({
         aria-labelledby="ie-modal-title"
       >
         <div className="modal-head">
-          <h3 id="ie-modal-title">Exports &amp; Imports</h3>
+          <h3 id="ie-modal-title">{t("backup.title")}</h3>
           <button
             className="icon-btn"
             type="button"
             onClick={dismiss}
-            aria-label="Close"
+            aria-label={t("action.close")}
             disabled={modalBusy}
           >
             <Icon name="close" size={18} />
@@ -480,13 +481,10 @@ export function ImportExportModal({
 
         <div className="modal-body modal-scroll">
           <div className="dm-sec">
-            <p className="dm-lead">Back up your ledger or move records to a spreadsheet.</p>
+            <p className="dm-lead">{t("backup.lead")}</p>
 
-            <p className="dm-subhead">Encrypted backup</p>
-            <p className="dm-note">
-              Encrypted on this device with your ledger key. Includes ledger data and account
-              settings; the backup file stays on your device.
-            </p>
+            <p className="dm-subhead">{t("backup.encrypted")}</p>
+            <p className="dm-note">{t("backup.encryptedHint")}</p>
             <button
               className="primary-btn full"
               type="button"
@@ -495,19 +493,19 @@ export function ImportExportModal({
             >
               <Icon name={backupExported ? "check" : "download"} size={17} />
               {exportBusy
-                ? "Working…"
+                ? t("state.working")
                 : backupExported
-                  ? "Downloaded"
-                  : "Download Encrypted Backup"}
+                  ? t("state.downloaded")
+                  : t("backup.download")}
             </button>
             {onRestoreBackup ? (
               <label className="ghost-btn full u-gap-top ie-file-label">
                 <Icon name="download" size={17} />
                 {restorePhase === "restoring"
-                  ? "Restoring…"
+                  ? t("state.restoring")
                   : restorePhase === "reading"
-                    ? "Reading Backup…"
-                    : "Restore Encrypted Backup"}
+                    ? t("backup.reading")
+                    : t("backup.restore")}
                 <input
                   type="file"
                   accept="application/json,.json"
@@ -528,37 +526,47 @@ export function ImportExportModal({
             ) : null}
             {backupResult ? (
               <p className="dm-note">
-                Restored {backupResult.expenses} expenses · {backupResult.events} events ·{" "}
-                {backupResult.todos} todos
-                {backupResult.capitalPlans ? ` · ${backupResult.capitalPlans} capital plans` : ""}
-                {backupResult.vehicles ? ` · ${backupResult.vehicles} vehicles` : ""}
-                {backupResult.vehicleFills ? ` · ${backupResult.vehicleFills} fills` : ""}
-                {backupResult.nudges ? ` / ${backupResult.nudges} nudges` : ""}
-                {backupResult.nudgeCheckIns ? ` / ${backupResult.nudgeCheckIns} check-ins` : ""}
-                {backupResult.dailyRoutines ? ` · ${backupResult.dailyRoutines} routines` : ""}
-                {backupResult.wallets ? ` · ${backupResult.wallets} wallets` : ""}
-                {backupResult.categories ? " · categories" : ""}
-                {backupResult.failed ? ` · ${backupResult.failed} failed` : ""}.
+                {t("backup.restored")}{" "}
+                {[
+                  t("backup.part.expenses", { n: backupResult.expenses }),
+                  t("backup.part.events", { n: backupResult.events }),
+                  t("backup.part.todos", { n: backupResult.todos }),
+                  ...(
+                    [
+                      "capitalPlans",
+                      "vehicles",
+                      "vehicleFills",
+                      "nudges",
+                      "nudgeCheckIns",
+                      "dailyRoutines",
+                      "wallets",
+                    ] as const
+                  ).map((part) =>
+                    backupResult[part] ? t(`backup.part.${part}`, { n: backupResult[part] }) : "",
+                  ),
+                  backupResult.categories ? t("nav.categories") : "",
+                  backupResult.failed ? t("csv.failed", { n: backupResult.failed }) : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
             ) : null}
 
             <div className="dm-div" />
 
-            <p className="dm-subhead">Transactions (CSV)</p>
+            <p className="dm-subhead">{t("csv.transactions")}</p>
             {onImportExpenses && categoryIndex ? (
               <CsvImportPanel
-                importLead="Import transactions from a CSV you exported from Ledger."
+                importLead={t("csv.txnLead")}
                 exported={txnExported}
-                exportLabel="Export Transactions"
+                exportLabel={t("csv.txnExport")}
                 onExport={exportTransactions}
-                countNote={`${txnCount} transaction${txnCount === 1 ? "" : "s"} across all wallets.`}
-                onReadFile={(file) =>
-                  guard("txn", () => readTxnFile(file), "Could not read this file.")
-                }
+                countNote={t("csv.txnCount", { txnCount })}
+                onReadFile={(file) => guard("txn", () => readTxnFile(file), t("csv.readFailed"))}
                 error={csvErrors.txn}
                 preview={txnPanelPreview}
                 importBusy={txnBusy}
-                onImport={() => void guard("txn", runTxnImport, "Import failed. Please try again.")}
+                onImport={() => void guard("txn", runTxnImport, t("csv.importFailed"))}
                 onClear={() => {
                   setCsvErrors((prev) => ({ ...prev, txn: "" }));
                   setTxnPreview(null);
@@ -566,43 +574,51 @@ export function ImportExportModal({
                 }}
                 resultSummary={
                   txnResult
-                    ? `Imported ${txnResult.imported} transaction${txnResult.imported === 1 ? "" : "s"}${txnResult.newCategories > 0 ? ` · ${txnResult.newCategories} categories created` : ""}${txnResult.newSubcategories > 0 ? ` · ${txnResult.newSubcategories} subcategories created` : ""}${txnResult.failed ? ` · ${txnResult.failed} failed` : ""}.${txnResult.imported > 0 ? " Refresh your views to see them." : ""}`
+                    ? [
+                        t("csv.txnDone", { n: txnResult.imported }),
+                        txnResult.newCategories > 0 &&
+                          t("csv.newCategories", { newCategories: txnResult.newCategories }),
+                        txnResult.newSubcategories > 0 &&
+                          t("csv.newSubcategories", {
+                            newSubcategories: txnResult.newSubcategories,
+                          }),
+                        txnResult.failed && t("csv.failed", { n: txnResult.failed }),
+                        txnResult.imported > 0 && t("csv.refresh"),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
                     : null
                 }
                 resultPartial={!!txnResult?.failed}
-                footnote="Re-importing skips duplicate transaction IDs. Missing categories are created automatically. Unmatched wallets import into your active wallet."
+                footnote={t("csv.txnFoot")}
               />
             ) : (
               <>
                 <button className="primary-btn full" type="button" onClick={exportTransactions}>
                   <Icon name={txnExported ? "check" : "download"} size={17} />
-                  {txnExported ? "Downloaded" : "Export Transactions"}
+                  {txnExported ? t("state.downloaded") : t("csv.txnExport")}
                 </button>
-                <p className="dm-note">
-                  {txnCount} transaction{txnCount === 1 ? "" : "s"} across all wallets.
-                </p>
+                <p className="dm-note">{t("csv.txnCount", { txnCount })}</p>
               </>
             )}
 
             <div className="dm-div" />
 
-            <p className="dm-subhead">Schedule</p>
+            <p className="dm-subhead">{t("nav.schedule")}</p>
             {onImportEvents ? (
               <CsvImportPanel
-                importLead="Import schedule events from a schedule CSV export."
+                importLead={t("csv.eventLead")}
                 exported={schedExported}
-                exportLabel="Export Schedule"
+                exportLabel={t("csv.eventExport")}
                 onExport={exportSchedule}
-                countNote={`${eventCount} event${eventCount === 1 ? "" : "s"} in your calendar.`}
+                countNote={t("csv.eventCount", { eventCount })}
                 onReadFile={(file) =>
-                  guard("sched", () => readSchedFile(file), "Could not read this file.")
+                  guard("sched", () => readSchedFile(file), t("csv.readFailed"))
                 }
                 error={csvErrors.sched}
                 preview={schedPanelPreview}
                 importBusy={schedBusy}
-                onImport={() =>
-                  void guard("sched", runSchedImport, "Import failed. Please try again.")
-                }
+                onImport={() => void guard("sched", runSchedImport, t("csv.importFailed"))}
                 onClear={() => {
                   setCsvErrors((prev) => ({ ...prev, sched: "" }));
                   setSchedPreview(null);
@@ -610,43 +626,43 @@ export function ImportExportModal({
                 }}
                 resultSummary={
                   schedResult
-                    ? `Imported ${schedResult.imported} event${schedResult.imported === 1 ? "" : "s"}${schedResult.failed ? ` · ${schedResult.failed} failed` : ""}.${schedResult.imported > 0 ? " Refresh Schedule to see them." : ""}`
+                    ? [
+                        t("csv.eventDone", { n: schedResult.imported }),
+                        schedResult.failed && t("csv.failed", { n: schedResult.failed }),
+                        schedResult.imported > 0 && t("csv.refresh"),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
                     : null
                 }
                 resultPartial={!!schedResult?.failed}
-                footnote="Re-importing skips duplicate event IDs. Comments are restored from the CommentsJson column when present."
+                footnote={t("csv.eventFoot")}
               />
             ) : (
               <>
                 <button className="primary-btn full" type="button" onClick={exportSchedule}>
                   <Icon name={schedExported ? "check" : "download"} size={17} />
-                  {schedExported ? "Downloaded" : "Export Schedule"}
+                  {schedExported ? t("state.downloaded") : t("csv.eventExport")}
                 </button>
-                <p className="dm-note">
-                  {eventCount} event{eventCount === 1 ? "" : "s"} in your calendar.
-                </p>
+                <p className="dm-note">{t("csv.eventCount", { eventCount })}</p>
               </>
             )}
 
             <div className="dm-div" />
 
-            <p className="dm-subhead">To-do lists</p>
+            <p className="dm-subhead">{t("csv.todos")}</p>
             {onImportTodos ? (
               <CsvImportPanel
-                importLead="Import to-do lists and tasks from a todos CSV export."
+                importLead={t("csv.taskLead")}
                 exported={todoExported}
-                exportLabel="Export To-Do Lists"
+                exportLabel={t("csv.todoExport")}
                 onExport={exportTodos}
-                countNote={`${todoLists.length} list${todoLists.length === 1 ? "" : "s"} · ${todoTaskCount} task${todoTaskCount === 1 ? "" : "s"}.`}
-                onReadFile={(file) =>
-                  guard("todo", () => readTodoFile(file), "Could not read this file.")
-                }
+                countNote={t("csv.taskCount", { count: todoLists.length, todoTaskCount })}
+                onReadFile={(file) => guard("todo", () => readTodoFile(file), t("csv.readFailed"))}
                 error={csvErrors.todo}
                 preview={todoPanelPreview}
                 importBusy={todoBusy}
-                onImport={() =>
-                  void guard("todo", runTodoImport, "Import failed. Please try again.")
-                }
+                onImport={() => void guard("todo", runTodoImport, t("csv.importFailed"))}
                 onClear={() => {
                   setCsvErrors((prev) => ({ ...prev, todo: "" }));
                   setTodoPreview(null);
@@ -654,21 +670,28 @@ export function ImportExportModal({
                 }}
                 resultSummary={
                   todoResult
-                    ? `Imported ${todoResult.importedTasks} task${todoResult.importedTasks === 1 ? "" : "s"}${todoResult.importedLists > 0 ? ` into ${todoResult.importedLists} new list${todoResult.importedLists === 1 ? "" : "s"}` : ""}${todoResult.failed ? ` · ${todoResult.failed} failed` : ""}.${todoResult.importedTasks > 0 ? " Refresh TO-DO List to see them." : ""}`
+                    ? [
+                        t("csv.taskDone", { n: todoResult.importedTasks }),
+                        todoResult.importedLists > 0 &&
+                          t("csv.newLists", { newLists: todoResult.importedLists }),
+                        todoResult.failed && t("csv.failed", { n: todoResult.failed }),
+                        todoResult.importedTasks > 0 && t("csv.refresh"),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
                     : null
                 }
                 resultPartial={!!todoResult?.failed}
-                footnote="Re-importing skips duplicate task IDs. New lists are created when needed; matching list names merge into existing lists."
+                footnote={t("csv.taskFoot")}
               />
             ) : (
               <>
                 <button className="primary-btn full" type="button" onClick={exportTodos}>
                   <Icon name={todoExported ? "check" : "download"} size={17} />
-                  {todoExported ? "Downloaded" : "Export To-Do Lists"}
+                  {todoExported ? t("state.downloaded") : t("csv.todoExport")}
                 </button>
                 <p className="dm-note">
-                  {todoLists.length} list{todoLists.length === 1 ? "" : "s"} · {todoTaskCount} task
-                  {todoTaskCount === 1 ? "" : "s"}.
+                  {t("csv.taskCount", { count: todoLists.length, todoTaskCount })}
                 </p>
               </>
             )}
@@ -677,15 +700,12 @@ export function ImportExportModal({
               <>
                 <div className="dm-div" />
 
-                <p className="dm-subhead">Piggies</p>
+                <p className="dm-subhead">{t("nav.piggies")}</p>
                 <button className="primary-btn full" type="button" onClick={exportPiggies}>
                   <Icon name={piggiesExported ? "check" : "download"} size={17} />
-                  {piggiesExported ? "Downloaded" : "Export Piggies"}
+                  {piggiesExported ? t("state.downloaded") : t("csv.savingsExport")}
                 </button>
-                <p className="dm-note">
-                  Every savings category and subcategory with its current balance, target, and
-                  deadline. A report, not a re-importable source.
-                </p>
+                <p className="dm-note">{t("csv.savingsHint")}</p>
               </>
             ) : null}
           </div>

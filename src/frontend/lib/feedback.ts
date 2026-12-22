@@ -52,7 +52,7 @@ export function toast(message: string) {
     ...state,
     toasts: [
       ...state.toasts,
-      { id, message: offline ? `${message} · syncs when online` : message },
+      { id, message: offline ? t("sync.whenOnline", { message }) : message },
     ],
   });
   setTimeout(() => set({ ...state, toasts: state.toasts.filter((t) => t.id !== id) }), TOAST_MS);
@@ -66,3 +66,4 @@ export function openConfirm(request: ConfirmRequest) {
 export function closeConfirm() {
   set({ ...state, confirm: null });
 }
+import { t } from "@/lib/i18n";

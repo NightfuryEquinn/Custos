@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { evaluateExpression, isPlainNumber } from "@/frontend/lib/arithmetic";
 import { useSearchReveal } from "@/frontend/lib/search/reveal";
 import { useModalMotion } from "@/frontend/lib/animate";
@@ -41,6 +42,7 @@ type WalletManageModalProps = {
 };
 
 export function WalletManageModal({ wallets, onSave, onDelete, onClose }: WalletManageModalProps) {
+  const t = useT();
   const [mode, setMode] = useState<"list" | "add" | "edit">("list");
   const [editId, setEditId] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -126,15 +128,15 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
   const amountError =
     amountValue === null
       ? amountText.trim()
-        ? "Enter a valid amount, e.g. 3500 or 2000+1500."
-        : "Enter an amount, or 0."
+        ? t("wallet.expressionInvalid")
+        : t("wallet.amountRequired")
       : amountValue < 0
-        ? "Amount cannot be negative."
+        ? t("wallet.amountNegative")
         : "";
 
   const submit = async () => {
     if (!name.trim()) {
-      setError("Name is required");
+      setError(t("wallet.nameRequired"));
       return;
     }
     if (amountError || amountValue === null) {
@@ -154,10 +156,10 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
         income: fundingMode === "monthly" ? Math.round(amountValue) : 0,
         startingBalance: fundingMode === "starting" ? Math.round(amountValue) : 0,
       });
-      toast(mode === "add" ? "Wallet added" : "Wallet updated");
+      toast(mode === "add" ? t("wallet.added") : t("wallet.updated"));
       setMode("list");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save wallet");
+      setError(err instanceof Error ? err.message : t("wallet.saveFailed"));
     } finally {
       submittingRef.current = false;
       setSaving(false);
@@ -169,7 +171,7 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
     setDeleting(true);
     try {
       await onDelete(id);
-      toast("Wallet deleted");
+      toast(t("wallet.deleted"));
       setConfirmDelete(false);
       setMode("list");
     } finally {
@@ -180,7 +182,8 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
   const editingWallet = editId ? wallets.find((w) => w.id === editId) : undefined;
   const canDelete = mode === "edit" && !!editingWallet && wallets.length > 1;
 
-  const title = mode === "list" ? "Wallets" : mode === "add" ? "Add Wallet" : "Edit Wallet";
+  const title =
+    mode === "list" ? t("wallet.title") : mode === "add" ? t("wallet.add") : t("wallet.edit");
 
   return createPortal(
     <div
@@ -207,7 +210,7 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
             className="icon-btn"
             type="button"
             onClick={dismiss}
-            aria-label="Close"
+            aria-label={t("action.close")}
             disabled={busy}
           >
             <Icon name="close" size={18} />
@@ -215,13 +218,10 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
         </div>
 
         <div className="modal-body modal-scroll">
-          <p className="journal-note">
-            Creating, renaming, and deleting wallets requires a connection. Switching between
-            downloaded wallets works offline.
-          </p>
+          <p className="journal-note">{t("wallet.offlineNote")}</p>
           {mode === "list" ? (
             <div className="dm-sec">
-              <span className="fld-label">Your wallets</span>
+              <span className="fld-label">{t("wallet.yours")}</span>
               <div className="session-list">
                 {wallets.map((w) => {
                   const cur = getCurrency(w.currency);
@@ -230,48 +230,53 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
                       <div className="session-main">
                         <div className="session-device">
                           {w.name}
-                          {w.isDefault ? <span className="wallet-badge">Default</span> : null}
+                          {w.isDefault ? (
+                            <span className="wallet-badge">{t("wallet.default")}</span>
+                          ) : null}
                         </div>
                         <div className="session-meta num">
                           {cur.code} · {cur.symbol} ·{" "}
                           {w.fundingMode === "starting"
-                            ? `Starting ${cur.symbol}${w.startingBalance.toLocaleString()}`
-                            : `Income ${cur.symbol}${w.income.toLocaleString()}/mo`}
+                            ? t("wallet.starting", {
+                                symbol: cur.symbol,
+                                startingBalance: w.startingBalance.toLocaleString(),
+                              })
+                            : t("wallet.monthly", {
+                                symbol: cur.symbol,
+                                income: w.income.toLocaleString(),
+                              })}
                         </div>
                       </div>
                       <button className="ghost-btn" type="button" onClick={() => startEdit(w)}>
-                        Edit
+                        {t("action.edit")}
                       </button>
                     </div>
                   );
                 })}
               </div>
               <button className="primary-btn full u-gap-top" type="button" onClick={startAdd}>
-                <Icon name="plus" size={17} /> Add Wallet
+                <Icon name="plus" size={17} /> {t("wallet.add")}
               </button>
-              <p className="dm-note">
-                {wallets.length} wallet{wallets.length === 1 ? "" : "s"} · switch between them from
-                the top bar.
-              </p>
+              <p className="dm-note">{t("wallet.count", { count: wallets.length })}</p>
             </div>
           ) : (
             <div className="dm-sec">
-              <span className="fld-label">Wallet details</span>
+              <span className="fld-label">{t("wallet.details")}</span>
               <label className="fld-label" htmlFor="wallet-name">
-                Name
+                {t("wallet.name")}
               </label>
               <input
                 id="wallet-name"
                 className="text-in wallet-field"
                 type="text"
-                placeholder="e.g. Cash, Maybank, Travel USD"
+                placeholder={t("wallet.nameHint")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 autoFocus
               />
 
               <label className="fld-label" htmlFor="wallet-currency">
-                Currency
+                {t("wallet.currency")}
               </label>
               <CurrencyPicker
                 id="wallet-currency"
@@ -281,16 +286,16 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
                 disabled={mode === "edit"}
               />
               {mode === "edit" ? (
-                <p className="dm-note dm-note--pull">Currency cannot be changed after creation.</p>
+                <p className="dm-note dm-note--pull">{t("wallet.currencyFixed")}</p>
               ) : null}
 
-              <label className="fld-label">Funding</label>
+              <label className="fld-label">{t("wallet.funding")}</label>
               <div className="wallet-seg">
                 <Segmented
-                  label="Wallet funding"
+                  label={t("wallet.fundingLabel")}
                   options={[
-                    { v: "monthly", label: "Monthly Income" },
-                    { v: "starting", label: "Starting Balance" },
+                    { v: "monthly", label: t("wallet.monthlyIncome") },
+                    { v: "starting", label: t("wallet.startingBalance") },
                   ]}
                   value={fundingMode}
                   onChange={setFundingMode}
@@ -298,13 +303,13 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
               </div>
               <p className="dm-note dm-note--pull">
                 {fundingMode === "monthly"
-                  ? "Set a monthly income budget. Add salary, wages, and bonuses as income transactions."
-                  : "Set how much money this wallet started with. Track top-ups as income transactions."}
+                  ? t("wallet.monthlyIncomeHint")
+                  : t("wallet.startingHint")}
               </p>
 
               {fundingMode === "monthly" ? (
                 <>
-                  <label className="fld-label">Monthly Income</label>
+                  <label className="fld-label">{t("wallet.monthlyIncome")}</label>
                   {incomeIsExpression ? (
                     <FadeIn className="amount-live-total" as="div">
                       = {fmtMoney(incomeEvaluated, { currency })}
@@ -327,7 +332,7 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
                 </>
               ) : (
                 <>
-                  <label className="fld-label">Starting Balance</label>
+                  <label className="fld-label">{t("wallet.startingBalance")}</label>
                   {startingBalanceIsExpression ? (
                     <FadeIn className="amount-live-total" as="div">
                       = {fmtMoney(startingBalanceEvaluated, { currency })}
@@ -369,21 +374,25 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
                 disabled={busy}
                 onClick={() => setConfirmDelete(true)}
               >
-                {deleting ? "Deleting…" : "Delete"}
+                {deleting ? t("state.deleting") : t("action.delete")}
               </button>
             ) : (
               <span />
             )}
             <div className="mf-right">
               <button className="ghost-btn" type="button" onClick={backToList} disabled={busy}>
-                Back
+                {t("action.back")}
               </button>
               <button
                 className="primary-btn"
                 type="submit"
                 disabled={busy || !name.trim() || !!amountError}
               >
-                {saving ? "Saving…" : mode === "add" ? "Add Wallet" : "Save Changes"}
+                {saving
+                  ? t("state.saving")
+                  : mode === "add"
+                    ? t("wallet.add")
+                    : t("action.saveChanges")}
               </button>
             </div>
           </div>
@@ -391,8 +400,8 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
       </form>
       {confirmDelete && editingWallet ? (
         <ConfirmDialog
-          title="Delete Wallet"
-          message={`Delete "${editingWallet.name}"? A wallet that still has transactions can't be deleted; move or delete them first. This cannot be undone.`}
+          title={t("wallet.deleteTitle")}
+          message={t("wallet.deleteConfirm", { name: editingWallet.name })}
           requireText={editingWallet.name.trim()}
           onCancel={() => setConfirmDelete(false)}
           onConfirm={() => remove(editingWallet.id)}

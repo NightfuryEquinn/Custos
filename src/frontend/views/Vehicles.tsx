@@ -1,7 +1,8 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { DatePicker } from "@/frontend/components/DateTimePicker";
 import { ConfirmDialog, EmptyState, Icon, InsightFeed } from "@/frontend/components/ui";
-import { dayLabel, fmtMoney, monthLabel, titleCase, TODAY_ISO } from "@/frontend/lib/data";
+import { dayLabel, fmtMoney, monthLabel, TODAY_ISO } from "@/frontend/lib/data";
 import { useSearchReveal } from "@/frontend/lib/search/reveal";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
@@ -91,6 +92,7 @@ function VehicleEditor({
   onDelete: () => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const editing = !!initial;
   const [name, setName] = useState(initial?.name ?? "");
   const [model, setModel] = useState(initial?.model ?? "");
@@ -137,7 +139,7 @@ function VehicleEditor({
         tankCapacity: tank || undefined,
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't save this vehicle. Please try again.");
+      setError(e instanceof Error ? e.message : t("vehicle.saveFailed"));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -164,12 +166,12 @@ function VehicleEditor({
         }}
       >
         <div className="modal-head">
-          <h3>{editing ? "Edit Vehicle" : "Add Vehicle"}</h3>
+          <h3>{editing ? t("vehicle.edit") : t("vehicle.add")}</h3>
           <button
             className="icon-btn"
             type="button"
             onClick={dismiss}
-            aria-label="Close"
+            aria-label={t("action.close")}
             disabled={busy}
           >
             <Icon name="close" size={18} />
@@ -177,7 +179,7 @@ function VehicleEditor({
         </div>
         <div className="modal-body modal-scroll">
           <div className="dm-sec">
-            <label className="fld-label">Type</label>
+            <label className="fld-label">{t("vehicle.type")}</label>
             <div className="capital-template-row">
               {VEHICLE_TYPE_LIST.map((t) => (
                 <button
@@ -192,7 +194,7 @@ function VehicleEditor({
             </div>
 
             <label className="fld-label" htmlFor="vehicle-name">
-              Name
+              {t("wallet.name")}
             </label>
             <input
               id="vehicle-name"
@@ -201,22 +203,22 @@ function VehicleEditor({
               onChange={(e) => setName(e.target.value)}
               autoFocus
               aria-required="true"
-              placeholder="e.g. My Daily Driver"
+              placeholder={t("vehicle.nameHint")}
             />
 
             <label className="fld-label" htmlFor="vehicle-model">
-              Model
+              {t("vehicle.model")}
             </label>
             <input
               id="vehicle-model"
               className="text-in wallet-field"
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              placeholder="e.g. Honda Civic 2022"
+              placeholder={t("vehicle.modelHint")}
             />
 
             <label className="fld-label" htmlFor="vehicle-plate">
-              Plate (optional)
+              {t("vehicle.plate")}
             </label>
             <input
               id="vehicle-plate"
@@ -226,7 +228,7 @@ function VehicleEditor({
             />
 
             <label className="fld-label" htmlFor="vehicle-odo-start">
-              Starting odometer, km (optional)
+              {t("vehicle.odometerStart")}
             </label>
             <input
               id="vehicle-odo-start"
@@ -241,14 +243,12 @@ function VehicleEditor({
             />
             {odometer === null ? (
               <p className="fld-error" id="vehicle-odo-start-err">
-                Enter a number, 0 or more.
+                {t("form.numberMin0")}
               </p>
             ) : null}
 
             <label className="fld-label" htmlFor="vehicle-tank">
-              {VEHICLE_TYPES[type].mode === "power"
-                ? "Battery capacity, kWh (optional)"
-                : "Tank capacity, litres (optional)"}
+              {VEHICLE_TYPES[type].mode === "power" ? t("vehicle.battery") : t("vehicle.tank")}
             </label>
             <input
               id="vehicle-tank"
@@ -263,7 +263,7 @@ function VehicleEditor({
             />
             {tank === null ? (
               <p className="fld-error" id="vehicle-tank-err">
-                Enter a number, 0 or more.
+                {t("form.numberMin0")}
               </p>
             ) : null}
 
@@ -277,17 +277,17 @@ function VehicleEditor({
         <div className="modal-foot">
           {editing ? (
             <button className="ghost-btn danger" type="button" onClick={onDelete} disabled={busy}>
-              {deleting ? "Deleting…" : "Delete"}
+              {deleting ? t("state.deleting") : t("action.delete")}
             </button>
           ) : (
             <span />
           )}
           <div className="mf-right">
             <button className="ghost-btn" type="button" onClick={dismiss} disabled={busy}>
-              Cancel
+              {t("action.cancel")}
             </button>
             <button className="primary-btn" type="submit" disabled={!valid || busy}>
-              {saving ? "Saving…" : editing ? "Save Changes" : "Add Vehicle"}
+              {saving ? t("state.saving") : editing ? t("action.saveChanges") : t("vehicle.add")}
             </button>
           </div>
         </div>
@@ -313,6 +313,7 @@ function FillEditor({
   onDelete: () => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const editing = !!initial;
   const [date, setDate] = useState(initial?.date ?? TODAY_ISO);
   const [price, setPrice] = useState(initial ? String(initial.price) : "");
@@ -368,7 +369,7 @@ function FillEditor({
         partial,
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : `Couldn't save this ${noun}. Please try again.`);
+      setError(e instanceof Error ? e.message : t("vehicle.fillFailed", { noun }));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -395,12 +396,12 @@ function FillEditor({
         }}
       >
         <div className="modal-head">
-          <h3>{editing ? `Edit ${titleCase(noun)}` : titleCase(meta.fillVerb)}</h3>
+          <h3>{editing ? t("vehicle.fillEdit", { noun }) : meta.fillVerb}</h3>
           <button
             className="icon-btn"
             type="button"
             onClick={dismiss}
-            aria-label="Close"
+            aria-label={t("action.close")}
             disabled={busy}
           >
             <Icon name="close" size={18} />
@@ -408,11 +409,11 @@ function FillEditor({
         </div>
         <div className="modal-body modal-scroll">
           <div className="dm-sec">
-            <label className="fld-label">Date</label>
+            <label className="fld-label">{t("date.label")}</label>
             <DatePicker value={date} onChange={setDate} className="wallet-field" />
 
             <label className="fld-label" htmlFor="fill-price">
-              Total Price
+              {t("vehicle.totalPrice")}
             </label>
             <input
               id="fill-price"
@@ -428,12 +429,12 @@ function FillEditor({
             />
             {priceBad ? (
               <p className="fld-error" id="fill-price-err">
-                Enter a price above 0.
+                {t("vehicle.priceInvalid")}
               </p>
             ) : null}
 
             <label className="fld-label" htmlFor="fill-quantity">
-              {sentenceCase(meta.unitLong)}s ({meta.unit})
+              {t("vehicle.quantity", { unitLong: sentenceCase(meta.unitLong), unit: meta.unit })}
             </label>
             <input
               id="fill-quantity"
@@ -449,12 +450,12 @@ function FillEditor({
             />
             {quantityBad ? (
               <p className="fld-error" id="fill-quantity-err">
-                Enter an amount above 0.
+                {t("vehicle.quantityInvalid")}
               </p>
             ) : null}
 
             <label className="fld-label" htmlFor="fill-odometer">
-              Odometer, km (optional)
+              {t("vehicle.odometer")}
             </label>
             <input
               id="fill-odometer"
@@ -469,12 +470,12 @@ function FillEditor({
             />
             {odometerBad ? (
               <p className="fld-error" id="fill-odometer-err">
-                Enter a number, 0 or more.
+                {t("form.numberMin0")}
               </p>
             ) : null}
 
             <label className="fld-label" htmlFor="fill-station">
-              {sentenceCase(meta.stationNoun)} (optional)
+              {t("vehicle.station", { stationNoun: sentenceCase(meta.stationNoun) })}
             </label>
             <input
               id="fill-station"
@@ -489,7 +490,7 @@ function FillEditor({
                 checked={partial}
                 onChange={(e) => setPartial(e.target.checked)}
               />
-              Partial {noun} — did not fill to full
+              {t("vehicle.partial", { noun })}
             </label>
 
             {error ? (
@@ -502,17 +503,21 @@ function FillEditor({
         <div className="modal-foot">
           {editing ? (
             <button className="ghost-btn danger" type="button" onClick={onDelete} disabled={busy}>
-              {deleting ? "Deleting…" : "Delete"}
+              {deleting ? t("state.deleting") : t("action.delete")}
             </button>
           ) : (
             <span />
           )}
           <div className="mf-right">
             <button className="ghost-btn" type="button" onClick={dismiss} disabled={busy}>
-              Cancel
+              {t("action.cancel")}
             </button>
             <button className="primary-btn" type="submit" disabled={!valid || busy}>
-              {saving ? "Saving…" : editing ? "Save Changes" : `Add ${titleCase(noun)}`}
+              {saving
+                ? t("state.saving")
+                : editing
+                  ? t("action.saveChanges")
+                  : t("vehicle.fillAdd", { noun })}
             </button>
           </div>
         </div>
@@ -537,6 +542,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
   },
   ref,
 ) {
+  const t = useT();
   const [vehicleList, setVehicleList] = useState(vehicles);
   const [fillList, setFillList] = useState(fills);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -596,7 +602,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
     );
     setSelectedId(saved.id);
     setEditor(null);
-    toast(id ? "Vehicle updated" : "Vehicle added");
+    toast(id ? t("vehicle.updated") : t("vehicle.added"));
   };
 
   const saveFill = async (draft: FillDraft) => {
@@ -604,7 +610,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
     const existing =
       editor.type === "edit-fill" ? fillList.find((f) => f.id === editor.fillId) : undefined;
     const vehicleId = editor.type === "add-fill" ? editor.vehicleId : existing?.vehicleId;
-    if (!vehicleId) throw new Error("This entry no longer exists.");
+    if (!vehicleId) throw new Error(t("vehicle.entryGone"));
     /* Carry the ledger link through: encodeVehicleFillUpdate sends
        `expenseId ?? null`, so omitting it here reads as an explicit unlink and
        silently re-enables Log — letting the same fill be logged twice. */
@@ -618,7 +624,11 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
       existing ? prev.map((f) => (f.id === saved.id ? saved : f)) : [...prev, saved],
     );
     setEditor(null);
-    toast(`${sentenceCase(selectedMeta.fillNoun)} ${existing ? "updated" : "added"}`);
+    toast(
+      t(existing ? "vehicle.fillUpdated" : "vehicle.fillAdded", {
+        fillNoun: sentenceCase(selectedMeta.fillNoun),
+      }),
+    );
   };
 
   /* Delete handlers also let failures propagate: ConfirmDialog shows them inline. */
@@ -629,7 +639,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
       setVehicleList((prev) => prev.filter((v) => v.id !== vehicleId));
       setFillList((prev) => prev.filter((f) => f.vehicleId !== vehicleId));
       setEditor(null);
-      toast("Vehicle deleted");
+      toast(t("vehicle.deleted"));
     } finally {
       setDeletingId(null);
     }
@@ -641,7 +651,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
       await onDeleteFill(fillId);
       setFillList((prev) => prev.filter((f) => f.id !== fillId));
       setEditor(null);
-      toast(`${sentenceCase(selectedMeta.fillNoun)} deleted`);
+      toast(t("vehicle.fillDeleted", { fillNoun: sentenceCase(selectedMeta.fillNoun) }));
     } finally {
       setDeletingId(null);
     }
@@ -678,13 +688,10 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
   if (!vehicleList.length && !editor) {
     return (
       <div className="view">
-        <EmptyState
-          title="No Vehicles Yet"
-          sub="Add a car, EV, bike, or van to start tracking fuel or charging costs."
-        />
+        <EmptyState title={t("vehicle.empty")} sub={t("vehicle.emptyHint")} />
         <div className="todo-empty-action">
           <button className="primary-btn" type="button" onClick={openAddVehicle}>
-            <Icon name="plus" size={15} /> Add Vehicle
+            <Icon name="plus" size={15} /> {t("vehicle.add")}
           </button>
         </div>
         {renderEditor()}
@@ -731,14 +738,14 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
     <div className="view">
       <div className="todo-toolbar" data-tour="tour-vehicles-toolbar">
         <button className="ghost-btn" type="button" onClick={openAddVehicle}>
-          <Icon name="plus" size={15} /> Add Vehicle
+          <Icon name="plus" size={15} /> {t("vehicle.add")}
         </button>
       </div>
 
       {selectedVehicle ? (
         <section className="panel vehicles-fuel-insights" data-tour="tour-vehicles-insights">
           <div className="panel-head" data-animate="fade-up">
-            <h2>Fuel Insights</h2>
+            <h2>{t("vehicle.insights")}</h2>
           </div>
           {assessment.status === "insufficient" ? (
             <div className="profile-locked">
@@ -747,10 +754,13 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
               </div>
               <div className="profile-locked-copy">
                 <p className="profile-locked-title">
-                  Insights Unlock After {FUEL_MIN_FILLS} {titleCase(selectedMeta.fillNoun)}s
+                  {t("vehicle.locked", { FUEL_MIN_FILLS, fillNoun: selectedMeta.fillNoun })}
                 </p>
                 <p className="profile-locked-sub">
-                  {assessment.fillsHave} of {assessment.fillsNeeded} logged so far.
+                  {t("vehicle.lockedHave", {
+                    fillsHave: assessment.fillsHave,
+                    fillsNeeded: assessment.fillsNeeded,
+                  })}
                 </p>
               </div>
               <div
@@ -759,7 +769,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
                 aria-valuemin={0}
                 aria-valuemax={assessment.fillsNeeded}
                 aria-valuenow={assessment.fillsHave}
-                aria-label={`${selectedMeta.label} Fuel Insights Unlock Progress`}
+                aria-label={t("vehicle.lockedProgress", { label: selectedMeta.label })}
               >
                 <div
                   className="profile-progress-fill"
@@ -768,10 +778,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
               </div>
             </div>
           ) : (
-            <InsightFeed
-              insights={insights}
-              emptyLabel="Nothing stands out for this vehicle right now."
-            />
+            <InsightFeed insights={insights} emptyLabel={t("insights.nothing")} />
           )}
         </section>
       ) : null}
@@ -803,7 +810,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
                       e.stopPropagation();
                       openEditVehicle(vehicle);
                     }}
-                    aria-label="Edit Vehicle"
+                    aria-label={t("vehicle.edit")}
                   >
                     <Icon name="edit" size={15} />
                   </button>
@@ -815,7 +822,9 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
                       e.stopPropagation();
                       setConfirmDelete({ type: "vehicle", id: vehicle.id });
                     }}
-                    aria-label={deletingId === vehicle.id ? "Deleting…" : "Delete Vehicle"}
+                    aria-label={
+                      deletingId === vehicle.id ? t("state.deleting") : t("vehicle.delete")
+                    }
                   >
                     <Icon name="trash" size={15} />
                   </button>
@@ -827,16 +836,19 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
                     <ReadableValue as="div" className="capital-total">
                       {vAssessment.metrics.consumptionPer100 != null
                         ? `${vAssessment.metrics.consumptionPer100.toFixed(1)} ${meta.efficiencyLabel}`
-                        : "Add another full " + meta.fillNoun}
+                        : t("vehicle.addAnother", { fillNoun: meta.fillNoun })}
                     </ReadableValue>
                     <div className="capital-paid">
-                      {vFills.length} {meta.fillNoun}s logged
+                      {t("vehicle.fillsLogged", { count: vFills.length, fillNoun: meta.fillNoun })}
                     </div>
                   </>
                 ) : (
                   <div className="capital-paid">
-                    {vAssessment.fillsHave} of {vAssessment.fillsNeeded} {meta.fillNoun}s to unlock
-                    insights
+                    {t("vehicle.fillsToUnlock", {
+                      fillsHave: vAssessment.fillsHave,
+                      fillsNeeded: vAssessment.fillsNeeded,
+                      fillNoun: meta.fillNoun,
+                    })}
                   </div>
                 )}
               </div>
@@ -849,8 +861,11 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
         <section className="panel" data-tour="tour-vehicles-log">
           <div className="panel-head" data-animate="fade-up">
             <h2>
-              {selectedVehicle.name} — {titleCase(selectedMeta.fillNoun)} Log ·{" "}
-              {monthLabel(month, true)}
+              {t("vehicle.logTitle", {
+                name: selectedVehicle.name,
+                fillNoun: selectedMeta.fillNoun,
+                month: monthLabel(month, true),
+              })}
             </h2>
             {monthFills.length ? (
               <span className="panel-sub num">
@@ -864,8 +879,10 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
                 <div key={fill.id} className="capital-item-row" data-animate="fade-up">
                   <span className="capital-item-name">
                     {dayLabel(fill.date)} — {fill.quantity.toFixed(1)} {selectedMeta.unit}
-                    {fill.partial ? " (partial)" : ""}
-                    {fill.odometer != null ? ` · ${fill.odometer.toLocaleString()} km` : ""}
+                    {fill.partial ? t("vehicle.partialTag") : ""}
+                    {fill.odometer != null
+                      ? t("vehicle.km", { odometer: fill.odometer.toLocaleString() })
+                      : ""}
                     {fill.station ? ` · ${fill.station}` : ""}
                   </span>
                   <button
@@ -882,7 +899,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
                       className="ghost-btn sm"
                       onClick={() => onLogFill(selectedVehicle, fill)}
                     >
-                      Log
+                      {t("plan.log")}
                     </button>
                   ) : null}
                   <button
@@ -891,7 +908,9 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
                     disabled={!!deletingId}
                     onClick={() => setConfirmDelete({ type: "fill", id: fill.id })}
                     aria-label={
-                      deletingId === fill.id ? "Removing…" : "Remove " + selectedMeta.fillNoun
+                      deletingId === fill.id
+                        ? t("state.removing")
+                        : t("vehicle.fillRemove", { fillNoun: selectedMeta.fillNoun })
                     }
                   >
                     <Icon name="close" size={13} />
@@ -901,7 +920,10 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
             </div>
           ) : (
             <p className="panel-sub">
-              No {selectedMeta.fillNoun}s in {monthLabel(month, true)}.
+              {t("vehicle.noFills", {
+                fillNoun: selectedMeta.fillNoun,
+                month: monthLabel(month, true),
+              })}
             </p>
           )}
         </section>
@@ -913,8 +935,8 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
         <ConfirmDialog
           title={
             confirmDelete.type === "vehicle"
-              ? "Delete Vehicle"
-              : `Delete ${titleCase(selectedMeta.fillNoun)}`
+              ? t("vehicle.delete")
+              : t("vehicle.fillDelete", { fillNoun: selectedMeta.fillNoun })
           }
           message={
             confirmDelete.type === "vehicle"
@@ -923,12 +945,15 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
                   const count = fillsFor(confirmDelete.id).length;
                   const noun = VEHICLE_TYPES[vehicle?.type ?? "car"].fillNoun;
                   return count
-                    ? `Delete "${vehicle?.name ?? ""}" and ${count === 1 ? `its 1 logged ${noun}` : `all ${count} logged ${noun}s`}? This cannot be undone.`
-                    : `Delete "${vehicle?.name ?? ""}"? This cannot be undone.`;
+                    ? t("vehicle.deleteConfirm", { name: vehicle?.name ?? "", count, noun })
+                    : t("category.deleteConfirm", { name: vehicle?.name ?? "" });
                 })()
               : (() => {
                   const fill = fillList.find((f) => f.id === confirmDelete.id);
-                  return `Delete this ${selectedMeta.fillNoun}${fill ? ` from ${dayLabel(fill.date)}` : ""}? This cannot be undone.`;
+                  return t("vehicle.fillDeleteConfirm", {
+                    fillNoun: selectedMeta.fillNoun,
+                    date: fill ? dayLabel(fill.date) : "",
+                  });
                 })()
           }
           requireText={

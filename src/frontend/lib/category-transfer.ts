@@ -1,3 +1,5 @@
+import { categoryName, subcategoryName } from "@/frontend/lib/category-name";
+import { t } from "@/lib/i18n";
 import { resolveCategoryType, type CategoryType } from "@/frontend/lib/categories";
 import type { Category, Expense } from "@/frontend/lib/types";
 
@@ -188,17 +190,16 @@ export function crossTypeWarning(
   destType: CategoryType,
 ): string | null {
   if (sourceType === destType) return null;
-  const n = count === 1 ? "transaction" : "transactions";
 
-  return `${count} ${sourceLabel} ${n} will become ${destLabel}.`;
+  return t("category.crossType", { count, from: sourceLabel, to: destLabel });
 }
 
 /** Display "Category / Subcategory". */
 export function catSubLabel(cat: Category, subId?: string): string {
-  if (!subId) return cat.name;
+  if (!subId) return categoryName(cat);
   const sub = cat.subs.find((s) => s.id === subId);
 
-  return sub ? `${cat.name} / ${sub.name}` : cat.name;
+  return sub ? `${categoryName(cat)} / ${subcategoryName(sub)}` : categoryName(cat);
 }
 
 /** Resolve dest type from a live category. */

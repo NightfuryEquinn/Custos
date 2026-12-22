@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   colIndex,
   OBJECT_ID,
@@ -58,7 +59,7 @@ export function parseTodosCsv(text: string, existingLists: TodoList[] = []): Par
   if (!parsed.length) {
     return {
       lists: [],
-      errors: [{ row: 0, message: "The file is empty." }],
+      errors: [{ row: 0, message: t("csv.emptyFile") }],
       notices,
       stats: { newLists: 0, newTasks: 0 },
     };
@@ -75,7 +76,7 @@ export function parseTodosCsv(text: string, existingLists: TodoList[] = []): Par
   if (listNameIdx === undefined) {
     return {
       lists: [],
-      errors: [{ row: 0, message: "Missing required column: ListName." }],
+      errors: [{ row: 0, message: t("csv.todoColumns") }],
       notices,
       stats: { newLists: 0, newTasks: 0 },
     };
@@ -88,11 +89,11 @@ export function parseTodosCsv(text: string, existingLists: TodoList[] = []): Par
     const csvListId = get(listIdIdx);
     const listName = get(listNameIdx);
     if (!listName) {
-      errors.push({ row: rowNum, message: "List name is required." });
+      errors.push({ row: rowNum, message: t("csv.listRequired") });
       return;
     }
     if (csvListId && !OBJECT_ID.test(csvListId)) {
-      errors.push({ row: rowNum, message: `Invalid list ID "${csvListId}".` });
+      errors.push({ row: rowNum, message: t("csv.listIdInvalid", { csvListId }) });
       return;
     }
 
@@ -112,21 +113,21 @@ export function parseTodosCsv(text: string, existingLists: TodoList[] = []): Par
       return;
     }
     if (!taskTitle) {
-      errors.push({ row: rowNum, message: "Task title is required." });
+      errors.push({ row: rowNum, message: t("csv.taskRequired") });
       return;
     }
     if (csvTaskId && !TASK_ID.test(csvTaskId)) {
-      errors.push({ row: rowNum, message: `Invalid task ID "${csvTaskId}".` });
+      errors.push({ row: rowNum, message: t("csv.taskIdInvalid", { csvTaskId }) });
       return;
     }
 
     const taskId = csvTaskId || slugId("task", taskTitle);
     if (existingTaskIds.has(taskId)) {
-      errors.push({ row: rowNum, message: "Task already in your lists (duplicate ID)." });
+      errors.push({ row: rowNum, message: t("csv.taskDuplicate") });
       return;
     }
     if (seenTaskIds.has(taskId)) {
-      errors.push({ row: rowNum, message: "Duplicate task ID in this file." });
+      errors.push({ row: rowNum, message: t("csv.taskIdDuplicate") });
       return;
     }
     seenTaskIds.add(taskId);
@@ -160,7 +161,7 @@ export function parseTodosCsv(text: string, existingLists: TodoList[] = []): Par
       if (byName) {
         notices.push({
           row: 0,
-          message: `List "${list.name}" will merge into your existing list (name match).`,
+          message: t("csv.listMerge", { name: list.name }),
         });
       }
     }

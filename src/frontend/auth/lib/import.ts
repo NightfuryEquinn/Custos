@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { resolveImportSub } from "@/frontend/auth/lib/category-import";
 import {
   colIndex,
@@ -52,7 +53,7 @@ function resolveWallet(
   }
 
   const fallbackId = defaultWalletId ?? wallets.find((w) => w.isDefault)?.id ?? wallets[0]?.id;
-  if (!fallbackId) return { error: "No wallet available" };
+  if (!fallbackId) return { error: t("csv.noWallet") };
 
   if (id || trimmed) {
     return { walletId: fallbackId, remapped: true };
@@ -82,7 +83,7 @@ export function parseExpenseCsv(
   if (!parsed.length) {
     return {
       rows,
-      errors: [{ row: 0, message: "The file is empty." }],
+      errors: [{ row: 0, message: t("csv.emptyFile") }],
       notices: [],
       categories: workingCategories,
       stats: { newCategories: 0, newSubcategories: 0, walletRemapped: 0 },
@@ -97,7 +98,7 @@ export function parseExpenseCsv(
   if (dateIdx === undefined || amountIdx === undefined) {
     return {
       rows,
-      errors: [{ row: 0, message: "Missing required columns: Date and Amount." }],
+      errors: [{ row: 0, message: t("csv.txnColumns") }],
       notices: [],
       categories: workingCategories,
       stats: { newCategories: 0, newSubcategories: 0, walletRemapped: 0 },
@@ -123,16 +124,16 @@ export function parseExpenseCsv(
     const csvId = get(idIdx);
     if (csvId) {
       if (!OBJECT_ID.test(csvId)) {
-        errors.push({ row: rowNum, message: `Invalid ID "${csvId}".` });
+        errors.push({ row: rowNum, message: t("csv.idInvalid", { csvId }) });
         return;
       }
       const normalizedId = csvId.toLowerCase();
       if (ledgerIds.has(normalizedId)) {
-        errors.push({ row: rowNum, message: "Transaction already in your ledger (duplicate ID)." });
+        errors.push({ row: rowNum, message: t("csv.txnDuplicate") });
         return;
       }
       if (seenInFile.has(normalizedId)) {
-        errors.push({ row: rowNum, message: "Duplicate ID in this file." });
+        errors.push({ row: rowNum, message: t("csv.idDuplicate") });
         return;
       }
       seenInFile.add(normalizedId);
@@ -142,7 +143,7 @@ export function parseExpenseCsv(
     if (!isValidIsoDate(date)) {
       errors.push({
         row: rowNum,
-        message: `Invalid date "${date || "(empty)"}" — use YYYY-MM-DD.`,
+        message: t("csv.dateInvalid", { date }),
       });
       return;
     }
@@ -150,7 +151,7 @@ export function parseExpenseCsv(
     const amountRaw = get(amountIdx).replace(/,/g, "");
     const amount = Math.round(parseFloat(amountRaw) * 100) / 100;
     if (!Number.isFinite(amount) || amount <= 0) {
-      errors.push({ row: rowNum, message: `Invalid amount "${get(amountIdx) || "(empty)"}".` });
+      errors.push({ row: rowNum, message: t("csv.amountInvalid", { amount: get(amountIdx) }) });
       return;
     }
 
@@ -167,7 +168,7 @@ export function parseExpenseCsv(
       const active = wallets.find((w) => w.id === walletResult.walletId);
       notices.push({
         row: rowNum,
-        message: `Wallet "${label}" not found — will import into "${active?.name ?? "active wallet"}".`,
+        message: t("csv.walletFallback", { label, wallet: active?.name ?? "" }),
       });
       walletRemapped++;
     }

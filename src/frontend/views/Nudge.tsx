@@ -1,3 +1,5 @@
+import { useT } from "@/frontend/lib/hooks/useT";
+import { formatLocale, t } from "@/lib/i18n";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
 import { NudgeHistory, NudgeBloom } from "@/frontend/components/NudgeHistory";
 import { TimePicker } from "@/frontend/components/DateTimePicker";
@@ -47,19 +49,20 @@ const DEFAULT_TARGET = "8";
 
 /** "2:30 PM" for an instant in the account's timezone, with "tomorrow" when it falls on a later day. */
 function nextLabel(at: Date, timeZone: string, today: string): string {
-  const time = new Intl.DateTimeFormat("en-US", {
+  const time = new Intl.DateTimeFormat(formatLocale(), {
     timeZone,
     hour: "numeric",
     minute: "2-digit",
   }).format(at);
 
-  return zonedTodayIso(timeZone, at) === today ? time : `tomorrow ${time}`;
+  return zonedTodayIso(timeZone, at) === today ? time : t("time.tomorrowAt", { time });
 }
 
 export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string }>(function Nudge(
   { nudge, month },
   ref,
 ) {
+  const t = useT();
   const { nudges, today, timeZone, pending } = nudge;
   const [searchDay, setSearchDay] = useState<{ id: string; day: string; month: string } | null>(
     null,
@@ -180,7 +183,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
     } catch (err) {
       setCardErrors((prev) => ({
         ...prev,
-        [id]: err instanceof Error ? err.message : "Could not update nudge",
+        [id]: err instanceof Error ? err.message : t("nudge.updateFailed"),
       }));
     } finally {
       busyRef.current.delete(id);
@@ -220,16 +223,16 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
   const submitEditor = async () => {
     if (!editor || !today || savingRef.current) return;
     const goal = Number(target);
-    if (!title.trim()) return setEditorError("A title is required");
+    if (!title.trim()) return setEditorError(t("form.titleRequired"));
     if (!Number.isInteger(goal) || goal < 1 || goal > 9999) {
-      return setEditorError("The goal must be a whole number from 1 to 9999");
+      return setEditorError(t("nudge.goalInvalid"));
     }
     const stepGoal = Number(stepBy);
     if (!Number.isInteger(stepGoal) || stepGoal < 1 || stepGoal > 9999) {
-      return setEditorError("Each tap must be a whole number from 1 to 9999");
+      return setEditorError(t("nudge.stepInvalid"));
     }
     if (toMinutes(windowStart) >= toMinutes(windowEnd)) {
-      return setEditorError("The hours must end after they start");
+      return setEditorError(t("nudge.hoursInvalid"));
     }
 
     savingRef.current = true;
@@ -256,10 +259,10 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
           createdAt: new Date().toISOString(),
         });
       }
-      toast(editing ? "Nudge updated" : "Nudge added");
+      toast(editing ? t("nudge.updated") : t("nudge.added"));
       setEditor(null);
     } catch (err) {
-      setEditorError(err instanceof Error ? err.message : "Could not save nudge");
+      setEditorError(err instanceof Error ? err.message : t("nudge.saveFailed"));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -288,10 +291,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
   if (!nudge.ready || !today || !timeZone) {
     return (
       <div className="view">
-        <EmptyState
-          title="Nudge Isn't Available Offline Yet"
-          sub="Connect once to download your nudges."
-        />
+        <EmptyState title={t("nudge.offline")} sub={t("nudge.offlineHint")} />
       </div>
     );
   }
@@ -306,12 +306,12 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
             <Icon name="bell" size={18} />
           </span>
           <div className="nudge-notice-copy">
-            <h2>Notifications Off On This Device</h2>
+            <h2>{t("nudge.pushOff")}</h2>
             <p>
               {push.supported
                 ? push.permission === "denied"
-                  ? "Allow notifications in your browser settings, then enable them here."
-                  : "Receive reminders even when Custos is closed."
+                  ? t("nudge.pushBlocked")
+                  : t("nudge.pushHint")
                 : PUSH_FAILURE_NOTE.unsupported}
             </p>
             {pushNote ? (
@@ -327,7 +327,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
               disabled={pushBusy}
               onClick={() => void turnOnPush()}
             >
-              {pushBusy ? "Enabling…" : "Enable"}
+              {pushBusy ? t("state.enabling") : t("action.enable")}
             </button>
           ) : null}
         </section>
@@ -356,7 +356,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                     <button
                       type="button"
                       className="daily-title nudge-title"
-                      aria-label={`Edit ${row.title}`}
+                      aria-label={t("common.editNamed", { title: row.title })}
                       onClick={() => openEditor(row)}
                     >
                       <span className="nudge-name">
@@ -374,7 +374,12 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                       className="nudge-count"
                       role="status"
                       aria-atomic="true"
-                      aria-label={`${row.title}: ${count} of ${row.target} ${row.unit}${met ? ". Goal reached" : ""}`}
+                      aria-label={t(met ? "nudge.countMet" : "nudge.count", {
+                        title: row.title,
+                        count,
+                        target: row.target,
+                        unit: row.unit,
+                      })}
                     >
                       <strong>{count}</strong>
                       <span>
@@ -387,7 +392,11 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                         className="ghost-btn"
                         type="button"
                         disabled={count === 0 || busy.has(row.id)}
-                        aria-label={`${row.title}: remove ${row.step ?? 1} ${row.unit}`}
+                        aria-label={t("nudge.removeStep", {
+                          title: row.title,
+                          step: row.step ?? 1,
+                          unit: row.unit,
+                        })}
                         onClick={() => void step(row, -1)}
                       >
                         <span aria-hidden="true">−</span> {row.step ?? 1}
@@ -396,7 +405,11 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                         className="primary-btn"
                         type="button"
                         disabled={busy.has(row.id)}
-                        aria-label={`${row.title}: add ${row.step ?? 1} ${row.unit}`}
+                        aria-label={t("nudge.addStep", {
+                          title: row.title,
+                          step: row.step ?? 1,
+                          unit: row.unit,
+                        })}
                         onClick={() => void step(row, 1)}
                       >
                         <span aria-hidden="true">+</span> {row.step ?? 1}
@@ -406,7 +419,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
 
                   <div className="nudge-reminders">
                     <label className="nudge-reminder-label" htmlFor={`nudge-on-${row.id}`}>
-                      Reminders
+                      {t("nudge.reminders")}
                     </label>
                     <label className="switch">
                       <input
@@ -414,7 +427,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                         type="checkbox"
                         checked={row.enabled}
                         disabled={busy.has(row.id)}
-                        aria-label={`${row.title}: reminders`}
+                        aria-label={t("nudge.remindersOf", { title: row.title })}
                         onChange={(e) => void setOn(row, e.target.checked)}
                       />
                       <span className="toggle-ui" />
@@ -423,14 +436,14 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
 
                   <p className="nudge-meta">
                     {!row.enabled
-                      ? "Reminders off"
+                      ? t("nudge.remindersOff")
                       : met
-                        ? "Goal reached · resumes tomorrow"
-                        : `Next around ${nextLabel(next!, timeZone, today)}`}
+                        ? t("nudge.goalReached")
+                        : t("nudge.nextAround", { next: nextLabel(next!, timeZone, today) })}
                     {sync ? (
                       <span className={"daily-sync" + (sync === "failed" ? " failed" : "")}>
                         {" "}
-                        {sync === "failed" ? "Couldn't save" : "Syncing…"}
+                        {sync === "failed" ? t("sync.cantSave") : t("sync.inProgress")}
                       </span>
                     ) : null}
                   </p>
@@ -455,7 +468,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                         })
                       }
                     >
-                      History <Icon name={historyOpen ? "chevU" : "chevD"} size={15} />
+                      {t("nudge.history")} <Icon name={historyOpen ? "chevU" : "chevD"} size={15} />
                     </button>
                     <div id={`nudge-history-${row.id}`} hidden={!historyOpen}>
                       {historyOpen ? (
@@ -474,23 +487,20 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
             })}
           </div>
         ) : (
-          <EmptyState
-            title="No Nudges Yet"
-            sub="A little reminder for water, movement, or a moment to pause."
-          />
+          <EmptyState title={t("nudge.empty")} sub={t("nudge.emptyHint")} />
         )}
       </section>
 
       {deleting ? (
         <ConfirmDialog
-          title="Delete Nudge"
-          message={`Delete "${deleting.title}"? It stops notifying you, and all its check-in history is deleted.`}
+          title={t("nudge.delete")}
+          message={t("nudge.deleteConfirm", { title: deleting.title })}
           onCancel={() => setDeleting(null)}
           onConfirm={async () => {
             await nudge.deleteNudge(deleting.id);
             setDeleting(null);
             setEditor(null);
-            toast("Nudge deleted");
+            toast(t("nudge.deleted"));
           }}
         />
       ) : null}
@@ -517,12 +527,12 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                 }}
               >
                 <div className="modal-head">
-                  <h3 id="nudge-editor-title">{editing ? "Edit Nudge" : "Add Nudge"}</h3>
+                  <h3 id="nudge-editor-title">{editing ? t("nudge.edit") : t("nudge.add")}</h3>
                   <button
                     className="icon-btn"
                     type="button"
                     onClick={dismiss}
-                    aria-label="Close"
+                    aria-label={t("action.close")}
                     disabled={saving}
                   >
                     <Icon name="close" size={18} />
@@ -530,10 +540,10 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                 </div>
                 <div className="modal-body modal-scroll">
                   <div className="editor-fields">
-                    <h4 className="editor-section-title">Habit</h4>
+                    <h4 className="editor-section-title">{t("nudge.habit")}</h4>
                     <div className="editor-field">
                       <label className="fld-label" htmlFor="nudge-title">
-                        Title
+                        {t("form.title")}
                       </label>
                       <input
                         id="nudge-title"
@@ -541,29 +551,29 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                         value={title}
                         maxLength={60}
                         autoFocus
-                        placeholder="Drink water"
+                        placeholder={t("nudge.titleHint")}
                         onChange={(e) => setTitle(e.target.value)}
                       />
                     </div>
 
                     <div className="editor-field">
                       <label className="fld-label" htmlFor="nudge-desc">
-                        Description (optional)
+                        {t("nudge.description")}
                       </label>
                       <input
                         id="nudge-desc"
                         className="text-in wallet-field"
                         maxLength={160}
                         value={description}
-                        placeholder="A glass of water, room temperature"
+                        placeholder={t("nudge.descriptionHint")}
                         onChange={(e) => setDescription(e.target.value)}
                       />
                     </div>
 
-                    <h4 className="editor-section-title">Goal</h4>
+                    <h4 className="editor-section-title">{t("nudge.goal")}</h4>
                     <div className="editor-field">
                       <span className="fld-label" id="nudge-goal-label">
-                        Daily goal
+                        {t("nudge.dailyGoal")}
                       </span>
                       <div
                         className="nudge-goal-row"
@@ -577,15 +587,15 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                           min={1}
                           max={9999}
                           value={target}
-                          aria-label="Goal"
+                          aria-label={t("nudge.goal")}
                           onChange={(e) => setTarget(e.target.value)}
                         />
                         <input
                           className="text-in"
                           value={unit}
                           maxLength={24}
-                          placeholder="glasses"
-                          aria-label="Unit"
+                          placeholder={t("nudge.unitHint")}
+                          aria-label={t("nudge.unit")}
                           onChange={(e) => setUnit(e.target.value)}
                         />
                       </div>
@@ -593,7 +603,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
 
                     <div className="editor-field">
                       <label className="fld-label" htmlFor="nudge-step">
-                        Count per tap
+                        {t("nudge.perTap")}
                       </label>
                       <input
                         id="nudge-step"
@@ -607,10 +617,10 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                       />
                     </div>
 
-                    <h4 className="editor-section-title">Reminders</h4>
+                    <h4 className="editor-section-title">{t("nudge.reminders")}</h4>
                     <div className="editor-field">
                       <label className="fld-label" htmlFor="nudge-every">
-                        Reminder interval
+                        {t("nudge.interval")}
                       </label>
                       <div className="nudge-every">
                         <input
@@ -628,17 +638,14 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
 
                     <div className="editor-field">
                       <span className="fld-label" id="nudge-hours-label">
-                        Active hours
+                        {t("nudge.hours")}
                       </span>
                       <div className="nudge-hours" role="group" aria-labelledby="nudge-hours-label">
                         <TimePicker value={windowStart} onChange={setWindowStart} />
-                        <span aria-hidden="true">to</span>
+                        <span aria-hidden="true">{t("nudge.to")}</span>
                         <TimePicker value={windowEnd} onChange={setWindowEnd} />
                       </div>
-                      <p className="fld-hint">
-                        Checked every 15 minutes; delivery may be later. Quiet after your daily
-                        goal.
-                      </p>
+                      <p className="fld-hint">{t("nudge.deliveryNote")}</p>
                     </div>
 
                     {editorError ? (
@@ -651,7 +658,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                 <div className="nudge-notify-section">
                   <div className="nudge-on-row">
                     <label className="fld-label" htmlFor="nudge-on">
-                      Notify me
+                      {t("nudge.notifyMe")}
                     </label>
                     <label className="switch">
                       <input
@@ -666,8 +673,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                     </label>
                   </div>
                   <p id="nudge-notify-hint" className="fld-hint">
-                    To send reminders, the server can read your title, goal, and description.
-                    Counts, adjustments, and units stay encrypted.
+                    {t("nudge.privacy")}
                   </p>
                 </div>
                 <div className="modal-foot">
@@ -678,21 +684,25 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                       disabled={saving}
                       onClick={() => setDeleting(editing)}
                     >
-                      Delete
+                      {t("action.delete")}
                     </button>
                   ) : (
                     <span />
                   )}
                   <div className="mf-right">
                     <button className="ghost-btn" type="button" onClick={dismiss} disabled={saving}>
-                      Cancel
+                      {t("action.cancel")}
                     </button>
                     <button
                       className="primary-btn"
                       type="submit"
                       disabled={saving || !title.trim()}
                     >
-                      {saving ? "Saving…" : editing ? "Save changes" : "Add nudge"}
+                      {saving
+                        ? t("state.saving")
+                        : editing
+                          ? t("action.saveChanges")
+                          : t("nudge.add")}
                     </button>
                   </div>
                 </div>

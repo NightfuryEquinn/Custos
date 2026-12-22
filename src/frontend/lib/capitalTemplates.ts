@@ -1,35 +1,28 @@
+import { t } from "@/lib/i18n";
 import type { CapitalTemplateId } from "@/frontend/lib/types";
 
 export type CapitalTemplate = {
   id: Exclude<CapitalTemplateId, "custom">;
-  name: string;
+  readonly name: string;
   glyph: string;
-  items: string[];
+  readonly items: string[];
 };
 
+/** One starter plan. Its name and items follow the language active when it is picked. */
+const template = (id: CapitalTemplate["id"], glyph: string): CapitalTemplate => ({
+  id,
+  glyph,
+  get name() {
+    return t(`template.${id}`);
+  },
+  get items() {
+    return t(`template.${id}.items`).split("|");
+  },
+});
+
 export const CAPITAL_TEMPLATES: CapitalTemplate[] = [
-  {
-    id: "marriage",
-    name: "Marriage",
-    glyph: "💍",
-    items: ["Venue", "Catering", "Attire", "Photography", "Rings", "Honeymoon"],
-  },
-  {
-    id: "trip",
-    name: "Trip",
-    glyph: "✈️",
-    items: ["Flights", "Accommodation", "Activities", "Travel Insurance", "Visa"],
-  },
-  {
-    id: "car-loan",
-    name: "Car Loan",
-    glyph: "🚗",
-    items: ["Downpayment", "Road Tax", "Registration", "Insurance", "Loan Processing Fee"],
-  },
-  {
-    id: "house-loan",
-    name: "House Loan",
-    glyph: "🏠",
-    items: ["Downpayment", "Stamp Duty", "Legal Fees", "Loan Processing Fee", "Renovation"],
-  },
+  template("marriage", "💍"),
+  template("trip", "✈️"),
+  template("car-loan", "🚗"),
+  template("house-loan", "🏠"),
 ];

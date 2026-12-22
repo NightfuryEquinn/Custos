@@ -3,17 +3,17 @@ import { cubicBezier } from "animejs";
 const entranceCurve = [0.16, 1, 0.3, 1] as const;
 
 export const MOTION = {
-  app: { duration: 850, stagger: 80, travel: 16 },
-  public: { duration: 1100, stagger: 125, travel: 24, hero: 1400 },
+  /* Feedback stays within 150–220ms; only editorial reveals run longer. */
+  app: { duration: 600, stagger: 45, travel: 8 },
+  public: { duration: 900, stagger: 100, travel: 18, hero: 1000 },
   staggerLimit: 5,
-  page: 550,
-  hover: 275,
+  page: 220,
+  hover: 180,
   hint: 150,
   fade: 200,
-  dialog: { open: 360, close: 210 },
+  dialog: { open: 220, close: 160 },
   picker: { open: 200, close: 150 },
-  megaMenu: { open: 340, close: 190, stagger: 35 },
-  journalHighlight: 420,
+  megaMenu: { open: 220, close: 160, stagger: 20 },
   enterEase: cubicBezier(...entranceCurve),
   enterCSS: `cubic-bezier(${entranceCurve.join(",")})`,
   exitCSS: "cubic-bezier(0.37,0,0.63,1)",

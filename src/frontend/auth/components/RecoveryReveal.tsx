@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { Icon } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
 import type { IdentityRecord } from "@/frontend/lib/types";
@@ -13,6 +14,7 @@ type RecoveryRevealProps = {
 };
 
 export function RecoveryReveal({ identity, onClose }: RecoveryRevealProps) {
+  const t = useT();
   const [shown, setShown] = useState(false);
   const [copied, setCopied] = useState(false);
   const [passphrase, setPassphrase] = useState("");
@@ -47,7 +49,7 @@ export function RecoveryReveal({ identity, onClose }: RecoveryRevealProps) {
       setMnemonic(secrets.mnemonic);
       setShown(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not unlock vault.");
+      setError(e instanceof Error ? e.message : t("auth.vaultFailed"));
     }
     setBusy(false);
   }
@@ -62,26 +64,23 @@ export function RecoveryReveal({ identity, onClose }: RecoveryRevealProps) {
     >
       <div ref={panelRef} className="modal sm" role="dialog" aria-modal="true">
         <div className="modal-head">
-          <h3>Recovery Phrase</h3>
+          <h3>{t("account.recoveryPhrase")}</h3>
           <button
             className="icon-btn"
             type="button"
             onClick={() => dismiss()}
-            aria-label="Close"
+            aria-label={t("action.close")}
             disabled={busy}
           >
             <Icon name="close" size={20} />
           </button>
         </div>
         <div className="modal-body">
-          <p className="rec-note2">
-            Anyone with these words controls your ledger. Never share them or enter them on another
-            site.
-          </p>
+          <p className="rec-note2">{t("recovery.warning")}</p>
           {needsPass && !mnemonic ? (
             <>
               <label className="fld-label">
-                Device passphrase
+                {t("auth.devicePassphrase")}
                 <input
                   className="text-in"
                   type="password"
@@ -97,7 +96,7 @@ export function RecoveryReveal({ identity, onClose }: RecoveryRevealProps) {
                 disabled={busy || !passphrase}
                 onClick={() => void revealFromVault()}
               >
-                {busy ? "Unlocking…" : "Reveal Phrase"}
+                {busy ? t("auth.unlocking") : t("recovery.reveal")}
               </button>
             </>
           ) : (
@@ -124,7 +123,7 @@ export function RecoveryReveal({ identity, onClose }: RecoveryRevealProps) {
               <div className="reveal-actions">
                 {!shown ? (
                   <button className="ghost-btn full" type="button" onClick={() => setShown(true)}>
-                    Tap to Reveal
+                    {t("recovery.tap")}
                   </button>
                 ) : (
                   <button
@@ -138,7 +137,7 @@ export function RecoveryReveal({ identity, onClose }: RecoveryRevealProps) {
                     }}
                   >
                     <Icon name={copied ? "check" : "copy"} size={14} />{" "}
-                    {copied ? "Copied" : "Copy Phrase"}
+                    {copied ? t("action.copied") : t("recovery.copy")}
                   </button>
                 )}
               </div>

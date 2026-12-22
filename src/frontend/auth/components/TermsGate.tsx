@@ -1,7 +1,8 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { Brand } from "@/frontend/components/Brand";
 import { useEnter } from "@/frontend/lib/animate";
 import { api } from "@/frontend/lib/api";
-import { TERMS_UPDATED, TERMS_VERSION } from "@/lib/legal";
+import { TERMS_VERSION, termsUpdated } from "@/lib/legal";
 import { useRef, useState } from "react";
 import { TermsModal } from "./LegalModals";
 
@@ -22,6 +23,7 @@ type TermsGateProps = {
  * localStorage.
  */
 export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGateProps) {
+  const t = useT();
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -37,7 +39,7 @@ export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGa
       const { profile } = await api.profile.update({ termsVersion: TERMS_VERSION });
       onAccepted(profile.termsVersion);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not save. Try again.");
+      setError(e instanceof Error ? e.message : t("error.save"));
       setBusy(false);
     }
   };
@@ -47,13 +49,11 @@ export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGa
       <div className="auth-wrap">
         <div className="auth-ambient" aria-hidden="true" />
         <div ref={cardRef} className="auth-card">
-          <Brand variant="auth" />
-          <h1 className="auth-h1">Terms Have Changed</h1>
-          <p className="auth-lead">
-            Updated {TERMS_UPDATED}. Continuing means accepting the current Terms &amp; Conditions.
-          </p>
+          <Brand />
+          <h1 className="auth-h1">{t("terms.changed")}</h1>
+          <p className="auth-lead">{t("terms.changedNote", { TERMS_UPDATED: termsUpdated() })}</p>
           <button type="button" className="link-btn u-gap-top" onClick={() => setTermsOpen(true)}>
-            Read the full Terms &amp; Conditions
+            {t("terms.readFull")}
           </button>
           <label className="toggle-line auth-terms-line u-gap-top">
             <input
@@ -63,7 +63,7 @@ export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGa
               onChange={(e) => setChecked(e.target.checked)}
             />
             <span className="toggle-ui" />
-            <span>I agree to the Terms &amp; Conditions</span>
+            <span>{t("terms.agree")}</span>
           </label>
           {error ? <div className="auth-error">{error}</div> : null}
           <button
@@ -72,7 +72,7 @@ export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGa
             disabled={!checked || busy}
             onClick={() => void accept()}
           >
-            {busy ? "Saving…" : "Continue"}
+            {busy ? t("state.saving") : t("action.continue")}
           </button>
           <button
             className="ghost-btn full u-gap-top"
@@ -80,7 +80,7 @@ export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGa
             disabled={busy || signingOut}
             onClick={onSignOut}
           >
-            {signingOut ? "Signing Out…" : "Sign Out"}
+            {signingOut ? t("state.signingOut") : t("action.signOut")}
           </button>
         </div>
       </div>

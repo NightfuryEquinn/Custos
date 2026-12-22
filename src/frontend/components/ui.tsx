@@ -1,3 +1,6 @@
+import { categoryName, subcategoryName } from "@/frontend/lib/category-name";
+import { rich, useT } from "@/frontend/lib/hooks/useT";
+import { t } from "@/lib/i18n";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { DatePicker } from "@/frontend/components/DateTimePicker";
 import { FadeIn } from "@/frontend/components/FadeIn";
@@ -95,14 +98,38 @@ import { createPortal } from "react-dom";
 type DeleteExpenseOpts = { scope?: DeleteScope; fromDate?: string };
 
 const DELETE_SCOPE_OPTIONS: { v: DeleteScope; label: string; note: string }[] = [
-  { v: "this", label: "This Only", note: "Remove just this occurrence." },
-  { v: "future", label: "All Futures Only", note: "Remove this and every later occurrence." },
-  { v: "all", label: "Both Past and Future", note: "Remove the entire series." },
+  {
+    v: "this",
+    get label() {
+      return t("scope.this");
+    },
+    get note() {
+      return t("scope.thisNote");
+    },
+  },
+  {
+    v: "future",
+    get label() {
+      return t("scope.future");
+    },
+    get note() {
+      return t("scope.futureNote");
+    },
+  },
+  {
+    v: "all",
+    get label() {
+      return t("scope.all");
+    },
+    get note() {
+      return t("scope.allNote");
+    },
+  },
 ];
 
 /** Confirm which recurring occurrences to delete. */
 function DeleteScopeDialog({
-  title = "Delete Recurring",
+  title = t("scope.title"),
   onConfirm,
   onCancel,
 }: {
@@ -110,16 +137,17 @@ function DeleteScopeDialog({
   onConfirm: (scope: DeleteScope) => void | Promise<void>;
   onCancel: () => void;
 }) {
+  const t = useT();
   const [scope, setScope] = useState<DeleteScope>("this");
 
   return (
     <ConfirmDialog
       title={title}
-      message="Choose how much of this series to remove. This cannot be undone."
+      message={t("scope.message")}
       onConfirm={() => onConfirm(scope)}
       onCancel={onCancel}
     >
-      <div className="delete-scope-list" role="radiogroup" aria-label="Delete Scope">
+      <div className="delete-scope-list" role="radiogroup" aria-label={t("scope.label")}>
         {DELETE_SCOPE_OPTIONS.map((o) => (
           <label key={o.v} className={"delete-scope-option" + (scope === o.v ? " active" : "")}>
             <input
@@ -163,6 +191,7 @@ function ArmedButton({
   disabled: boolean;
   onPress: () => void;
 }) {
+  const t = useT();
   const [armedAt, setArmedAt] = useState(0);
   const armed = arm && armedAt > 0 && !disabled && !busy;
 
@@ -185,7 +214,7 @@ function ArmedButton({
       onClick={press}
       disabled={busy || disabled}
     >
-      {busy ? pendingLabel : armed ? `Confirm ${label}` : label}
+      {busy ? pendingLabel : armed ? t("confirm.armed", { label }) : label}
     </button>
   );
 }
@@ -198,8 +227,8 @@ function ArmedButton({
 function ConfirmDialog({
   title,
   message,
-  confirmLabel = "Delete",
-  pendingLabel = "Deleting…",
+  confirmLabel = t("action.delete"),
+  pendingLabel = t("state.deleting"),
   danger = true,
   arm = true,
   requireText,
@@ -218,6 +247,7 @@ function ConfirmDialog({
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
 }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [typed, setTyped] = useState("");
   const [error, setError] = useState("");
@@ -236,7 +266,7 @@ function ConfirmDialog({
     try {
       await onConfirm();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
+      setError(e instanceof Error ? e.message : t("error.generic"));
     } finally {
       setBusy(false);
     }
@@ -263,7 +293,7 @@ function ConfirmDialog({
             className="icon-btn"
             type="button"
             onClick={dismiss}
-            aria-label="Close"
+            aria-label={t("action.close")}
             disabled={busy}
           >
             <Icon name="close" size={18} />
@@ -275,7 +305,9 @@ function ConfirmDialog({
           {requireText ? (
             <label className="fld-label confirm-type">
               <span>
-                Type <strong>{requireText}</strong> to confirm
+                {rich(t("confirm.type", { requireText }), {
+                  strong: (text) => <strong>{text}</strong>,
+                })}
               </span>
               <input
                 className="text-in"
@@ -296,7 +328,7 @@ function ConfirmDialog({
         </div>
         <div className="modal-foot">
           <button className="ghost-btn" type="button" onClick={dismiss} disabled={busy}>
-            Cancel
+            {t("action.cancel")}
           </button>
           <ArmedButton
             label={confirmLabel}
@@ -390,20 +422,6 @@ function CatGlyph({ glyph, id }: { glyph?: string; id?: string }) {
 }
 
 // ── Sidebar (desktop navigation) ────────────────────────────────────
-const MONTH_SHORT = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
 
 /** Viewport height left below a fixed dropdown, with space at the bottom edge. */
 function dropdownMaxHeightPx(anchorBottom: number) {
@@ -415,7 +433,7 @@ function scrollIsInsideMenu(menu: HTMLElement | null, target: EventTarget | null
   return !!(menu && target instanceof Node && (target === menu || menu.contains(target)));
 }
 
-/** Position a fixed dropdown while open; dismiss it on outside click or outer scroll. */
+/** Position a fixed dropdown while open; dismiss it on Escape, outside click or outer scroll. */
 function useAnchoredMenu(
   open: boolean,
   setOpen: (open: boolean) => void,
@@ -435,11 +453,19 @@ function useAnchoredMenu(
       if (rootRef.current?.contains(t) || menuRef.current?.contains(t)) return;
       setOpen(false);
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setOpen(false);
+      rootRef.current?.querySelector<HTMLElement>("[aria-expanded]")?.focus();
+    };
     window.addEventListener("resize", placeMenu);
+    window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("scroll", onScroll, true);
     document.addEventListener("mousedown", onMouseDown);
     return () => {
       window.removeEventListener("resize", placeMenu);
+      window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("scroll", onScroll, true);
       document.removeEventListener("mousedown", onMouseDown);
     };
@@ -461,6 +487,7 @@ function MonthSwitcher({
   /** True while the month PATCH is in flight, from the profile mutation. */
   changing?: boolean;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [menuStyle, setMenuStyle] = useState<Record<string, string | number>>({});
   const rootRef = useRef<HTMLDivElement>(null);
@@ -538,7 +565,7 @@ function MonthSwitcher({
           className="picker-nav-btn"
           disabled={!canPrevYear}
           onClick={() => goYear(-1)}
-          aria-label="Previous Year"
+          aria-label={t("date.prevYear")}
         >
           <Icon name="chevL" size={16} />
         </button>
@@ -548,13 +575,14 @@ function MonthSwitcher({
           className="picker-nav-btn"
           disabled={!canNextYear}
           onClick={() => goYear(1)}
-          aria-label="Next Year"
+          aria-label={t("date.nextYear")}
         >
           <Icon name="chevR" size={16} />
         </button>
       </div>
       <div className="month-pick-grid">
-        {MONTH_SHORT.map((label, i) => {
+        {Array.from({ length: 12 }, (_, i) => {
+          const label = monthLabel(`2000-${pad(i + 1)}`, false);
           const month = i + 1;
           const key = `${pickY}-${pad(month)}`;
           const enabled = key >= MIN_MONTH_KEY && key <= MAX_MONTH_KEY;
@@ -585,7 +613,7 @@ function MonthSwitcher({
         className="msbtn"
         disabled={idx <= 0 || changing}
         onClick={() => go(-1)}
-        aria-label="Previous Month"
+        aria-label={t("date.prevMonth")}
       >
         <Icon name="chevL" size={18} />
       </button>
@@ -606,7 +634,7 @@ function MonthSwitcher({
         className="msbtn"
         disabled={idx >= months.length - 1 || changing}
         onClick={() => go(1)}
-        aria-label="Next Month"
+        aria-label={t("date.nextMonth")}
       >
         <Icon name="chevR" size={18} />
       </button>
@@ -657,6 +685,7 @@ function TransactionRow({
   walletName?: string;
   categoryIndex: CategoryIndex;
 }) {
+  const t = useT();
   const [scopeOpen, setScopeOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -688,7 +717,7 @@ function TransactionRow({
           ) : null}
         </div>
         <div className="txn-cat">
-          {cat.name} · {sub.name}
+          {categoryName(cat)} · {subcategoryName(sub)}
           {walletName ? <span className="txn-wallet"> · {walletName}</span> : null}
         </div>
       </div>
@@ -700,16 +729,21 @@ function TransactionRow({
         {fmtMoney(exp.amount, { currency })}
       </ReadableValue>
       <div className="txn-actions">
-        <button type="button" onClick={() => onEdit(exp)} aria-label="Edit">
+        <button type="button" onClick={() => onEdit(exp)} aria-label={t("action.edit")}>
           <Icon name="edit" size={16} />
         </button>
-        <button type="button" onClick={requestDelete} aria-label="Delete" disabled={deleting}>
+        <button
+          type="button"
+          onClick={requestDelete}
+          aria-label={t("action.delete")}
+          disabled={deleting}
+        >
           <Icon name="trash" size={16} />
         </button>
       </div>
       {scopeOpen ? (
         <DeleteScopeDialog
-          title="Delete Recurring Transaction"
+          title={t("scope.titleTransaction")}
           onCancel={() => setScopeOpen(false)}
           onConfirm={async (scope) => {
             setDeleting(true);
@@ -724,8 +758,8 @@ function TransactionRow({
       ) : null}
       {confirmOpen ? (
         <ConfirmDialog
-          title="Delete Transaction"
-          message={`Delete "${exp.note}"? This cannot be undone.`}
+          title={t("transaction.deleteTitle")}
+          message={t("transaction.deleteConfirm", { note: exp.note })}
           onCancel={() => setConfirmOpen(false)}
           onConfirm={async () => {
             setDeleting(true);
@@ -790,7 +824,7 @@ function InsightCard({ insight }: { insight: Insight }) {
       <div className="insight-card-head">
         <span className="insight-card-title">{insight.title}</span>
         <span className={"profile-confidence conf-" + insight.confidence.level}>
-          {insight.confidence.level}
+          {t(`level.${insight.confidence.level}`)}
         </span>
       </div>
       {insight.metric ? (
@@ -809,7 +843,7 @@ function InsightCard({ insight }: { insight: Insight }) {
 /** Render a ranked insight feed, or a quiet empty state when nothing stands out. */
 function InsightFeed({
   insights,
-  emptyLabel = "Nothing stands out right now.",
+  emptyLabel = t("insights.nothing"),
 }: {
   insights: Insight[];
   emptyLabel?: string;
@@ -836,6 +870,7 @@ type WalletPickerProps = {
 };
 
 function WalletPicker({ wallets, value, onChange, onManage, className }: WalletPickerProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [menuStyle, setMenuStyle] = useState<Record<string, string | number>>({});
   const rootRef = useRef<HTMLDivElement>(null);
@@ -900,7 +935,7 @@ function WalletPicker({ wallets, value, onChange, onManage, className }: WalletP
               setOpen(false);
             }}
           >
-            <Icon name="edit" size={15} /> Manage Wallets
+            <Icon name="edit" size={15} /> {t("wallet.manage")}
           </button>
         </>
       ) : null}
@@ -916,7 +951,7 @@ function WalletPicker({ wallets, value, onChange, onManage, className }: WalletP
       <button
         ref={chipRef}
         className="wallet-chip"
-        aria-label={`Wallet: ${selected.name}, ${selected.currency}`}
+        aria-label={t("wallet.current", { name: selected.name, currency: selected.currency })}
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
@@ -924,7 +959,7 @@ function WalletPicker({ wallets, value, onChange, onManage, className }: WalletP
         <Icon name="wallet" size={16} />
         <span className="wallet-chip-name">{selected.name}</span>
         <span className="wallet-chip-compact" aria-hidden="true">
-          Wallet
+          {t("wallet.short")}
         </span>
         <span className="wallet-chip-cur num">{selected.currency}</span>
         <Icon name="chevD" size={14} />
@@ -972,6 +1007,7 @@ function AddExpenseModal({
   title?: string;
   withdrawFrom?: Record<string, number>;
 }) {
+  const t = useT();
   const editing = !!(initial && initial.id);
   const initialId = initial?.id;
   const initialDate = initial?.date;
@@ -1078,7 +1114,8 @@ function AddExpenseModal({
       date,
       sub,
       amount: Math.round(amountEvaluated * 100) / 100,
-      note: note.trim() || subById[sub]?.name || "Transaction",
+      note:
+        note.trim() || (subById[sub] ? subcategoryName(subById[sub]) : t("transaction.untitled")),
       recurring: recurringOn ? recurringFreq : false,
       ...(initial?.eventId ? { eventId: initial.eventId } : {}),
     };
@@ -1091,9 +1128,7 @@ function AddExpenseModal({
     try {
       await onSave(payload);
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "Couldn't save this transaction. Please try again.",
-      );
+      setError(e instanceof Error ? e.message : t("transaction.saveFailed"));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -1130,12 +1165,12 @@ function AddExpenseModal({
         }}
       >
         <div className="modal-head">
-          <h3>{title ?? (editing ? "Edit Transaction" : "Add Transaction")}</h3>
+          <h3>{title ?? (editing ? t("transaction.edit") : t("transaction.add"))}</h3>
           <button
             className="icon-btn"
             type="button"
             onClick={dismiss}
-            aria-label="Close"
+            aria-label={t("action.close")}
             disabled={busy}
           >
             <Icon name="close" size={18} />
@@ -1145,12 +1180,12 @@ function AddExpenseModal({
         <div className="modal-body modal-scroll">
           {!locked ? (
             <>
-              <label className="fld-label">Type</label>
+              <label className="fld-label">{t("transaction.type")}</label>
               <Segmented
-                label="Transaction type"
+                label={t("transaction.typeLabel")}
                 options={[
-                  { v: "expense", label: "Expense" },
-                  { v: "income", label: "Income" },
+                  { v: "expense", label: t("money.expense") },
+                  { v: "income", label: t("money.income") },
                 ]}
                 value={kind}
                 onChange={switchKind}
@@ -1160,7 +1195,7 @@ function AddExpenseModal({
 
           {!locked && wallets.length > 1 ? (
             <div className="txn-wallet-field">
-              <label className="fld-label">Wallet</label>
+              <label className="fld-label">{t("wallet.one")}</label>
               <WalletPicker
                 wallets={wallets}
                 value={walletId}
@@ -1172,7 +1207,7 @@ function AddExpenseModal({
 
           {withdrawFrom && Object.keys(withdrawFrom).length > 1 ? (
             <>
-              <label className="fld-label">Withdraw from</label>
+              <label className="fld-label">{t("piggy.withdrawSource")}</label>
               <div className="sub-row">
                 {Object.keys(withdrawFrom).map((id) => (
                   <button
@@ -1181,7 +1216,7 @@ function AddExpenseModal({
                     className={"sub-chip" + (sub === id ? " active" : "")}
                     onClick={() => setSub(id)}
                   >
-                    {subById[id]?.name ?? id}
+                    {subById[id] ? subcategoryName(subById[id]) : id}
                   </button>
                 ))}
               </div>
@@ -1196,7 +1231,9 @@ function AddExpenseModal({
           ) : null}
           {overMax ? (
             <FadeIn className="amount-live-total is-down">
-              Max {fmtMoney(maxAmount, { currency: selectedWallet?.currency })} available
+              {t("piggy.max", {
+                maxAmount: fmtMoney(maxAmount, { currency: selectedWallet?.currency }),
+              })}
             </FadeIn>
           ) : null}
           <div className={"amount-field" + (kind === "income" ? " amount-field--income" : "")}>
@@ -1220,7 +1257,9 @@ function AddExpenseModal({
           {!locked ? (
             <>
               <div className="event-div" />
-              <label className="fld-label">{kind === "income" ? "Source" : "Category"}</label>
+              <label className="fld-label">
+                {kind === "income" ? t("transaction.source") : t("category.one")}
+              </label>
               <div className="cat-grid">
                 {visibleCategories.map((c) => (
                   <button
@@ -1237,13 +1276,13 @@ function AddExpenseModal({
                     <span className="cc-glyph" style={{ color: c.color }}>
                       {displayGlyph(c.glyph, c.id)}
                     </span>
-                    <span className="cc-label">{c.name}</span>
+                    <span className="cc-label">{categoryName(c)}</span>
                   </button>
                 ))}
               </div>
 
               <div className="event-div" />
-              <label className="fld-label">Subcategory</label>
+              <label className="fld-label">{t("category.sub")}</label>
               <div className="sub-row">
                 {pickerSubs(catById[catId], sub).map((s) => (
                   <button
@@ -1252,7 +1291,7 @@ function AddExpenseModal({
                     className={"sub-chip" + (sub === s.id ? " active" : "")}
                     onClick={() => setSub(s.id)}
                   >
-                    {s.name}
+                    {subcategoryName(s)}
                   </button>
                 ))}
               </div>
@@ -1262,14 +1301,14 @@ function AddExpenseModal({
 
           {showCapitalPicker ? (
             <>
-              <label className="fld-label">Allocate to</label>
+              <label className="fld-label">{t("piggy.allocateTo")}</label>
               <div className="sub-row">
                 <button
                   type="button"
                   className={"sub-chip" + (!capitalPlanId ? " active" : "")}
                   onClick={() => setCapitalPlanId("")}
                 >
-                  Piggies
+                  {t("piggy.plain")}
                 </button>
                 {capitalPlans.map((plan: CapitalPlan) => (
                   <button
@@ -1288,15 +1327,15 @@ function AddExpenseModal({
 
           <div className="fld-2col">
             <div>
-              <label className="fld-label">Date</label>
+              <label className="fld-label">{t("date.label")}</label>
               <DatePicker value={date} onChange={setDate} />
             </div>
             <div>
-              <label className="fld-label">Note</label>
+              <label className="fld-label">{t("transaction.note")}</label>
               <input
                 className="text-in"
                 type="text"
-                placeholder="Optional"
+                placeholder={t("state.optional")}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
               />
@@ -1311,16 +1350,16 @@ function AddExpenseModal({
                   checked={recurringOn}
                   onChange={(e) => setRecurringOn(e.target.checked)}
                 />
-                <span className="toggle-ui" /> <span>Recurring</span>
+                <span className="toggle-ui" /> <span>{t("nav.recurring")}</span>
               </label>
               {recurringOn ? (
                 <div className="wallet-seg">
                   <Segmented
-                    label="Repeat interval"
+                    label={t("recurring.interval")}
                     options={[
-                      { v: "monthly", label: "Monthly" },
-                      { v: "quarterly", label: "Quarterly" },
-                      { v: "yearly", label: "Yearly" },
+                      { v: "monthly", label: t("repeat.monthly") },
+                      { v: "quarterly", label: t("repeat.quarterly") },
+                      { v: "yearly", label: t("repeat.yearly") },
                     ]}
                     value={recurringFreq}
                     onChange={setRecurringFreq}
@@ -1344,32 +1383,32 @@ function AddExpenseModal({
               onClick={requestDelete}
               disabled={busy}
             >
-              {deleting ? "Deleting…" : "Delete"}
+              {deleting ? t("state.deleting") : t("action.delete")}
             </button>
           ) : (
             <span />
           )}
           <div className="mf-right">
             <button className="ghost-btn" type="button" onClick={dismiss} disabled={busy}>
-              Cancel
+              {t("action.cancel")}
             </button>
             <button className="primary-btn" type="submit" disabled={!valid || busy}>
               {saving
-                ? "Saving…"
+                ? t("state.saving")
                 : locked
-                  ? "Withdraw"
+                  ? t("piggy.withdraw")
                   : editing
-                    ? "Save Changes"
+                    ? t("action.saveChanges")
                     : kind === "income"
-                      ? "Add Income"
-                      : "Add Expense"}
+                      ? t("transaction.addIncome")
+                      : t("transaction.addExpense")}
             </button>
           </div>
         </div>
       </form>
       {scopeOpen && initialId ? (
         <DeleteScopeDialog
-          title="Delete Recurring Transaction"
+          title={t("scope.titleTransaction")}
           onCancel={() => setScopeOpen(false)}
           onConfirm={async (scope) => {
             setDeleting(true);
@@ -1384,8 +1423,12 @@ function AddExpenseModal({
       ) : null}
       {confirmOpen && initialId ? (
         <ConfirmDialog
-          title="Delete Transaction"
-          message={`Delete "${initial?.note || "this transaction"}"? This cannot be undone.`}
+          title={t("transaction.deleteTitle")}
+          message={
+            initial?.note
+              ? t("transaction.deleteConfirm", { note: initial.note })
+              : t("transaction.deleteThis")
+          }
           onCancel={() => setConfirmOpen(false)}
           onConfirm={async () => {
             setDeleting(true);

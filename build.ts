@@ -132,9 +132,7 @@ for (const name of ["OFL.txt", "NOTICE.txt"]) {
 
 const fontFilename = (bytes: Uint8Array) => `font-${Bun.hash(bytes).toString(16)}.woff2`;
 const offlineFonts = new Set<string>();
-for await (const entry of new Bun.Glob("zen-kaku-gothic-antique-latin*.woff2").scan({
-  cwd: fontsSrcDir,
-})) {
+for await (const entry of new Bun.Glob("*.woff2").scan({ cwd: fontsSrcDir })) {
   const bytes = await Bun.file(path.join(fontsSrcDir, entry)).bytes();
   offlineFonts.add(`fonts/${fontFilename(bytes)}`);
 }
@@ -154,6 +152,10 @@ for await (const entry of new Bun.Glob("zen-kaku-gothic-antique-latin*.woff2").s
  * decode what it already inlined back into real files post-build: same
  * `fonts.css` works unmodified in both dev and prod, and this is the one
  * place a build-time-only rewrite is safe.
+ *
+ * Large faces (the Chinese ones) are not inlined: the bundler writes them next
+ * to the CSS (Bun 1.3 links them unquoted). Those move into /fonts too, where the
+ * offline shell expects them.
  */
 const cssOutputs = frontend.outputs.filter((o) => o.path.endsWith(".css"));
 let fontBytes = 0;
@@ -173,18 +175,30 @@ for (const cssOutput of cssOutputs) {
     },
   );
   await Promise.all(writes);
-  if (rewritten !== css) await Bun.write(cssOutput.path, rewritten);
+  let linked = rewritten;
+  for (const [url, name] of rewritten.matchAll(/url\(["']?\.\/([^"')]+\.woff2)["']?\)/g)) {
+    const emitted = path.join(outdir, name!);
+    const bytes = await Bun.file(emitted).bytes();
+    const filename = fontFilename(bytes);
+    await rename(emitted, path.join(fontsDestDir, filename));
+    linked = linked.replaceAll(url, `url(/fonts/${filename})`);
+    fontBytes += bytes.byteLength;
+    fontCount++;
+  }
+  if (linked !== css) await Bun.write(cssOutput.path, linked);
 }
 console.log(
   ` ${path.relative(root, fontsDestDir)}/*  ${fontCount} font file(s), ${(fontBytes / 1024).toFixed(1)} KB extracted from CSS`,
 );
 
-// Precache the Latin faces. The service worker caches other subsets on demand.
+// Precache every bundled face, so both interface languages work offline.
 const shellAssets = [...new Bun.Glob("**/*").scanSync({ cwd: outdir })]
   .map((name) => name.replaceAll("\\", "/"))
   .filter((name) => (/\.(js|css|png)$/.test(name) && name !== "sw.js") || offlineFonts.has(name))
   .map((name) => `/${name}`)
   .sort();
+const missingFonts = [...offlineFonts].filter((name) => !shellAssets.includes(`/${name}`));
+if (missingFonts.length) throw new Error(`Not available offline: ${missingFonts.join(", ")}`);
 const shellVersion = `${APP_VERSION}-${Bun.hash(JSON.stringify(shellAssets)).toString(16)}`;
 const workerPath = path.join(outdir, "sw.js");
 const worker = await Bun.file(workerPath).text();

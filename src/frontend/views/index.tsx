@@ -1,3 +1,6 @@
+import { categoryName, subcategoryName } from "@/frontend/lib/category-name";
+import { formatLocale } from "@/lib/i18n";
+import { useT } from "@/frontend/lib/hooks/useT";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
@@ -56,6 +59,7 @@ import {
 import {
   assessSpendingHabit,
   describeHabitShift,
+  HABIT_STYLES,
   habitTrajectory,
   type HabitPeriod,
 } from "@/frontend/lib/spendingHabits";
@@ -190,13 +194,14 @@ export function Overview({
   onEdit,
   onEditEvent,
 }: OverviewProps) {
+  const t = useT();
   const loadedAt = useMemo(() => new Date(refreshedAt || Date.now()), [refreshedAt]);
   const st = useMemo(
     () =>
-      monthStats(expenses, budgets, wallet ?? EMPTY_WALLET, month, categoryIndex, undefined, {
+      monthStats(expenses, budgets, wallet ?? EMPTY_WALLET, month, categoryIndex, events, {
         balanceExpenses,
       }),
-    [expenses, budgets, wallet, month, categoryIndex, balanceExpenses],
+    [expenses, budgets, wallet, month, categoryIndex, events, balanceExpenses],
   );
   const pendingTodos = useMemo(() => pendingTodoLists(todoLists), [todoLists]);
   const todayEvents = useMemo(() => todaysEvents(events, loadedAt), [events, loadedAt]);
@@ -204,9 +209,12 @@ export function Overview({
 
   return (
     <div className="view journal-view">
-      <section className="journal-summary" aria-label={`${monthLabel(month)} summary`}>
+      <section
+        className="journal-summary"
+        aria-label={t("home.summaryLabel", { month: monthLabel(month) })}
+      >
         <div className="trend-total" data-animate="fade-up">
-          <span className="trend-key">Remaining</span>
+          <span className="trend-key">{t("money.remaining")}</span>
           <ReadableValue
             as="strong"
             className={"trend-now" + (st.remaining < 0 ? " trend-now--danger" : "")}
@@ -215,33 +223,38 @@ export function Overview({
           </ReadableValue>
         </div>
         <div className="trend-total" data-animate="fade-up">
-          <span className="trend-key">Spent</span>
+          <span className="trend-key">{t("money.spent")}</span>
           <ReadableValue as="strong" className="trend-now">
             {fmtMoney(st.spent, { currency })}
           </ReadableValue>
         </div>
         <div className="trend-total" data-animate="fade-up">
-          <span className="trend-key">Earned</span>
+          <span className="trend-key">{t("money.earned")}</span>
           <ReadableValue as="strong" className="trend-now trend-now--earn">
             {fmtMoney(st.earned, { currency })}
           </ReadableValue>
         </div>
         <div className="trend-total" data-animate="fade-up">
-          <span className="trend-key">Saved</span>
+          <span className="trend-key">{t("money.saved")}</span>
           <ReadableValue as="strong" className="trend-now trend-now--saved">
             {fmtMoney(st.saved, { currency })}
           </ReadableValue>
         </div>
+        <div className="trend-total" data-animate="fade-up">
+          <span className="trend-key">{t("budget.reserved")}</span>
+          <ReadableValue as="strong" className="trend-now">
+            {fmtMoney(st.totalHeld, { currency })}
+          </ReadableValue>
+        </div>
       </section>
       <div className="journal-columns">
-        <section className="journal-timeline" aria-label="Today">
-          {daily}
+        <section className="journal-timeline" aria-label={t("home.todayLabel")}>
           <section className="panel">
             <div className="panel-head panel-head--row" data-animate="fade-up">
-              <h2>Today's Schedule</h2>
+              <h2>{t("home.agenda")}</h2>
               <ViewShortcut
                 icon={CalendarBlank}
-                label="Open schedule"
+                label={t("home.openSchedule")}
                 onClick={() => setView("schedule")}
                 tour="tour-home-open-schedule"
               />
@@ -250,15 +263,8 @@ export function Overview({
               {todayEvents.length ? (
                 todayEvents.slice(0, HOME_ROWS).map((day) => {
                   const ev = day.ev;
-                  /* eventCatMeta always resolves to a real entry (EVENT_CAT_BY_ID.custom is
-                   * always present) — noUncheckedIndexedAccess just can't see that, so fall
-                   * back to the same "custom" meta it would already have picked. */
-                  const cat = eventCatMeta(ev) ?? {
-                    id: "custom",
-                    name: "Custom",
-                    color: "#8a7355",
-                    glyph: "✨",
-                  };
+                  /* Always resolves: unknown types fall back to the "custom" entry. */
+                  const cat = eventCatMeta(ev)!;
 
                   return (
                     <button
@@ -280,16 +286,16 @@ export function Overview({
                   );
                 })
               ) : (
-                <EmptyState title="Nothing Today" />
+                <EmptyState title={t("home.agendaEmpty")} />
               )}
             </div>
           </section>
           <section className="panel">
             <div className="panel-head panel-head--row" data-animate="fade-up">
-              <h2>To-Do</h2>
+              <h2>{t("nav.todos")}</h2>
               <ViewShortcut
                 icon={ListChecks}
-                label="View all to-do lists"
+                label={t("home.openTodos")}
                 onClick={() => setView("todos")}
                 tour="tour-home-open-todos"
               />
@@ -313,25 +319,26 @@ export function Overview({
                       <span className="rr-main">
                         <span className="rr-note">{list.name}</span>
                         <span className="rr-sub">
-                          {total ? `${done}/${total} done` : "No tasks yet"}
+                          {total ? t("todo.doneOf", { done, total }) : t("todo.noTasks")}
                         </span>
                       </span>
                     </button>
                   );
                 })
               ) : (
-                <EmptyState title="Nothing Pending" />
+                <EmptyState title={t("todo.allDone")} />
               )}
             </div>
           </section>
+          {daily}
         </section>
         <div className="journal-margin">
           <section className="panel">
             <div className="panel-head panel-head--row" data-animate="fade-up">
-              <h2>Recent Transactions</h2>
+              <h2>{t("home.recent")}</h2>
               <ViewShortcut
                 icon={Receipt}
-                label="View all transactions"
+                label={t("home.openTransactions")}
                 onClick={() => setView("transactions")}
                 tour="tour-home-open-transactions"
               />
@@ -355,7 +362,10 @@ export function Overview({
                       <span className="rr-main">
                         <span className="rr-note">{e.note}</span>
                         <span className="rr-sub">
-                          {categoryIndex.subById[e.sub]?.name ?? e.sub} · {dayLabel(e.date)}
+                          {categoryIndex.subById[e.sub]
+                            ? subcategoryName(categoryIndex.subById[e.sub]!)
+                            : e.sub}{" "}
+                          · {dayLabel(e.date)}
                         </span>
                       </span>
                       <ReadableValue
@@ -369,7 +379,7 @@ export function Overview({
                   );
                 })
               ) : (
-                <EmptyState title="No Transactions Yet" />
+                <EmptyState title={t("transaction.empty")} />
               )}
             </div>
           </section>
@@ -402,6 +412,7 @@ function MultiFilterDropdown({
   selected: Set<string>;
   onToggle: (id: string) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -423,7 +434,7 @@ function MultiFilterDropdown({
 
   const triggerLabel =
     selected.size === 0
-      ? `All ${label}`
+      ? t("filter.all", { label })
       : selected.size === 1
         ? (options.find((o) => selected.has(o.id))?.label ?? `1 ${label}`)
         : `${selected.size} ${label}`;
@@ -495,6 +506,7 @@ export function Transactions({
   onEdit,
   onDelete,
 }: TransactionsProps) {
+  const t = useT();
   const [q, setQ] = useState("");
   const [selectedCats, setSelectedCats] = useState<Set<string>>(new Set());
   const [selectedSubs, setSelectedSubs] = useState<Set<string>>(new Set());
@@ -509,14 +521,19 @@ export function Transactions({
     if (selectedSubs.size) rows = rows.filter((e) => selectedSubs.has(e.sub));
     if (q.trim()) {
       const s = q.toLowerCase();
-      rows = rows.filter(
-        (e) =>
-          e.note.toLowerCase().includes(s) ||
-          (categoryIndex.subById[e.sub]?.name ?? "").toLowerCase().includes(s) ||
-          (categoryIndex.catById[catOf(e.sub, categoryIndex)]?.name ?? "")
-            .toLowerCase()
-            .includes(s),
-      );
+      rows = rows.filter((e) => {
+        const sub = categoryIndex.subById[e.sub];
+        const cat = categoryIndex.catById[catOf(e.sub, categoryIndex)];
+
+        // Match the stored English names too, so an English search still works in Chinese.
+        return [
+          e.note,
+          sub?.name,
+          sub && subcategoryName(sub),
+          cat?.name,
+          cat && categoryName(cat),
+        ].some((text) => text?.toLowerCase().includes(s));
+      });
     }
     const subRows = sortExpensesByDateDesc(rows);
     const byDate: Record<string, typeof subRows> = {};
@@ -531,7 +548,7 @@ export function Transactions({
   const sortedCats = useMemo(
     () =>
       [...categoryIndex.categories].sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+        categoryName(a).localeCompare(categoryName(b), formatLocale(), { sensitivity: "base" }),
       ),
     [categoryIndex.categories],
   );
@@ -540,7 +557,7 @@ export function Transactions({
     () =>
       sortedCats.map((c) => ({
         id: c.type === "income" ? "income" : c.id,
-        label: c.name,
+        label: categoryName(c),
         glyph: c.glyph,
         catId: c.id,
       })),
@@ -553,7 +570,7 @@ export function Transactions({
       selectedCats.size
         ? sortedCats
             .filter((c) => selectedCats.has(c.type === "income" ? "income" : c.id))
-            .flatMap((c) => c.subs.map((s) => ({ id: s.id, label: s.name })))
+            .flatMap((c) => c.subs.map((s) => ({ id: s.id, label: subcategoryName(s) })))
         : [],
     [sortedCats, selectedCats],
   );
@@ -597,8 +614,8 @@ export function Transactions({
         <div className="search">
           <Icon name="search" size={17} />
           <input
-            aria-label="Search transactions"
-            placeholder="Search notes & categories"
+            aria-label={t("transaction.search")}
+            placeholder={t("transaction.searchHint")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -606,14 +623,14 @@ export function Transactions({
       </div>
       <div className="txn-filters" data-tour="tour-txn-filters">
         <MultiFilterDropdown
-          label="Categories"
+          label={t("nav.categories")}
           options={categoryOptions}
           selected={selectedCats}
           onToggle={toggleCat}
         />
         {selectedCats.size > 0 ? (
           <MultiFilterDropdown
-            label="Subcategories"
+            label={t("category.subcategories")}
             options={subOptions}
             selected={selectedSubs}
             onToggle={toggleSub}
@@ -623,7 +640,7 @@ export function Transactions({
           <button
             type="button"
             className="txn-filter-clear"
-            aria-label="Clear filters"
+            aria-label={t("filter.clear")}
             onClick={clearFilters}
           >
             <Icon name="close" size={14} />
@@ -679,7 +696,7 @@ export function Transactions({
             );
           })
         ) : (
-          <EmptyState title="Nothing Matches" sub="Try a different search or filter." />
+          <EmptyState title={t("filter.noMatch")} sub={t("filter.noMatchHint")} />
         )}
       </section>
     </div>
@@ -717,6 +734,7 @@ export function Budgets({
   events = [],
   setView,
 }: BudgetsProps) {
+  const t = useT();
   const st = useMemo(
     () => monthStats(expenses, budgets, wallet ?? EMPTY_WALLET, month, categoryIndex, events),
     [expenses, budgets, wallet, month, categoryIndex, events],
@@ -764,7 +782,7 @@ export function Budgets({
     if (!target || savingEditRef.current) return;
     if (!draft.trim()) return closeEdit();
     if (draftEvaluated === null || draftEvaluated < 0) {
-      setEditError("Enter a valid amount, 0 or more.");
+      setEditError(t("budget.amountInvalid"));
       return;
     }
     const v = roundMoney(draftEvaluated);
@@ -786,9 +804,7 @@ export function Budgets({
         await setBudgets(next.budgets, next.subcategoryBudgets);
         closeEdit();
       } catch (e) {
-        setEditError(
-          e instanceof Error ? e.message : "Couldn't save this budget. Please try again.",
-        );
+        setEditError(e instanceof Error ? e.message : t("budget.saveFailed"));
       } finally {
         savingEditRef.current = false;
         setSavingEdit(false);
@@ -801,9 +817,7 @@ export function Budgets({
       0,
     );
     if (v < roundMoney(childTotal)) {
-      setEditError(
-        "This is below the subcategory total. Lower a subcategory amount on this card first.",
-      );
+      setEditError(t("budget.belowSubs"));
       return;
     }
     if (v === (budgets[catId] ?? 0)) return closeEdit();
@@ -815,7 +829,7 @@ export function Budgets({
       await setBudgets({ ...budgets, [catId]: v });
       closeEdit();
     } catch (e) {
-      setEditError(e instanceof Error ? e.message : "Couldn't save this budget. Please try again.");
+      setEditError(e instanceof Error ? e.message : t("budget.saveFailed"));
     } finally {
       savingEditRef.current = false;
       setSavingEdit(false);
@@ -829,12 +843,24 @@ export function Budgets({
   return (
     <div className="view">
       <div className="summary-grid sg-5" data-tour="tour-budgets-summary">
-        <SummaryCard label="Total Budget" value={fmtMoney(totalBudget, { currency })} />
-        <SummaryCard label="Spent so Far" tone="spent" value={fmtMoney(totalSpent, { currency })} />
-        <SummaryCard label="Saved" tone="saved" value={fmtMoney(st.saved, { currency })} />
-        <SummaryCard label="Reserved" tone="saved" value={fmtMoney(totalHeld, { currency })} />
+        <SummaryCard label={t("budget.total")} value={fmtMoney(totalBudget, { currency })} />
         <SummaryCard
-          label="Available"
+          label={t("budget.spentSoFar")}
+          tone="spent"
+          value={fmtMoney(totalSpent, { currency })}
+        />
+        <SummaryCard
+          label={t("money.saved")}
+          tone="saved"
+          value={fmtMoney(st.saved, { currency })}
+        />
+        <SummaryCard
+          label={t("budget.reserved")}
+          tone="saved"
+          value={fmtMoney(totalHeld, { currency })}
+        />
+        <SummaryCard
+          label={t("budget.available")}
           tone={totalAvailable < 0 ? "danger" : "ok"}
           value={fmtMoney(totalAvailable, { currency })}
         />
@@ -842,7 +868,7 @@ export function Budgets({
 
       <section className="panel">
         <div className="panel-head" data-animate="fade-up">
-          <h2>Budget By Category</h2>
+          <h2>{t("budget.byCategory")}</h2>
         </div>
         <div className="budget-edit-list" data-tour="tour-budgets-list">
           {categoryIndex.expenseCategories.map((c) => {
@@ -858,9 +884,9 @@ export function Budgets({
               <div key={c.id} data-search-id={`budget:${c.id}`} className="bedit">
                 <div className="be-top">
                   <div className="be-name">
-                    <CatGlyph glyph={c.glyph} id={c.id} /> {c.name}
+                    <CatGlyph glyph={c.glyph} id={c.id} /> {categoryName(c)}
                     {held > 0 ? (
-                      <span className="budget-hold" title="Budget hold active">
+                      <span className="budget-hold" title={t("budget.holdActive")}>
                         <Icon name="lock" size={11} />
                         {fmtMoney(held, { currency })}
                       </span>
@@ -868,7 +894,7 @@ export function Budgets({
                     {isSavingsCategory(c) && setView ? (
                       <ViewShortcut
                         icon={PiggyBank}
-                        label="Open Piggy"
+                        label={t("budget.openSavings")}
                         onClick={() => setView("piggies")}
                       />
                     ) : null}
@@ -888,7 +914,7 @@ export function Budgets({
                           type="text"
                           inputMode="text"
                           value={draft}
-                          aria-label={`${c.name} budget`}
+                          aria-label={t("budget.fieldLabel", { name: categoryName(c) })}
                           aria-invalid={!!editError}
                           aria-describedby={editError ? "budget-edit-error" : undefined}
                           onChange={(e) => {
@@ -930,19 +956,25 @@ export function Budgets({
                 </div>
                 <div className="be-meta">
                   {!budgetSet ? (
-                    <span>Unset</span>
+                    <span>{t("budget.notSet")}</span>
                   ) : over ? (
                     <span className="br-over-txt">
-                      Over budget by {fmtMoney(committed - budget, { currency })}
+                      {t("budget.overBy", {
+                        committed: fmtMoney(committed - budget, { currency }),
+                      })}
                     </span>
                   ) : held > 0 ? (
                     <span>
-                      {fmtMoney(available, { currency })} available ·{" "}
-                      {fmtMoney(spent, { currency })} {isSavingsCategory(c) ? "saved" : "spent"} ·{" "}
-                      {fmtMoney(held, { currency })} held
+                      {t(isSavingsCategory(c) ? "budget.heldSaved" : "budget.heldSpent", {
+                        available: fmtMoney(available, { currency }),
+                        spent: fmtMoney(spent, { currency }),
+                        held: fmtMoney(held, { currency }),
+                      })}
                     </span>
                   ) : (
-                    <span>{fmtMoney(budget - spent, { currency })} remaining</span>
+                    <span>
+                      {t("budget.left", { budget: fmtMoney(budget - spent, { currency }) })}
+                    </span>
                   )}
                   <div className="be-subs">
                     {liveSubs(categoryIndex.catById[c.id] ?? c).map((sub) => {
@@ -951,7 +983,7 @@ export function Budgets({
 
                       return (
                         <div key={sub.id} className="be-sub-row">
-                          <span className="be-sub-name">{sub.name}</span>
+                          <span className="be-sub-name">{subcategoryName(sub)}</span>
                           {subEditing ? (
                             <div className="be-edit">
                               <span className="be-cur">{getCurrency(currency).symbol}</span>
@@ -961,7 +993,10 @@ export function Budgets({
                                 type="text"
                                 inputMode="text"
                                 value={draft}
-                                aria-label={`${c.name} ${sub.name} budget`}
+                                aria-label={t("budget.subFieldLabel", {
+                                  name: categoryName(c),
+                                  name2: subcategoryName(sub),
+                                })}
                                 aria-invalid={!!editError}
                                 aria-describedby={editError ? "budget-edit-error" : undefined}
                                 onChange={(e) => {
@@ -981,7 +1016,9 @@ export function Budgets({
                               className="be-amt"
                               onClick={() => startEdit(c.id, sub.id)}
                             >
-                              {isBudgetSet(amount) ? fmtMoney(amount, { currency }) : "Unset"}
+                              {isBudgetSet(amount)
+                                ? fmtMoney(amount, { currency })
+                                : t("budget.unset")}
                             </button>
                           )}
                           {subEditing && draftIsExpression ? (
@@ -1004,7 +1041,9 @@ export function Budgets({
                       )
                       .map((sub) => (
                         <div key={sub.id} className="be-sub-row">
-                          <span className="be-sub-name">{sub.name} (archived)</span>
+                          <span className="be-sub-name">
+                            {t("common.archivedName", { name: subcategoryName(sub) })}
+                          </span>
                           <span className="be-sub-label">
                             {fmtMoney(wallet?.subcategoryBudgets?.[c.id]?.[sub.id] ?? 0, {
                               currency,
@@ -1019,15 +1058,16 @@ export function Budgets({
                         0,
                       ) ? (
                       <span className="be-sub-note">
-                        Unallocated:{" "}
-                        {fmtMoney(
-                          (budget ?? 0) -
-                            Object.values(wallet.subcategoryBudgets[c.id]!).reduce(
-                              (sum, n) => sum + n,
-                              0,
-                            ),
-                          { currency },
-                        )}
+                        {t("budget.unallocated", {
+                          budget: fmtMoney(
+                            (budget ?? 0) -
+                              Object.values(wallet.subcategoryBudgets[c.id]!).reduce(
+                                (sum, n) => sum + n,
+                                0,
+                              ),
+                            { currency },
+                          ),
+                        })}
                       </span>
                     ) : null}
                   </div>
@@ -1061,6 +1101,7 @@ function MonthBreakdown({
   categoryIndex,
   balanceExpenses,
 }: MonthBreakdownProps) {
+  const t = useT();
   const st = useMemo(
     () =>
       monthStats(expenses, budgets, wallet ?? EMPTY_WALLET, month, categoryIndex, undefined, {
@@ -1091,7 +1132,7 @@ function MonthBreakdown({
       catSourceCategories
         .map((c) => ({
           id: c.id,
-          label: c.name,
+          label: categoryName(c),
           value: catByCat[c.id] || 0,
           color: c.color,
           glyph: displayGlyph(c.glyph, c.id),
@@ -1141,12 +1182,12 @@ function MonthBreakdown({
     <div className="ov-grid">
       <section className="panel donut-panel" data-tour="tour-insights-donut">
         <div className="panel-head panel-head--row" data-animate="fade-up">
-          <h2>By Category</h2>
+          <h2>{t("chart.byCategory")}</h2>
           <Segmented
-            label="Category breakdown type"
+            label={t("chart.breakdownType")}
             options={[
-              { v: "expense", label: "Expense" },
-              { v: "income", label: "Income" },
+              { v: "expense", label: t("money.expense") },
+              { v: "income", label: t("money.income") },
             ]}
             value={catKind}
             onChange={setCatKind}
@@ -1163,9 +1204,9 @@ function MonthBreakdown({
             />
             <div className="donut-center">
               <div className="dc-label">
-                {activeCat
-                  ? (categoryIndex.catById[activeCat]?.name ?? `Total (${currency})`)
-                  : `Total (${currency})`}
+                {activeCat && categoryIndex.catById[activeCat]
+                  ? categoryName(categoryIndex.catById[activeCat])
+                  : t("chart.total", { currency })}
               </div>
               <ReadableValue as="div" className="dc-value">
                 {activeCat ? (catByCat[activeCat]?.toFixed(2) ?? "0.00") : totalAll.toFixed(2)}
@@ -1193,7 +1234,7 @@ function MonthBreakdown({
                       aria-expanded={subRows.length ? open : undefined}
                       aria-label={
                         subRows.length
-                          ? `${open ? "Collapse" : "Expand"} ${d.label} subcategories`
+                          ? t(open ? "category.collapse" : "category.expand", { name: d.label })
                           : d.label
                       }
                       onClick={() => {
@@ -1218,7 +1259,7 @@ function MonthBreakdown({
                         <ul className="legend-sub-list">
                           {subRows.map((s) => (
                             <li key={s.id}>
-                              <span className="lg-name">{s.name}</span>
+                              <span className="lg-name">{subcategoryName(s)}</span>
                               <ReadableValue as="span" className="lg-amt lg-sub-amt">
                                 {fmtMoney(s.value, { currency })}
                               </ReadableValue>
@@ -1233,8 +1274,8 @@ function MonthBreakdown({
             </ul>
           ) : (
             <EmptyState
-              title={catKind === "income" ? "No Income Yet" : "No Spending Yet"}
-              sub="Categories fill in as you log transactions."
+              title={catKind === "income" ? t("chart.noIncome") : t("chart.noSpending")}
+              sub={t("chart.emptyHint")}
             />
           )}
         </div>
@@ -1244,7 +1285,7 @@ function MonthBreakdown({
         <div className="trend-stats">
           <div className="trend-total" data-animate="fade-up">
             <span className="trend-key">
-              <i className="trend-dot" style={{ background: accent }} /> Spending
+              <i className="trend-dot" style={{ background: accent }} /> {t("money.spending")}
             </span>
             <ReadableValue as="span" className="trend-now">
               {fmtMoney(trendSpent, { currency })}
@@ -1252,7 +1293,7 @@ function MonthBreakdown({
           </div>
           <div className="trend-total" data-animate="fade-up">
             <span className="trend-key">
-              <i className="trend-dot trend-dot--earn" /> Earning
+              <i className="trend-dot trend-dot--earn" /> {t("money.earning")}
             </span>
             <ReadableValue as="span" className="trend-now trend-now--earn">
               {fmtMoney(st.earned, { currency })}
@@ -1260,7 +1301,7 @@ function MonthBreakdown({
           </div>
           <div className="trend-total" data-animate="fade-up">
             <span className="trend-key">
-              <i className="trend-dot trend-dot--saved" /> Saved
+              <i className="trend-dot trend-dot--saved" /> {t("money.saved")}
             </span>
             <ReadableValue as="span" className="trend-now trend-now--saved">
               {fmtMoney(st.saved, { currency })}
@@ -1273,7 +1314,7 @@ function MonthBreakdown({
                   "trend-dot" + (st.remaining < 0 ? " trend-dot--danger" : " trend-dot--ok")
                 }
               />
-              Remaining
+              {t("money.remaining")}
             </span>
             <ReadableValue
               as="span"
@@ -1321,6 +1362,7 @@ export function Insights({
   setMonth,
   balanceExpenses,
 }: InsightsProps) {
+  const t = useT();
   const { accent } = useTheme();
   const [chartPeriod, setChartPeriod] = useState<ChartPeriod>("monthly");
   const [habitPeriod, setHabitPeriod] = useState<HabitPeriod>("month");
@@ -1347,7 +1389,9 @@ export function Insights({
       currency: displayCurrency,
     });
 
-  const chartMonths = useMemo(() => monthsWindow(month), [month]);
+  // The month names follow the language.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const chartMonths = useMemo(() => monthsWindow(month), [month, t]);
 
   /*
    * Insights only carries the wallet-scoped 36-month `expenses` window (not
@@ -1531,7 +1575,7 @@ export function Insights({
 
         return {
           sub,
-          name: meta?.name ?? sub,
+          name: meta ? subcategoryName(meta) : sub,
           cat,
           now: amount,
           delta: before ? (amount - before) / before : amount > 0 ? 1 : 0,
@@ -1591,7 +1635,7 @@ export function Insights({
       <div className="insights-fx" data-tour="tour-insights-fx">
         <div className="insights-fx-main">
           <label className="fld-label" htmlFor="insights-currency">
-            View in
+            {t("insights.viewIn")}
           </label>
           <CurrencyPicker
             id="insights-currency"
@@ -1616,14 +1660,14 @@ export function Insights({
       <div className="ov-grid" data-tour="tour-insights-trends">
         <section className="panel">
           <div className="panel-head" data-animate="fade-up">
-            <h2>Category Trends</h2>
-            <p className="panel-sub">vs previous month</p>
+            <h2>{t("insights.categoryTrends")}</h2>
+            <p className="panel-sub">{t("insights.vsPrevious")}</p>
           </div>
           <div className="cat-trend-list">
             {catRows.map(({ c, now, delta, series }) => (
               <div key={c.id} className="ctrow" data-animate="fade-up">
                 <div className="ct-name">
-                  <CatGlyph glyph={c.glyph} id={c.id} /> {c.name}
+                  <CatGlyph glyph={c.glyph} id={c.id} /> {categoryName(c)}
                 </div>
                 <MiniSpark values={series} color={c.color} />
                 <ReadableValue as="div" className="ct-amt">
@@ -1644,7 +1688,7 @@ export function Insights({
 
         <section className="panel">
           <div className="panel-head" data-animate="fade-up">
-            <h2>Top Subcategories</h2>
+            <h2>{t("insights.topSubs")}</h2>
             <p className="panel-sub">{monthLabel(month, true)}</p>
           </div>
           <div className="topsub-list">
@@ -1656,7 +1700,7 @@ export function Insights({
                 <div key={sub} className="ts-row">
                   <div className="ts-head">
                     <span>
-                      {s.name} <span className="ts-cat">· {c.name}</span>
+                      {subcategoryName(s)} <span className="ts-cat">· {categoryName(c)}</span>
                     </span>
                     <ReadableValue as="span" className="ts-amt">
                       {money(v)}
@@ -1677,20 +1721,22 @@ export function Insights({
 
       <div className="insights-section" data-tour="tour-insights-habits">
         <div className="insights-section-head" data-animate="fade-up">
-          <h2>Spending Habits</h2>
+          <h2>{t("insights.habits")}</h2>
         </div>
         <section className="panel">
           <div className="panel-head profile-head" data-animate="fade-up">
             <div>
-              <h2>Expense Profile</h2>
-              <p className="panel-sub">Based on expense in {habit.periodLabel}</p>
+              <h2>{t("insights.expenseProfile")}</h2>
+              <p className="panel-sub">
+                {t("insights.basedOnExpense", { periodLabel: habit.periodLabel })}
+              </p>
             </div>
             <Segmented
-              label="Expense profile period"
+              label={t("insights.expensePeriod")}
               options={[
-                { v: "month", label: "Per Month" },
-                { v: "year", label: "Per Year" },
-                { v: "rolling90", label: "Last 90 Days" },
+                { v: "month", label: t("insights.perMonth") },
+                { v: "year", label: t("insights.perYear") },
+                { v: "rolling90", label: t("insights.last90") },
               ]}
               value={habitPeriod}
               onChange={setHabitPeriod}
@@ -1703,12 +1749,16 @@ export function Insights({
                 ◌
               </div>
               <div className="profile-locked-copy">
-                <p className="profile-locked-title">Style Unlocks After 5 Days Of Transactions</p>
+                <p className="profile-locked-title">{t("insights.styleLocked")}</p>
                 <p className="profile-locked-sub">
                   {habit.daysHave === 0
-                    ? `No outgoing spend days yet in ${habit.periodLabel}.`
-                    : `${habit.daysHave} of ${habit.daysNeeded} active days in ${habit.periodLabel}.`}{" "}
-                  {habit.daysNeeded - habit.daysHave} more spending days to unlock.
+                    ? t("insights.habitNone", { period: habit.periodLabel })
+                    : t("insights.habitHave", {
+                        have: habit.daysHave,
+                        needed: habit.daysNeeded,
+                        period: habit.periodLabel,
+                      })}{" "}
+                  {t("insights.habitMore", { days: habit.daysNeeded - habit.daysHave })}
                 </p>
               </div>
               <div
@@ -1717,7 +1767,7 @@ export function Insights({
                 aria-valuemin={0}
                 aria-valuemax={habit.daysNeeded}
                 aria-valuenow={habit.daysHave}
-                aria-label="Transaction Days Toward Habit Unlock"
+                aria-label={t("insights.styleProgress")}
               >
                 <div
                   className="profile-progress-fill"
@@ -1731,15 +1781,14 @@ export function Insights({
                 <div className="profile-crown">
                   <p className="profile-temperament">{habit.style.temperament}</p>
                   <span className={"profile-confidence conf-" + habit.confidence.level}>
-                    {habit.confidence.level} confidence
+                    {t("insights.confidence", { level: t(`level.${habit.confidence.level}`) })}
                   </span>
                 </div>
                 <h3 className="profile-title">
                   {habit.style.title}
                   {habit.blend.secondary && (
                     <span className="profile-blend">
-                      {" "}
-                      With A {habit.blend.secondary.trait} Streak
+                      {t("insights.streakOf", { trait: habit.blend.secondary.trait })}
                     </span>
                   )}
                 </h3>
@@ -1747,14 +1796,16 @@ export function Insights({
 
               <div className="profile-signals">
                 <div className="profile-signal">
-                  <p className="psig-label">Busiest day</p>
+                  <p className="psig-label">{t("insights.busiestDay")}</p>
                   <ReadableValue as="p" className="psig-value">
                     {habit.metrics.topDowSampleDate
                       ? weekdayLabel(habit.metrics.topDowSampleDate)
                       : "—"}
                   </ReadableValue>
                   <p className="psig-hint">
-                    {Math.round(habit.metrics.topDowShare * 100)}% of transactions
+                    {t("insights.shareOf", {
+                      topDowShare: Math.round(habit.metrics.topDowShare * 100),
+                    })}
                   </p>
                 </div>
               </div>
@@ -1785,7 +1836,9 @@ export function Insights({
                           }}
                         />
                         <p className="ptrl-label">{monthLabel(pt.monthKey, false).split(" ")[0]}</p>
-                        <p className="ptrl-style">{isReady ? pt.tag : "—"}</p>
+                        <p className="ptrl-style">
+                          {pt.styleId ? HABIT_STYLES[pt.styleId].trait : "—"}
+                        </p>
                       </button>
                     );
                   })}
@@ -1798,13 +1851,13 @@ export function Insights({
 
       <div className="summary-grid sg-2">
         <SummaryCard
-          label="This Month"
+          label={t("insights.thisMonth")}
           tone="spent"
           value={money(cur.spent)}
           sub={monthLabel(month, false)}
         />
         <SummaryCard
-          label="Vs Last Month"
+          label={t("insights.vsLastMonth")}
           tone={prev && cur.spent > prev.spent ? "danger" : "saved"}
           value={
             prev
@@ -1813,8 +1866,10 @@ export function Insights({
           }
           sub={
             prev
-              ? `${Math.round((Math.abs(cur.spent - prev.spent) / (prev.spent || 1)) * 100)}% ${cur.spent >= prev.spent ? "higher" : "lower"}`
-              : "no prior data"
+              ? t(cur.spent >= prev.spent ? "insights.higher" : "insights.lower", {
+                  pct: Math.round((Math.abs(cur.spent - prev.spent) / (prev.spent || 1)) * 100),
+                })
+              : t("insights.noPrior")
           }
         />
       </div>
@@ -1822,15 +1877,15 @@ export function Insights({
       <section className="panel" data-tour="tour-insights-chart">
         <div className="panel-head insights-chart-head" data-animate="fade-up">
           <div>
-            <h2>Month Over Month</h2>
+            <h2>{t("insights.monthOverMonth")}</h2>
           </div>
           <Segmented
-            label="Chart period"
+            label={t("chart.period")}
             options={[
-              { v: "daily", label: "Daily" },
-              { v: "monthly", label: "Monthly" },
-              { v: "quarterly", label: "Quarterly" },
-              { v: "yearly", label: "Yearly" },
+              { v: "daily", label: t("chart.daily") },
+              { v: "monthly", label: t("chart.monthly") },
+              { v: "quarterly", label: t("chart.quarterly") },
+              { v: "yearly", label: t("chart.yearly") },
             ]}
             value={chartPeriod}
             onChange={setChartPeriod}
@@ -1848,14 +1903,14 @@ export function Insights({
 
       <div className="insights-section" data-tour="tour-insights-income">
         <div className="insights-section-head" data-animate="fade-up">
-          <h2>Income</h2>
+          <h2>{t("money.income")}</h2>
         </div>
 
         <div className="ov-grid">
           <section className="panel">
             <div className="panel-head" data-animate="fade-up">
-              <h2>Income Trends</h2>
-              <p className="panel-sub">by source · vs previous month</p>
+              <h2>{t("insights.incomeTrends")}</h2>
+              <p className="panel-sub">{t("insights.bySource")}</p>
             </div>
             <div className="cat-trend-list">
               {incomeRows.length ? (
@@ -1880,17 +1935,14 @@ export function Insights({
                   </div>
                 ))
               ) : (
-                <EmptyState
-                  title="No Income Yet"
-                  sub="Log an income transaction to see trends here."
-                />
+                <EmptyState title={t("chart.noIncome")} sub={t("insights.incomeEmptyHint")} />
               )}
             </div>
           </section>
 
           <section className="panel">
             <div className="panel-head" data-animate="fade-up">
-              <h2>Top Income Sources</h2>
+              <h2>{t("insights.topSources")}</h2>
               <p className="panel-sub">{monthLabel(month, true)}</p>
             </div>
             <div className="topsub-list">
@@ -1903,7 +1955,7 @@ export function Insights({
                     <div key={sub} className="ts-row">
                       <div className="ts-head">
                         <span>
-                          {s.name} <span className="ts-cat">· {c.name}</span>
+                          {subcategoryName(s)} <span className="ts-cat">· {categoryName(c)}</span>
                         </span>
                         <ReadableValue as="span" className="ts-amt">
                           {money(v)}
@@ -1920,8 +1972,8 @@ export function Insights({
                 })
               ) : (
                 <EmptyState
-                  title="Nothing Earned"
-                  sub={`No income recorded in ${monthLabel(month, true)}.`}
+                  title={t("insights.nothingEarned")}
+                  sub={t("insights.nothingEarnedIn", { month: monthLabel(month, true) })}
                 />
               )}
             </div>
@@ -1931,18 +1983,18 @@ export function Insights({
         <section className="panel">
           <div className="panel-head profile-head" data-animate="fade-up">
             <div>
-              <h2>Income Profile</h2>
+              <h2>{t("insights.incomeProfile")}</h2>
               <p className="panel-sub">
                 {incomeProfile.status === "ready"
-                  ? `Based on income in ${incomeProfile.windowLabel}`
-                  : `Needs a bit more history · ${incomeProfile.windowLabel}`}
+                  ? t("insights.basedOnIncome", { windowLabel: incomeProfile.windowLabel })
+                  : t("insights.needsHistory", { windowLabel: incomeProfile.windowLabel })}
               </p>
             </div>
             <Segmented
-              label="Income profile period"
+              label={t("insights.incomePeriod")}
               options={[
-                { v: "6mo", label: "Last 6 Months" },
-                { v: "12mo", label: "Last 12 Months" },
+                { v: "6mo", label: t("insights.last6") },
+                { v: "12mo", label: t("insights.last12") },
               ]}
               value={incomeWindow}
               onChange={setIncomeWindow}
@@ -1956,13 +2008,18 @@ export function Insights({
               </div>
               <div className="profile-locked-copy">
                 <p className="profile-locked-title">
-                  Profile Unlocks After {INCOME_MIN_EVENTS} Payments Across {INCOME_MIN_MONTHS}{" "}
-                  Months
+                  {t("insights.incomeLocked", { INCOME_MIN_EVENTS, INCOME_MIN_MONTHS })}
                 </p>
                 <p className="profile-locked-sub">
                   {incomeProfile.txHave === 0
-                    ? `No income logged yet in ${incomeProfile.windowLabel}.`
-                    : `${incomeProfile.txHave} of ${incomeProfile.txNeeded} payments · ${incomeProfile.monthsHave} of ${incomeProfile.monthsNeeded} months in ${incomeProfile.windowLabel}.`}
+                    ? t("insights.incomeNone", { windowLabel: incomeProfile.windowLabel })
+                    : t("insights.incomeHave", {
+                        txHave: incomeProfile.txHave,
+                        txNeeded: incomeProfile.txNeeded,
+                        monthsHave: incomeProfile.monthsHave,
+                        monthsNeeded: incomeProfile.monthsNeeded,
+                        windowLabel: incomeProfile.windowLabel,
+                      })}
                 </p>
               </div>
               <div
@@ -1971,7 +2028,7 @@ export function Insights({
                 aria-valuemin={0}
                 aria-valuemax={incomeProfile.txNeeded}
                 aria-valuenow={Math.min(incomeProfile.txHave, incomeProfile.txNeeded)}
-                aria-label="Payments Toward Income Profile Unlock"
+                aria-label={t("insights.incomeProgress")}
               >
                 <div
                   className="profile-progress-fill"
@@ -1987,15 +2044,16 @@ export function Insights({
                 <div className="profile-crown">
                   <p className="profile-temperament">{incomeProfile.style.temperament}</p>
                   <span className={"profile-confidence conf-" + incomeProfile.confidence.level}>
-                    {incomeProfile.confidence.level} confidence
+                    {t("insights.confidence", {
+                      level: t(`level.${incomeProfile.confidence.level}`),
+                    })}
                   </span>
                 </div>
                 <h3 className="profile-title">
                   {incomeProfile.style.title}
                   {incomeProfile.blend.secondary && (
                     <span className="profile-blend">
-                      {" "}
-                      With A {incomeProfile.blend.secondary.trait} Streak
+                      {t("insights.streakOf", { trait: incomeProfile.blend.secondary.trait })}
                     </span>
                   )}
                 </h3>
@@ -2005,61 +2063,63 @@ export function Insights({
 
           {showDeclaredIncomeNote && (
             <p className="profile-callout">
-              Wallet declares {money(wallet?.income ?? 0)}/mo on top of logged income. Logged income
-              averages{" "}
-              {incomeProfile.status === "ready" ? money(incomeProfile.metrics.monthlyMean) : "—"}
-              /mo — if your salary is logged as a transaction, the pool counts it twice.
+              {t("insights.declaredNote", {
+                income: money(wallet?.income ?? 0),
+                value:
+                  incomeProfile.status === "ready" ? money(incomeProfile.metrics.monthlyMean) : "—",
+              })}
             </p>
           )}
         </section>
 
         <div className="summary-grid sg-3">
           <SummaryCard
-            label="Income This Month"
+            label={t("insights.incomeThisMonth")}
             tone="saved"
             value={money(cur.earned)}
             sub={monthLabel(month, false)}
           />
           <SummaryCard
-            label="Vs Last Month"
+            label={t("insights.vsLastMonth")}
             tone={!prev || earnedDelta === 0 ? undefined : earnedDelta > 0 ? "saved" : "danger"}
             value={prev ? (earnedDelta >= 0 ? "+" : "−") + money(Math.abs(earnedDelta)) : "—"}
             sub={
               prev
-                ? `${Math.round((Math.abs(earnedDelta) / (prev.earned || 1)) * 100)}% ${earnedDelta >= 0 ? "higher" : "lower"}`
-                : "no prior data"
+                ? t(earnedDelta >= 0 ? "insights.higher" : "insights.lower", {
+                    pct: Math.round((Math.abs(earnedDelta) / (prev.earned || 1)) * 100),
+                  })
+                : t("insights.noPrior")
             }
           />
           <SummaryCard
-            label="Net Kept"
+            label={t("insights.netKept")}
             tone={netKept < 0 ? "danger" : "ok"}
             value={money(netKept)}
-            sub={cur.earned ? `${keptPct}% of income kept` : "no income recorded"}
+            sub={cur.earned ? t("insights.keptShare", { keptPct }) : t("insights.noIncomeRecorded")}
           />
         </div>
       </div>
 
       <div className="insights-section" data-tour="tour-insights-savings">
         <div className="insights-section-head" data-animate="fade-up">
-          <h2>Savings</h2>
+          <h2>{t("nav.piggies")}</h2>
         </div>
         <section className="panel insights-savings">
           <div className="panel-head" data-animate="fade-up">
             <div>
-              <h2>Savings Insights</h2>
+              <h2>{t("insights.savings")}</h2>
             </div>
           </div>
           <div className="summary-grid sg-2">
             <SummaryCard
-              label="To Capitals"
+              label={t("insights.toPlans")}
               tone="ok"
               value={money(savingsInsights.capitalNetFlow)}
-              sub={`${money(savingsInsights.piggyNetFlow)} to piggies`}
+              sub={t("insights.toSavings", { piggyNetFlow: money(savingsInsights.piggyNetFlow) })}
             />
             <SummaryCard
-              label="Streak"
-              value={String(savingsInsights.currentStreak)}
-              sub={savingsInsights.currentStreak === 1 ? "month saving" : "months saving"}
+              label={t("insights.savingStreak")}
+              value={t("insights.months", { count: savingsInsights.currentStreak })}
             />
           </div>
           {savingsInsights.headlines.length ? (
@@ -2071,9 +2131,7 @@ export function Insights({
               ))}
             </ul>
           ) : (
-            <p className="panel-sub piggy-headlines-empty">
-              Keep saving to unlock streaks, pace, and projections here.
-            </p>
+            <p className="panel-sub piggy-headlines-empty">{t("insights.keepSaving")}</p>
           )}
           <CapitalPaceList plans={savingsInsights.perPlan} money={money} />
         </section>
@@ -2092,6 +2150,7 @@ type RecurringProps = {
 
 // ── Recurring ───────────────────────────────────────────────────────
 export function Recurring({ expenses, month, currency, categoryIndex, onEdit }: RecurringProps) {
+  const t = useT();
   const list = recurringSchedulesForMonth(expenses, month);
   const total = roundMoney(list.reduce((s, e) => s + e.amount, 0));
   const monthlyEq = roundMoney(
@@ -2101,16 +2160,16 @@ export function Recurring({ expenses, month, currency, categoryIndex, onEdit }: 
   return (
     <div className="view">
       <div className="summary-grid sg-2" data-tour="tour-recurring-summary">
-        <SummaryCard label="Recurring this Month" value={fmtMoney(total, { currency })} />
+        <SummaryCard label={t("recurring.thisMonth")} value={fmtMoney(total, { currency })} />
         <SummaryCard
-          label="Monthly Equivalent"
+          label={t("recurring.monthlyEquivalent")}
           tone="spent"
           value={fmtMoney(monthlyEq, { currency })}
         />
       </div>
       <section className="panel">
         <div className="panel-head" data-animate="fade-up">
-          <h2>Fixed & Recurring</h2>
+          <h2>{t("recurring.heading")}</h2>
         </div>
         <div className="rec-list" data-tour="tour-recurring-list">
           {list.length ? (
@@ -2134,7 +2193,7 @@ export function Recurring({ expenses, month, currency, categoryIndex, onEdit }: 
                   <span className="rec-main">
                     <span className="rec-note">{e.note}</span>
                     <span className="rec-sub">
-                      {c.name} · {s.name} · {recurringLabel(e.recurring)}
+                      {categoryName(c)} · {subcategoryName(s)} · {recurringLabel(e.recurring)}
                     </span>
                   </span>
                   <span className="rec-day">
@@ -2148,10 +2207,7 @@ export function Recurring({ expenses, month, currency, categoryIndex, onEdit }: 
               );
             })
           ) : (
-            <EmptyState
-              title="No Recurring Items"
-              sub="Mark an expense as recurring when adding it."
-            />
+            <EmptyState title={t("recurring.empty")} sub={t("recurring.emptyHint")} />
           )}
         </div>
       </section>

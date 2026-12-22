@@ -1,3 +1,5 @@
+import { useT } from "@/frontend/lib/hooks/useT";
+import { t } from "@/lib/i18n";
 import { transferBudgetBreakdown } from "@/frontend/lib/subcategory-budgets";
 import { sealLabel } from "@/frontend/lib/sync/labels";
 import { api, ApiError } from "@/frontend/lib/api";
@@ -117,15 +119,15 @@ const requireKey = ledgerKeyStore.require;
 /** Require the unlocked series-HMAC key for the given address. */
 function requireSeriesKey(address: string): CryptoKey {
   const key = seriesKeyStore.get(address);
-  if (!key) throw new Error("Encryption key is locked");
+  if (!key) throw new Error(t("ledger.locked"));
   return key;
 }
 
 /** Client-side check that custom events include label + glyph before encrypt. */
 function assertCustomEventFields(data: Pick<LedgerEvent, "catId" | "customLabel" | "customGlyph">) {
   if (data.catId !== "custom") return;
-  if (!data.customLabel?.trim()) throw new Error("Custom type name is required");
-  if (!data.customGlyph?.trim()) throw new Error("Custom emoji is required");
+  if (!data.customLabel?.trim()) throw new Error(t("event.customNameRequired"));
+  if (!data.customGlyph?.trim()) throw new Error(t("event.customEmojiRequired"));
 }
 
 /** Clone default category taxonomy for first-time seed. */
@@ -286,6 +288,7 @@ function dropEventFromCaches(queryClient: QueryClient, wallet: string, id: strin
 }
 
 export function useLedger(walletAddress: string) {
+  const t = useT();
   const queryClient = useQueryClient();
   const wallet = walletAddress.toLowerCase();
   const cryptoReady = ledgerKeyStore.isUnlocked(wallet);
@@ -446,7 +449,9 @@ export function useLedger(walletAddress: string) {
 
   const categoryIndex = useMemo(
     () => buildCategoryIndex(overlaidCategoriesData ?? []),
-    [overlaidCategoriesData],
+    // A new index per language, so views that memoize category names on it follow a language switch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [overlaidCategoriesData, t],
   );
 
   const month = clampMonthKey(localMonth ?? profileQuery.data?.currentMonth ?? CURRENT_MONTH_KEY);
@@ -966,7 +971,7 @@ export function useLedger(walletAddress: string) {
         /* Navigation still works in memory. */
       }
       const profile = profileQuery.data;
-      if (!profile) throw new Error("Profile is not loaded");
+      if (!profile) throw new Error(t("ledger.profileNotLoaded"));
       await enqueueOutbox({
         address: wallet,
         entity: "profile",
@@ -1011,7 +1016,7 @@ export function useLedger(walletAddress: string) {
       budgets: Budgets;
       subcategoryBudgets?: FinancialWallet["subcategoryBudgets"];
     }) => {
-      if (!activeWallet) throw new Error("No active wallet");
+      if (!activeWallet) throw new Error(t("ledger.noWallet"));
       const cryptoKey = requireKey(wallet);
       /* A pure $set of {enc, payload} server-side (PUT /wallets/:id/budgets)
          with no side effects and no server-only precondition — safe to
@@ -1576,7 +1581,7 @@ export function useLedger(walletAddress: string) {
         const clash = existing.find(
           (l) => l.id !== data.id && l.name.toLowerCase() === name.trim().toLowerCase(),
         );
-        if (clash) throw new Error("A list with this name already exists");
+        if (clash) throw new Error(t("todo.nameTaken"));
       }
 
       /* Every request here is a full-blob $set (src/api/routes/todo-lists.ts)
@@ -1989,16 +1994,14 @@ export function useLedger(walletAddress: string) {
     )
       .then(() => {
         setRefreshedAt(Date.now());
-        setRefreshMessage(
-          view === "transparency" ? "This page is already up to date." : "Content updated.",
-        );
+        setRefreshMessage(view === "transparency" ? t("refresh.current") : t("refresh.updated"));
       })
       .catch((error: unknown) => {
         setRefreshError(error);
         setRefreshMessage(
           error instanceof ApiError && error.status === 429
-            ? "Too many requests. Please wait a moment before refreshing again."
-            : "Could not refresh all content. Your current content is still available. Try again.",
+            ? t("refresh.wait")
+            : t("refresh.failed"),
         );
       })
       .finally(() => {
@@ -2065,7 +2068,8 @@ export function useLedger(walletAddress: string) {
       if (result.remaining.length) {
         return {
           remainingIds: result.remaining.map((e) => e.id),
-          error: result.error instanceof Error ? result.error.message : "Transfer failed",
+          error:
+            result.error instanceof Error ? result.error.message : t("category.transferFailed"),
         };
       }
 
@@ -2118,6 +2122,7 @@ export function useLedger(walletAddress: string) {
       overlaidWalletsData,
       saveWalletMutation,
       month,
+      t,
       activeWallet?.currency,
       categoryIndex.catById,
     ],
@@ -2126,18 +2131,18 @@ export function useLedger(walletAddress: string) {
   return {
     unavailableResources: (
       [
-        ["schedule", eventsQuery],
-        ["tasks", todoListsQuery],
-        ["daily routines", daily.query],
-        ["nudges", nudges.query],
-        ["savings history", allExpensesQuery],
-        ["capital plans", capitalPlansQuery],
-        ["vehicles", vehiclesQuery],
-        ["fuel logs", vehicleFillsQuery],
+        ["nav.schedule", eventsQuery],
+        ["nav.todos", todoListsQuery],
+        ["nav.daily", daily.query],
+        ["nav.nudge", nudges.query],
+        ["nav.piggies", allExpensesQuery],
+        ["nav.capitals", capitalPlansQuery],
+        ["nav.vehicles", vehiclesQuery],
+        ["vehicle.logs", vehicleFillsQuery],
       ] as const
     )
       .filter(([, query]) => query.data === undefined || query.isPlaceholderData)
-      .map(([label]) => label),
+      .map(([key]) => t(key)),
     offlineDataReady: queries.every(
       (query) => query.data !== undefined && !query.isPlaceholderData,
     ),

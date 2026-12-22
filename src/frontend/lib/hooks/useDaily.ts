@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { initializeDailyReminders } from "@/frontend/lib/sync/daily-reminders";
 import { sealLabel } from "@/frontend/lib/sync/labels";
 import { api } from "@/frontend/lib/api";
@@ -81,6 +82,7 @@ function useToday(timeZone: string | undefined, resync: number): string | null {
  * the rest of the ledger, but kept here so the ledger hook only gains a few lines.
  */
 export function useDaily(address: string, cryptoReady: boolean) {
+  const t = useT();
   const queryClient = useQueryClient();
 
   const load = async (fresh = false): Promise<DailyData> => {
@@ -266,14 +268,14 @@ export function useDaily(address: string, cryptoReady: boolean) {
     }) => {
       /* Read the zone fresh: a tick must be judged against the clock now, not at last render. */
       const zone = queryClient.getQueryData<string>(keys.timezone(address));
-      if (!zone) throw new Error("Daily is not ready yet");
+      if (!zone) throw new Error(t("daily.notReady"));
       const period = currentPeriod(routine, zonedTodayIso(zone));
-      if (!period) throw new Error("This routine is not due today");
+      if (!period) throw new Error(t("daily.notDueToday"));
       /* The row on screen was for another day (the app slept past midnight): refresh the day
          instead of writing a different day's state than the one the person tapped. */
       if (expectedPeriod !== undefined && expectedPeriod !== period) {
         setResync((n) => n + 1);
-        throw new Error("The day changed — your list has been refreshed.");
+        throw new Error(t("daily.dayChanged"));
       }
 
       return queueCompletion(routine, { period, done, at: new Date().toISOString() });
@@ -294,7 +296,7 @@ export function useDaily(address: string, cryptoReady: boolean) {
       const zone = queryClient.getQueryData<string>(keys.timezone(address));
       const recorded = new Set(completions.map((c) => c.id));
       if (!zone || historicalPeriod(routine, period, zonedTodayIso(zone), recorded) !== period) {
-        throw new Error("This occurrence is not available to edit");
+        throw new Error(t("daily.notEditable"));
       }
       return queueCompletion(routine, { period, done, at: new Date().toISOString() });
     },

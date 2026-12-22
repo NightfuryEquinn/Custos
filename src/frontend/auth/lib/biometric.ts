@@ -7,6 +7,7 @@
  * assertion.
  */
 
+import { t } from "@/lib/i18n";
 import type { IdentityRecord } from "@/frontend/lib/types";
 import { base64ToBytes, bytesToBase64 } from "./device-vault";
 import { identityStorage } from "./identity-storage";
@@ -193,7 +194,7 @@ export async function enrollBiometric(
 /** Prompt Face ID / Touch ID and return the decrypted device passphrase. */
 export async function unlockWithBiometric(address: string, signal?: AbortSignal): Promise<string> {
   const record = readRecords()[address.toLowerCase()];
-  if (!record) throw new Error("Face ID is not set up on this device.");
+  if (!record) throw new Error(t("biometric.notSetUp"));
 
   const prfSalt = base64ToBytes(record.prfSalt);
   const assertion = (await navigator.credentials.get({
@@ -209,7 +210,7 @@ export async function unlockWithBiometric(address: string, signal?: AbortSignal)
   })) as PublicKeyCredential | null;
 
   const prfOutput = readPrfFirst(assertion);
-  if (!prfOutput) throw new Error("Face ID could not unlock this device.");
+  if (!prfOutput) throw new Error(t("biometric.failed"));
 
   const key = await deriveWrapKey(prfOutput);
   try {
@@ -232,7 +233,7 @@ export async function unlockWithBiometric(address: string, signal?: AbortSignal)
 
       return new TextDecoder().decode(plaintext);
     } catch {
-      throw new Error("Face ID could not unlock this device.");
+      throw new Error(t("biometric.failed"));
     }
   }
 }

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { api } from "@/frontend/lib/api";
 import { fmtMoney, monthLabel } from "@/frontend/lib/data";
 import type { CategoryIndex } from "@/frontend/lib/categories";
@@ -40,9 +41,9 @@ function notificationBody(alert: BudgetAlert, currency: string): string {
   const spent = fmtMoney(alert.spent, { cents: false, currency });
   const budget = fmtMoney(alert.budget, { cents: false, currency });
   if (alert.level === "exceeded") {
-    return `${spent} of ${budget} — over budget for ${monthLabel(alert.month, true)}`;
+    return t("alert.overBody", { spent, budget, month: monthLabel(alert.month, true) });
   }
-  return `${spent} of ${budget} (${pct}% used) for ${monthLabel(alert.month, true)}`;
+  return t("alert.nearBody", { spent, budget, pct, month: monthLabel(alert.month, true) });
 }
 
 /** Show an in-tab Notification for a budget alert when permission is granted. */
@@ -52,8 +53,8 @@ async function showBudgetAlertNotification(alert: BudgetAlert, currency: string)
 
   const title =
     alert.level === "exceeded"
-      ? `Budget exceeded: ${alert.categoryName}`
-      : `Budget alert: ${alert.categoryName}`;
+      ? t("alert.overTitle", { categoryName: alert.categoryName })
+      : t("alert.nearTitle", { categoryName: alert.categoryName });
 
   try {
     new Notification(title, {

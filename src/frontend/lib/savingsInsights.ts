@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { planIsOverbudget, planMonthlyPlan, planMoney } from "./capitals";
 import {
   CURRENT_MONTH_KEY,
@@ -288,6 +289,13 @@ function paceForPlan(
   };
 }
 
+/** Say a goal is on pace, with the projected month when there is one. */
+function onPaceText(name: string, projected: string | null): string {
+  return projected
+    ? t("savings.onPaceBy", { name, month: monthLabel(projected, true) })
+    : t("savings.onPace", { name });
+}
+
 function buildHeadlines(
   piggies: Piggy[],
   perPiggy: PiggyPace[],
@@ -301,7 +309,7 @@ function buildHeadlines(
   if (currentStreak >= 2) {
     headlines.push({
       id: "streak",
-      text: `${currentStreak} months in a row of net saving.`,
+      text: t("savings.streak", { currentStreak }),
       tone: "positive",
     });
   }
@@ -309,7 +317,7 @@ function buildHeadlines(
   if (bestMonth && bestMonth.amount > 0) {
     headlines.push({
       id: "best-month",
-      text: `Best month was ${bestMonth.label}, saving ${bestMonth.amount.toFixed(2)}.`,
+      text: t("savings.best", { label: bestMonth.label, amount: bestMonth.amount.toFixed(2) }),
       tone: "positive",
     });
   }
@@ -320,7 +328,10 @@ function buildHeadlines(
   if (behind) {
     headlines.push({
       id: `behind-${behind.catId}`,
-      text: `${behind.name} is behind pace for its ${behind.deadline?.slice(0, 7) ?? ""} deadline.`,
+      text: t("savings.behind", {
+        name: behind.name,
+        month: behind.deadline ? monthLabel(behind.deadline.slice(0, 7), true) : "",
+      }),
       tone: "warning",
     });
   }
@@ -333,7 +344,7 @@ function buildHeadlines(
     const pace = paceById.get(onTrackAhead.catId)!;
     headlines.push({
       id: `on-track-${onTrackAhead.catId}`,
-      text: `${onTrackAhead.name} is on track${pace.projectedCompletion ? `, projected ${monthLabel(pace.projectedCompletion, false)}` : ""}.`,
+      text: onPaceText(onTrackAhead.name, pace.projectedCompletion),
       tone: "positive",
     });
   }
@@ -361,14 +372,21 @@ function capitalHeadlines(perPlan: CapitalPace[]): SavingsHeadline[] {
       id: `capital-behind-${behind.planId}`,
       text:
         behind.requiredMonthly !== null
-          ? `${behind.name} needs ${behind.requiredMonthly.toFixed(2)} a month to be funded on time — you are setting aside ${behind.monthlyPace.toFixed(2)}.`
-          : `${behind.name} still needs ${behind.remainingNeed.toFixed(2)} and its target date has passed.`,
+          ? t("savings.needs", {
+              name: behind.name,
+              requiredMonthly: behind.requiredMonthly.toFixed(2),
+              monthlyPace: behind.monthlyPace.toFixed(2),
+            })
+          : t("savings.dueHasPassed", {
+              name: behind.name,
+              remainingNeed: behind.remainingNeed.toFixed(2),
+            }),
       tone: "warning",
     });
   } else if (overbudget) {
     headlines.push({
       id: `capital-overbudget-${overbudget.planId}`,
-      text: `${overbudget.name} is over its budget — paid items exceed what you planned.`,
+      text: t("savings.over", { name: overbudget.name }),
       tone: "warning",
     });
   }
@@ -379,13 +397,13 @@ function capitalHeadlines(perPlan: CapitalPace[]): SavingsHeadline[] {
   if (funded) {
     headlines.push({
       id: `capital-funded-${funded.planId}`,
-      text: `${funded.name} is fully funded.`,
+      text: t("savings.full", { name: funded.name }),
       tone: "positive",
     });
   } else if (onPace) {
     headlines.push({
       id: `capital-on-track-${onPace.planId}`,
-      text: `${onPace.name} is on pace to be funded${onPace.projectedCompletion ? `, projected ${monthLabel(onPace.projectedCompletion, false)}` : ""}.`,
+      text: onPaceText(onPace.name, onPace.projectedCompletion),
       tone: "positive",
     });
   }

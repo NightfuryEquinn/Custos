@@ -1,3 +1,5 @@
+import { rich, useT } from "@/frontend/lib/hooks/useT";
+import { t } from "@/lib/i18n";
 import { useEnter, useRevealMotion } from "@/frontend/lib/animate";
 import { Brand } from "@/frontend/components/Brand";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
@@ -38,7 +40,6 @@ import {
 import { writeCachedBudgetAlertsEnabled } from "@/frontend/lib/hooks/useBudgetAlertsEnabled";
 import { markSessionVerified } from "@/frontend/auth/lib/session-trust";
 import { hasSharingChoiceMade, markSharingChoiceMade, setConsent } from "./lib/consent";
-import { SHARING_SIGNUP_DESCRIPTION, SHARING_SIGNUP_TITLE, SIGNUP_LEAD } from "@/lib/legal";
 import { walletClient } from "./lib/wallet";
 import { TermsModal } from "./components/LegalModals";
 
@@ -94,7 +95,7 @@ async function finishAuth(
 ) {
   const { message } = await api.auth.challenge(idn.address);
   if (!isValidAuthChallenge(message, idn.address)) {
-    throw new Error("Received an unexpected sign-in request. Please try again.");
+    throw new Error(t("auth.unexpectedRequest"));
   }
   let signature = await walletClient.sign(idn, message);
   if (Array.isArray(signature)) signature = signature[0]!;
@@ -146,6 +147,7 @@ async function finishAuth(
 }
 
 export function AuthScreen({ onAuth }: AuthScreenProps) {
+  const t = useT();
   const [mode, setMode] = useState<AuthMode>("welcome");
   const [draft, setDraft] = useState<DraftWallet | null>(null);
   const [saved, setSaved] = useState(false);
@@ -218,7 +220,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       try {
         await finishAuth(idn, onAuth);
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Could not sign in.");
+        setError(e instanceof Error ? e.message : t("error.signIn"));
         setBusy(false);
       }
       return;
@@ -240,7 +242,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
     try {
       await finishAuth(pendingAuth, onAuth, sharingChoice === "in");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not sign in.");
+      setError(e instanceof Error ? e.message : t("error.signIn"));
       setBusy(false);
     }
   }
@@ -281,7 +283,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       setQuizIndices([]);
       setQuizAnswers({});
     } catch {
-      setError("Could not generate identity.");
+      setError(t("auth.generateFailed"));
     }
     setBusy(false);
   }
@@ -306,7 +308,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
   const startPassphrase = () => {
     if (!draft) return;
     if (!checkQuizAnswers(words, quizIndices, quizAnswers)) {
-      setError("Those words don't match. Check your written phrase and try again.");
+      setError(t("auth.wordsMismatch"));
       return;
     }
     setError("");
@@ -332,7 +334,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         vault,
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not sign in.");
+      setError(e instanceof Error ? e.message : t("error.signIn"));
       setBusy(false);
     }
   }
@@ -342,11 +344,11 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
     if (!draft) return;
     setError("");
     if (!isValidPassphrase(passphrase)) {
-      setError("Passphrase must be at least 8 characters.");
+      setError(t("auth.passphraseShort"));
       return;
     }
     if (passphrase !== passphrase2) {
-      setError("Passphrases do not match.");
+      setError(t("auth.passphraseMismatch"));
       return;
     }
     if ((await biometricSupported()) && !wasAskedToEnrollBiometric(draft.address)) {
@@ -370,7 +372,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       setMode("passphrase");
       setBusy(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "That phrase isn't valid.");
+      setError(e instanceof Error ? e.message : t("auth.phraseInvalid"));
       setBusy(false);
     }
   }
@@ -413,7 +415,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       return;
     }
 
-    setError("This identity needs its recovery phrase restored on this device.");
+    setError(t("auth.needsPhrase"));
   }
 
   /** Finish sign-in with already-unwrapped vault secrets. */
@@ -461,7 +463,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       }
       await completeUnlock(secrets);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not unlock vault.");
+      setError(e instanceof Error ? e.message : t("auth.vaultFailed"));
       setBusy(false);
     }
   }
@@ -479,7 +481,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       pass = await unlockWithBiometric(pendingIdn.address, controller.signal);
     } catch (e) {
       if (controller.signal.aborted) return;
-      if (!silent) setError(e instanceof Error ? e.message : "Could not unlock with Face ID.");
+      if (!silent) setError(e instanceof Error ? e.message : t("auth.faceIdUnlockFailed"));
       setBusy(false);
       return;
     }
@@ -539,9 +541,9 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
     let enrolled = false;
     try {
       enrolled = await enrollBiometric(address, codename, passphraseValue);
-      if (!enrolled) setOfferError("Face ID isn't available on this device.");
+      if (!enrolled) setOfferError(t("auth.faceIdUnavailable"));
     } catch {
-      setOfferError("Could not set up Face ID.");
+      setOfferError(t("auth.faceIdFailed"));
     }
     setOfferBusy(false);
     if (!enrolled) return;
@@ -560,7 +562,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
 
     setError("");
     if (!walletClient.hasInjected()) {
-      setError("No browser wallet detected on this device.");
+      setError(t("auth.noWallet"));
       return;
     }
 
@@ -570,7 +572,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       const address = getAddress(accs[0]!);
       await enterWithConsentGate({ address, injected: true });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Wallet connection was cancelled.");
+      setError(e instanceof Error ? e.message : t("auth.walletCancelled"));
       setBusy(false);
     }
   }
@@ -579,7 +581,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
     return (
       <AuthShell cardRef={cardRef} tight>
         <div className="gen-load">
-          <LoadingBloom label="Generating your keys…" />
+          <LoadingBloom label={t("auth.generating")} />
         </div>
       </AuthShell>
     );
@@ -589,9 +591,9 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
     return (
       <AuthShell cardRef={cardRef} tight>
         <button className="auth-back" type="button" onClick={reset}>
-          ← Back
+          {t("auth.back")}
         </button>
-        <h2 className="auth-h2">Your New Identity</h2>
+        <h2 className="auth-h2">{t("auth.newIdentity")}</h2>
         <div className="identity-hero">
           <Identicon address={draft.address} size={54} radius={15} />
           <div>
@@ -601,8 +603,10 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         </div>
         <div className="recovery">
           <div className="rec-label">
-            <Icon name="key" size={15} /> Recovery Phrase{" "}
-            <span className="rec-warn">— write this down</span>
+            <Icon name="key" size={15} />{" "}
+            {rich(t("auth.phraseWriteDown"), {
+              span: (text) => <span className="rec-warn">{text}</span>,
+            })}
           </div>
           <div className="phrase-grid">
             {words.map((w, i) => (
@@ -624,20 +628,17 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
               }}
             >
               <Icon name={phraseCopied ? "check" : "copy"} size={14} />{" "}
-              {phraseCopied ? "Copied" : "Copy"}
+              {phraseCopied ? t("action.copied") : t("action.copy")}
             </button>
             <button className="mini-btn" type="button" onClick={doGenerate}>
-              <Icon name="repeat" size={14} /> Regenerate
+              <Icon name="repeat" size={14} /> {t("auth.regenerate")}
             </button>
           </div>
         </div>
-        <p className="rec-note2">
-          This phrase is the only way to recover your ledger. We can't reset it, and anyone who has
-          it controls your data.
-        </p>
+        <p className="rec-note2">{t("auth.phraseWarning")}</p>
         <label className="toggle-line">
           <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} />{" "}
-          <span className="toggle-ui" /> I've saved my recovery phrase
+          <span className="toggle-ui" /> {t("auth.phraseSaved")}
         </label>
         {error ? <div className="auth-error">{error}</div> : null}
         <button
@@ -646,7 +647,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
           disabled={!saved || busy}
           onClick={startQuiz}
         >
-          Continue
+          {t("action.continue")}
         </button>
       </AuthShell>
     );
@@ -663,14 +664,14 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
             setError("");
           }}
         >
-          ← Back
+          {t("auth.back")}
         </button>
-        <h2 className="auth-h2">Confirm Your Phrase</h2>
-        <p className="auth-lead">Enter these words from your saved recovery phrase.</p>
+        <h2 className="auth-h2">{t("auth.confirmPhrase")}</h2>
+        <p className="auth-lead">{t("auth.confirmHint")}</p>
         <div className="vault-quiz">
           {quizIndices.map((idx) => (
             <label key={idx} className="fld-label vault-quiz-row">
-              Word {idx + 1}
+              {t("auth.word", { idx: idx + 1 })}
               <input
                 className="text-in"
                 type="text"
@@ -684,7 +685,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         </div>
         {error ? <div className="auth-error">{error}</div> : null}
         <button className="primary-btn lg full" type="button" onClick={startPassphrase}>
-          Continue
+          {t("action.continue")}
         </button>
       </AuthShell>
     );
@@ -701,15 +702,12 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
             setError("");
           }}
         >
-          ← Back
+          {t("auth.back")}
         </button>
-        <h2 className="auth-h2">Device Passphrase</h2>
-        <p className="auth-lead">
-          Encrypt your recovery key on this device. The server never receives this passphrase — only
-          ciphertext syncs to the cloud.
-        </p>
+        <h2 className="auth-h2">{t("auth.devicePassphrase")}</h2>
+        <p className="auth-lead">{t("auth.devicePassphraseHint")}</p>
         <label className="fld-label" data-animate="fade-up">
-          Passphrase
+          {t("auth.passphrase")}
           <input
             className="text-in"
             type="password"
@@ -719,7 +717,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
           />
         </label>
         <label className="fld-label" data-animate="fade-up">
-          Confirm passphrase
+          {t("auth.passphraseConfirm")}
           <input
             className="text-in"
             type="password"
@@ -728,7 +726,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
             onChange={(e) => setPassphrase2(e.target.value)}
           />
         </label>
-        <p className="rec-note2">At least 8 characters. Used to unlock this browser.</p>
+        <p className="rec-note2">{t("auth.passphraseRule")}</p>
         {error ? <div className="auth-error">{error}</div> : null}
         <button
           className="primary-btn lg full"
@@ -736,7 +734,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
           disabled={busy}
           onClick={() => void sealAndEnter()}
         >
-          {busy ? "Signing…" : "Sign & Enter Ledger"}
+          {busy ? t("auth.signing") : t("auth.signEnter")}
         </button>
       </AuthShell>
     );
@@ -754,10 +752,10 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
             setError("");
           }}
         >
-          ← Back
+          {t("auth.back")}
         </button>
-        <h2 className="auth-h2">Unlock This Device</h2>
-        <p className="auth-lead">Enter the passphrase that encrypts your key on this browser.</p>
+        <h2 className="auth-h2">{t("auth.unlockDevice")}</h2>
+        <p className="auth-lead">{t("auth.unlockDeviceHint")}</p>
         <div className="identity-hero">
           <Identicon address={pendingIdn.address} size={44} radius={12} />
           <div>
@@ -772,11 +770,11 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
             disabled={busy}
             onClick={() => void biometricUnlock()}
           >
-            <Icon name="shield" size={17} /> Unlock with Face ID
+            <Icon name="shield" size={17} /> {t("auth.unlockFaceId")}
           </button>
         ) : null}
         <label className="fld-label" data-animate="fade-up">
-          {canBiometricUnlock ? "Or enter your passphrase" : "Device Passphrase"}
+          {canBiometricUnlock ? t("auth.orPassphrase") : t("auth.devicePassphrase")}
           <input
             className="text-in"
             type="password"
@@ -795,7 +793,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
           disabled={busy || !unlockPass}
           onClick={() => void unlockDeviceVault()}
         >
-          {busy ? "Unlocking…" : "Unlock & Sign In"}
+          {busy ? t("auth.unlocking") : t("auth.unlockSignIn")}
         </button>
       </AuthShell>
     );
@@ -804,12 +802,8 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
   if (mode === "biometric-offer") {
     return (
       <AuthShell cardRef={cardRef} tight>
-        <h2 className="auth-h2">Use Face ID On This Device?</h2>
-        <p className="auth-lead">
-          Next time, Custos will ask for Face ID or Touch ID on its own — no need to type your
-          passphrase. Your passphrase is encrypted with your biometric key and never leaves this
-          device.
-        </p>
+        <h2 className="auth-h2">{t("auth.offerFaceId")}</h2>
+        <p className="auth-lead">{t("auth.offerFaceIdHint")}</p>
         {offerError ? <div className="auth-error">{offerError}</div> : null}
         <button
           className="primary-btn lg full"
@@ -817,7 +811,8 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
           disabled={offerBusy}
           onClick={() => void acceptBiometricOffer()}
         >
-          <Icon name="shield" size={17} /> {offerBusy ? "Setting up…" : "Enable Face ID"}
+          <Icon name="shield" size={17} />{" "}
+          {offerBusy ? t("auth.settingUp") : t("auth.enableFaceId")}
         </button>
         <button
           className="ghost-btn lg full u-gap-top"
@@ -825,7 +820,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
           disabled={offerBusy}
           onClick={declineBiometricOffer}
         >
-          Not Now
+          {t("auth.notNow")}
         </button>
       </AuthShell>
     );
@@ -837,13 +832,17 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
     return (
       <>
         <AuthShell cardRef={cardRef} tight>
-          <h2 className="auth-h2">Before You Begin</h2>
-          <p className="auth-lead">{SIGNUP_LEAD}</p>
+          <h2 className="auth-h2">{t("auth.beforeBegin")}</h2>
+          <p className="auth-lead">{t("legal.signupLead")}</p>
 
           <div className="consent-card auth-share-card">
-            <div className="consent-title">{SHARING_SIGNUP_TITLE}</div>
-            <p className="consent-desc">{SHARING_SIGNUP_DESCRIPTION}</p>
-            <div className="auth-share-choices" role="radiogroup" aria-label="Data sharing choice">
+            <div className="consent-title">{t("legal.signupTitle")}</div>
+            <p className="consent-desc">{t("legal.signupBody")}</p>
+            <div
+              className="auth-share-choices"
+              role="radiogroup"
+              aria-label={t("auth.sharingChoice")}
+            >
               <button
                 type="button"
                 className={`auth-share-choice${sharingChoice === "in" ? " is-selected" : ""}`}
@@ -851,8 +850,8 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
                 disabled={busy}
                 onClick={() => setSharingChoice("in")}
               >
-                <span className="auth-share-choice-label">Opt in</span>
-                <span className="auth-share-choice-hint">Record a sharing preference</span>
+                <span className="auth-share-choice-label">{t("auth.optIn")}</span>
+                <span className="auth-share-choice-hint">{t("auth.optInHint")}</span>
               </button>
               <button
                 type="button"
@@ -861,10 +860,8 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
                 disabled={busy}
                 onClick={() => setSharingChoice("out")}
               >
-                <span className="auth-share-choice-label">Opt out</span>
-                <span className="auth-share-choice-hint">
-                  No preference recorded — free features unchanged
-                </span>
+                <span className="auth-share-choice-label">{t("auth.optOut")}</span>
+                <span className="auth-share-choice-hint">{t("auth.optOutHint")}</span>
               </button>
             </div>
           </div>
@@ -878,14 +875,17 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
             />
             <span className="toggle-ui" />
             <span>
-              I agree to the{" "}
-              <button
-                type="button"
-                className="link-btn auth-terms-link"
-                onClick={() => setTermsOpen(true)}
-              >
-                Terms &amp; Conditions
-              </button>
+              {rich(t("auth.agree"), {
+                a: (text) => (
+                  <button
+                    type="button"
+                    className="link-btn auth-terms-link"
+                    onClick={() => setTermsOpen(true)}
+                  >
+                    {text}
+                  </button>
+                ),
+              })}
             </span>
           </label>
 
@@ -896,7 +896,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
             disabled={!canContinue}
             onClick={() => void confirmConsentAndEnter()}
           >
-            {busy ? "Signing…" : "Continue to Ledger"}
+            {busy ? t("auth.signing") : t("auth.continueLedger")}
           </button>
         </AuthShell>
         {termsOpen ? <TermsModal onClose={() => setTermsOpen(false)} /> : null}
@@ -908,12 +908,12 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
     return (
       <AuthShell cardRef={cardRef} tight>
         <button className="auth-back" type="button" onClick={reset}>
-          ← Back
+          {t("auth.back")}
         </button>
-        <h2 className="auth-h2">Welcome Back</h2>
+        <h2 className="auth-h2">{t("auth.welcomeBack")}</h2>
         {identities.length ? (
           <div className="known">
-            <span className="known-label">On this device</span>
+            <span className="known-label">{t("auth.onDevice")}</span>
             {identities.map((i) => (
               <button
                 key={i.address}
@@ -933,11 +933,11 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
           </div>
         ) : null}
         <div className="or-div">
-          <span>import a recovery phrase</span>
+          <span>{t("auth.importPhrase")}</span>
         </div>
         <textarea
           className="phrase-in"
-          placeholder="Enter your 12- or 24-word recovery phrase, separated by spaces"
+          placeholder={t("auth.phrasePlaceholder")}
           value={phrase}
           onChange={(e) => setPhrase(e.target.value)}
           autoComplete="off"
@@ -952,7 +952,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
           disabled={busy || !phrase.trim()}
           onClick={() => void doImport()}
         >
-          {busy ? "Restoring…" : "Restore Identity"}
+          {busy ? t("auth.restoring") : t("auth.restore")}
         </button>
         {walletClient.hasInjected() ? (
           <button
@@ -961,7 +961,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
             disabled={busy}
             onClick={() => void connectInjected()}
           >
-            <Icon name="wallet" size={17} /> {busy ? "Connecting…" : "Connect Browser Wallet"}
+            <Icon name="wallet" size={17} /> {busy ? t("auth.connecting") : t("auth.connectWallet")}
           </button>
         ) : null}
       </AuthShell>
@@ -970,18 +970,12 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
 
   return (
     <AuthShell cardRef={cardRef}>
-      <Brand variant="auth" />
-      <h1 className="auth-h1">
-        A Little Room
-        <br />
-        For Your Life.
-      </h1>
-      <p className="auth-lead">
-        Money, time, and everyday intentions. A private journal, protected by a key only you hold.
-      </p>
+      <Brand />
+      <h1 className="auth-h1">{t("auth.headline")}</h1>
+      <p className="auth-lead">{t("auth.lead")}</p>
       <div className="auth-actions" data-animate="fade-up">
         <button className="primary-btn lg" type="button" onClick={startCreate}>
-          <Icon name="shield" size={18} /> Create New
+          <Icon name="shield" size={18} /> {t("auth.createNew")}
         </button>
         <button
           className="ghost-btn lg"
@@ -991,7 +985,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
             setMode("restore");
           }}
         >
-          <Icon name="key" size={17} /> Open Existing
+          <Icon name="key" size={17} /> {t("auth.openExisting")}
         </button>
       </div>
       {walletClient.hasInjected() ? (
@@ -1001,7 +995,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
           disabled={busy}
           onClick={() => void connectInjected()}
         >
-          {busy ? "Connecting…" : "Or Connect Your Browser Wallet"}
+          {busy ? t("auth.connecting") : t("auth.orConnectWallet")}
         </button>
       ) : null}
       {error ? <div className="auth-error auth-error--gap">{error}</div> : null}

@@ -4,6 +4,7 @@ import { TermsGate } from "@/frontend/auth/components/TermsGate";
 import { FeedbackHost } from "@/frontend/components/Feedback";
 import { ActionHints } from "@/frontend/components/ActionHints";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
+import { LanguageSelect } from "@/frontend/components/LanguageSelect";
 import { ThemeToggle } from "@/frontend/components/ThemeToggle";
 import { api, ApiError } from "@/frontend/lib/api";
 import { ledgerKeyStore, seriesKeyStore } from "@/frontend/lib/crypto/key-store";
@@ -183,14 +184,25 @@ export function Root() {
     );
   }
 
+  const inLedger =
+    account &&
+    !(termsKnown && termsVersion !== TERMS_VERSION) &&
+    (cryptoReady || ledgerKeyStore.isUnlocked(account.address));
+
   return (
     <ThemeProvider>
       <FeedbackHost />
       <ActionHints />
+      {!inLedger && (
+        <div className="auth-tools">
+          <LanguageSelect />
+          <ThemeToggle />
+        </div>
+      )}
       {account ? (
         termsKnown && termsVersion !== TERMS_VERSION ? (
           <TermsGate onAccepted={setTermsVersion} onSignOut={signOut} signingOut={signingOut} />
-        ) : cryptoReady || ledgerKeyStore.isUnlocked(account.address) ? (
+        ) : inLedger ? (
           <LedgerApp
             key={account.address.toLowerCase()}
             account={account}
@@ -206,21 +218,18 @@ export function Root() {
           />
         )
       ) : (
-        <>
-          <ThemeToggle className="auth-theme-toggle" />
-          <AuthScreen
-            onAuth={(acc, termsVersion) => {
-              setAccount(acc);
-              setCryptoReady(true);
-              /* finishAuth already fetched the terms answer — no need for
+        <AuthScreen
+          onAuth={(acc, termsVersion) => {
+            setAccount(acc);
+            setCryptoReady(true);
+            /* finishAuth already fetched the terms answer — no need for
                  checkTerms()'s own GET /profile, which was what put a
                  second full-screen loader between login and the ledger. */
-              setTermsVersion(termsVersion);
-              setTermsKnown(true);
-              setTermsChecked(true);
-            }}
-          />
-        </>
+            setTermsVersion(termsVersion);
+            setTermsKnown(true);
+            setTermsChecked(true);
+          }}
+        />
       )}
     </ThemeProvider>
   );

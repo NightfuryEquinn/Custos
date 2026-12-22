@@ -12,6 +12,7 @@ import {
 } from "@/frontend/lib/theme";
 import { registerServiceWorker } from "@/frontend/lib/pwa/register";
 import "@/frontend/styles/fonts.css";
+import "@/frontend/styles/fonts-zh.css";
 import "@/frontend/styles/app.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createLedgerQueryClient } from "@/frontend/lib/query-client";

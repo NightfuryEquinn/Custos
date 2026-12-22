@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { decryptJson, encryptJson } from "@/frontend/lib/crypto/e2ee";
 import { ledgerKeyStore } from "@/frontend/lib/crypto/key-store";
 import type { EntityKind, OutboxEntry } from "./types";
@@ -25,17 +26,30 @@ const ENTITY_LABEL: Record<EntityKind, string> = {
   profile: "Profile",
 };
 
+const DELETE_ENTITY: Record<string, EntityKind> = {
+  "Delete expense": "expense",
+  "Delete event": "event",
+  "Delete list": "todoList",
+  "Delete vehicle": "vehicle",
+  "Delete fill": "vehicleFill",
+  "Delete routine": "dailyRoutine",
+  "Delete nudge": "nudge",
+};
+
+/** Show a fixed label in the active language. The stored word stays English. */
+function displayLabel(label: string, entity: EntityKind): string {
+  const deleted = DELETE_ENTITY[label];
+  if (deleted) return t("sync.label.delete", { what: t(`sync.label.${deleted}`) });
+  if (label === "Selected month") return t("sync.label.month");
+
+  return isFixedLabel(label) ? t(`sync.label.${entity}`) : label;
+}
+
 /** Every label the app writes. Anything else found at rest is treated as old, readable text. */
 const FIXED_LABELS = new Set<string>([
   ...Object.values(ENTITY_LABEL),
   "Selected month",
-  "Delete expense",
-  "Delete event",
-  "Delete list",
-  "Delete vehicle",
-  "Delete fill",
-  "Delete routine",
-  "Delete nudge",
+  ...Object.keys(DELETE_ENTITY),
 ]);
 
 export const genericLabel = (entity: EntityKind) => ENTITY_LABEL[entity];
@@ -60,7 +74,7 @@ export async function openLabel(
   entry: Pick<OutboxEntry, "entity" | "label" | "labelEnc">,
   key: CryptoKey | null,
 ): Promise<string> {
-  const fixed = entry.label || genericLabel(entry.entity);
+  const fixed = displayLabel(entry.label || genericLabel(entry.entity), entry.entity);
   if (!entry.labelEnc || !key) return fixed;
   try {
     return (await decryptJson<{ t: string }>(key, entry.labelEnc)).t || fixed;

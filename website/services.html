@@ -3,99 +3,123 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Custos | Commercial & Self-Hosting</title>
+    <title data-i18n="services.title">Custos | Commercial &amp; self-hosting</title>
     <meta
       name="description"
       content="Paid self-host setup, private deployment, an E2EE/wallet-auth workshop, and custom privacy work for teams that want Custos commercially."
+      data-i18n-content="services.description"
     />
     <link rel="canonical" href="https://intro-custos.nightfuryequinn.app/services.html" />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://intro-custos.nightfuryequinn.app/services.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="zh-Hans"
+      href="https://intro-custos.nightfuryequinn.app/zh-hans/services.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://intro-custos.nightfuryequinn.app/services.html"
+    />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#f7f4eb" />
+    <meta name="author" content="NightfuryEquinn" />
+    <meta name="theme-color" content="#f8f7f2" />
+
+    <!-- Open Graph / Facebook / LinkedIn / WhatsApp / Discord -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Custos" />
+    <meta property="og:locale" content="en_MY" />
+    <meta property="og:url" content="https://intro-custos.nightfuryequinn.app/services.html" />
+    <meta
+      property="og:title"
+      content="Custos | Commercial &amp; self-hosting"
+      data-i18n-content="services.title"
+    />
+    <meta
+      property="og:description"
+      content="Paid self-host setup, private deployment, an E2EE/wallet-auth workshop, and custom privacy work for teams that want Custos commercially."
+      data-i18n-content="services.description"
+    />
+    <meta property="og:image" content="https://intro-custos.nightfuryequinn.app/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Ink-wash hills above still water, with the words: A little less noise. A little more life."
+      data-i18n-content="og.alt"
+    />
+    <meta property="og:see_also" content="https://custos.nightfuryequinn.app" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Custos | Commercial &amp; self-hosting"
+      data-i18n-content="services.title"
+    />
+    <meta
+      name="twitter:description"
+      content="Paid self-host setup, private deployment, an E2EE/wallet-auth workshop, and custom privacy work for teams that want Custos commercially."
+      data-i18n-content="services.description"
+    />
+    <meta name="twitter:image" content="https://intro-custos.nightfuryequinn.app/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Ink-wash hills above still water, with the words: A little less noise. A little more life."
+      data-i18n-content="og.alt"
+    />
+
     <link rel="icon" href="logo.png" type="image/png" />
     <link rel="apple-touch-icon" href="logo.png" />
     <link rel="stylesheet" href="generated/fonts.css" />
+    <link rel="stylesheet" href="generated/fonts-zh.css" />
     <link rel="stylesheet" href="site.css" />
-    <link rel="stylesheet" href="folio.css" />
     <link rel="stylesheet" href="mega-menu.css" />
     <link rel="stylesheet" href="motion.css" />
     <script src="generated/theme.js"></script>
-    <style>
-      .bands {
-        display: grid;
-      }
-      .band {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--sp-2) var(--sp-6);
-        align-items: baseline;
-        padding-block: var(--sp-6);
-        border-top: 1px solid var(--border);
-      }
-      .band h2 {
-        font: 700 24px / 1.3 var(--font-display);
-        display: flex;
-        align-items: center;
-        gap: var(--sp-3);
-      }
-      .band h2 img {
-        flex: none;
-        width: 22px;
-        height: 22px;
-      }
-      .band p {
-        max-width: 56ch;
-        margin-top: var(--sp-2);
-        color: var(--text-dim);
-        font-size: 0.9rem;
-      }
-      .band .price {
-        color: var(--accent);
-        font-size: 1.3rem;
-        font-weight: 700;
-        white-space: nowrap;
-      }
-      .cta-box {
-        padding-top: var(--sp-6);
-        border-top: 1px solid var(--border);
-      }
-      .cta-box p {
-        max-width: var(--measure);
-        margin-top: var(--sp-3);
-        color: var(--text-dim);
-      }
-      .cta-box .btn-primary {
-        display: flex;
-        width: fit-content;
-        margin-top: var(--sp-6);
-      }
-      @media (min-width: 640px) {
-        .band {
-          grid-template-columns: minmax(0, 1fr) auto;
-        }
-        .band .price {
-          text-align: right;
-        }
-      }
-    </style>
   </head>
-  <body class="marketing-services">
-    <a class="folio-skip" href="#content">Skip to content</a>
-    <header class="folio-masthead">
-      <a
-        class="folio-brand"
-        href="index.html"
-        data-animate="fade-down"
-        data-animate-on="load"
-        data-animate-duration="850"
-        >custos<span>A little room for life.</span></a
+  <body class="site">
+    <a class="skip" href="#content" data-i18n="skip">Skip to content</a>
+    <header class="masthead">
+      <a class="brand" href="index.html"
+        ><svg class="seal" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <rect width="32" height="32" rx="5" fill="var(--accent)" />
+          <path
+            d="M21.6 9.4a8.6 8.6 0 1 0 2.5 9"
+            fill="none"
+            stroke="var(--accent-contrast)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+          <circle cx="16.4" cy="16" r="2.3" fill="var(--accent-contrast)" /></svg
+        ><span>Custos</span></a
       >
-      <button type="button" class="folio-theme" aria-label="Switch theme" hidden>
-        <svg class="folio-theme-moon" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
+      <nav class="langs" aria-label="Language" data-i18n-aria-label="language">
+        <a href="services.html" hreflang="en" lang="en" aria-current="true">English</a>
+        <a href="zh-hans/services.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+      </nav>
+      <button
+        type="button"
+        class="theme-toggle"
+        aria-label="Switch to dark mode"
+        data-dark="Switch to dark mode"
+        data-light="Switch to light mode"
+        data-i18n-aria-label="theme.dark"
+        data-i18n-data-dark="theme.dark"
+        data-i18n-data-light="theme.light"
+        hidden
+      >
+        <svg class="moon" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
           <path
             d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"
           />
         </svg>
-        <svg class="folio-theme-sun" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
+        <svg class="sun" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
           <path
             d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"
           />
@@ -105,41 +129,87 @@
         type="button"
         class="mega-menu-control mega-menu-trigger"
         data-public-menu
-        data-animate="fade-down"
-        data-animate-on="load"
-        data-animate-duration="850"
         aria-haspopup="dialog"
         aria-expanded="false"
         aria-controls="public-menu"
+        data-i18n="menu"
         hidden
       >
-        <span aria-hidden="true">☰</span> Menu
+        Menu
       </button>
+      <a
+        class="btn btn--quiet masthead-open"
+        href="https://custos.nightfuryequinn.app/?lang=en"
+        data-i18n="open"
+        >Open Custos</a
+      >
     </header>
     <details class="mega-menu-fallback">
-      <summary>Menu</summary>
-      <nav class="mega-menu-body mega-menu-groups" aria-label="Explore Custos">
+      <summary data-i18n="menu">Menu</summary>
+      <nav
+        class="mega-menu-body mega-menu-groups"
+        aria-label="Explore Custos"
+        data-i18n-aria-label="menu.title"
+      >
         <section class="mega-menu-group">
-          <h3>Journal</h3>
+          <h3>Custos</h3>
           <ul>
-            <li><a class="mega-menu-link" href="index.html">Journal home</a></li>
-            <li><a class="mega-menu-link" href="index.html#a-day">Everyday</a></li>
-            <li><a class="mega-menu-link" href="index.html#features">Money</a></li>
-            <li><a class="mega-menu-link" href="index.html#schedule">Time</a></li>
-            <li><a class="mega-menu-link" href="index.html#goals">Intentions</a></li>
-          </ul>
-        </section>
-        <section class="mega-menu-group">
-          <h3>Explore</h3>
-          <ul>
-            <li><a class="mega-menu-link" href="offers.html">Support &amp; offers</a></li>
+            <li><a class="mega-menu-link" href="index.html" data-i18n="menu.home">Home</a></li>
             <li>
-              <a class="mega-menu-link" href="services.html" aria-current="page"
-                >Commercial &amp; self-hosting</a
+              <a class="mega-menu-link" href="index.html#features" data-i18n="menu.money">Money</a>
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#schedule" data-i18n="menu.time">Time</a>
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#goals" data-i18n="menu.savings">Savings</a>
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#tools" data-i18n="menu.tools"
+                >Everyday tools</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#privacy" data-i18n="menu.privacy"
+                >Privacy</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#faq" data-i18n="menu.questions"
+                >Questions</a
               >
             </li>
           </ul>
-          <a class="folio-open" href="https://custos.nightfuryequinn.app">Open Custos</a>
+        </section>
+        <section class="mega-menu-group">
+          <h3 data-i18n="menu.more">More</h3>
+          <ul>
+            <li>
+              <a class="mega-menu-link" href="offers.html" data-i18n="menu.offers"
+                >Support &amp; offers</a
+              >
+            </li>
+            <li>
+              <a
+                class="mega-menu-link"
+                href="services.html"
+                aria-current="page"
+                data-i18n="menu.services"
+                >Commercial &amp; self-hosting</a
+              >
+            </li>
+            <li>
+              <a
+                class="mega-menu-link"
+                href="https://github.com/NightfuryEquinn/Custos"
+                data-i18n="menu.source"
+                >Source &amp; license</a
+              >
+            </li>
+          </ul>
+          <a class="btn" href="https://custos.nightfuryequinn.app/?lang=en" data-i18n="open"
+            >Open Custos</a
+          >
         </section>
       </nav>
     </details>
@@ -150,103 +220,108 @@
     >
       <div class="mega-menu-panel">
         <header class="mega-menu-head">
-          <h2 id="public-menu-title">Explore Custos</h2>
-          <button type="button" class="mega-menu-control" data-mega-close>
-            <span aria-hidden="true">×</span> Close
+          <h2 id="public-menu-title" data-i18n="menu.title">Explore Custos</h2>
+          <button type="button" class="mega-menu-control" data-mega-close data-i18n="menu.close">
+            Close
           </button>
         </header>
       </div>
     </dialog>
-
-    <main id="content" class="sub">
-      <h1 data-animate="fade-up" data-animate-on="load">Commercial & Self-Hosting</h1>
-      <div class="service-intro">
-        <p class="lede" data-animate="fade-up" data-animate-on="load">
+    <main id="content" class="wrap page">
+      <header class="page-head">
+        <h1 data-i18n="services.heading" data-animate="fade-up" data-animate-on="load">
+          Commercial &amp; self-hosting
+        </h1>
+        <p data-i18n="services.lead" data-animate="fade-up" data-animate-on="load">
           Use every feature free on the official host. Self-hosting, rebranding and competing
           services require a written commercial agreement. Prices below are starting fees, not
-          hourly rates; scope and price are agreed by email before work begins.
+          hourly rates. Scope and price are agreed by email before work begins.
         </p>
-
         <a
-          class="btn-primary"
+          class="btn"
           href="mailto:xianzyip8@gmail.com"
+          data-i18n="services.discuss"
           data-animate="fade-up"
           data-animate-on="load"
-          data-animate-delay="120"
           >Discuss your project</a
         >
-      </div>
-      <div class="bands">
-        <div class="band" data-animate="fade-up">
-          <div>
-            <h2><img src="icons/Database.svg" alt="" /> Self-Host Setup</h2>
-            <p>
-              Stand up your own instance with Vercel/self-managed hosting, MongoDB Atlas, the
+      </header>
+      <section class="catalogue">
+        <h2 class="catalogue-head" data-i18n="services.list">Services</h2>
+        <div>
+          <article class="entry" data-animate="fade-up">
+            <h3 data-i18n="services.setup">Self-host setup</h3>
+            <p data-i18n="services.setup.text">
+              Stand up your own instance with Vercel or self-managed hosting, MongoDB Atlas, the
               notification and reminder cron jobs, environment variables, and a working deploy
               checklist handed to your team.
             </p>
-          </div>
-          <div class="price">from $800</div>
-        </div>
-
-        <div class="band" data-animate="fade-up">
-          <div>
-            <h2><img src="icons/ShieldCheck.svg" alt="" /> Private Deployment</h2>
-            <p>
+            <p class="price" data-i18n="services.setup.price">from $800</p>
+          </article>
+          <article class="entry" data-animate="fade-up">
+            <h3 data-i18n="services.private">Private deployment</h3>
+            <p data-i18n="services.private.text">
               A dedicated, isolated deployment under your own domain and infrastructure, with the
               encryption model unchanged. The operator still never sees plaintext ledger data.
             </p>
-          </div>
-          <div class="price">from $2,500</div>
-        </div>
-
-        <div class="band" data-animate="fade-up">
-          <div>
-            <h2><img src="icons/LockKey.svg" alt="" /> E2EE / Wallet-Auth Workshop</h2>
-            <p>
+            <p class="price" data-i18n="services.private.price">from $2,500</p>
+          </article>
+          <article class="entry" data-animate="fade-up">
+            <h3 data-i18n="services.workshop">E2EE and wallet sign-in workshop</h3>
+            <p data-i18n="services.workshop.text">
               A half-day walkthrough of the client-side encryption model, wallet-signature sign-in,
-              and what stays plaintext for cron/queries, for a team building something similar and
-              evaluating the trade-offs first.
+              and what stays plaintext for cron and queries, for a team building something similar
+              and weighing the trade-offs first.
             </p>
-          </div>
-          <div class="price">from $1,200</div>
-        </div>
-
-        <div class="band" data-animate="fade-up">
-          <div>
-            <h2><img src="icons/Target.svg" alt="" /> Custom Privacy Work</h2>
-            <p>
-              Scoped changes to the encryption boundary, data model, or retention rules for a
+            <p class="price" data-i18n="services.workshop.price">from $1,200</p>
+          </article>
+          <article class="entry" data-animate="fade-up">
+            <h3 data-i18n="services.custom">Custom privacy work</h3>
+            <p data-i18n="services.custom.text">
+              Scoped changes to the encryption boundary, data model or retention rules for a
               specific compliance or product need. Quoted after a short scoping call.
             </p>
-          </div>
-          <div class="price">quoted</div>
+            <p class="price" data-i18n="services.custom.price">quoted</p>
+          </article>
         </div>
-      </div>
-
-      <div class="cta-box" data-animate="fade-up">
-        <h2>Talk Through Your Scope</h2>
-        <p>Email us about self-hosting, a private deployment, or a custom project.</p>
-        <a class="btn-primary" href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>
-      </div>
+      </section>
+      <section class="contact">
+        <h2 data-i18n="services.contact" data-animate="fade-up">Talk through your scope</h2>
+        <p data-i18n="services.contact.text">
+          Email us about self-hosting, a private deployment or a custom project.
+        </p>
+        <a class="btn" href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>
+      </section>
     </main>
-
-    <footer class="folio-footer">
-      <a data-animate="fade-up" class="folio-brand" href="index.html">custos</a>
-      <div data-animate="fade-up">
-        <a href="offers.html">Support &amp; offers</a
-        ><a href="services.html" aria-current="page">Commercial &amp; self-hosting</a
-        ><a href="https://github.com/NightfuryEquinn/Custos">Source &amp; license</a>
-      </div>
-      <p data-animate="fade-up">
-        © 2026 Yip Zi Xian. Custos is a private expense ledger, schedule, and to-do app. Source
-        public for transparency under the
-        <a
-          href="https://github.com/NightfuryEquinn/Custos/blob/develop/LICENSE"
-          target="_blank"
-          rel="noopener"
+    <footer class="footer">
+      <a class="brand" href="index.html"
+        ><svg class="seal" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+          <rect width="32" height="32" rx="5" fill="var(--accent)" />
+          <path
+            d="M21.6 9.4a8.6 8.6 0 1 0 2.5 9"
+            fill="none"
+            stroke="var(--accent-contrast)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+          <circle cx="16.4" cy="16" r="2.3" fill="var(--accent-contrast)" /></svg
+        ><span>Custos</span></a
+      >
+      <nav aria-label="Footer" data-i18n-aria-label="footer.label">
+        <a href="offers.html" data-i18n="menu.offers">Support &amp; offers</a>
+        <a href="services.html" aria-current="page" data-i18n="menu.services"
+          >Commercial &amp; self-hosting</a
+        >
+        <a href="https://github.com/NightfuryEquinn/Custos" data-i18n="menu.source"
+          >Source &amp; license</a
+        >
+      </nav>
+      <p data-i18n="footer.legal">
+        &copy; 2026 Yip Zi Xian. Custos v9.0.0 is free on the official host. The source is public
+        for transparency under the
+        <a href="https://github.com/NightfuryEquinn/Custos/blob/develop/LICENSE"
           >Custos Proprietary License</a
-        >. <a href="index.html">Back to the site</a>.
+        >. Licensing: <a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>.
       </p>
     </footer>
     <script type="module" src="generated/journal-motion.js"></script>

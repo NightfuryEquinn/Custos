@@ -1,3 +1,4 @@
+import { categoryName, subcategoryName } from "@/frontend/lib/category-name";
 import { roundMoney } from "./data";
 import { isSavingsCategory, type CategoryIndex } from "./categories";
 import { classifyTx } from "./stats";
@@ -58,7 +59,7 @@ export function buildPiggies(txns: Expense[], index: CategoryIndex, walletId?: s
   for (const cat of savingsCats) {
     byCat.set(cat.id, {
       catId: cat.id,
-      name: cat.name,
+      name: categoryName(cat),
       color: cat.color,
       glyph: cat.glyph,
       archived: Boolean(cat.archived),
@@ -70,7 +71,7 @@ export function buildPiggies(txns: Expense[], index: CategoryIndex, walletId?: s
       progress: null,
       piglets: cat.subs.map((sub) => ({
         subId: sub.id,
-        name: sub.name,
+        name: subcategoryName(sub),
         deposited: 0,
         withdrawn: 0,
         balance: 0,

@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
 import { useFadeIn } from "@/frontend/lib/animate";
 import { ACCOUNT_STALE_DAYS } from "@/lib/account-retention";
@@ -74,6 +75,7 @@ export function AccountMenu({
   startView,
   ...importExportProps
 }: AccountMenuProps) {
+  const t = useT();
   useSearchReveal(["setting"], (target) => {
     if (
       target.id === "recovery" &&
@@ -164,8 +166,17 @@ export function AccountMenu({
       if (target?.closest?.(".picker-scrim")) return;
       if (ref.current && target && !ref.current.contains(target)) setOpen(false);
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !menuRef.current || document.querySelector(".picker-scrim")) return;
+      setOpen(false);
+      ref.current?.querySelector<HTMLElement>(".acct-chip")?.focus();
+    };
     document.addEventListener("mousedown", onMouseDown);
-    return () => document.removeEventListener("mousedown", onMouseDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
   const saveTimezone = async (next: string) => {
@@ -193,7 +204,7 @@ export function AccountMenu({
     <div className="acct" data-tour="tour-account" ref={ref}>
       <button
         className="acct-chip"
-        aria-label={`Account: ${account.codename}`}
+        aria-label={t("account.label", { codename: account.codename })}
         type="button"
         aria-expanded={open}
         aria-haspopup="menu"
@@ -211,7 +222,9 @@ export function AccountMenu({
               <div className="am-name-row">
                 <div className="am-name">{account.codename}</div>
                 {supporterSince ? (
-                  <span className="am-chip">Since {supporterChipDate(supporterSince)}</span>
+                  <span className="am-chip">
+                    {t("account.since", { supporterSince: supporterChipDate(supporterSince) })}
+                  </span>
                 ) : null}
               </div>
               <div className="am-addr num">{shortAddr(account.address)}</div>
@@ -219,16 +232,12 @@ export function AccountMenu({
           </div>
           <div className="am-tz" data-search-id="timezone">
             <p className="am-tz-hint am-tz-hint--warn">
-              Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their
-              data.
+              {t("account.stale", { ACCOUNT_STALE_DAYS })}
             </p>
             <label className="am-tz-label" htmlFor="acct-tz">
-              Default timezone
+              {t("account.timezone")}
             </label>
-            <p className="am-tz-hint">
-              Event times and email reminders follow this zone. Reminders are checked every 15
-              minutes.
-            </p>
+            <p className="am-tz-hint">{t("account.timezoneHint")}</p>
             <TimezonePicker
               id="acct-tz"
               className="am-tz-select"
@@ -236,11 +245,7 @@ export function AccountMenu({
               disabled={tzBusy}
               onChange={saveTimezone}
             />
-            {!timezoneSaved ? (
-              <p className="am-tz-note">
-                Pick your timezone so reminders fire at the right local time.
-              </p>
-            ) : null}
+            {!timezoneSaved ? <p className="am-tz-note">{t("account.timezonePick")}</p> : null}
           </div>
           <div className="am-div" />
           {onWhatsNew ? (
@@ -252,7 +257,7 @@ export function AccountMenu({
                 setOpen(false);
               }}
             >
-              <Icon name="sparkle" size={16} /> What&apos;s New
+              <Icon name="sparkle" size={16} /> {t("account.whatsNew")}
             </button>
           ) : null}
           <button
@@ -263,7 +268,7 @@ export function AccountMenu({
               setOpen(false);
             }}
           >
-            <Icon name="bell" size={16} /> Preferences
+            <Icon name="bell" size={16} /> {t("account.preferences")}
           </button>
           <button
             className="am-item"
@@ -273,7 +278,7 @@ export function AccountMenu({
               setOpen(false);
             }}
           >
-            <Icon name="list" size={16} /> Navigation
+            <Icon name="list" size={16} /> {t("navPrefs.title")}
           </button>
           <button
             className="am-item"
@@ -286,7 +291,7 @@ export function AccountMenu({
             }}
           >
             <Icon name={copied ? "check" : "copy"} size={16} />{" "}
-            {copied ? "Address Copied" : "Copy Address"}
+            {copied ? t("account.addressCopied") : t("account.copyAddress")}
           </button>
           {stored?.vault || stored?.mnemonic || sessionSecrets.get(account.address)?.mnemonic ? (
             <button
@@ -297,12 +302,12 @@ export function AccountMenu({
                 setOpen(false);
               }}
             >
-              <Icon name="key" size={16} /> Recovery Phrase
+              <Icon name="key" size={16} /> {t("account.recoveryPhrase")}
             </button>
           ) : null}
           {stored?.injected ? (
             <div className="am-item am-item--static">
-              <Icon name="wallet" size={16} /> Browser Wallet
+              <Icon name="wallet" size={16} /> {t("account.browserWallet")}
             </div>
           ) : null}
           <button
@@ -313,7 +318,7 @@ export function AccountMenu({
               setOpen(false);
             }}
           >
-            <Icon name="database" size={16} /> Data &amp; Privacy
+            <Icon name="database" size={16} /> {t("account.dataPrivacy")}
           </button>
           <button
             className="am-item"
@@ -323,7 +328,7 @@ export function AccountMenu({
               setOpen(false);
             }}
           >
-            <Icon name="download" size={16} /> Exports &amp; Imports
+            <Icon name="download" size={16} /> {t("account.importExport")}
           </button>
           <button
             className="am-item"
@@ -333,7 +338,7 @@ export function AccountMenu({
               setOpen(false);
             }}
           >
-            <Icon name="file" size={16} /> Terms &amp; Conditions
+            <Icon name="file" size={16} /> {t("account.terms")}
           </button>
           <button
             className="am-item"
@@ -343,7 +348,7 @@ export function AccountMenu({
               setOpen(false);
             }}
           >
-            <Icon name="info" size={16} /> Copyright
+            <Icon name="info" size={16} /> {t("account.copyright")}
           </button>
           <button
             className="am-item"
@@ -353,7 +358,7 @@ export function AccountMenu({
               setOpen(false);
             }}
           >
-            <Icon name="sparkle" size={16} /> Support Custos
+            <Icon name="sparkle" size={16} /> {t("account.support")}
           </button>
           <div className="am-div" />
           {onTakeTour ? (
@@ -365,7 +370,7 @@ export function AccountMenu({
                 setOpen(false);
               }}
             >
-              <Icon name="info" size={16} /> Take a Tour
+              <Icon name="info" size={16} /> {t("account.tour")}
             </button>
           ) : null}
           <button
@@ -374,7 +379,8 @@ export function AccountMenu({
             disabled={signingOut}
             onClick={onSignOut}
           >
-            <Icon name="logout" size={16} /> {signingOut ? "Signing Out…" : "Sign Out"}
+            <Icon name="logout" size={16} />{" "}
+            {signingOut ? t("state.signingOut") : t("action.signOut")}
           </button>
           <div className="am-version num">v{APP_VERSION}</div>
         </div>

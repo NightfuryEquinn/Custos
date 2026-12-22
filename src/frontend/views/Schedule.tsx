@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { DatePicker, TimePicker } from "@/frontend/components/DateTimePicker";
 import { CategoryPicker } from "@/frontend/components/CategoryPicker";
 import { OptionPicker } from "@/frontend/components/OptionPicker";
@@ -32,6 +33,7 @@ import {
   monthLabel,
   repeatLabel,
   weekdayLabel,
+  weekdayLabels,
 } from "@/frontend/lib/data";
 import type { EventDay } from "@/frontend/lib/data";
 import { isActiveHoldOccurrence } from "@/frontend/lib/envelope-holds";
@@ -50,8 +52,6 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
  *   Schedule   — month calendar + upcoming agenda
  *   EventModal — add / edit an event, incl. email-reminder opt-in
  */
-
-const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /* EVENT_CATS always has a "custom" entry, so this is the safe default when an
  * event's own catId can't be resolved to a known category. */
@@ -89,6 +89,7 @@ function AgendaEventRow({
   currency: string;
   onEditEvent: (ev: LedgerEvent, occurrenceIso: string) => void;
 }) {
+  const t = useT();
   const { ev, startIso } = day;
   const c = eventCatMeta(ev) ?? FALLBACK_CAT_META;
   /*
@@ -116,7 +117,7 @@ function AgendaEventRow({
             </span>
           )}
           {holdActive ? (
-            <span className="ag-hold" title="Budget hold active">
+            <span className="ag-hold" title={t("budget.holdActive")}>
               <Icon name="lock" size={11} />
               {fmtMoney(ev.budgetHoldAmount ?? 0, { cents: false, currency })}
             </span>
@@ -132,7 +133,7 @@ function AgendaEventRow({
           {ev.notify ? (
             <span className="ag-bell">
               <Icon name="bell" size={11} />
-              <span>{leadLabel(ev.lead, ev.allDay).toLowerCase()}</span>
+              <span>{leadLabel(ev.lead, ev.allDay)}</span>
             </span>
           ) : null}
         </span>
@@ -160,6 +161,7 @@ export function Schedule({
   /** Reports the clicked day so the page's Add event action can default to it. */
   onSelectedDayChange?: (iso: string | null) => void;
 }) {
+  const t = useT();
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   useEffect(() => {
@@ -268,26 +270,26 @@ export function Schedule({
   const agendaEmpty = showFullUpcoming ? upcomingByDay.length === 0 : focusedEvents.length === 0;
   const canPrevDay = !showFullUpcoming && navAnchor > monthStart;
   const canNextDay = !showFullUpcoming && navAnchor < monthEnd;
-  const upcomingTitle = isCurrent ? "Upcoming This Week" : "Agenda";
+  const upcomingTitle = isCurrent ? t("event.upcoming") : t("event.agenda");
 
   return (
     <div className="view">
       <div className="summary-grid sg-2" data-tour="tour-schedule-summary">
         <SummaryCard
-          label="Events this Month"
+          label={t("event.thisMonth")}
           value={String(occStarts.length)}
           sub={monthLabel(month, true)}
         />
         <SummaryCard
-          label="Next Reminder"
+          label={t("event.nextReminder")}
           tone="ok"
           value={nextRem ? dayLabel(nextRem.iso) : "—"}
           sub={
             !nextRem || nextRemMultiple
               ? nextRem
                 ? undefined
-                : "no upcoming reminders"
-              : `${nextRem.ev.title} · ${leadLabel(nextRem.ev.lead, nextRem.ev.allDay).toLowerCase()}`
+                : t("event.noReminders")
+              : `${nextRem.ev.title} · ${leadLabel(nextRem.ev.lead, nextRem.ev.allDay)}`
           }
           foot={
             nextRemMultiple
@@ -304,7 +306,7 @@ export function Schedule({
 
         <div className="cal" data-tour="tour-schedule-cal">
           <div className="cal-wd">
-            {WD.map((d) => (
+            {weekdayLabels().map((d) => (
               <div key={d} className="cal-wd-c">
                 {d}
               </div>
@@ -367,7 +369,9 @@ export function Schedule({
                         </button>
                       );
                     })}
-                    {list.length > 3 && <div className="cal-more">+{list.length - 3} more</div>}
+                    {list.length > 3 && (
+                      <div className="cal-more">{t("event.more", { count: list.length - 3 })}</div>
+                    )}
                   </div>
                 </div>
               );
@@ -384,7 +388,7 @@ export function Schedule({
               className="agenda-nav-btn"
               disabled={!canPrevDay}
               onClick={() => navigateDay(-1)}
-              aria-label="Previous Day"
+              aria-label={t("date.prevDay")}
             >
               <Icon name="chevL" size={18} />
             </button>
@@ -396,7 +400,7 @@ export function Schedule({
               className="agenda-nav-btn"
               disabled={!canNextDay}
               onClick={() => navigateDay(1)}
-              aria-label="Next Day"
+              aria-label={t("date.nextDay")}
             >
               <Icon name="chevR" size={18} />
             </button>
@@ -424,10 +428,7 @@ export function Schedule({
                 </div>
               ))
             ) : (
-              <EmptyState
-                title="No Upcoming Events"
-                sub="Nothing scheduled this week — add an event or pick a day on the calendar."
-              />
+              <EmptyState title={t("event.empty")} sub={t("event.emptyHint")} />
             )
           ) : focusedEvents.length ? (
             <div className="agenda-group">
@@ -447,10 +448,7 @@ export function Schedule({
               </div>
             </div>
           ) : (
-            <EmptyState
-              title="No Events This Day"
-              sub="Add something to this date, click the day again to show all upcoming, or use the arrows to browse."
-            />
+            <EmptyState title={t("event.emptyDay")} sub={t("event.emptyDayHint")} />
           )}
         </div>
       </section>
@@ -484,6 +482,7 @@ export function EventModal({
   onDelete,
   onLogPayment,
 }: EventModalProps) {
+  const t = useT();
   const editing = !!(initial && initial.id);
   const customMeta = EVENT_CATS.find((c) => c.id === "custom")!;
   const accountNotifyEmail = useAccountNotifyEmail();
@@ -666,7 +665,7 @@ export function EventModal({
         ...holdFields,
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't save this event. Please try again.");
+      setError(e instanceof Error ? e.message : t("event.saveFailed"));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -715,12 +714,12 @@ export function EventModal({
         }}
       >
         <div className="modal-head">
-          <h3>{editing ? "Edit Event" : "New Event"}</h3>
+          <h3>{editing ? t("event.edit") : t("event.new")}</h3>
           <button
             className="icon-btn"
             type="button"
             onClick={dismiss}
-            aria-label="Close"
+            aria-label={t("action.close")}
             disabled={busy}
           >
             <Icon name="close" size={18} />
@@ -732,13 +731,13 @@ export function EventModal({
             ref={titleRef}
             className="ev-title-in"
             type="text"
-            placeholder="Event title"
+            placeholder={t("event.titleHint")}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
 
           <div className="event-div" />
-          <label className="fld-label">Type</label>
+          <label className="fld-label">{t("transaction.type")}</label>
           <div className="cat-grid">
             {EVENT_CATS.filter((c) => c.id !== "custom").map((c) => (
               <button
@@ -769,25 +768,25 @@ export function EventModal({
               <span className="cc-glyph" style={{ color: customMeta.color }}>
                 {displayGlyph(customGlyph || customMeta.glyph, "custom")}
               </span>
-              <span className="cc-label">{customLabel.trim() || "Custom type"}</span>
+              <span className="cc-label">{customLabel.trim() || t("event.customType")}</span>
             </button>
           </div>
 
           {catId === "custom" ? (
             <div className="ev-custom">
               <label className="fld-label" htmlFor="ev-custom-name">
-                Custom type name
+                {t("event.customTypeName")}
               </label>
               <input
                 id="ev-custom-name"
                 className="text-in"
                 type="text"
-                placeholder="e.g. Team sync, Vet visit"
+                placeholder={t("event.customTypeHint")}
                 value={customLabel}
                 onChange={(e) => setCustomLabel(e.target.value)}
                 maxLength={40}
               />
-              <label className="fld-label">Emoji</label>
+              <label className="fld-label">{t("event.emoji")}</label>
               <div className="cat-glyph-row">
                 {CATEGORY_GLYPH_OPTIONS.map((g) => (
                   <button
@@ -811,13 +810,13 @@ export function EventModal({
 
           <div className="fld-2col">
             <div>
-              <label className="fld-label">Starts</label>
+              <label className="fld-label">{t("event.starts")}</label>
               <DatePicker value={date} onChange={handleDateChange} />
             </div>
             <div>
-              <label className="fld-label">Time</label>
+              <label className="fld-label">{t("event.time")}</label>
               {allDay ? (
-                <div className="time-allday">All day</div>
+                <div className="time-allday">{t("time.allDay")}</div>
               ) : (
                 <TimePicker value={time} onChange={setTime} />
               )}
@@ -826,13 +825,13 @@ export function EventModal({
 
           <div className="fld-2col">
             <div>
-              <label className="fld-label">Ends</label>
+              <label className="fld-label">{t("event.ends")}</label>
               <DatePicker value={endDate} onChange={setEndDate} />
             </div>
             <div>
-              <label className="fld-label">End time</label>
+              <label className="fld-label">{t("event.endTime")}</label>
               {allDay ? (
-                <div className="time-allday">All day</div>
+                <div className="time-allday">{t("time.allDay")}</div>
               ) : endTime ? (
                 <div className="end-time-row">
                   <TimePicker value={endTime} onChange={setEndTime} />
@@ -840,7 +839,7 @@ export function EventModal({
                     type="button"
                     className="icon-btn"
                     onClick={() => setEndTime("")}
-                    aria-label="Clear End Time"
+                    aria-label={t("event.clearEnd")}
                   >
                     <Icon name="close" size={15} />
                   </button>
@@ -851,17 +850,17 @@ export function EventModal({
                   className="ghost-btn end-time-add"
                   onClick={() => setEndTime(defaultEndTimeAfter(time))}
                 >
-                  <Icon name="plus" size={14} /> End time
+                  <Icon name="plus" size={14} /> {t("event.endTime")}
                 </button>
               )}
             </div>
           </div>
           {!spanValid ? (
-            <p className="fld-error">End date cannot be before the start date.</p>
+            <p className="fld-error">{t("event.endBeforeStart")}</p>
           ) : !endTimeValid ? (
-            <p className="fld-error">End time must be after the start time.</p>
+            <p className="fld-error">{t("event.endTimeBefore")}</p>
           ) : span > 1 ? (
-            <p className="fld-hint">Runs for {span} days.</p>
+            <p className="fld-hint">{t("event.runsFor", { span })}</p>
           ) : null}
 
           <label className="toggle-line tight">
@@ -870,11 +869,11 @@ export function EventModal({
               checked={allDay}
               onChange={(e) => handleAllDayChange(e.target.checked)}
             />
-            <span className="toggle-ui" /> <span>All-day event</span>
+            <span className="toggle-ui" /> <span>{t("event.allDay")}</span>
           </label>
 
           <div className="event-div" />
-          <label className="fld-label">Repeats</label>
+          <label className="fld-label">{t("event.repeats")}</label>
           <div className="sub-row">
             {REPEATS.map((r) => {
               const allowed = repeatAllowed(r.id);
@@ -884,11 +883,7 @@ export function EventModal({
                   type="button"
                   className={"sub-chip" + (repeat === r.id ? " active" : "")}
                   disabled={!allowed}
-                  title={
-                    allowed
-                      ? undefined
-                      : `A ${span}-day event can't repeat ${r.label.toLowerCase()}`
-                  }
+                  title={allowed ? undefined : t("event.cannotRepeat", { span, repeat: r.label })}
                   onClick={() => setRepeat(r.id)}
                 >
                   {r.label}
@@ -896,9 +891,7 @@ export function EventModal({
               );
             })}
           </div>
-          {span > 1 ? (
-            <p className="fld-hint">Repeats that would overlap a {span}-day run are unavailable.</p>
-          ) : null}
+          {span > 1 ? <p className="fld-hint">{t("event.overlapNote", { span })}</p> : null}
           <div className="event-div" />
           <div className="notify-head">
             <label className="toggle-line tight">
@@ -909,7 +902,7 @@ export function EventModal({
               />
               <span className="toggle-ui" />{" "}
               <span>
-                <Icon name="bell" size={15} /> Email reminder
+                <Icon name="bell" size={15} /> {t("event.emailReminder")}
               </span>
             </label>
           </div>
@@ -917,28 +910,23 @@ export function EventModal({
             <div className="notify-card">
               <div className="notify-fields">
                 <div>
-                  <label className="fld-label">Send</label>
+                  <label className="fld-label">{t("event.send")}</label>
                   <OptionPicker
                     options={leadOptions}
-                    label="Reminder lead time"
+                    label={t("event.leadLabel")}
                     value={lead}
                     onChange={setLead}
                   />
                 </div>
                 <p className="notify-send-to">
-                  Send to {accountNotifyEmail || "Set your email in Data & privacy"}
+                  {accountNotifyEmail
+                    ? t("event.sendTo", { email: accountNotifyEmail })
+                    : t("event.setEmail")}
                 </p>
               </div>
-              <p className="notify-note">
-                Reminders go to your account email only — set it under Data &amp; privacy.
-              </p>
-              <p className="notify-note">
-                Also reminds you at the start time, or 9:00 AM for all-day events.
-              </p>
-              <p className="notify-note">
-                The email includes this event's name, budget hold and comments. Email is not
-                encrypted, so a readable copy is stored for delivery until you turn reminders off.
-              </p>
+              <p className="notify-note">{t("event.emailOnly")}</p>
+              <p className="notify-note">{t("event.alsoAtStart")}</p>
+              <p className="notify-note">{t("event.emailPrivacy")}</p>
             </div>
           )}
           <div className="event-div" />
@@ -952,7 +940,7 @@ export function EventModal({
               />
               <span className="toggle-ui" />
               <span>
-                <Icon name="lock" size={15} /> Hold from budget
+                <Icon name="lock" size={15} /> {t("event.hold")}
               </span>
             </label>
           </div>
@@ -960,7 +948,7 @@ export function EventModal({
             <div className="notify-card">
               <div className="fld-2col tight hold-fields-grid">
                 <div className="hold-fields-grid__amount">
-                  <label className="fld-label">Amount</label>
+                  <label className="fld-label">{t("calc.amount")}</label>
                   {holdAmountIsExpression ? (
                     <FadeIn className="amount-live-total">
                       = {fmtMoney(holdAmountEvaluated, { cents: false, currency })}
@@ -982,7 +970,7 @@ export function EventModal({
                   </div>
                 </div>
                 <div className="hold-fields-grid__category">
-                  <label className="fld-label">Category</label>
+                  <label className="fld-label">{t("category.one")}</label>
                   <CategoryPicker
                     categories={categoryIndex.expenseCategories}
                     value={resolvedHoldCategoryId}
@@ -994,7 +982,7 @@ export function EventModal({
           ) : null}
           <div className="event-div" />
 
-          <label className="fld-label">Comments</label>
+          <label className="fld-label">{t("event.comments")}</label>
           <div className="cmt-thread">
             {comments.length ? (
               comments.map((c) => (
@@ -1005,7 +993,7 @@ export function EventModal({
                       className="cmt-remove"
                       type="button"
                       onClick={() => removeComment(c.id)}
-                      aria-label="Delete comment"
+                      aria-label={t("event.deleteComment")}
                     >
                       <Icon name="close" size={13} />
                     </button>
@@ -1014,13 +1002,13 @@ export function EventModal({
                 </div>
               ))
             ) : (
-              <div className="cmt-empty">No comments yet — add a note, context, or follow-up.</div>
+              <div className="cmt-empty">{t("event.noComments")}</div>
             )}
             <div className="cmt-composer">
               <input
                 className="cmt-in"
                 type="text"
-                placeholder="Add a comment…"
+                placeholder={t("event.addComment")}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
@@ -1035,7 +1023,7 @@ export function EventModal({
                 type="button"
                 disabled={!draft.trim()}
                 onClick={addComment}
-                aria-label="Post Comment"
+                aria-label={t("event.postComment")}
               >
                 <Icon name="send" size={17} />
               </button>
@@ -1057,7 +1045,9 @@ export function EventModal({
                 disabled={deleting}
                 onClick={requestDelete}
               >
-                <span className="btn-label">{deleting ? "Deleting…" : "Delete"}</span>
+                <span className="btn-label">
+                  {deleting ? t("state.deleting") : t("action.delete")}
+                </span>
               </button>
               <button
                 className="ghost-btn"
@@ -1073,7 +1063,7 @@ export function EventModal({
                 }}
               >
                 <span className="btn-label">
-                  {hasLinkedPayment ? "View Linked Payment" : "Log Payment"}
+                  {hasLinkedPayment ? t("event.viewPayment") : t("event.logPaymentPlain")}
                 </span>
               </button>
             </div>
@@ -1084,32 +1074,32 @@ export function EventModal({
               disabled={deleting}
               onClick={requestDelete}
             >
-              {deleting ? "Deleting…" : "Delete"}
+              {deleting ? t("state.deleting") : t("action.delete")}
             </button>
           ) : (
             <span />
           )}
           <div className="mf-right">
             <button className="ghost-btn" type="button" onClick={dismiss} disabled={busy}>
-              Cancel
+              {t("action.cancel")}
             </button>
             <button className="primary-btn" type="submit" disabled={!valid || saving}>
-              {saving ? "Saving…" : editing ? "Save Changes" : "Add Event"}
+              {saving ? t("state.saving") : editing ? t("action.saveChanges") : t("event.add")}
             </button>
           </div>
         </div>
       </form>
       {scopeOpen && initial?.id ? (
         <DeleteScopeDialog
-          title="Delete Recurring Event"
+          title={t("event.deleteRecurring")}
           onCancel={() => setScopeOpen(false)}
           onConfirm={confirmScopedDelete}
         />
       ) : null}
       {confirmOpen && initial?.id ? (
         <ConfirmDialog
-          title="Delete Event"
-          message={`Delete "${title.trim() || initial.title}"? This cannot be undone.`}
+          title={t("event.delete")}
+          message={t("event.deleteConfirm", { trim: title.trim() || initial.title })}
           onCancel={() => setConfirmOpen(false)}
           onConfirm={async () => {
             setDeleting(true);

@@ -31,7 +31,7 @@ function buildEventsCsv(events: LedgerEvent[]): string {
         ev.id,
         ev.title,
         ev.catId,
-        cat.name,
+        cat.csvName,
         ev.customLabel ?? "",
         ev.customGlyph ?? "",
         ev.date,

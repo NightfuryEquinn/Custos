@@ -1,3 +1,5 @@
+import { useT } from "@/frontend/lib/hooks/useT";
+import { formatLocale } from "@/lib/i18n";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { DatePicker } from "@/frontend/components/DateTimePicker";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
@@ -57,8 +59,6 @@ type EditorMode = { type: "add-plan" } | { type: "edit-plan"; planId: string };
 
 const ICONS = TODO_ICON_OPTIONS;
 
-const AMOUNT_ERROR = "Enter an amount of 0 or more.";
-
 /** A money field's text as a non-negative number, or null when blank or not a plain number. */
 function parseAmount(text: string): number | null {
   const t = text.trim();
@@ -84,6 +84,7 @@ function PlanEditor({
   onSave: (data: Partial<CapitalPlan> & { id?: string }, message: string) => Promise<void>;
   onClose: () => void;
 }) {
+  const t = useT();
   const plan = mode.type === "edit-plan" ? plans.find((p) => p.id === mode.planId) : undefined;
   const [templateId, setTemplateId] = useState<CapitalTemplateId>("custom");
   const [name, setName] = useState(plan?.name ?? "");
@@ -112,15 +113,15 @@ function PlanEditor({
   const budget = initialBudget.trim() ? parseAmount(initialBudget) : 0;
   const valid = !!name.trim() && budget !== null;
 
-  const pickTemplate = (t: CapitalTemplate | null) => {
-    if (!t) {
+  const pickTemplate = (template: CapitalTemplate | null) => {
+    if (!template) {
       setTemplateId("custom");
       setGlyph("🎯");
       return;
     }
-    setTemplateId(t.id);
-    setGlyph(t.glyph);
-    if (!name) setName(t.name);
+    setTemplateId(template.id);
+    setGlyph(template.glyph);
+    if (!name) setName(template.name);
   };
 
   const save = async () => {
@@ -145,7 +146,7 @@ function PlanEditor({
             createdAt: new Date().toISOString(),
             items,
           },
-          "Plan added",
+          t("plan.added"),
         );
       } else {
         await onSave(
@@ -156,11 +157,11 @@ function PlanEditor({
             targetDate: targetDate || undefined,
             initialBudget: budget,
           },
-          "Plan updated",
+          t("plan.updated"),
         );
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't save this plan. Please try again.");
+      setError(e instanceof Error ? e.message : t("plan.saveFailed"));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -187,12 +188,12 @@ function PlanEditor({
         }}
       >
         <div className="modal-head">
-          <h3>{editing ? "Edit Plan" : "New Plan"}</h3>
+          <h3>{editing ? t("plan.edit") : t("plan.new")}</h3>
           <button
             className="icon-btn"
             type="button"
             onClick={dismiss}
-            aria-label="Close"
+            aria-label={t("action.close")}
             disabled={saving}
           >
             <Icon name="close" size={18} />
@@ -202,23 +203,23 @@ function PlanEditor({
           <div className="dm-sec">
             {mode.type === "add-plan" ? (
               <>
-                <label className="fld-label">Template</label>
+                <label className="fld-label">{t("plan.template")}</label>
                 <div className="capital-template-row">
                   <button
                     type="button"
                     className={"fchip" + (templateId === "custom" ? " active" : "")}
                     onClick={() => pickTemplate(null)}
                   >
-                    Custom
+                    {t("plan.custom")}
                   </button>
-                  {CAPITAL_TEMPLATES.map((t) => (
+                  {CAPITAL_TEMPLATES.map((template) => (
                     <button
-                      key={t.id}
+                      key={template.id}
                       type="button"
-                      className={"fchip" + (templateId === t.id ? " active" : "")}
-                      onClick={() => pickTemplate(t)}
+                      className={"fchip" + (templateId === template.id ? " active" : "")}
+                      onClick={() => pickTemplate(template)}
                     >
-                      {t.glyph} {t.name}
+                      {template.glyph} {template.name}
                     </button>
                   ))}
                 </div>
@@ -226,7 +227,7 @@ function PlanEditor({
             ) : null}
 
             <label className="fld-label" htmlFor="capital-plan-name">
-              Plan name
+              {t("plan.name")}
             </label>
             <input
               id="capital-plan-name"
@@ -234,14 +235,14 @@ function PlanEditor({
               value={name}
               onChange={(e) => setName(e.target.value)}
               autoFocus
-              placeholder="e.g. Our Wedding, Bali Trip"
+              placeholder={t("plan.nameHint")}
             />
 
-            <label className="fld-label">Target date (optional)</label>
+            <label className="fld-label">{t("plan.targetDate")}</label>
             <DatePicker value={targetDate} onChange={setTargetDate} className="wallet-field" />
 
             <label className="fld-label" htmlFor="capital-plan-budget">
-              Total budget (optional)
+              {t("plan.budget")}
             </label>
             <input
               id="capital-plan-budget"
@@ -253,11 +254,9 @@ function PlanEditor({
               placeholder="0"
               aria-invalid={budget === null || undefined}
             />
-            {budget === null ? (
-              <p className="fld-error">Enter a number of 0 or more, or leave it blank.</p>
-            ) : null}
+            {budget === null ? <p className="fld-error">{t("form.numberInvalid")}</p> : null}
 
-            <label className="fld-label">Icon</label>
+            <label className="fld-label">{t("form.icon")}</label>
             <div className="cat-glyph-row">
               {ICONS.map((g) => (
                 <button
@@ -282,10 +281,10 @@ function PlanEditor({
           <span />
           <div className="mf-right">
             <button className="ghost-btn" type="button" onClick={dismiss} disabled={saving}>
-              Cancel
+              {t("action.cancel")}
             </button>
             <button className="primary-btn" type="submit" disabled={saving || !valid}>
-              {saving ? "Saving…" : editing ? "Save Changes" : "Add Plan"}
+              {saving ? t("state.saving") : editing ? t("action.saveChanges") : t("plan.add")}
             </button>
           </div>
         </div>
@@ -295,9 +294,9 @@ function PlanEditor({
   );
 }
 
-/** "14 Mar 2027" — a plan's target date can be years out, so include the year. */
+/** "14 Mar 2027": a plan's target date can be years out, so include the year. */
 function dueDateLabel(iso: string) {
-  return new Date(iso + "T00:00:00").toLocaleString("en-US", {
+  return new Date(iso + "T00:00:00").toLocaleString(formatLocale(), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -308,6 +307,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
   { capitalPlans, savingsTxns, categoryIndex, currency, onSavePlan, onDeletePlan, onLogItem },
   ref,
 ) {
+  const t = useT();
   const [plans, setPlans] = useState(capitalPlans);
   const [editor, setEditor] = useState<EditorMode | null>(null);
   /* Disables plan delete buttons while any plan save is in flight; each action
@@ -393,7 +393,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
   const removePlan = async (planId: string) => {
     await onDeletePlan(planId);
     setPlans((prev) => prev.filter((p) => p.id !== planId));
-    toast("Plan deleted");
+    toast(t("plan.deleted"));
   };
 
   /** Open the inline "add item" draft row for a plan. */
@@ -412,7 +412,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
     /* Blank means 0, but text must be a number. */
     const cost = itemCost.trim() ? parseAmount(itemCost) : 0;
     if (cost === null) {
-      setItemError(AMOUNT_ERROR);
+      setItemError(t("form.amountInvalid"));
       return;
     }
     const item = newCapitalItem(itemName.trim(), plan.items);
@@ -423,9 +423,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
     try {
       if (await persistPlan({ id: plan.id, items: [...plan.items, item] })) setItemDraftFor(null);
     } catch (err) {
-      setItemError(
-        err instanceof Error ? err.message : "Could not add this item. Please try again.",
-      );
+      setItemError(err instanceof Error ? err.message : t("plan.itemAddFailed"));
     } finally {
       setItemBusy(false);
       setAddingItem(false);
@@ -434,14 +432,14 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
 
   /** Remove an item from a plan and persist. Rejects on failure so the confirm dialog shows why. */
   const removeItem = async (plan: CapitalPlan, itemId: string) => {
-    if (itemBusy) throw new Error("Another change is still saving. Try again in a moment.");
+    if (itemBusy) throw new Error(t("form.stillSaving"));
     setItemBusy(true);
     try {
       const saved = await persistPlan({
         id: plan.id,
         items: plan.items.filter((i) => i.id !== itemId),
       });
-      if (saved) toast("Item deleted");
+      if (saved) toast(t("plan.itemDeleted"));
     } finally {
       setItemBusy(false);
     }
@@ -454,7 +452,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
    * it no longer represents.
    */
   const applyPaidToggle = async (plan: CapitalPlan, item: CapitalItem) => {
-    if (itemBusy) throw new Error("Another change is still saving. Try again in a moment.");
+    if (itemBusy) throw new Error(t("form.stillSaving"));
     setItemBusy(true);
     try {
       const items = plan.items.map((i) => {
@@ -475,11 +473,10 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
     if (itemBusy) return;
     if (item.paid && (item.actualCost !== undefined || item.loggedExpenseId)) {
       openConfirm({
-        title: "Mark Unpaid",
-        message:
-          "This clears the logged cost and unlinks its payment record. The payment itself is not deleted.",
-        confirmLabel: "Mark Unpaid",
-        pendingLabel: "Updating…",
+        title: t("plan.markUnpaid"),
+        message: t("plan.markUnpaidNote"),
+        confirmLabel: t("plan.markUnpaid"),
+        pendingLabel: t("state.updating"),
         danger: true,
         onConfirm: () => applyPaidToggle(plan, item),
       });
@@ -489,9 +486,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
     try {
       await applyPaidToggle(plan, item);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not update this item. Please try again.",
-      );
+      setError(err instanceof Error ? err.message : t("plan.itemUpdateFailed"));
     }
   };
 
@@ -514,7 +509,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
 
     const value = parseAmount(costDraft);
     if (value === null) {
-      setCostError(AMOUNT_ERROR);
+      setCostError(t("form.amountInvalid"));
       return;
     }
     cancelEditCost();
@@ -526,7 +521,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
     try {
       await persistPlan({ id: plan.id, items });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save this cost. Please try again.");
+      setError(err instanceof Error ? err.message : t("plan.costSaveFailed"));
     } finally {
       setItemBusy(false);
     }
@@ -535,10 +530,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
   if (!plans.length && !editor) {
     return (
       <div className="view">
-        <EmptyState
-          title="No Plans Yet"
-          sub="Start a plan for a big future expense — set a budget and target date to see how much to save each month."
-        />
+        <EmptyState title={t("plan.empty")} sub={t("plan.emptyHint")} />
       </div>
     );
   }
@@ -564,19 +556,19 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
               ? [
                   {
                     id: "paid",
-                    label: "Paid",
+                    label: t("plan.paid"),
                     value: Math.min(m.paid, m.budget),
                     color: overbudget ? "var(--danger)" : "var(--saved)",
                   },
                   {
                     id: "unspent",
-                    label: "Unspent",
+                    label: t("plan.unspent"),
                     value: Math.min(m.unspent, m.outstanding),
-                    color: "var(--ok)",
+                    color: "color-mix(in srgb, var(--saved) 45%, var(--bg))",
                   },
                   {
                     id: "remain",
-                    label: "Remaining",
+                    label: t("money.remaining"),
                     value: m.remainingNeed,
                     color: "var(--hair)",
                   },
@@ -584,29 +576,31 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
               : [];
           const segTotal = segments.reduce((s, x) => s + x.value, 0);
           const tag = [
-            plan.targetDate ? `Due ${dueDateLabel(plan.targetDate)}` : null,
-            progress !== null ? `${Math.round(progress * 100)}% paid` : null,
+            plan.targetDate ? t("piggy.due", { deadline: dueDateLabel(plan.targetDate) }) : null,
+            progress !== null
+              ? t("plan.paidShare", { progress: Math.round(progress * 100) })
+              : null,
           ]
             .filter(Boolean)
             .join(" · ");
           const saveValue = overbudget
-            ? "Overpaid"
+            ? t("plan.overpaid")
             : monthly && m.remainingNeed > 0
               ? money(monthly.perMonth)
               : "—";
           const saveSub = overbudget
-            ? `${money(m.paid - m.budget)} over budget`
+            ? t("plan.overBy", { paid: money(m.paid - m.budget) })
             : monthly
               ? m.remainingNeed === 0
-                ? "Fully funded"
+                ? t("plan.funded")
                 : monthly.leftThisMonth > 0
-                  ? `${money(monthly.leftThisMonth)} left this month`
-                  : "Covered this month"
+                  ? t("plan.leftThisMonth", { leftThisMonth: money(monthly.leftThisMonth) })
+                  : t("plan.covered")
               : m.budget <= 0
-                ? "Add a budget"
+                ? t("plan.addBudget")
                 : plan.targetDate
-                  ? "Target date passed"
-                  : "Set a target date";
+                  ? t("plan.datePassed")
+                  : t("plan.setDate");
 
           return (
             <div key={plan.id} className="capital-card" data-animate="fade-up">
@@ -617,7 +611,11 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                   {tag ? <span className="capital-tag">{tag}</span> : null}
                 </div>
                 <div className="capital-card-actions">
-                  <button type="button" onClick={() => openEditPlan(plan)} aria-label="Edit Plan">
+                  <button
+                    type="button"
+                    onClick={() => openEditPlan(plan)}
+                    aria-label={t("plan.edit")}
+                  >
                     <Icon name="edit" size={15} />
                   </button>
                   <button
@@ -625,8 +623,8 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                     className="danger"
                     disabled={busy}
                     onClick={() => setConfirmDelete({ type: "plan", id: plan.id })}
-                    aria-label="Delete Plan"
-                    title="Delete Plan"
+                    aria-label={t("plan.delete")}
+                    title={t("plan.delete")}
                   >
                     <Icon name="trash" size={15} />
                   </button>
@@ -635,10 +633,10 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
 
               <div className="cap-stats">
                 {[
-                  { label: "Total", value: m.budget },
-                  { label: "Saved", value: m.saved },
-                  { label: "Paid", value: m.paid },
-                  { label: "Unspent", value: m.unspent },
+                  { label: t("plan.total"), value: m.budget },
+                  { label: t("plan.setAside"), value: m.saved },
+                  { label: t("plan.paid"), value: m.paid },
+                  { label: t("plan.unspent"), value: m.unspent },
                 ].map((s) => (
                   <div key={s.label} className="cap-stat">
                     <span className="cap-stat-label">{s.label}</span>
@@ -681,19 +679,21 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
 
               <div className={"cap-band" + (overbudget ? " is-over" : "")}>
                 <div className="cap-band-cell">
-                  <span className="cap-band-label">Save/mo</span>
+                  <span className="cap-band-label">{t("plan.savePerMonth")}</span>
                   <ReadableValue as="span" className="cap-band-value">
                     {saveValue}
                   </ReadableValue>
                   <span className="cap-band-sub">{saveSub}</span>
                 </div>
                 <div className="cap-band-cell">
-                  <span className="cap-band-label">Remaining</span>
+                  <span className="cap-band-label">{t("plan.toGo")}</span>
                   <ReadableValue as="span" className="cap-band-value">
                     {money(m.remainingNeed)}
                   </ReadableValue>
                   <span className="cap-band-sub">
-                    {m.budget > 0 ? `of ${money(m.budget)}` : "No budget yet"}
+                    {m.budget > 0
+                      ? t("plan.ofBudget", { budget: money(m.budget) })
+                      : t("budget.notSet")}
                   </span>
                 </div>
               </div>
@@ -713,7 +713,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                             className={"todo-check" + (item.paid ? " checked" : "")}
                             disabled={itemBusy}
                             onClick={() => void togglePaid(plan, item)}
-                            aria-label={item.paid ? "Mark unpaid" : "Mark paid"}
+                            aria-label={item.paid ? t("plan.markUnpaid") : t("plan.markPaid")}
                           >
                             {item.paid ? <Icon name="check" size={12} /> : null}
                           </button>
@@ -725,7 +725,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                               type="text"
                               inputMode="decimal"
                               value={costDraft}
-                              aria-label={`Cost of ${item.name}`}
+                              aria-label={t("plan.costOf", { name: item.name })}
                               aria-invalid={!!costError || undefined}
                               onChange={(e) => {
                                 setCostDraft(e.target.value);
@@ -756,7 +756,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                               className="ghost-btn sm"
                               onClick={() => onLogItem(plan, item)}
                             >
-                              Log
+                              {t("plan.log")}
                             </button>
                           ) : null}
                           <button
@@ -766,7 +766,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                             onClick={() =>
                               setConfirmDelete({ type: "item", planId: plan.id, itemId: item.id })
                             }
-                            aria-label="Remove item"
+                            aria-label={t("plan.removeItem")}
                           >
                             <Icon name="close" size={13} />
                           </button>
@@ -779,7 +779,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                       </Fragment>
                     ))
                 ) : (
-                  <p className="panel-sub">No items yet.</p>
+                  <p className="panel-sub">{t("plan.noItems")}</p>
                 )}
               </div>
 
@@ -790,9 +790,9 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                       className="text-in"
                       autoFocus
                       value={itemName}
-                      aria-label="Item name"
+                      aria-label={t("plan.itemName")}
                       onChange={(e) => setItemName(e.target.value)}
-                      placeholder="Item name…"
+                      placeholder={t("plan.itemNameHint")}
                       onKeyDown={(e) => {
                         if (e.key === "Enter") void submitAddItem(plan);
                         if (e.key === "Escape") setItemDraftFor(null);
@@ -803,7 +803,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                       type="text"
                       inputMode="decimal"
                       value={itemCost}
-                      aria-label="Estimated cost"
+                      aria-label={t("plan.estimate")}
                       aria-invalid={!!itemError || undefined}
                       onChange={(e) => {
                         setItemCost(e.target.value);
@@ -820,7 +820,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                       disabled={itemBusy || !itemName.trim()}
                       onClick={() => void submitAddItem(plan)}
                     >
-                      {addingItem ? "Adding…" : "Add"}
+                      {addingItem ? t("state.adding") : t("action.add")}
                     </button>
                   </div>
                   {itemError ? (
@@ -836,7 +836,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                   disabled={itemBusy}
                   onClick={() => openAddItem(plan.id)}
                 >
-                  <Icon name="plus" size={14} /> Add Item
+                  <Icon name="plus" size={14} /> {t("plan.addItem")}
                 </button>
               )}
             </div>
@@ -856,25 +856,29 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
 
       {confirmDelete ? (
         <ConfirmDialog
-          title={confirmDelete.type === "plan" ? "Delete Plan" : "Remove Item"}
+          title={confirmDelete.type === "plan" ? t("plan.delete") : t("plan.removeItem")}
           message={
             confirmDelete.type === "plan"
               ? (() => {
                   const plan = plans.find((p) => p.id === confirmDelete.id);
-                  if (!plan) return "Delete this plan? This cannot be undone.";
+                  if (!plan) return t("plan.deletePlain");
                   const assigned = savingsTxns.filter((e) => e.capitalPlanId === plan.id).length;
                   const saved = planSavedTotal(plan, savingsTxns, categoryIndex);
                   /* Deleting releases them back to their savings envelope, so
                      say where the money goes before it moves. */
                   const released = assigned
-                    ? ` Its ${assigned} assigned ${assigned === 1 ? "deposit" : "deposits"} (${money(saved)}) return to your savings envelopes.`
+                    ? t("plan.released", { assigned, saved: money(saved) })
                     : "";
-                  return `Delete "${plan.name}" and ${plan.items.length === 1 ? "its 1 line item" : `all ${plan.items.length} of its line items`}?${released} This cannot be undone.`;
+                  return t("plan.deleteConfirm", {
+                    name: plan.name,
+                    count: plan.items.length,
+                    released,
+                  });
                 })()
               : (() => {
                   const plan = plans.find((p) => p.id === confirmDelete.planId);
                   const item = plan?.items.find((i) => i.id === confirmDelete.itemId);
-                  return `Remove "${item?.name ?? ""}" from this plan? This cannot be undone.`;
+                  return t("plan.removeConfirm", { name: item?.name ?? "" });
                 })()
           }
           /* A plan with line items is the costly one to lose: make the user type its name. */

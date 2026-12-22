@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { api } from "@/frontend/lib/api";
 import {
   decodeExpense,
@@ -85,7 +86,7 @@ export async function loadSearchHistory(
       },
     ],
     [
-      "fuel logs",
+      t("vehicle.logs"),
       async () => {
         await walkSearchPages(
           async (cursor) => {
@@ -102,7 +103,7 @@ export async function loadSearchHistory(
       },
     ],
     [
-      "Nudge history",
+      t("search.nudgeHistory"),
       async () => {
         for (const id of nudgeIds) {
           let cursor: string | undefined;

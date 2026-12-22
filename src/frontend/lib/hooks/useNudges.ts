@@ -1,3 +1,4 @@
+import { useT } from "@/frontend/lib/hooks/useT";
 import { api } from "@/frontend/lib/api";
 import {
   decodeNudge,
@@ -36,6 +37,7 @@ export function useNudges(
   timeZone: string | undefined,
   today: string | null,
 ) {
+  const t = useT();
   const queryClient = useQueryClient();
 
   /** Fetch and decrypt every nudge; `fresh` skips the offline read cache. */
@@ -147,7 +149,7 @@ export function useNudges(
     mutationFn: async (data: Omit<Nudge, "id"> & { id?: string }) => {
       const cryptoKey = ledgerKeyStore.require(address);
       /* Read the zone fresh: the goal marker must name the day the tap happened on. */
-      if (!timeZone) throw new Error("Nudges are not ready yet");
+      if (!timeZone) throw new Error(t("nudge.notReady"));
       const { id, ...rest } = data;
       /* The push copy and goal marker are plaintext, so they stay out of the queue on disk;
          the drain rebuilds them from the encrypted payload when it sends. */
@@ -223,7 +225,7 @@ export function useNudges(
   });
 
   const recordCheckIn = async (row: Nudge, direction: 1 | -1) => {
-    if (!timeZone) throw new Error("Nudges are not ready yet");
+    if (!timeZone) throw new Error(t("nudge.notReady"));
     const day = zonedTodayIso(timeZone);
     const event: NudgeCheckIn = {
       id: clientObjectId(),
