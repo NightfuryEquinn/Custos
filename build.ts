@@ -154,7 +154,8 @@ for await (const entry of new Bun.Glob("*.woff2").scan({ cwd: fontsSrcDir })) {
  * place a build-time-only rewrite is safe.
  *
  * Large faces (the Chinese ones) are not inlined: the bundler writes them next
- * to the CSS. Those move into /fonts too, where the offline shell expects them.
+ * to the CSS (Bun 1.3 links them unquoted). Those move into /fonts too, where the
+ * offline shell expects them.
  */
 const cssOutputs = frontend.outputs.filter((o) => o.path.endsWith(".css"));
 let fontBytes = 0;
@@ -175,7 +176,7 @@ for (const cssOutput of cssOutputs) {
   );
   await Promise.all(writes);
   let linked = rewritten;
-  for (const [url, name] of rewritten.matchAll(/url\("\.\/([^"]+\.woff2)"\)/g)) {
+  for (const [url, name] of rewritten.matchAll(/url\(["']?\.\/([^"')]+\.woff2)["']?\)/g)) {
     const emitted = path.join(outdir, name!);
     const bytes = await Bun.file(emitted).bytes();
     const filename = fontFilename(bytes);
