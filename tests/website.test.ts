@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
+import { APP_VERSION } from "../src/lib/version";
 
 const PAGES = ["index.html", "offers.html", "services.html"];
 await Bun.$`bun scripts/build-website.ts`.quiet();
@@ -63,4 +64,11 @@ test.each(files)("%s: names its language, canonical address and alternatives", (
   ];
 
   expect(expected.filter((text) => !html[file]!.includes(text))).toEqual([]);
+});
+
+test.each(files)("%s: shows the current app version", (file) => {
+  const versions = html[file]!.match(/(?<=v|"softwareVersion": ?")\d+\.\d+\.\d+/g) ?? [];
+
+  expect(versions.length).toBeGreaterThan(0);
+  expect([...new Set(versions)]).toEqual([APP_VERSION]);
 });

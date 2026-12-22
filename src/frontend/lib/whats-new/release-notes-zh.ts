@@ -1,6 +1,21 @@
 /** Simplified Chinese release notes: version → [lead, [title, body] per highlight, in RELEASE_NOTES order]. */
 export const RELEASE_NOTES_ZH: Record<string, readonly [string, ...(readonly [string, string])[]]> =
   {
+    "9.0.0": [
+      "Custos 换上了更清爽的界面，现在也可以使用简体中文。",
+      [
+        "更清爽的设计",
+        "每个页面都留出更多空间，文字更大，边框更少，浅色和深色主题都已更新。新账户默认使用暖红色。如果你选过强调色或背景色，会继续保留。",
+      ],
+      [
+        "简体中文",
+        "在“账户 → 偏好设置”切换英文和简体中文。选择只影响这台设备，离线时也能使用。你自己填写的名称和备注不会被翻译。提醒邮件和服务器通知仍使用英文。",
+      ],
+      [
+        "更清楚的页面名称",
+        "英文界面中，Piggies 改名为 Savings，Capitals 改名为 Big expenses。你的记录、导出文件和备份都没有改变。",
+      ],
+    ],
     "8.2.0": [
       "为每个日常习惯选择提醒时间，并按周查看打卡记录。",
       [

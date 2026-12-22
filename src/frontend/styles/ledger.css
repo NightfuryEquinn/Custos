@@ -2661,15 +2661,6 @@ textarea::placeholder {
   --profile-accent: #a3adc0;
 }
 
-/* A month whose income fell short of its spend. */
-.ptrl-bar.is-short {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--danger) 0 3px,
-    color-mix(in srgb, var(--danger) 45%, transparent) 3px 6px
-  );
-}
-
 /*
  * Diagnostic line for wallets that declare a monthly income on top of logged
  * transactions — the two are additive in the pool math, so a logged salary is
@@ -2694,10 +2685,6 @@ textarea::placeholder {
   margin: var(--sp-1) 0 0;
   font-size: 13px;
   color: var(--ink-faint);
-}
-
-.panel-sub.panel-sub--spaced {
-  margin-top: var(--sp-3);
 }
 
 .panel-head .panel-sub {
@@ -4395,16 +4382,6 @@ textarea::placeholder {
   display: flex;
   justify-content: center;
   margin-top: var(--sp-4);
-}
-
-/* ── 9b. Views: transparency ──────────────────────────────────────── */
-.panel-head--stack {
-  flex-direction: column;
-  align-items: stretch;
-}
-
-.panel-head--stack h2 {
-  white-space: normal;
 }
 
 .transparency-view .panel-sub,
@@ -6286,8 +6263,7 @@ ul.allocation-confirm-subs {
 .modal-scrim,
 .picker-scrim,
 .modal,
-.modal-body,
-.journal-command-body {
+.modal-body {
   overscroll-behavior: contain;
 }
 
@@ -7066,12 +7042,6 @@ ul.allocation-confirm-subs {
   min-width: 13px;
 }
 
-.phrase-grid.blurred {
-  filter: blur(6px);
-  user-select: none;
-  pointer-events: none;
-}
-
 .rec-row2 {
   display: flex;
   gap: var(--sp-2);
@@ -7422,16 +7392,6 @@ ul.allocation-confirm-subs {
   font-size: 13px;
   font-weight: 600;
   width: 100%;
-}
-
-/* The border-top above reads as a divider under a .consent-top row (title +
-   toggle). When .consent-status is the only thing in its .consent-card —
-   there's no .consent-top above it — that line just doubles up with the
-   card's own border a few pixels down. */
-.consent-status--flush {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
 }
 
 .cs-dot {
@@ -7787,7 +7747,6 @@ select.text-in {
 
 .num,
 .sc-value,
-.stat-value,
 .amt,
 .price {
   font-variant-numeric: tabular-nums;

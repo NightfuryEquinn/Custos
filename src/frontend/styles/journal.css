@@ -570,14 +570,6 @@
 .journal-command .modal-head h2 {
   font: 700 26px/1.3 var(--font-display);
 }
-/* The inset gives the 2px + 4px-offset focus ring room inside the scroll box. */
-.journal-command-body {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: var(--sp-2);
-  margin: calc(-1 * var(--sp-2));
-}
 
 .journal-search {
   display: flex;
@@ -598,27 +590,6 @@
 }
 .journal-search input:focus-visible {
   outline: none;
-}
-.journal-index button {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-4);
-  width: 100%;
-  min-height: 52px;
-  padding: var(--sp-3) 0;
-  border: 0;
-  border-bottom: 1px solid var(--hair);
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-  text-align: left;
-}
-.journal-index button > span {
-  flex: 1;
-}
-.journal-index button[aria-current],
-.journal-index button:hover {
-  color: var(--accent);
 }
 /* Daily */
 .daily-top {
@@ -1676,16 +1647,7 @@
   outline-offset: 2px;
 }
 .journal-app
-  :is(
-    .panel,
-    .capital-card,
-    .piggy-card,
-    .bedit,
-    .trend-total,
-    .cap-band-cell,
-    .insight-card,
-    .calculator-tax-card
-  ) {
+  :is(.panel, .capital-card, .piggy-card, .bedit, .trend-total, .cap-band-cell, .insight-card) {
   min-width: 0;
 }
 .journal-app :is(.summary-grid.sg-2, .summary-grid.sg-3, .summary-grid.sg-4, .summary-grid.sg-5) {
@@ -1700,18 +1662,8 @@
 }
 
 /* Content names and prose remain fully readable, including unbroken strings. */
-:is(
-    .journal-app,
-    .modal,
-    .picker-menu,
-    .wallet-menu,
-    .acct-menu,
-    .month-pick-menu,
-    .picker-currency-menu,
-    .picker-tz-menu
-  )
+:is(.journal-app, .modal, .picker-menu, .wallet-menu, .acct-menu, .month-pick-menu)
   :is(
-    .offline-failed-label,
     .wmi-name,
     .pci-label,
     .picker-currency-name,
@@ -1762,7 +1714,7 @@
   height: auto;
 }
 .journal-app :is(.panel-head, .txn-group-head, .be-top, .capital-card-head, .piggy-card-head),
-.modal :is(.modal-actions, .modal-foot, .modal-footer, .form-actions) {
+.modal :is(.modal-foot) {
   flex-wrap: wrap;
   gap: var(--sp-3);
 }
@@ -1958,10 +1910,10 @@
   height: auto;
   max-width: 100%;
 }
-.modal :is(.modal-head, .modal-actions, .modal-foot, .modal-footer) > * {
+.modal :is(.modal-head, .modal-foot) > * {
   min-width: 0;
 }
-.modal :is(h2, h3, p, .field-help, .fld-help, .error) {
+.modal :is(h2, h3, p, .error) {
   overflow-wrap: anywhere;
 }
 @media (max-width: 639px) {

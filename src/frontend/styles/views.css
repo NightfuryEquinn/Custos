@@ -482,7 +482,7 @@
 .modal .legal-p a {
   color: var(--accent);
 }
-.modal :is([data-autofocus]:not(input), .modal-panel):focus,
+.modal :is([data-autofocus]:not(input)):focus,
 .modal:focus {
   outline: none;
 }

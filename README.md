@@ -42,7 +42,8 @@ Built with **Bun**, **Hono**, **MongoDB**, and **React**.
 - **Web3 identity** — create or restore an in-browser wallet (12/24-word phrase); sign in with a SIWE-style challenge. A **ledger-only** key keeps the auth address uncorrelated with on-chain activity.
 - **Device passphrase vault** — recovery-phrase quiz on create; keys wrapped locally with PBKDF2 + AES-GCM instead of plaintext `localStorage`.
 - **Face ID / Touch ID unlock** — optional WebAuthn PRF biometric unlock per device; auto-prompts on open once enrolled, with the passphrase/button as fallback. An explicit sign-out turns auto-prompt off until next sign-in.
-- **Theming** — system-aware dark mode meeting **WCAG 2.1 AA** contrast; eight Japanese-inspired accents and four surface palettes. New profiles start with indigo on washi. Existing profiles keep their selected preset and receive its updated colors across devices.
+- **Theming** — system-aware dark mode meeting **WCAG 2.1 AA** contrast; eight accents and four surface palettes. New profiles start with persimmon red on washi. Existing profiles keep their selected preset and receive its updated colors across devices.
+- **English and Simplified Chinese** — switch under **Account → Preferences**, or open the app with `?lang=en` or `?lang=zh-Hans`. The choice is stored on the device and works offline. Without a saved choice, the app follows the browser language and falls back to English. Names, notes and other text you enter are never translated. Reminder emails and pushes sent by the server stay in English; budget alerts shown by the open app use the selected language.
 - **Sessions & privacy** — HttpOnly cookies with sliding rotation, per-device revoke, local-data clear, and data-sharing consent under **Account → Data & privacy**.
 - **Encrypted backup** — one pack covering ledger data (the full schedule, not only the viewed month) and account/profile settings (notify email, timezone, theme, nav layout), encrypted with your ledger key, download/restore via **Account → Exports & imports**. Restore keeps the original document ids so linked rows stay connected.
 - **CSV export & import** — transactions, schedule events, and to-do lists.
@@ -102,7 +103,7 @@ src/
 │                         # consent, budget-alerts, push, fx, cron
 ├── db/                   # MongoDB client, collections, indexes, URI resolver
 ├── schemas/              # Zod schemas (shared API validation)
-├── lib/                  # glyphs, recurring, schedule, timezone, budget-alerts, security-headers,
+├── lib/                  # i18n (messages in both languages), glyphs, recurring, schedule, timezone, budget-alerts, security-headers,
 │                         # delete-scope, account-retention, nudge, version, accents, surfaces,
 │                         # auth-message, legal, support-links (shared)
 └── frontend/
@@ -135,14 +136,16 @@ src/
     │   ├── capitals.ts        # capital plan totals, unpaid/budget remaining, monthly save, templates
     │   ├── capitalTemplates.ts # built-in Capitals templates (marriage, trip, car/house loan)
     │   └── envelope-holds.ts  # schedule ↔ budget hold math
-    ├── styles/           # ledger.css (theme tokens + layout), journal.css (shell, rows, dialogs)
+    ├── styles/           # ledger.css (theme tokens + layout), journal.css (shell, rows, dialogs),
+    │                     # views.css (page layouts), fonts.css, fonts-zh.css (generated)
     ├── views/            # Calculator, Capitals, Categories, Daily, Nudge, Piggies, Schedule, TodoList,
     │                     # Transparency, Vehicles, index.tsx (Overview, Transactions,
     │                     # Budgets, Recurring, Insights)
     └── main.tsx
 public/                   # PWA manifest + service worker (copied into dist/ on build)
 scripts/                  # MongoDB maintenance (account wipe, stale-user prune, index sync,
-                          # supporter grant) and the public-site bundle (build-website.ts)
+                          # supporter grant), the public-site build (build-website.ts) and the
+                          # Chinese font subsets (subset-fonts.ts)
 build.ts                  # Production build (dist/ + api/handler.js)
 ```
 
@@ -280,9 +283,9 @@ curl http://localhost:3000/
 
 The user-facing version lives in [`src/lib/version.ts`](src/lib/version.ts) as `APP_VERSION`, mirrored by `"version"` in `package.json`. It shows under **Sign Out** in the account menu.
 
-Release notes are a newest-first list in [`src/frontend/lib/whats-new/release-notes.ts`](src/frontend/lib/whats-new/release-notes.ts). Prepend an entry and bump `APP_VERSION` to re-announce: seen-state is stored per version in `localStorage`, so any device that hasn't seen the new version gets the modal on next load.
+Release notes are a newest-first list in [`src/frontend/lib/whats-new/release-notes.ts`](src/frontend/lib/whats-new/release-notes.ts). Prepend an entry, add its Chinese text to `release-notes-zh.ts`, and bump `APP_VERSION` to re-announce: seen-state is stored per version in `localStorage`, so any device that hasn't seen the new version gets the modal on next load.
 
-A version bump also needs three strings in [`website/index.html`](website/index.html) (`"softwareVersion"` in the JSON-LD, the `<span class="ver">` badge, and the footer line), all kept in sync with `APP_VERSION`. Set `<lastmod>` to the release date in [`public/sitemap.xml`](public/sitemap.xml) and, for `website/index.html`, in [`website/sitemap.xml`](website/sitemap.xml) (leave the other pages' dates alone unless they changed). `public/sw.js`'s cache-bust string is derived automatically by `build.ts` at build time.
+A version bump also needs `"softwareVersion"` in the JSON-LD of [`website/index.html`](website/index.html), the footer line of the three pages in `website/`, and `footer.legal` in [`website/zh-hans.ts`](website/zh-hans.ts); `tests/website.test.ts` fails until they match `APP_VERSION`. Set `<lastmod>` to the release date in [`public/sitemap.xml`](public/sitemap.xml) and in [`website/sitemap.xml`](website/sitemap.xml) for the pages that changed. `public/sw.js`'s cache-bust string is derived automatically by `build.ts` at build time.
 
 New accounts get the notes too, after the welcome modal and any guided tour finish (welcome → tour → What's New), so they never overlap. To preview during development, delete `ledger:whatsnew:v1` in DevTools → Application → Local Storage and reload, or open **Account → What's New**.
 
@@ -483,13 +486,20 @@ Patch release: backup identity, cron reliability, reminder email quota, and merm
 - Default-wallet PATCH loads the owned wallet first; fill PATCH checks `vehicleId` ownership; first `PUT /categories` retries unique-index races.
 - Transparency uses mermaid 12.3.0 with `layout: "dagre"` (mermaid 12 defaults to ELK).
 - `engines.node` stays out of `package.json` so Vercel uses `bunVersion` from `vercel.json`.
-- There is no test suite; CI runs lint, format, typecheck, and knip only.
 
 ### Public website development
 
-The homepage follows a Thursday journal. On laptops and desktops, scrolling brings the coffee purchase, lunch appointment, and train-ticket task into focus. Smaller screens, reduced-motion preferences, and browsers with scripting disabled get the entries in reading order. The site and app use generous space between tasks and compact spacing within lists.
+The English pages in `website/` are the source. `bun scripts/build-website.ts` writes the Chinese pages to `website/zh-hans/` from the copy in [`website/zh-hans.ts`](website/zh-hans.ts). Every visible string carries a `data-i18n` key (or `data-i18n-alt`, `data-i18n-content` and so on for an attribute), and the build stops when a string has no key or no translation. Links, anchors and prices must match in both languages; `tests/website.test.ts` checks them.
+
+The pictures in `website/previews/` are captures of the app with sample data, one per language and theme. The ink-wash scenes in `website/art/` are original drawings made for Custos.
 
 On the homepage, Offers, and Services, open **Menu** by clicking, tapping, or pressing Enter or Space while it has focus. Escape closes the menu and returns focus to the button. With JavaScript disabled, **Menu** expands inline.
+
+### Interface text
+
+Every interface string is a pair, `"key": [English, 简体中文]`, in `src/lib/i18n/messages/`. Use `useT()` in components, `t()` elsewhere and `rich()` for inline markup. `{name}` inserts a value and `{n#one|other}` picks an English plural. Known API errors are translated in the client from `api-errors.ts`; the API itself answers in English. Built-in categories are translated only on screen and only while they keep their original name, so stored data, exports and backups are the same in both languages.
+
+Chinese type is bundled as two small subsets that cover the characters in the interface and the public site. After changing Chinese copy, run `bun scripts/subset-fonts.ts <folder>` with the source fonts named in that script; a test fails when a character is missing. Text people type in other characters uses the device's own Chinese font.
 
 ### UI motion
 
@@ -498,11 +508,11 @@ The app and public site share Anime.js 4 presets and timing in `src/lib/motion.t
 - Use `data-animate="fade-up"` on a section heading, card, or a short group of siblings to reveal them in reading order. Other presets include `fade-in`, `fade-down`, `fade-left`, `fade-right`, and `scale-in`.
 - Set `data-animate-duration`, `data-animate-delay`, or `data-animate-stagger` in milliseconds to tune a group. Set `data-animate-easing="exit"` for the softer exit curve or `data-animate-once="false"` to replay after leaving the viewport. Public masthead and hero elements can use `data-animate-on="load"`.
 - React views already have a reveal scope. Use a stable `data-animate-key` on rows that remount when filtered, or mark a container with `data-animate-skip` during interactive filtering. Use `useEnter`, `useFadeIn`, or `useStagger` for a mounted element or a small group outside that scope, and `useModalMotion` for dialogs and pickers. Keep motion on either a section or its children when both would animate the same content at once.
-- Use `counterAnimation` for a visual numeric value with a static accessible equivalent. Keep live financial data, form values, and announcements exact. The public journal sample illustrates the pattern.
+- Use `counterAnimation` for a visual numeric value with a static accessible equivalent. Keep live financial data, form values, and announcements exact.
 
 Animate opacity and small transforms. Entrances use Anime.js's Web Animations integration where available. Keep content visible until motion starts and usable throughout. Reuse the shared cleanup and reduced-motion handling so a reveal settles on focus, unmount, or a preference change. App route transitions leave the masthead in place and fall back to an incoming animation when a snapshot is unavailable.
 
-Run `bun scripts/build-website.ts` before previewing `website/`. The GitHub Pages workflow builds the site's scripts and copies the shared Zen Kaku Gothic Antique assets and SIL Open Font License. The PWA precaches Latin and extended Latin fonts and caches other subsets as they are used. Both sites serve the fonts from their own origin.
+Run `bun scripts/build-website.ts` before previewing `website/`. The GitHub Pages workflow builds the site's scripts and Chinese pages, and copies the shared fonts and the SIL Open Font License. The PWA precaches Latin and extended Latin fonts and caches other subsets as they are used. Both sites serve the fonts from their own origin.
 
 ### 6.6.2 interface update
 
