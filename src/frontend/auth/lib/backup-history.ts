@@ -2,10 +2,13 @@ import { api } from "@/frontend/lib/api";
 import { decodeEvent } from "@/frontend/lib/crypto/codec";
 import { ledgerKeyStore } from "@/frontend/lib/crypto/key-store";
 import { walkSearchPages } from "@/frontend/lib/search/history";
+import { listOutbox } from "@/frontend/lib/sync/outbox";
+import { applyOverlay, eventOverlay } from "@/frontend/lib/sync/overlay";
 import type { LedgerEvent } from "@/frontend/lib/types";
 
 /**
- * Page every schedule event for an encrypted backup.
+ * Page every schedule event, with changes still waiting to sync applied on top.
+ * Exports, backups and duplicate checks need the whole schedule, not the viewed month.
  * Aborts rather than silently truncating if pagination stalls.
  */
 export async function loadEventsBackup(address: string): Promise<LedgerEvent[]> {
@@ -24,5 +27,5 @@ export async function loadEventsBackup(address: string): Promise<LedgerEvent[]> 
     () => false,
   );
 
-  return events;
+  return applyOverlay(events, await listOutbox(address), key, eventOverlay);
 }

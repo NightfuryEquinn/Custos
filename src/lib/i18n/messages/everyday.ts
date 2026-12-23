@@ -244,7 +244,7 @@ export const everyday = {
   "nudge.addStep": ["{title}: add {step} {unit}", "{title}：增加 {step} {unit}"],
   "nudge.reminders": ["Reminders", "提醒"],
   "nudge.remindersOf": ["{title}: reminders", "{title}：提醒"],
-  "nudge.remindersOff": ["Reminders off", "提醒已关闭"],
+  "nudge.remindersOff": ["Reminders off · you can still check in", "提醒已关闭 · 仍可打卡"],
   "nudge.goalReached": ["Goal reached · resumes tomorrow", "今日目标已完成 · 明天继续"],
   "nudge.nextAround": ["Next around {next}", "下次约在{next}"],
   "nudge.history": ["History", "记录"],

@@ -231,9 +231,15 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
     if (!Number.isInteger(stepGoal) || stepGoal < 1 || stepGoal > 9999) {
       return setEditorError(t("nudge.stepInvalid"));
     }
-    if (toMinutes(windowStart) >= toMinutes(windowEnd)) {
-      return setEditorError(t("nudge.hoursInvalid"));
-    }
+    const hoursOk = toMinutes(windowStart) < toMinutes(windowEnd);
+    if (enabled && !hoursOk) return setEditorError(t("nudge.hoursInvalid"));
+    /* With reminders off the hours cannot be edited, so a bad pair falls back to the last good one. */
+    const hours = hoursOk
+      ? { windowStart, windowEnd }
+      : {
+          windowStart: editing?.windowStart ?? NUDGE_DEFAULT_WINDOW.start,
+          windowEnd: editing?.windowEnd ?? NUDGE_DEFAULT_WINDOW.end,
+        };
 
     savingRef.current = true;
     setSaving(true);
@@ -246,8 +252,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
         unit: unit.trim(),
         step: stepGoal,
         everyMin,
-        windowStart,
-        windowEnd,
+        ...hours,
         enabled,
       };
       if (editing) {
@@ -335,7 +340,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
 
       <section className="panel" data-tour="tour-nudge-list">
         {nudges.length ? (
-          <div className="nudge-grid">
+          <div className="nudge-list">
             {nudges.map((row) => {
               const count = countToday(row, today);
               const met = goalMet(row, today);
@@ -350,9 +355,10 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                   key={row.id}
                   data-search-id={`nudge:${row.id}`}
                   data-animate="fade-up"
-                  className={"nudge-card" + (met ? " met" : "")}
+                  className={"nudge-row" + (met ? " met" : "")}
                 >
-                  <header className="nudge-card-head">
+                  <div className="nudge-main">
+                    <NudgeBloom count={count} target={row.target} />
                     <button
                       type="button"
                       className="daily-title nudge-title"
@@ -366,10 +372,6 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                         <span className="nudge-desc">{row.description}</span>
                       ) : null}
                     </button>
-                  </header>
-
-                  <NudgeBloom count={count} target={row.target} />
-                  <div className="nudge-counter">
                     <div
                       className="nudge-count"
                       role="status"
@@ -386,7 +388,6 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                         / {row.target} {row.unit}
                       </span>
                     </div>
-
                     <div className="nudge-actions">
                       <button
                         className="ghost-btn"
@@ -418,6 +419,19 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                   </div>
 
                   <div className="nudge-reminders">
+                    <p className="nudge-meta" id={`nudge-meta-${row.id}`}>
+                      {!row.enabled
+                        ? t("nudge.remindersOff")
+                        : met
+                          ? t("nudge.goalReached")
+                          : t("nudge.nextAround", { next: nextLabel(next!, timeZone, today) })}
+                      {sync ? (
+                        <span className={"daily-sync" + (sync === "failed" ? " failed" : "")}>
+                          {" "}
+                          {sync === "failed" ? t("sync.cantSave") : t("sync.inProgress")}
+                        </span>
+                      ) : null}
+                    </p>
                     <label className="nudge-reminder-label" htmlFor={`nudge-on-${row.id}`}>
                       {t("nudge.reminders")}
                     </label>
@@ -428,25 +442,12 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                         checked={row.enabled}
                         disabled={busy.has(row.id)}
                         aria-label={t("nudge.remindersOf", { title: row.title })}
+                        aria-describedby={`nudge-meta-${row.id}`}
                         onChange={(e) => void setOn(row, e.target.checked)}
                       />
                       <span className="toggle-ui" />
                     </label>
                   </div>
-
-                  <p className="nudge-meta">
-                    {!row.enabled
-                      ? t("nudge.remindersOff")
-                      : met
-                        ? t("nudge.goalReached")
-                        : t("nudge.nextAround", { next: nextLabel(next!, timeZone, today) })}
-                    {sync ? (
-                      <span className={"daily-sync" + (sync === "failed" ? " failed" : "")}>
-                        {" "}
-                        {sync === "failed" ? t("sync.cantSave") : t("sync.inProgress")}
-                      </span>
-                    ) : null}
-                  </p>
 
                   {cardErrors[row.id] ? (
                     <p className="auth-error" role="alert">
@@ -570,83 +571,109 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                       />
                     </div>
 
-                    <h4 className="editor-section-title">{t("nudge.goal")}</h4>
-                    <div className="editor-field">
-                      <span className="fld-label" id="nudge-goal-label">
-                        {t("nudge.dailyGoal")}
-                      </span>
-                      <div
-                        className="nudge-goal-row"
-                        role="group"
-                        aria-labelledby="nudge-goal-label"
-                      >
+                    <h4 className="editor-section-title">{t("nudge.dailyGoal")}</h4>
+                    <div className="nudge-goal-row">
+                      <div className="editor-field">
+                        <label className="fld-label" htmlFor="nudge-goal">
+                          {t("nudge.goal")}
+                        </label>
                         <input
+                          id="nudge-goal"
                           className="text-in"
                           type="number"
                           inputMode="numeric"
                           min={1}
                           max={9999}
                           value={target}
-                          aria-label={t("nudge.goal")}
                           onChange={(e) => setTarget(e.target.value)}
                         />
+                      </div>
+                      <div className="editor-field">
+                        <label className="fld-label" htmlFor="nudge-unit">
+                          {t("nudge.unit")}
+                        </label>
                         <input
+                          id="nudge-unit"
                           className="text-in"
                           value={unit}
                           maxLength={24}
                           placeholder={t("nudge.unitHint")}
-                          aria-label={t("nudge.unit")}
                           onChange={(e) => setUnit(e.target.value)}
                         />
                       </div>
-                    </div>
-
-                    <div className="editor-field">
-                      <label className="fld-label" htmlFor="nudge-step">
-                        {t("nudge.perTap")}
-                      </label>
-                      <input
-                        id="nudge-step"
-                        className="text-in"
-                        type="number"
-                        inputMode="numeric"
-                        min={1}
-                        max={9999}
-                        value={stepBy}
-                        onChange={(e) => setStepBy(e.target.value)}
-                      />
+                      <div className="editor-field">
+                        <label className="fld-label" htmlFor="nudge-step">
+                          {t("nudge.perTap")}
+                        </label>
+                        <input
+                          id="nudge-step"
+                          className="text-in"
+                          type="number"
+                          inputMode="numeric"
+                          min={1}
+                          max={9999}
+                          value={stepBy}
+                          onChange={(e) => setStepBy(e.target.value)}
+                        />
+                      </div>
                     </div>
 
                     <h4 className="editor-section-title">{t("nudge.reminders")}</h4>
                     <div className="editor-field">
-                      <label className="fld-label" htmlFor="nudge-every">
-                        {t("nudge.interval")}
-                      </label>
-                      <div className="nudge-every">
-                        <input
-                          id="nudge-every"
-                          type="range"
-                          min={NUDGE_MIN_EVERY}
-                          max={NUDGE_MAX_EVERY}
-                          step={NUDGE_EVERY_STEP}
-                          value={everyMin}
-                          onChange={(e) => setEveryMin(Number(e.target.value))}
-                        />
-                        <output htmlFor="nudge-every">{everyLabel(everyMin)}</output>
+                      <div className="nudge-on-row">
+                        <label htmlFor="nudge-on">{t("nudge.notifyMe")}</label>
+                        <label className="switch">
+                          <input
+                            id="nudge-on"
+                            type="checkbox"
+                            checked={enabled}
+                            disabled={saving}
+                            aria-describedby="nudge-notify-hint"
+                            onChange={(e) => setEnabled(e.target.checked)}
+                          />
+                          <span className="toggle-ui" />
+                        </label>
                       </div>
+                      <p id="nudge-notify-hint" className="fld-hint">
+                        {t("nudge.privacy")}
+                      </p>
                     </div>
 
-                    <div className="editor-field">
-                      <span className="fld-label" id="nudge-hours-label">
-                        {t("nudge.hours")}
-                      </span>
-                      <div className="nudge-hours" role="group" aria-labelledby="nudge-hours-label">
-                        <TimePicker value={windowStart} onChange={setWindowStart} />
-                        <span aria-hidden="true">{t("nudge.to")}</span>
-                        <TimePicker value={windowEnd} onChange={setWindowEnd} />
+                    <fieldset className="nudge-when" disabled={!enabled}>
+                      <div className="editor-field">
+                        <label className="fld-label" htmlFor="nudge-every">
+                          {t("nudge.interval")}
+                        </label>
+                        <div className="nudge-every">
+                          <input
+                            id="nudge-every"
+                            type="range"
+                            min={NUDGE_MIN_EVERY}
+                            max={NUDGE_MAX_EVERY}
+                            step={NUDGE_EVERY_STEP}
+                            value={everyMin}
+                            onChange={(e) => setEveryMin(Number(e.target.value))}
+                          />
+                          <output htmlFor="nudge-every">{everyLabel(everyMin)}</output>
+                        </div>
                       </div>
-                      <p className="fld-hint">{t("nudge.deliveryNote")}</p>
-                    </div>
+
+                      <div className="editor-field">
+                        <span className="fld-label" id="nudge-hours-label">
+                          {t("nudge.hours")}
+                        </span>
+                        <div
+                          className="nudge-hours"
+                          role="group"
+                          aria-labelledby="nudge-hours-label"
+                        >
+                          <TimePicker value={windowStart} onChange={setWindowStart} />
+                          <span aria-hidden="true">{t("nudge.to")}</span>
+                          <TimePicker value={windowEnd} onChange={setWindowEnd} />
+                        </div>
+                        <p className="fld-hint">{t("nudge.deliveryNote")}</p>
+                      </div>
+                    </fieldset>
 
                     {editorError ? (
                       <p className="auth-error auth-error--gap" role="alert">
@@ -654,27 +681,6 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                       </p>
                     ) : null}
                   </div>
-                </div>
-                <div className="nudge-notify-section">
-                  <div className="nudge-on-row">
-                    <label className="fld-label" htmlFor="nudge-on">
-                      {t("nudge.notifyMe")}
-                    </label>
-                    <label className="switch">
-                      <input
-                        id="nudge-on"
-                        type="checkbox"
-                        checked={enabled}
-                        disabled={saving}
-                        aria-describedby="nudge-notify-hint"
-                        onChange={(e) => setEnabled(e.target.checked)}
-                      />
-                      <span className="toggle-ui" />
-                    </label>
-                  </div>
-                  <p id="nudge-notify-hint" className="fld-hint">
-                    {t("nudge.privacy")}
-                  </p>
                 </div>
                 <div className="modal-foot">
                   {editing ? (

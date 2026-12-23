@@ -62,8 +62,8 @@ export const tour = {
   ],
   "tour.daily-list": ["Routines", "日常习惯"],
   "tour.daily-list.text": [
-    "Tick to complete; select a title to edit. The number beside it is its streak. Open Activity to update past check-ins, or Archived to restore a routine.",
-    "勾选即表示完成，点按名称可编辑。旁边的数字是连续打卡次数。打开“打卡记录”可更新过去的打卡，打开“已归档”可恢复习惯。",
+    "Tick to complete; select a title to edit. The number beside it is its streak. Use Activity to update past check-ins, or Archived to restore a routine.",
+    "勾选即表示完成，点按名称可编辑。旁边的数字是连续打卡次数。可在“打卡记录”中更新过去的打卡，打开“已归档”可恢复习惯。",
   ],
   "tour.daily-add": ["Add A routine", "添加日常习惯"],
   "tour.daily-add.text": [
@@ -162,8 +162,8 @@ export const tour = {
   ],
   "tour.calculator-summary": ["Totals", "总额"],
   "tour.calculator-summary.text": [
-    "Gross income, tax taken, and net left to allocate across categories.",
-    "税前收入、扣除的税款，以及可分配到各分类的净额。",
+    "The tax taken, and the net left to allocate across categories.",
+    "扣除的税款，以及可分配到各分类的净额。",
   ],
   "tour.calculator-income": ["Income", "收入"],
   "tour.calculator-income.text": [
@@ -182,7 +182,7 @@ export const tour = {
   ],
   "tour.calculator-apply": ["Apply", "应用"],
   "tour.calculator-apply.text": [
-    "Confirm to apply subcategory amounts and their parent totals to wallet budgets. Blank categories stay unchanged.",
+    "Confirm to apply subcategory amounts and their parent totals to wallet budgets. Blank and zero categories clear their saved budgets.",
     "确认后，子分类金额和分类总额会应用到钱包预算。留空和填零的分类会清除已保存的预算。",
   ],
   "tour.categories-nav": ["Categories", "分类"],

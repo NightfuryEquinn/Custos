@@ -38,6 +38,38 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "9.1.0",
+    date: "December 2026",
+    lead: "Exports now cover your full history, and Calculator and Nudge are easier to read.",
+    highlights: [
+      {
+        icon: "download",
+        title: "Complete exports and backups",
+        body: "Transaction CSVs and encrypted backups now include every record, not only the last 36 months, and schedule CSVs include every month. Backups also keep your base color. If you rely on an older file, download a new one from Account → Exports & imports.",
+      },
+      {
+        icon: "calculator",
+        title: "Calculator as one worksheet",
+        body: "Read down from gross amount to deductions, net and category budgets, with every amount in one column. The amount left to allocate stays in view.",
+      },
+      {
+        icon: "bell",
+        title: "A simpler Nudge page",
+        body: "Each nudge is now a compact row with its count, check-in buttons and reminder switch. The form groups the habit, daily goal and reminders.",
+      },
+      {
+        icon: "piggy",
+        title: "Savings by subcategory",
+        body: "Open the subcategory list on a savings card to see the amount saved, goal and progress for each one.",
+      },
+      {
+        icon: "tags",
+        title: "Built-in labels and open Activity",
+        body: "Categories and subcategories that came with Custos now carry a Built-in label. Only these names are translated. Daily always shows your Activity.",
+      },
+    ],
+  },
+  {
     version: "9.0.0",
     date: "December 2026",
     lead: "Custos has a calmer look, and you can now use it in Simplified Chinese.",

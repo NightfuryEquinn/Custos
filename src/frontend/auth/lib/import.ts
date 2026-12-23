@@ -26,11 +26,18 @@ type ParseExpenseCsvResult = {
   };
 };
 
+/** Version 9.0.0 exported these labels when the app was in Chinese. */
+const RECURRING_ZH: Record<string, RecurringInterval> = {
+  每月: "monthly",
+  每季度: "quarterly",
+  每年: "yearly",
+};
+
+/** Read a Recurring cell; anything unrecognized is a one-off. */
 function parseRecurringFromCsv(value: string): RecurringInterval | false {
   const v = value.trim().toLowerCase();
-  if (!v || v === "no" || v === "false") return false;
-  const normalized = normalizeRecurring(v);
-  return normalized === false ? false : normalized;
+
+  return RECURRING_ZH[v] ?? normalizeRecurring(v);
 }
 
 function resolveWallet(

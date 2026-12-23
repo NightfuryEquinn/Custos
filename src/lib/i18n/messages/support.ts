@@ -195,10 +195,15 @@ export const support = {
   ],
   "legal.data": ["Your data", "你的数据"],
   "legal.dataBody": [
-    "Ledger data you create (transactions, budgets, events, categories, and related preferences) is stored with your account. You can export a CSV copy and manage sessions, reminder preferences, and third-party sharing from Data & Privacy. Clearing local browser data does not delete your server-side ledger. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their associated data.",
-    "你创建的账本数据（收支记录、预算、日程、分类和相关偏好）会保存在你的账户中。你可以在“隐私设置”中导出 CSV 副本，并管理登录设备、提醒偏好和第三方共享。清除浏览器的本地数据不会删除服务器上的账本。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其相关数据可能会被删除。",
+    "Ledger data you create (transactions, budgets, events, categories, and related preferences) is stored with your account. You can download an encrypted backup or CSV copies from Account → Exports & imports. An encrypted backup opens only with the Custos identity that made it. CSV files are not encrypted, so keep them somewhere safe. You can manage sessions, reminder preferences, and data sharing from Account → Data & privacy. Clearing local browser data does not delete your server-side ledger. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their associated data.",
+    "你创建的账本数据（收支记录、预算、日程、分类和相关偏好）会保存在你的账户中。你可以在“账户 → 导出与导入”下载加密备份或 CSV 副本。加密备份只能用创建它的 Custos 身份打开。CSV 文件没有加密，请妥善保管。你可以在“账户 → 隐私设置”中管理登录设备、提醒偏好和数据共享。清除浏览器的本地数据不会删除服务器上的账本。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其相关数据可能会被删除。",
   ],
-  "legal.sharing": ["Freemium & data sharing", "免费使用与数据共享"],
+  "legal.reminders": ["Reminders", "提醒"],
+  "legal.remindersBody": [
+    "Email and push reminders are optional. To send one while Custos is closed, the server keeps a readable copy of its text: an event’s title with any included comments or reserved budget amount, or a Nudge’s title, goal, and description. Turning that reminder off removes the copy. Daily routine reminders use general wording without your routine titles. A budget alert email contains the category name, budget and spending totals, and the wallet name if included. Email and push reminders are delivered through outside email and browser notification services.",
+    "邮件提醒和推送提醒都由你自愿开启。为了在 Custos 关闭时发送提醒，服务器会保存一份可读取的提醒内容：日程标题，以及其中包含的评论或预留预算金额；或习惯提醒的名称、目标和说明。关闭该提醒后，这份内容会被删除。日常习惯提醒只使用通用文字，不包含习惯名称。预算提醒邮件包含分类名称、预算和支出总额，以及钱包名称（如有）。邮件和推送提醒会通过外部的邮件服务和浏览器通知服务送达。",
+  ],
+  "legal.sharing": ["Free use & data sharing", "免费使用与数据共享"],
   "legal.use": ["Acceptable use", "使用规范"],
   "legal.useBody": [
     "Use the service only for lawful expense tracking and scheduling. Do not attempt to disrupt the service, circumvent security controls, or access another person’s account.",
@@ -211,8 +216,8 @@ export const support = {
   ],
   "legal.availability": ["Availability & disclaimer", "可用性与免责声明"],
   "legal.availabilityBody": [
-    "The service is provided as-is. We may change or discontinue features. Custos is not financial, tax, or legal advice. Reminder emails may be delayed or skipped depending on your settings and scheduling infrastructure.",
-    "本服务按现状提供。我们可能会更改或停止部分功能。Custos 不提供财务、税务或法律建议。提醒邮件可能会因你的设置和定时系统而延迟或未发送。",
+    "The service is provided as-is. We may change or discontinue features. Custos is not financial, tax, or legal advice. Reminder emails and push notifications may be delayed or skipped depending on your settings, your device, and scheduling infrastructure.",
+    "本服务按现状提供。我们可能会更改或停止部分功能。Custos 不提供财务、税务或法律建议。提醒邮件和推送通知可能会因你的设置、设备和定时系统而延迟或未发送。",
   ],
   "legal.changes": ["Changes", "条款变更"],
   "legal.changesBody": [
@@ -224,8 +229,8 @@ export const support = {
     "© 2026 Yip Zi Xian / Custos。除书面协议另有授权外，保留所有权利。",
   ],
   "legal.rightsBody": [
-    "Custos and its accompanying materials are licensed under the Custos Proprietary License. The source repository is public for transparency and private evaluation. You may use the Licensor’s official hosted app free of charge with full features under the Terms & Conditions.",
-    "Custos 及其附带材料依据 Custos Proprietary License 授权。源代码仓库公开，仅供透明度和私人评估之用。你可以根据条款与条件，免费使用许可方的官方托管应用及其全部功能。",
+    "Custos, including its source code, interface, text, and artwork, is licensed under the Custos Proprietary License. Bundled fonts and open-source libraries keep their own licenses. The source repository is public for transparency and private evaluation. You may use the Licensor’s official hosted app free of charge with full features under the Terms & Conditions.",
+    "Custos（包括源代码、界面、文字和图画）依据 Custos Proprietary License 授权。随附的字体和开源库仍适用各自的许可。源代码仓库公开，仅供透明度和私人评估之用。你可以根据条款与条件，免费使用许可方的官方托管应用及其全部功能。",
   ],
   "legal.rightsLimits": [
     "You may not claim Custos as your product, self-host it, redistribute it for others to use, or offer it as a competing product or hosted service without a written commercial agreement (monthly fee, collaboration, or copyright buyout). Contact <a>xianzyip8@gmail.com</a>.",
@@ -243,6 +248,10 @@ export const support = {
     "Unlock your ledger before exporting a backup.",
     "请先解锁账本，再导出备份。",
   ],
+  "backup.historyLoading": [
+    "Loading your full history. Exports and imports open when it’s ready. If this message stays, refresh the page.",
+    "正在加载完整记录，完成后即可导出和导入。如果一直显示此信息，请刷新页面。",
+  ],
   "backup.exportFailed": ["Could not export backup.", "无法导出备份。"],
   "backup.unlockRestore": [
     "Unlock your ledger before restoring a backup.",
@@ -251,8 +260,8 @@ export const support = {
   "backup.readFailed": ["Could not read this backup.", "无法读取这份备份。"],
   "backup.restoreTitle": ["Restore backup", "恢复备份"],
   "backup.restoreConfirm": [
-    "This replaces your categories and account settings (notification email, timezone, accent, navigation layout, data-sharing choice) with the backup’s. Wallets, transactions, events, to-do lists, savings and vehicles are merged: ones you already have are kept, and the rest are added.",
-    "备份中的分类和账户设置（通知邮箱、时区、强调色、页面导航、数据共享选择）会替换现有设置。记账钱包、收支记录、日程、待办清单、储蓄和车辆会合并：已有的会保留，其余会添加。",
+    "This replaces your categories and account settings (notification email, timezone, accent and base colors, navigation layout, data-sharing choice) with the backup’s. Wallets, transactions, events, to-do lists, savings and vehicles are merged: ones you already have are kept, and the rest are added.",
+    "备份中的分类和账户设置（通知邮箱、时区、强调色、底色、页面导航、数据共享选择）会替换现有设置。记账钱包、收支记录、日程、待办清单、储蓄和车辆会合并：已有的会保留，其余会添加。",
   ],
   "backup.restoreFailed": ["Could not restore backup.", "无法恢复备份。"],
   "csv.chooseFile": ["Choose a .csv file.", "请选择 .csv 文件。"],
@@ -302,10 +311,11 @@ export const support = {
   "csv.readFailed": ["Could not read this file.", "无法读取这个文件。"],
   "csv.importFailed": ["Import failed. Please try again.", "导入失败，请重试。"],
   "csv.txnExport": ["Export transactions", "导出收支记录"],
-  "csv.eventCount": [
-    "{eventCount} event{eventCount#|s} in your calendar.",
-    "日程中共有 {eventCount} 项。",
+  "csv.eventScope": [
+    "Every event in your schedule. Skipped dates, repeat end dates and reserved funds are only in the encrypted backup.",
+    "包含日程中的所有事项。已跳过的日期、重复结束日期和预留资金只保存在加密备份中。",
   ],
+  "csv.exportFailed": ["Could not export. Please try again.", "无法导出，请重试。"],
   "csv.eventExport": ["Export schedule", "导出日程"],
   "csv.todos": ["To-do lists", "待办清单"],
   "csv.taskCount": [

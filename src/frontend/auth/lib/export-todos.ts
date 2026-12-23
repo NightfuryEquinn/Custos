@@ -3,7 +3,7 @@ import type { TodoList } from "@/frontend/lib/types";
 
 const HEADER = ["ListId", "ListName", "ListIcon", "TaskId", "TaskTitle", "Done"];
 
-function buildTodosCsv(todoLists: TodoList[]): string {
+export function buildTodosCsv(todoLists: TodoList[]): string {
   const rows: unknown[][] = [];
   for (const list of todoLists) {
     if (list.tasks.length) {

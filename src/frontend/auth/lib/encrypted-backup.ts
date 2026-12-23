@@ -42,6 +42,8 @@ export type BackupSettings = {
   tourPreference?: TourPreference;
   toursSeen?: string[];
   accent?: string;
+  /** Present on backups from 9.1.0 onward; omitted on older exports. */
+  surface?: string;
   navTabs?: ViewId[];
   navOrder?: ViewId[];
   startView?: ViewId;

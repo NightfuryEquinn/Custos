@@ -77,7 +77,10 @@ export function onLocaleChange(listener: () => void): () => void {
 export const t: Translate = (key, ...args) => translate(current, key, ...args);
 
 /** An API error in the active language; unrecognized text becomes a generic message in Chinese. */
-export function apiErrorText(message: string): string {
+export function apiErrorText(message: unknown): string {
+  /* A rejected field answers with the validator's object rather than a sentence. */
+  if (typeof message !== "string" || !message) return t("error.request");
+
   return current === "en" ? message : (API_ERRORS_ZH[message] ?? t("error.request"));
 }
 

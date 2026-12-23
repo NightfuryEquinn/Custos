@@ -148,8 +148,13 @@ export function Piggies({
                 ) : null}
               </div>
 
-              {piggy.piglets.length > 1 ? (
-                <div className="piggy-piglets">
+              {piggy.piglets.length ? (
+                <details className="piggy-piglets">
+                  <summary>
+                    <span>{t("piggy.subcategories", { count: piggy.piglets.length })}</span>
+                    <ReadableValue className="piglet-balance">{money(piggy.balance)}</ReadableValue>
+                    <Icon name="chevD" size={15} />
+                  </summary>
                   {piggy.piglets.map((p) => (
                     <div key={p.subId} className="piglet-row">
                       <span className="piglet-name">
@@ -158,10 +163,18 @@ export function Piggies({
                           <span className="piggy-tag">{t("state.archived")}</span>
                         ) : null}
                       </span>
-                      <ReadableValue className="piglet-balance">{money(p.balance)}</ReadableValue>
+                      <span className="piglet-figures">
+                        <ReadableValue className="piglet-balance">{money(p.balance)}</ReadableValue>
+                        {p.target && p.progress !== null ? (
+                          <span className="piglet-goal">
+                            {t("piggy.goal", { amount: money(p.target) })} ·{" "}
+                            {Math.round(Math.max(0, p.progress) * 100)}%
+                          </span>
+                        ) : null}
+                      </span>
                     </div>
                   ))}
-                </div>
+                </details>
               ) : null}
 
               {primarySub ? (
