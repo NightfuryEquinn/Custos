@@ -194,6 +194,7 @@ export async function rekeyLedgerToCustos(oldKey: CryptoKey, newKey: CryptoKey):
       everyMin: wire.everyMin,
       windowStart: wire.windowStart,
       windowEnd: wire.windowEnd,
+      times: wire.times ?? null,
       notifyDetails: wire.notifyDetails ?? null,
       metOn: wire.metOn ?? null,
     });

@@ -1063,6 +1063,42 @@
   color: var(--ink-soft);
 }
 
+/* Set times fill two columns when the form is wide enough, one on phones. */
+.nudge-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nudge-times > li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.nudge-times .picker-wrap {
+  flex: 1;
+}
+
+.nudge-times .icon-btn {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.nudge-add-time {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+.nudge-add-time[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .nudge-on-row {
   display: flex;
   align-items: center;
@@ -1080,6 +1116,14 @@
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.nudge-when > :is(.seg, .fld-hint) {
+  margin: 0;
+}
+
+.nudge-when > .seg {
+  align-self: flex-start;
 }
 
 .nudge-when:disabled {

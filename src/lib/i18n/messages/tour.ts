@@ -72,8 +72,8 @@ export const tour = {
   ],
   "tour.nudge-nav": ["Nudge", "习惯提醒"],
   "tour.nudge-nav.text": [
-    "Repeating reminders for habits like drinking water. Pick how often, from every 30 minutes to every 12 hours, and a goal for the day.",
-    "为喝水等习惯设定重复提醒。可选择每 30 分钟到每 12 小时提醒一次，并设定每日目标。",
+    "Repeating reminders for habits like drinking water. Pick how often, from every 30 minutes to every 12 hours, or set your own times, and choose a goal for the day.",
+    "为喝水等习惯设定重复提醒。可选择每 30 分钟到每 12 小时提醒一次，或指定自己的时间，并设定每日目标。",
   ],
   "tour.nudge-list": ["Your nudges", "你的习惯提醒"],
   "tour.nudge-list.text": [
@@ -82,8 +82,8 @@ export const tour = {
   ],
   "tour.nudge-add": ["Add A Nudge", "添加习惯提醒"],
   "tour.nudge-add.text": [
-    "Set the goal, how often it repeats, and the hours it may notify you. Notifications arrive on the devices where you turned them on.",
-    "设定目标、提醒频率和可提醒的时段。通知会发送到已开启通知的设备。",
+    "Set the goal and when it reminds you: at an interval within your hours, or at times you choose. Notifications arrive on the devices where you turned them on.",
+    "设定目标和提醒方式：在选定时段内按间隔提醒，或在指定时间提醒。通知会发送到已开启通知的设备。",
   ],
   "tour.todos-nav": ["To-Do", "待办事项"],
   "tour.todos-nav.text": [

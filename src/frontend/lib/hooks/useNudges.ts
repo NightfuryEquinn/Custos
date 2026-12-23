@@ -82,11 +82,11 @@ export function useNudges(
             rows.delete(entry.targetId);
             continue;
           }
+          const previous = rows.get(entry.targetId);
           const row = await decodeNudge(
-            { ...(entry.request.body as NudgeWire), id: entry.targetId },
+            { times: previous?.times, ...(entry.request.body as NudgeWire), id: entry.targetId },
             key,
           );
-          const previous = rows.get(row.id);
           rows.set(
             row.id,
             previous && entry.op === "update"

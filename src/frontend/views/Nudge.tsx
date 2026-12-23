@@ -4,8 +4,9 @@ import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal
 import { NudgeHistory, NudgeBloom } from "@/frontend/components/NudgeHistory";
 import { TimePicker } from "@/frontend/components/DateTimePicker";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
-import { ConfirmDialog, EmptyState, Icon } from "@/frontend/components/ui";
+import { ConfirmDialog, EmptyState, Icon, Segmented } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
+import { fmtTime } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
 import type { NudgesState } from "@/frontend/lib/hooks/useNudges";
 import {
@@ -15,14 +16,17 @@ import {
   type PushStatus,
 } from "@/frontend/lib/push/subscribe";
 import {
+  NUDGE_DEFAULT_TIMES,
   NUDGE_DEFAULT_WINDOW,
   NUDGE_EVERY_STEP,
   NUDGE_MAX_EVERY,
+  NUDGE_MAX_TIMES,
   NUDGE_MIN_EVERY,
   countToday,
   everyLabel,
   goalMet,
   nextNudgeAt,
+  timesSpaced,
   toMinutes,
   type Nudge as NudgeRow,
 } from "@/lib/nudge";
@@ -35,14 +39,20 @@ import { createPortal } from "react-dom";
  * ──────────
  * Repeating reminders with a daily count goal ("drink water: 8 glasses"). The
  * count is kept per day, so a new day starts at zero by itself. Notifications go
- * out as Web Push from the server's reminder cron, inside each nudge's own hours,
- * and stop for the day once the goal is met.
+ * out as Web Push from the server's reminder cron, at an interval inside each nudge's
+ * own hours or at the times the user set, and stop for the day once the goal is met.
  */
 
 /** Imperative handle so the shell's page action can open the editor. */
 export type NudgeHandle = { openAdd: () => void };
 
 type Editor = { nudgeId: string | null } | null;
+
+/** How a nudge is timed: every so often inside its hours, or at a list of set times. */
+type Schedule = "interval" | "times";
+
+/** Bring a new form error into view: a long list of times can push it off a phone's screen. */
+const showError = (el: HTMLElement | null) => el?.scrollIntoView({ block: "nearest" });
 
 const DEFAULT_EVERY = 60;
 const DEFAULT_TARGET = "8";
@@ -78,6 +88,8 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
   const [everyMin, setEveryMin] = useState(DEFAULT_EVERY);
   const [windowStart, setWindowStart] = useState<string>(NUDGE_DEFAULT_WINDOW.start);
   const [windowEnd, setWindowEnd] = useState<string>(NUDGE_DEFAULT_WINDOW.end);
+  const [schedule, setSchedule] = useState<Schedule>("interval");
+  const [times, setTimes] = useState<string[]>(NUDGE_DEFAULT_TIMES);
   const [enabled, setEnabled] = useState(true);
   const [editorError, setEditorError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -91,6 +103,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
   const [, setTick] = useState(0);
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLFormElement>(null);
+  const addTimeRef = useRef<HTMLButtonElement>(null);
   const savingRef = useRef(false);
 
   const fields = JSON.stringify([
@@ -102,6 +115,8 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
     everyMin,
     windowStart,
     windowEnd,
+    schedule,
+    times,
     enabled,
   ]);
   const [baseline, setBaseline] = useState(fields);
@@ -154,6 +169,8 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
       everyMin: row?.everyMin ?? DEFAULT_EVERY,
       windowStart: row?.windowStart ?? NUDGE_DEFAULT_WINDOW.start,
       windowEnd: row?.windowEnd ?? NUDGE_DEFAULT_WINDOW.end,
+      schedule: (row?.times ? "times" : "interval") as Schedule,
+      times: row?.times ?? NUDGE_DEFAULT_TIMES,
       enabled: row?.enabled ?? true,
     };
     setEditor({ nudgeId: row?.id ?? null });
@@ -165,12 +182,33 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
     setEveryMin(next.everyMin);
     setWindowStart(next.windowStart);
     setWindowEnd(next.windowEnd);
+    setSchedule(next.schedule);
+    setTimes(next.times);
     setEnabled(next.enabled);
     setBaseline(JSON.stringify(Object.values(next)));
     setEditorError("");
   };
 
   useImperativeHandle(ref, () => ({ openAdd: () => openEditor() }));
+
+  /**
+   * Add a time an hour after the last one in the list. A full list ignores it; the button
+   * stays focusable then, so keyboard focus is not lost on the last one.
+   */
+  const addTime = () =>
+    setTimes((prev) => {
+      if (prev.length >= NUDGE_MAX_TIMES) return prev;
+      const last = prev.at(-1);
+      const hour = last ? (Number(last.slice(0, 2)) + 1) % 24 : 8;
+
+      return [...prev, `${String(hour).padStart(2, "0")}:${last?.slice(3) ?? "00"}`];
+    });
+
+  /** Remove one time, keeping keyboard focus in the list. */
+  const removeTime = (index: number) => {
+    setTimes((prev) => prev.filter((_, i) => i !== index));
+    requestAnimationFrame(() => addTimeRef.current?.focus());
+  };
 
   /** Run one card's write, ignoring taps on that card until it lands. */
   const withBusy = async (id: string, work: () => Promise<unknown>) => {
@@ -232,8 +270,14 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
       return setEditorError(t("nudge.stepInvalid"));
     }
     const hoursOk = toMinutes(windowStart) < toMinutes(windowEnd);
-    if (enabled && !hoursOk) return setEditorError(t("nudge.hoursInvalid"));
-    /* With reminders off the hours cannot be edited, so a bad pair falls back to the last good one. */
+    const onTimes = schedule === "times";
+    if (enabled && !onTimes && !hoursOk) return setEditorError(t("nudge.hoursInvalid"));
+    const sorted = [...times].sort();
+    const timesOk = sorted.length > 0 && timesSpaced(sorted);
+    if (enabled && onTimes && !timesOk) {
+      return setEditorError(t(sorted.length ? "nudge.timesClose" : "nudge.timesEmpty"));
+    }
+    /* Hours or times that are not in use cannot be corrected, so bad ones fall back to the last good ones. */
     const hours = hoursOk
       ? { windowStart, windowEnd }
       : {
@@ -253,6 +297,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
         step: stepGoal,
         everyMin,
         ...hours,
+        times: onTimes ? (timesOk ? sorted : (editing?.times ?? NUDGE_DEFAULT_TIMES)) : undefined,
         enabled,
       };
       if (editing) {
@@ -640,43 +685,99 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                     </div>
 
                     <fieldset className="nudge-when" disabled={!enabled}>
-                      <div className="editor-field">
-                        <label className="fld-label" htmlFor="nudge-every">
-                          {t("nudge.interval")}
-                        </label>
-                        <div className="nudge-every">
-                          <input
-                            id="nudge-every"
-                            type="range"
-                            min={NUDGE_MIN_EVERY}
-                            max={NUDGE_MAX_EVERY}
-                            step={NUDGE_EVERY_STEP}
-                            value={everyMin}
-                            onChange={(e) => setEveryMin(Number(e.target.value))}
-                          />
-                          <output htmlFor="nudge-every">{everyLabel(everyMin)}</output>
-                        </div>
-                      </div>
+                      <Segmented<Schedule>
+                        label={t("nudge.schedule")}
+                        value={schedule}
+                        onChange={setSchedule}
+                        options={[
+                          { v: "interval", label: t("nudge.byInterval") },
+                          { v: "times", label: t("nudge.byTimes") },
+                        ]}
+                      />
 
-                      <div className="editor-field">
-                        <span className="fld-label" id="nudge-hours-label">
-                          {t("nudge.hours")}
-                        </span>
-                        <div
-                          className="nudge-hours"
-                          role="group"
-                          aria-labelledby="nudge-hours-label"
-                        >
-                          <TimePicker value={windowStart} onChange={setWindowStart} />
-                          <span aria-hidden="true">{t("nudge.to")}</span>
-                          <TimePicker value={windowEnd} onChange={setWindowEnd} />
+                      {schedule === "interval" ? (
+                        <>
+                          <div className="editor-field">
+                            <label className="fld-label" htmlFor="nudge-every">
+                              {t("nudge.interval")}
+                            </label>
+                            <div className="nudge-every">
+                              <input
+                                id="nudge-every"
+                                type="range"
+                                min={NUDGE_MIN_EVERY}
+                                max={NUDGE_MAX_EVERY}
+                                step={NUDGE_EVERY_STEP}
+                                value={everyMin}
+                                onChange={(e) => setEveryMin(Number(e.target.value))}
+                              />
+                              <output htmlFor="nudge-every">{everyLabel(everyMin)}</output>
+                            </div>
+                          </div>
+
+                          <div className="editor-field">
+                            <span className="fld-label" id="nudge-hours-label">
+                              {t("nudge.hours")}
+                            </span>
+                            <div
+                              className="nudge-hours"
+                              role="group"
+                              aria-labelledby="nudge-hours-label"
+                            >
+                              <TimePicker value={windowStart} onChange={setWindowStart} />
+                              <span aria-hidden="true">{t("nudge.to")}</span>
+                              <TimePicker value={windowEnd} onChange={setWindowEnd} />
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="editor-field">
+                          <span className="fld-label" id="nudge-times-label">
+                            {t("nudge.times")}
+                          </span>
+                          <ul className="nudge-times" aria-labelledby="nudge-times-label">
+                            {times.map((time, i) => (
+                              <li key={i}>
+                                <TimePicker
+                                  value={time}
+                                  onChange={(value) =>
+                                    setTimes((prev) =>
+                                      prev.map((old, j) => (j === i ? value : old)),
+                                    )
+                                  }
+                                />
+                                <button
+                                  className="icon-btn"
+                                  type="button"
+                                  aria-label={t("nudge.removeTime", { time: fmtTime(time) })}
+                                  onClick={() => removeTime(i)}
+                                >
+                                  <Icon name="trash" size={16} />
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                          <button
+                            ref={addTimeRef}
+                            className="ghost-btn nudge-add-time"
+                            type="button"
+                            aria-disabled={times.length >= NUDGE_MAX_TIMES}
+                            onClick={addTime}
+                          >
+                            <Icon name="plus" size={16} /> {t("nudge.addTime")}
+                          </button>
                         </div>
-                        <p className="fld-hint">{t("nudge.deliveryNote")}</p>
-                      </div>
+                      )}
+                      <p className="fld-hint">{t("nudge.deliveryNote")}</p>
                     </fieldset>
 
                     {editorError ? (
-                      <p className="auth-error auth-error--gap" role="alert">
+                      <p
+                        key={editorError}
+                        ref={showError}
+                        className="auth-error auth-error--gap"
+                        role="alert"
+                      >
                         {editorError}
                       </p>
                     ) : null}

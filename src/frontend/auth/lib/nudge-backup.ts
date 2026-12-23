@@ -31,11 +31,11 @@ export async function loadNudgeBackup(address: string) {
         nudges.delete(entry.targetId);
         continue;
       }
+      const previous = nudges.get(entry.targetId);
       const row = await decodeNudge(
-        { ...(entry.request.body as NudgeWire), id: entry.targetId },
+        { times: previous?.times, ...(entry.request.body as NudgeWire), id: entry.targetId },
         key,
       );
-      const previous = nudges.get(row.id);
       nudges.set(
         row.id,
         previous ? { ...row, progress: previous.progress, history: previous.history } : row,

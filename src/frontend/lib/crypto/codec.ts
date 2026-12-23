@@ -856,6 +856,8 @@ export type NudgeWire = {
   everyMin: number;
   windowStart: string;
   windowEnd: string;
+  /** Set times; null on writes that clear them, absent on writes queued before 9.1.0. */
+  times?: string[] | null;
   /** Plaintext the server holds for the push; carried through when a key change rewrites the row. */
   notifyDetails?: { title: string; body: string };
   metOn?: string;
@@ -883,6 +885,7 @@ export async function decodeNudge(wire: NudgeWire, key: CryptoKey): Promise<Nudg
     everyMin: wire.everyMin,
     windowStart: wire.windowStart,
     windowEnd: wire.windowEnd,
+    ...(wire.times ? { times: wire.times } : {}),
   };
 }
 
@@ -910,6 +913,7 @@ export async function encodeNudge(data: Omit<Nudge, "id">, key: CryptoKey, today
     everyMin: data.everyMin,
     windowStart: data.windowStart,
     windowEnd: data.windowEnd,
+    times: data.times ?? null,
     notifyDetails: data.enabled ? { title: data.title, body: nudgeBody(data) } : null,
     metOn: data.enabled && goalMet(data, today) ? today : null,
   };

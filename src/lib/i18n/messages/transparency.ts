@@ -94,6 +94,8 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
     "名称、说明、目标、单位、每次增加的数量、每日总数和今天的次数",
   "on or off, how often, and the hours it may notify; plaintext":
     "是否开启、提醒频率和可提醒的时段；明文",
+  "set reminder times that replace the interval, so the server knows when to send; plaintext":
+    "指定的提醒时间，用来代替固定间隔，让服务器知道何时发送；明文",
   "next send time; null while off; plaintext": "下次发送时间；关闭时为 null；明文",
   "counter used to order check-in changes": "用于排列打卡更改先后的计数器",
   "the notification text: title, goal and description; plaintext, only while on":

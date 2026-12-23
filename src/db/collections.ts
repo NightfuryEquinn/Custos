@@ -271,6 +271,8 @@ type NudgeDocument = {
   everyMin: number;
   windowStart: string;
   windowEnd: string;
+  /** Set local times, which replace the interval; absent on interval nudges. */
+  times?: string[];
   notifyDetails?: { title: string; body: string };
   /** Local date the goal was reached; the nudge stays quiet for the rest of that day. */
   metOn?: string;

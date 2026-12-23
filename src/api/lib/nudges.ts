@@ -28,9 +28,16 @@ export async function accountTimezone(accountId: string): Promise<string> {
 /**
  * The plaintext columns of a saved nudge. `set` holds what is present and `unset`
  * what must be cleared: the readable copy and the goal date exist only while the nudge
- * is on, and the next slot likewise.
+ * is on, and the next slot likewise. `savedTimes` are the stored set times, kept when an
+ * app from before 9.1.0 writes without knowing about them.
  */
-export function nudgeColumns(body: NudgeInput, timeZone: string, nowMs = Date.now()) {
+export function nudgeColumns(
+  body: NudgeInput,
+  timeZone: string,
+  nowMs = Date.now(),
+  savedTimes?: string[],
+) {
+  const times = body.times === undefined ? savedTimes : (body.times ?? undefined);
   const details = body.enabled ? body.notifyDetails : null;
   const metOn = body.enabled ? body.metOn : null;
   const set = {
@@ -38,16 +45,31 @@ export function nudgeColumns(body: NudgeInput, timeZone: string, nowMs = Date.no
     everyMin: body.everyMin,
     windowStart: body.windowStart,
     windowEnd: body.windowEnd,
-    nextAt: body.enabled ? nextNudgeAt(body, nowMs, timeZone) : null,
+    nextAt: body.enabled ? nextNudgeAt({ ...body, times }, nowMs, timeZone) : null,
+    ...(times ? { times } : {}),
     ...(details ? { notifyDetails: details } : {}),
     ...(metOn ? { metOn } : {}),
   };
   const unset: Record<string, ""> = {
+    ...(times ? {} : { times: "" }),
     ...(details ? {} : { notifyDetails: "" }),
     ...(metOn ? {} : { metOn: "" }),
   };
 
   return { set, unset };
+}
+
+/** Move every active nudge to its next slot in the account's new timezone. */
+export async function refreshNudgeTimezone(accountId: string) {
+  const { nudges } = getCollections(getDb());
+  const timeZone = await accountTimezone(accountId);
+  for await (const doc of nudges.find({ accountId, enabled: true })) {
+    /* An edit in between has already used the new zone, so only the row as read is moved. */
+    await nudges.updateOne(
+      { _id: doc._id, payload: doc.payload, nextAt: doc.nextAt },
+      { $set: { nextAt: nextNudgeAt(doc, Date.now(), timeZone) } },
+    );
+  }
 }
 
 /**

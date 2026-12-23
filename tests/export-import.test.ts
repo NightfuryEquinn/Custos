@@ -21,6 +21,7 @@ import {
   isBuiltinSubcategory,
 } from "@/frontend/lib/category-name";
 import type { Expense, FinancialWallet, LedgerEvent, TodoList } from "@/frontend/lib/types";
+import type { Nudge } from "@/lib/nudge";
 import { DEFAULT_CATEGORIES } from "@/lib/default-categories";
 import { setLocale } from "@/lib/i18n";
 import { LOCALES } from "@/lib/i18n/locale";
@@ -153,6 +154,7 @@ test("importing the same file again skips rows of any age", () => {
 async function restore(plain: LedgerBackupPlain, held: Expense[]) {
   const saved: string[] = [];
   const profile: BackupSettings[] = [];
+  const nudges: Array<Omit<Nudge, "id">> = [];
   const result = await restoreBackupToLedger(
     plain,
     {
@@ -177,14 +179,18 @@ async function restore(plain: LedgerBackupPlain, held: Expense[]) {
       },
       saveVehicleFill: async () => {},
       updateProfile: async (settings) => void profile.push(settings),
+      saveNudge: async (row) => {
+        nudges.push(row);
+        return { ...row, id: id(99) };
+      },
     },
   );
 
-  return { result, saved, profile };
+  return { result, saved, profile, nudges };
 }
 
 /** A backup file after encryption, a trip through disk, and decryption. */
-async function backupRoundTrip(settings: BackupSettings) {
+async function backupRoundTrip(settings: BackupSettings, nudges?: Nudge[]) {
   const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, [
     "encrypt",
     "decrypt",
@@ -196,6 +202,7 @@ async function backupRoundTrip(settings: BackupSettings) {
     expenses,
     events: [],
     todoLists: [],
+    nudges,
     settings,
   });
   const file = JSON.stringify(await encryptBackup(key, plain));
@@ -218,6 +225,26 @@ test("a backup made before 9.1.0 leaves the base color alone", async () => {
 
   expect(result.settings).toBe(true);
   expect(JSON.parse(JSON.stringify(profile[0]))).toEqual({ accent: "moss" });
+});
+
+test("a backup restores a nudge's set times, and an older nudge stays on its interval", async () => {
+  const nudge: Nudge = {
+    id: id(50),
+    title: "Drink water",
+    description: "",
+    target: 8,
+    unit: "glasses",
+    progress: { day: "2026-12-01", count: 0 },
+    enabled: true,
+    createdAt: "2026-12-01T00:00:00.000Z",
+    everyMin: 60,
+    windowStart: "08:00",
+    windowEnd: "22:00",
+  };
+  const timed = { ...nudge, id: id(51), title: "Stretch", times: ["09:15", "16:40"] };
+  const { nudges } = await restore(await backupRoundTrip({}, [nudge, timed]), []);
+
+  expect(nudges.map((row) => row.times)).toEqual([undefined, ["09:15", "16:40"]]);
 });
 
 test("the Built-in chip and the translation agree, and a renamed category loses both", () => {

@@ -63,7 +63,13 @@ nudgesRoutes.patch("/:id", zValidator("json", updateNudgeSchema), async (c) => {
 
   const body = c.req.valid("json");
   const { nudges } = getCollections(getDb());
-  const { set, unset } = nudgeColumns(body, await accountTimezone(accountId));
+  const [timeZone, saved] = await Promise.all([
+    accountTimezone(accountId),
+    body.times === undefined
+      ? nudges.findOne({ _id: new ObjectId(id.data), accountId }, { projection: { times: 1 } })
+      : null,
+  ]);
+  const { set, unset } = nudgeColumns(body, timeZone, Date.now(), saved?.times);
   const updated = await nudges.findOneAndUpdate(
     {
       _id: new ObjectId(id.data),
@@ -182,7 +188,7 @@ nudgesRoutes.post("/:id/check-ins", zValidator("json", recordNudgeCheckInSchema)
   const id = nudgeId(c.req.param("id"));
   const body = c.req.valid("json");
   const { nudges, nudgeCheckIns } = getCollections(getDb());
-  const { set, unset } = nudgeColumns(body.nudge, await accountTimezone(accountId));
+  const timeZone = await accountTimezone(accountId);
   const result = await getMongoClient().withSession((session) =>
     session.withTransaction(async () => {
       const current = await nudges.findOne({ _id: new ObjectId(id), accountId }, { session });
@@ -194,6 +200,7 @@ nudgesRoutes.post("/:id/check-ins", zValidator("json", recordNudgeCheckInSchema)
         return { nudge: serializeDoc(current), event: serializeDoc(existing) };
       }
       if ((current.revision ?? 0) !== body.expectedRevision) conflict("Nudge changed; retry");
+      const { set, unset } = nudgeColumns(body.nudge, timeZone, Date.now(), current.times);
       const updated = await nudges.findOneAndUpdate(
         { _id: current._id, accountId, ...revisionFilter(body.expectedRevision) },
         {

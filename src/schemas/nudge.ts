@@ -1,4 +1,11 @@
-import { NUDGE_EVERY_STEP, NUDGE_MAX_EVERY, NUDGE_MIN_EVERY, toMinutes } from "@/lib/nudge";
+import {
+  NUDGE_EVERY_STEP,
+  NUDGE_MAX_EVERY,
+  NUDGE_MAX_TIMES,
+  NUDGE_MIN_EVERY,
+  timesSpaced,
+  toMinutes,
+} from "@/lib/nudge";
 import { z } from "zod";
 import { isoDateSchema } from "./common";
 import { e2eeVersionSchema, encryptedPayloadSchema } from "./encryption";
@@ -18,9 +25,9 @@ export const nudgeDetailsSchema = z.object({
 
 /**
  * Everything the server needs to fire a nudge on time, kept in the clear: whether it
- * is on, the interval and daily window, the date its goal was met (so a finished nudge
- * stays quiet), and the readable copy. Title, description, goal and count stay inside
- * the ciphertext.
+ * is on, the interval and daily window or the set times, the date its goal was met (so
+ * a finished nudge stays quiet), and the readable copy. Title, description, goal and
+ * count stay inside the ciphertext.
  */
 const nudgeShape = {
   enc: e2eeVersionSchema,
@@ -37,6 +44,14 @@ const nudgeShape = {
     ),
   windowStart: hhmmSchema,
   windowEnd: hhmmSchema,
+  /** Set times; null for an interval nudge. Apps from before 9.1.0 omit it, which keeps what is stored. */
+  times: z
+    .array(hhmmSchema)
+    .min(1)
+    .max(NUDGE_MAX_TIMES)
+    .refine(timesSpaced, `Times must be in order and ${NUDGE_EVERY_STEP} minutes apart`)
+    .nullable()
+    .optional(),
   notifyDetails: nudgeDetailsSchema.nullable(),
   metOn: isoDateSchema.nullable(),
 };

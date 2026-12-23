@@ -40,7 +40,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
   {
     version: "9.1.0",
     date: "December 2026",
-    lead: "Exports now cover your full history, and Calculator and Nudge are easier to read.",
+    lead: "Set your own Nudge reminder times, export your full history, and read Calculator at a glance.",
     highlights: [
       {
         icon: "download",
@@ -51,6 +51,11 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
         icon: "calculator",
         title: "Calculator as one worksheet",
         body: "Read down from gross amount to deductions, net and category budgets, with every amount in one column. The amount left to allocate stays in view.",
+      },
+      {
+        icon: "bell",
+        title: "Nudge at times you choose",
+        body: "Give a nudge up to 12 set times a day, such as 8:00 AM, 1:00 PM and 6:00 PM, or keep the repeating interval. Reminders usually arrive within 15 minutes of the time and stop once you reach the day's goal. Changing your timezone now moves nudges to the new time.",
       },
       {
         icon: "bell",
