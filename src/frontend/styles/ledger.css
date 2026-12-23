@@ -4565,141 +4565,50 @@ textarea::placeholder {
 }
 
 /* ── 9c. Views: calculator ────────────────────────────────────────── */
-.calculator-setup-grid {
+.calculator-sheet {
+  --calc-col: 156px;
+  max-width: 880px;
+}
+
+.calculator-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
-  gap: var(--gap);
-  align-items: start;
-}
-
-.calculator-tax-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
-
-/* A hairline between tax lines so each one reads as its own entry. */
-.calculator-tax-row + .calculator-tax-row {
-  border-top: 1px solid var(--border);
-  padding-top: var(--sp-4);
-}
-
-.calculator-alloc-list {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--sp-3);
-}
-
-@media (min-width: 640px) {
-  .calculator-alloc-list {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  }
-}
-
-.calculator-alloc-progress {
-  margin: 0 0 var(--sp-4);
-  padding: var(--sp-4);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-}
-
-.calculator-alloc-progress-head {
-  display: flex;
+  grid-template-columns: minmax(0, 1fr) var(--calc-col);
   align-items: center;
-  justify-content: space-between;
   gap: var(--sp-3);
-  margin-bottom: var(--sp-3);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink-soft);
+  min-height: 44px;
+  font-size: 15px;
 }
 
-.calculator-alloc-progress-head .num {
-  font-family: var(--font-num);
-  font-size: 14px;
-  color: var(--ink);
+.calculator-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.calculator-alloc-track {
-  height: 8px;
-  border-radius: var(--r-full);
-  background: var(--surface-3);
-  overflow: hidden;
+.calculator-row > .num,
+.calculator-tax-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-.calculator-alloc-fill {
-  height: 100%;
-  border-radius: var(--r-full);
-  background: var(--ink-faint);
-  transition:
-    width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-    background 0.2s ease;
-}
-
-.calculator-alloc-progress--ok {
-  background: color-mix(in srgb, var(--ok) 10%, var(--surface));
-  border-color: color-mix(in srgb, var(--ok) 22%, var(--border));
-}
-
-.calculator-alloc-progress--ok .calculator-alloc-fill {
-  background: var(--ok);
-}
-
-.calculator-alloc-progress--under {
-  background: color-mix(in srgb, var(--warn) 10%, var(--surface));
-  border-color: color-mix(in srgb, var(--warn) 22%, var(--border));
-}
-
-.calculator-alloc-progress--under .calculator-alloc-fill {
-  background: var(--warn);
-}
-
-.calculator-alloc-progress--over {
-  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
-  border-color: color-mix(in srgb, var(--danger) 22%, var(--border));
-}
-
-.calculator-alloc-progress--over .calculator-alloc-fill {
-  background: var(--danger);
+.calculator-deductions {
+  margin-top: var(--sp-7);
 }
 
 .calculator-tax-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "title remove"
-    "value mode";
+  grid-template-columns: minmax(0, 1fr) auto 132px 44px var(--calc-col);
+  align-items: center;
   gap: var(--sp-3);
-  align-items: end;
+  padding-block: var(--sp-2);
+  border-top: 1px solid var(--hair);
 }
 
-.calculator-tax-title,
-.calculator-tax-value,
-.calculator-tax-mode {
-  min-width: 0;
+.calculator-tax-row .text-in {
+  margin: 0;
 }
 
 .calculator-tax-mode .seg {
   height: 44px;
-}
-
-.calculator-tax-title {
-  grid-area: title;
-}
-
-.calculator-tax-value {
-  grid-area: value;
-}
-
-.calculator-tax-mode {
-  grid-area: mode;
-}
-
-.calculator-tax-remove {
-  grid-area: remove;
-  align-self: center;
-  margin-bottom: 0;
 }
 
 .calculator-tax-remove:disabled {
@@ -4707,10 +4616,25 @@ textarea::placeholder {
   cursor: not-allowed;
 }
 
+.calculator-add {
+  margin-block: var(--sp-2) var(--sp-4);
+}
+
+.calculator-net {
+  min-height: 56px;
+  border-top: 1px solid var(--border-strong);
+  font-size: 18px;
+}
+
+.calculator-net.is-over .num {
+  color: var(--danger);
+}
+
 .calculator-field {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
+  min-width: 0;
   height: 44px;
   padding: 0 var(--sp-3);
   border: 1px solid var(--border);
@@ -4724,124 +4648,238 @@ textarea::placeholder {
 
 .calculator-field input {
   flex: 1;
+  width: 100%;
   min-width: 0;
   border: 0;
   background: transparent;
   font-family: var(--font-num);
   font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
   color: var(--ink);
   outline: none;
+  appearance: textfield;
+}
+
+.calculator-field input::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
 }
 
 .calculator-field input::-webkit-outer-spin-button,
 .calculator-field input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
+  appearance: none;
   margin: 0;
 }
 
-.calculator-field-suffix {
+.calculator-field-unit {
+  flex: none;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--ink-faint);
-}
-
-.calculator-row-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  margin-top: var(--sp-4);
-  flex-wrap: wrap;
-}
-
-.calculator-meta {
-  font-size: 14px;
-  color: var(--ink-faint);
-}
-
-.calculator-meta--ok {
-  color: var(--ok);
-}
-
-.calculator-meta--warn {
-  color: var(--danger);
+  color: var(--ink-soft);
 }
 
 .calculator-warn {
-  margin: var(--sp-3) 0 0;
+  margin: var(--sp-2) 0;
   font-size: 14px;
   color: var(--danger);
 }
 
-.calculator-alloc-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-  padding: var(--sp-4);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  transition: border-color var(--dur-fast) var(--ease);
+.calculator-columns,
+.calculator-category {
+  grid-template-columns: minmax(0, 1fr) 64px var(--calc-col);
 }
 
-.calculator-alloc-row:hover {
-  border-color: var(--border-strong);
+.calculator-columns {
+  min-height: 32px;
+  font-size: 13px;
+  color: var(--ink-soft);
 }
 
-.calculator-alloc-name {
-  width: 100%;
-  min-width: 0;
-  font-weight: 600;
-  font-size: 15px;
-  line-height: 1.35;
-  text-align: left;
+.calculator-columns > :not(:first-child) {
+  text-align: right;
 }
 
-.calculator-alloc-name .cat-glyph-inline {
-  margin-left: 0;
+.calculator-group {
+  display: grid;
+  gap: var(--sp-2);
+  padding-block: var(--sp-3);
+  border-top: 1px solid var(--border);
 }
 
-.calculator-alloc-name > span:not(.cat-glyph-inline) {
-  margin-left: var(--sp-4);
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.calculator-alloc-controls {
+.calculator-name {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
   gap: var(--sp-3);
-  width: 100%;
-}
-
-.calculator-alloc-controls .calculator-field {
-  width: 110px;
-  flex: none;
-}
-
-.calculator-alloc-controls .calculator-amt-field {
-  width: 148px;
-}
-
-.calculator-alloc-amt {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-  font-family: var(--font-num);
-  font-size: 15px;
   font-weight: 600;
+}
+
+.calculator-name > span:last-child {
+  min-width: 0;
+}
+
+.calculator-share {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.calculator-sub {
+  padding-left: 44px;
+  color: var(--ink-soft);
+}
+
+/* A blank category shows its subcategory total here, so it must read as a value. */
+.calculator-category input::placeholder {
+  color: var(--ink-soft);
+}
+
+/* Stays at the bottom of the scroller; the offset cancels the scroller's own bottom padding. */
+.calculator-foot {
+  position: sticky;
+  z-index: 2;
+  bottom: calc(-1 * var(--sp-8));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-6);
+  max-width: 880px;
+  padding-block: var(--sp-3);
+  border-top: 1px solid var(--border-strong);
+  background: var(--bg);
+  box-shadow: 1px 0 var(--bg); /* covers field borders that land on a half pixel */
+}
+
+.calculator-foot > .calculator-warn {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.calculator-progress {
+  display: flex;
+  flex: 1 1 200px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-3);
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.calculator-progress > strong {
+  font-size: 16px;
   color: var(--ink);
 }
 
-.calculator-apply {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-2);
-  margin-top: var(--sp-2);
-  padding-bottom: var(--sp-4);
+.calculator-progress.is-over > strong {
+  color: var(--danger);
+}
+
+.calculator-track {
+  flex-basis: 100%;
+  height: 4px;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.calculator-track > div {
+  height: 100%;
+  background: var(--ink-faint);
+  transition: width var(--dur-slow) var(--ease);
+}
+
+.calculator-progress.is-ok .calculator-track > div {
+  background: var(--ok);
+}
+
+.calculator-progress.is-over .calculator-track > div {
+  background: var(--danger);
+}
+
+/* A focused field must not end up under the foot. */
+.scroll:has(.calculator-foot) {
+  scroll-padding-bottom: 140px;
+}
+
+@media (max-width: 639px) {
+  .calculator-sheet {
+    --calc-col: 132px;
+  }
+
+  .calculator-tax-row {
+    grid-template-columns: auto minmax(0, 1fr) 88px;
+    column-gap: var(--sp-2);
+    grid-template-areas:
+      "title title remove"
+      "mode value amount";
+  }
+
+  .calculator-tax-title {
+    grid-area: title;
+  }
+
+  .calculator-tax-mode {
+    grid-area: mode;
+  }
+
+  .calculator-tax-value {
+    grid-area: value;
+  }
+
+  .calculator-tax-remove {
+    grid-area: remove;
+    justify-self: end;
+  }
+
+  .calculator-tax-value {
+    padding-inline: var(--sp-2);
+  }
+
+  .calculator-tax-amount {
+    grid-area: amount;
+    font-size: 14px;
+  }
+
+  /* The net is already in the worksheet; here the foot keeps only what is left. */
+  .calculator-foot {
+    flex-wrap: nowrap;
+    gap: var(--sp-3);
+  }
+
+  .calculator-foot:has(.calculator-warn) {
+    flex-wrap: wrap;
+  }
+
+  .calculator-progress {
+    flex-basis: 0;
+  }
+
+  .calculator-foot .calculator-progress > span.num {
+    display: none;
+  }
+
+  .calculator-columns,
+  .calculator-category {
+    grid-template-columns: minmax(0, 1fr) 48px var(--calc-col);
+  }
+
+  .calculator-sub {
+    padding-left: var(--sp-4);
+  }
+}
+
+@media (max-width: 1023px) {
+  .calculator-sheet :is(.calculator-preset-toggle, .calculator-add) {
+    min-height: 44px;
+  }
+}
+
+/* Short screens and high zoom keep the whole height for the worksheet. */
+@media (max-height: 480px) {
+  .calculator-foot {
+    position: static;
+  }
 }
 
 .primary-btn.calculator-apply-success:disabled {
@@ -4933,15 +4971,6 @@ ul.allocation-confirm-subs {
   .be-sub-row .be-edit {
     min-height: 44px;
     margin-left: auto;
-  }
-
-  .calculator-alloc-controls .calculator-field {
-    width: 96px;
-  }
-
-  .calculator-alloc-controls .calculator-amt-field {
-    width: 128px;
-    flex: 1 1 128px;
   }
 }
 
@@ -5222,11 +5251,48 @@ ul.allocation-confirm-subs {
 }
 
 .piggy-piglets {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
   padding-top: var(--sp-3);
   border-top: 1px solid var(--border);
+}
+
+.piggy-piglets > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 44px;
+  font-size: 15px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.piggy-piglets > summary::-webkit-details-marker {
+  display: none;
+}
+
+.piggy-piglets > summary > .piglet-balance {
+  margin-left: auto;
+}
+
+.piggy-piglets > summary > svg {
+  flex: none;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.piggy-piglets[open] > summary > svg {
+  transform: rotate(180deg);
+}
+
+.piglet-figures {
+  display: grid;
+  justify-items: end;
+  margin-left: auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.piglet-goal {
+  font-size: 13px;
+  color: var(--ink-soft);
 }
 
 .piglet-row {
@@ -8964,65 +9030,11 @@ select.text-in {
 .daily-heat-cell[data-pending] {
   border-style: dashed;
 }
-.calculator-category-breakdown {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: var(--sp-3);
-}
-
-.calculator-category-breakdown .calculator-alloc-name {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--sp-4);
-}
-
-.calculator-category-breakdown .calculator-alloc-name > span:not(.cat-glyph-inline) {
-  margin-left: 0;
-}
-
-.calculator-alloc-summary {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
-  width: 100%;
-  min-width: 0;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.calculator-alloc-summary .calculator-alloc-amt {
-  flex: none;
-}
-.calculator-sub-allocation {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.calculator-sub-allocation > span {
-  overflow-wrap: anywhere;
-}
-.calculator-sub-allocation input {
-  width: 100%;
-  min-width: 0;
-}
-.calculator-sub-allocation .calculator-field {
-  width: 140px;
-  flex-shrink: 0;
-}
-
 /* Habit garden: a bloom grows with each day's progress. */
 .nudge-bloom {
   display: block;
-  width: 150px;
-  height: 150px;
-  align-self: center;
-  margin: 4px auto;
+  width: 56px;
+  height: 56px;
   color: var(--accent);
 }
 .bloom-petal {

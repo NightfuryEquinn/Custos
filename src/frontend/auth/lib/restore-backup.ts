@@ -38,7 +38,7 @@ type BackupRestoreApi = {
   ) => Promise<unknown>;
   /** Account preferences — codename, notify email, timezone, reminder toggles. */
   updateUser?: (settings: BackupSettings) => Promise<unknown>;
-  /** Profile preferences — tour state, accent, nav layout. */
+  /** Profile preferences — tour state, accent, base color, nav layout. */
   updateProfile?: (settings: BackupSettings) => Promise<unknown>;
   /** Data-sharing opt-in preference. */
   updateConsent?: (optedIn: boolean) => Promise<unknown>;
@@ -317,7 +317,7 @@ async function restoreSettings(settings: BackupSettings, api: BackupRestoreApi):
     await api.updateUser(userPatch);
   }
 
-  const { tourPreference, toursSeen, accent } = settings;
+  const { tourPreference, toursSeen, accent, surface } = settings;
   /* Older backups can name retired views (7.0.0 "suggestions"); the profile
      schema rejects unknown ids, which would drop the whole patch. */
   const isView = (id: string): id is ViewId => VIEW_IDS.includes(id as ViewId);
@@ -326,6 +326,7 @@ async function restoreSettings(settings: BackupSettings, api: BackupRestoreApi):
     tourPreference,
     toursSeen,
     accent,
+    surface,
     navTabs: navTabs?.length === TAB_SLOTS ? navTabs : undefined,
     navOrder: settings.navOrder?.filter(isView),
     startView: settings.startView && isView(settings.startView) ? settings.startView : undefined,

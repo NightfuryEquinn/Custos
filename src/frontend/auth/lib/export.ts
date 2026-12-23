@@ -1,7 +1,7 @@
 import { buildCsv, downloadCsv } from "@/frontend/auth/lib/csv";
 import { resolveCategoryType } from "@/frontend/lib/categories";
-import { isRecurring, recurringLabel } from "@/frontend/lib/stats";
 import type { CategoryIndex, Expense, FinancialWallet } from "@/frontend/lib/types";
+import { normalizeRecurring } from "@/lib/recurring";
 
 export function buildExpenseCsv(
   expenses: Expense[],
@@ -50,7 +50,8 @@ export function buildExpenseCsv(
         e.note,
         e.amount.toFixed(2),
         currency,
-        isRecurring(e) ? recurringLabel(e.recurring) : "no",
+        // The stored value, never its translated label: the importer reads this back.
+        normalizeRecurring(e.recurring) || "no",
       ];
     });
   return buildCsv(header, rows);

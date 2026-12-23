@@ -1,6 +1,7 @@
 /** Plans messages. */
 export const plans = {
   "form.amountInvalid": ["Enter an amount of 0 or more.", "请输入 0 或更大的金额。"],
+  "piggy.subcategories": ["{count} {count#subcategory|subcategories}", "{count} 个子分类"],
   "piggy.goal": ["of {amount} goal", "目标 {amount}"],
   "plan.deleteConfirm": [
     "Delete “{name}” and {count#its 1 line item|all of its line items}?{released} This cannot be undone.",
@@ -18,9 +19,8 @@ export const plans = {
     "Remove “{name}” from {parent}? This cannot be undone.",
     "确定要从“{parent}”中移除“{name}”吗？此操作无法撤销。",
   ],
-  "calc.ready": [" · ready", " · 可应用"],
-  "calc.left": [" · {amount} left", " · 还剩 {amount}"],
-  "calc.over": [" · {amount} over", " · 超出 {amount}"],
+  "calc.left": ["{amount} left to allocate", "还可分配 {amount}"],
+  "calc.over": ["{amount} over net", "超出净额 {amount}"],
   "calc.applyLead": [
     "This replaces the active budgets on <strong>{wallet}</strong>. A blank category amount uses the subcategory total. A higher category amount leaves the difference unallocated. Blank and zero allocations clear the saved budget and its breakdown.",
     "这会替换<strong>{wallet}</strong>现有的预算。分类金额留空时，会使用子分类总和。分类金额较高时，差额会列为未分配。留空或填零会清除已保存的预算和明细。",
@@ -208,12 +208,10 @@ export const plans = {
   "calc.taxN": ["Tax {index}", "税款 {index}"],
   "calc.applied": ["Budgets applied", "已应用预算分配"],
   "calc.applyFailed": ["Couldn’t apply budgets. Please try again.", "无法应用预算分配，请重试。"],
-  "calc.taxTotal": ["Tax total", "税款总额"],
   "calc.net": ["Net after tax", "税后净额"],
   "calc.gross": ["Gross amount", "税前金额"],
   "calc.deductions": ["Deductions", "扣款项目"],
   "calc.presets": ["Tax presets", "税务预设"],
-  "calc.title": ["Title", "名称"],
   "calc.taxName": ["Tax name", "税款名称"],
   "calc.percent": ["Percent", "百分比"],
   "calc.amount": ["Amount", "金额"],
@@ -222,7 +220,7 @@ export const plans = {
   "calc.pctOver": ["Tax percentages cannot exceed 100%.", "税率总和不能超过 100%。"],
   "calc.taxOver": ["Tax cannot exceed the gross amount.", "税款不能超过税前金额。"],
   "calc.addLine": ["Add tax line", "添加扣款项目"],
-  "calc.totalTax": ["Total tax {value}{value2}", "税款总额 {value}{value2}"],
+  "calc.totalTax": ["Total tax {value}", "税款总额 {value}"],
   "calc.allocate": ["Allocate by category", "按分类分配"],
   "calc.noCategories": ["No expense categories", "还没有支出分类"],
   "calc.noCategoriesHint": [
@@ -230,9 +228,12 @@ export const plans = {
     "请先添加分类，再回来分配预算。",
   ],
   "calc.allocatedOf": ["Allocated {allocAmtSum} of {net}", "已分配 {allocAmtSum}，共 {net}"],
-  "calc.allocation": ["Allocation", "分配金额"],
-  "calc.categoryBudget": ["Category budget", "分类预算"],
-  "calc.subTotal": ["Subcategory total", "子分类总和"],
+  "calc.allocateHint": [
+    "Leave a category blank to use its subcategory total.",
+    "分类金额留空时，会使用子分类总和。",
+  ],
+  "calc.share": ["Share", "占比"],
+  "calc.budget": ["Budget", "预算"],
   "calc.categoryBudgetOf": ["{name} category budget", "{name}的分类预算"],
   "calc.belowSubs": ["Category amount is below the subcategory total.", "分类金额低于子分类总和。"],
   "calc.subAmountOf": ["{name}: {name2} amount", "{name}：{name2}的金额"],

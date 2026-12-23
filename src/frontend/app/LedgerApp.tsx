@@ -3,6 +3,7 @@ import { AccountMenu } from "@/frontend/auth";
 import { TourWelcomeModal } from "@/frontend/auth/components/TourWelcomeModal";
 
 import type { LedgerBackupPlain } from "@/frontend/auth/lib/encrypted-backup";
+import { loadEventsBackup } from "@/frontend/auth/lib/backup-history";
 import type { EventImportRow } from "@/frontend/auth/lib/import-events";
 import type { TodoImportList } from "@/frontend/auth/lib/import-todos";
 import { restoreBackupToLedger } from "@/frontend/auth/lib/restore-backup";
@@ -606,13 +607,18 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
 
   /** Restore an encrypted backup snapshot into the unlocked ledger. */
   const restoreBackup = async (plain: LedgerBackupPlain) => {
+    /* Full history on both sides: a row older than the loaded window, or an event
+       outside the viewed month, must be recognized as already here. */
+    if (ledger.usedSubIds === null) throw new Error(t("backup.historyLoading"));
+    const scheduleEvents = plain.events?.length ? await loadEventsBackup(account.address) : [];
+
     return restoreBackupToLedger(
       plain,
       {
         address: account.address,
         wallets,
-        expenses: allExpenses,
-        events,
+        expenses: ledger.accountExpenses,
+        events: scheduleEvents,
         todoLists: ledger.todoLists,
         capitalPlans: ledger.capitalPlans,
         vehicles: ledger.vehicles,
@@ -647,7 +653,11 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
         saveNudge: async (row) => ledger.nudges.saveNudge(row),
         restoreNudgeCheckIn: (event) => ledger.nudges.restoreCheckIn(event),
         updateUser: (settings) => api.users.updateMe(settings),
-        updateProfile: (settings) => api.profile.update(settings),
+        updateProfile: async (settings) => {
+          const { profile } = await api.profile.update(settings);
+          if (profile.accent) setAccentName(profile.accent as AccentName);
+          if (profile.surface) setSurfaceName(profile.surface as SurfaceName);
+        },
         updateConsent: (optedIn) => api.consent.update(optedIn),
       },
     );
@@ -916,8 +926,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                   account={account}
                   onSignOut={onSignOut}
                   signingOut={signingOut}
-                  expenses={allExpenses}
-                  events={events}
+                  expenses={ledger.usedSubIds === null ? null : ledger.accountExpenses}
                   todoLists={ledger.todoLists}
                   wallets={wallets}
                   categoryIndex={ledger.categoryIndex}

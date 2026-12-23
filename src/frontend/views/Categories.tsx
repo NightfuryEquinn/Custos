@@ -1,5 +1,11 @@
 import { useT } from "@/frontend/lib/hooks/useT";
-import { categoryName, nameToStore, subcategoryName } from "@/frontend/lib/category-name";
+import {
+  categoryName,
+  isBuiltinCategory,
+  isBuiltinSubcategory,
+  nameToStore,
+  subcategoryName,
+} from "@/frontend/lib/category-name";
 import { useSearchReveal } from "@/frontend/lib/search/reveal";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { ConfirmDialog, EmptyState, Icon, Segmented, glyphTint } from "@/frontend/components/ui";
@@ -34,6 +40,13 @@ import type { Category, CategoryIndex, Expense } from "@/frontend/lib/types";
 import { CATEGORY_GLYPH_OPTIONS, DEFAULT_GLYPH, displayGlyph } from "@/lib/glyphs";
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+
+/** Marks a name Custos supplied. Only these names are translated. */
+function BuiltinChip() {
+  const t = useT();
+
+  return <span className="wallet-badge">{t("category.builtin")}</span>;
+}
 
 /*
  * Categories view
@@ -769,11 +782,11 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                       {displayGlyph(cat.glyph, cat.id)}
                     </span>
                     <div className="cat-block-main">
-                      <div className="cat-block-name">{categoryName(cat)}</div>
+                      <div className="cat-block-name">
+                        {categoryName(cat)}
+                        {isBuiltinCategory(cat) ? <BuiltinChip /> : null}
+                      </div>
                       <div className="cat-block-tags">
-                        {cat.builtin ? (
-                          <span className="wallet-badge">{t("category.builtin")}</span>
-                        ) : null}
                         <span className="wallet-badge">{typeLabel(catType)}</span>
                       </div>
                     </div>
@@ -820,7 +833,10 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
 
                         return (
                           <li key={sub.id} className="cat-sub-row">
-                            <span className="cat-sub-name">{subcategoryName(sub)}</span>
+                            <span className="cat-sub-name">
+                              {subcategoryName(sub)}
+                              {isBuiltinSubcategory(sub) ? <BuiltinChip /> : null}
+                            </span>
                             <div className="cat-sub-actions">
                               <button
                                 type="button"
@@ -884,11 +900,11 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                     {displayGlyph(cat.glyph, cat.id)}
                   </span>
                   <div className="cat-archived-copy">
-                    <div className="cat-block-name">{categoryName(cat)}</div>
+                    <div className="cat-block-name">
+                      {categoryName(cat)}
+                      {isBuiltinCategory(cat) ? <BuiltinChip /> : null}
+                    </div>
                     <div className="cat-block-tags">
-                      {cat.builtin ? (
-                        <span className="wallet-badge">{t("category.builtin")}</span>
-                      ) : null}
                       <span className="wallet-badge">{typeLabel(resolveCategoryType(cat))}</span>
                     </div>
                   </div>
@@ -921,7 +937,10 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                   <ul className="cat-archived-subs">
                     {cat.subs.map((sub) => (
                       <li key={sub.id} className="cat-archived-sub">
-                        <span>{subcategoryName(sub)}</span>
+                        <span>
+                          {subcategoryName(sub)}
+                          {isBuiltinSubcategory(sub) ? <BuiltinChip /> : null}
+                        </span>
                         <button
                           type="button"
                           className="ghost-btn"
@@ -944,7 +963,10 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                   {displayGlyph(cat.glyph, cat.id)}
                 </span>
                 <div className="cat-archived-copy">
-                  <div className="cat-block-name">{catSubLabel(cat, sub.id)}</div>
+                  <div className="cat-block-name">
+                    {catSubLabel(cat, sub.id)}
+                    {isBuiltinSubcategory(sub) ? <BuiltinChip /> : null}
+                  </div>
                   <div className="cat-block-tags">
                     <span className="wallet-badge">{t("category.sub")}</span>
                     <span className="wallet-badge">{typeLabel(resolveCategoryType(cat))}</span>

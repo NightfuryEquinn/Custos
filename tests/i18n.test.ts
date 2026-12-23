@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { translate, type MessageKey } from "../src/lib/i18n";
+import { apiErrorText, translate, type MessageKey } from "../src/lib/i18n";
 import { API_ERRORS_ZH } from "../src/lib/i18n/messages/api-errors";
 import { messages } from "../src/lib/i18n/messages";
 
@@ -118,4 +118,9 @@ test("every slot in every message is well formed", () => {
   );
 
   expect(broken).toEqual([]);
+});
+
+test("a rejected field shows a sentence, not an object", () => {
+  expect(apiErrorText({ name: "ZodError" })).toBe(messages["error.request"][0]);
+  expect(apiErrorText("Session required. Sign in again.")).toBe("Session required. Sign in again.");
 });

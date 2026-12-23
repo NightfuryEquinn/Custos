@@ -467,6 +467,10 @@
     font-size: 36px;
   }
 }
+/* Separates the language, accent and base color groups in Preferences. */
+.dm-sec + .dm-sec:has(.accent-swatches) {
+  margin-top: var(--sp-7);
+}
 .modal .accent-swatches {
   flex-wrap: wrap;
 }

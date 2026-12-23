@@ -93,7 +93,6 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
   /* Which archived row's Restore is running, so only that button says Restoring…. */
   const [restoring, setRestoring] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(false);
-  const [showActivity, setShowActivity] = useState(false);
   const [earned, setEarned] = useState<string | null>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLFormElement>(null);
@@ -280,7 +279,6 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
         routineId: routine.id,
         sequence: (last?.sequence ?? 0) + 1,
       }));
-      setShowActivity(true);
       focusSearchRecord(`daily:${routine.id}:${target.date}`);
     } else {
       setShowArchived(!!routine.archivedOn);
@@ -448,26 +446,16 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
 
       {routines.length ? (
         <section className="panel daily-history-section">
-          <button
-            type="button"
-            className="disclosure-btn"
-            aria-expanded={showActivity}
-            aria-controls="daily-activity"
-            onClick={() => setShowActivity((open) => !open)}
-          >
-            {t("daily.activity")} <Icon name={showActivity ? "chevU" : "chevD"} size={15} />
-          </button>
-          <div id="daily-activity" hidden={!showActivity}>
-            {showActivity ? (
-              <DailyActivity
-                key={`${tab}:${activitySearch?.sequence ?? 0}`}
-                daily={daily}
-                tab={tab}
-                initialDay={activitySearch?.day}
-                initialRoutineId={activitySearch?.routineId}
-              />
-            ) : null}
+          <div className="panel-head">
+            <h2>{t("daily.activity")}</h2>
           </div>
+          <DailyActivity
+            key={`${tab}:${activitySearch?.sequence ?? 0}`}
+            daily={daily}
+            tab={tab}
+            initialDay={activitySearch?.day}
+            initialRoutineId={activitySearch?.routineId}
+          />
         </section>
       ) : null}
 

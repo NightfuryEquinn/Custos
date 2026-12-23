@@ -4,7 +4,8 @@ import { t } from "@/lib/i18n";
  *
  * The schedule is a fixed grid inside a daily window: slots start at the window's
  * opening time and repeat every `everyMin` until the window closes, so a late cron
- * pass never drags later slots with it. Progress is a count keyed to the local day,
+ * pass never drags later slots with it. A nudge with `times` fires at those local times
+ * every day instead. Progress is a count keyed to the local day,
  * so a new day reads as zero without anything being reset or deleted.
  */
 import { zonedTodayIso } from "@/lib/recurring";
@@ -16,11 +17,20 @@ export const NUDGE_MAX_EVERY = 720;
 /** The reminder cron ticks every 15 minutes, so a finer interval could not be honoured. */
 export const NUDGE_EVERY_STEP = 15;
 export const NUDGE_DEFAULT_WINDOW = { start: "08:00", end: "22:00" } as const;
+/** Set times a nudge can hold, and the ones a new list starts with. */
+export const NUDGE_MAX_TIMES = 12;
+export const NUDGE_DEFAULT_TIMES = ["08:00", "13:00", "18:00"];
 /** A slot that is later than this when the cron reaches it is skipped rather than sent stale. */
 export const NUDGE_STALE_MS = 30 * 60_000;
 
 /** The timing half of a nudge: this is all the server needs to know to fire it. */
-export type NudgeRule = { everyMin: number; windowStart: string; windowEnd: string };
+export type NudgeRule = {
+  everyMin: number;
+  windowStart: string;
+  windowEnd: string;
+  /** Local `HH:mm` times in order. When present they replace the interval and window, which are kept for switching back. */
+  times?: string[];
+};
 
 export type Nudge = NudgeRule & {
   id: string;
@@ -94,8 +104,29 @@ function localClock(ms: number, timeZone: string) {
   return { day: zonedTodayIso(timeZone, new Date(ms)), minute: part("hour") * 60 + part("minute") };
 }
 
-/** The first slot strictly after `afterMs`: later today inside the window, else the next day's opening. */
+/**
+ * Whether times are in order and at least one cron tick apart, midnight included. Closer
+ * ones would come due in the same pass and arrive as a single notification.
+ */
+export const timesSpaced = (times: string[]) =>
+  times.every((time, i) => {
+    const before = i ? toMinutes(times[i - 1]!) : toMinutes(times.at(-1)!) - 1440;
+
+    return toMinutes(time) - before >= NUDGE_EVERY_STEP;
+  });
+
+/** The first slot strictly after `afterMs`: later today if one is left, else the next day's first. */
 export function nextNudgeAt(rule: NudgeRule, afterMs: number, timeZone: string): Date {
+  if (rule.times?.length) {
+    const { day: today } = localClock(afterMs, timeZone);
+    for (let shift = 0; ; shift++) {
+      for (const time of rule.times) {
+        const ms = zonedLocalToUtcMs(shiftIso(today, shift), time, timeZone);
+        if (ms > afterMs) return new Date(ms);
+      }
+    }
+  }
+
   const first = toMinutes(rule.windowStart);
   const last = toMinutes(rule.windowEnd);
   const { day, minute } = localClock(afterMs, timeZone);

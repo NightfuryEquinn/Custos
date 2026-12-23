@@ -72,6 +72,13 @@ export function TermsModal({ onClose }: LegalModalProps) {
           <div className="dm-div" />
 
           <div className="dm-sec">
+            <span className="fld-label">{t("legal.reminders")}</span>
+            <p className="legal-p">{t("legal.remindersBody")}</p>
+          </div>
+
+          <div className="dm-div" />
+
+          <div className="dm-sec">
             <span className="fld-label">{t("legal.sharing")}</span>
             <p className="legal-p">{t("legal.sharingBody")}</p>
           </div>

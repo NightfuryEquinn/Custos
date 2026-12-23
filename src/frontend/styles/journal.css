@@ -825,41 +825,33 @@
   color: var(--ink-soft);
 }
 
-.nudge-grid {
+.nudge-list {
+  border-bottom: 1px solid var(--border);
+}
+
+.nudge-row {
+  padding-block: var(--sp-4) var(--sp-2);
+  border-top: 1px solid var(--border);
+}
+
+.nudge-main {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-6);
-  align-items: start;
+  grid-template-columns: 56px minmax(0, 1fr) minmax(0, auto) 160px;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
 }
 
-.nudge-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-  min-width: 0;
-  padding: var(--card-pad);
-  border: 0;
-  border-block-start: 1px solid var(--border);
-  border-radius: 0;
-  background: var(--surface);
-  overflow: visible;
-}
-
-.nudge-card.met .nudge-count strong {
+.nudge-row.met .nudge-count strong {
   color: var(--ok);
-}
-
-.nudge-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sp-3);
 }
 
 .nudge-title {
   display: flex;
   flex: 1;
   flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
   gap: var(--sp-1);
   min-width: 0;
   min-height: 44px;
@@ -889,11 +881,11 @@
   flex-wrap: wrap;
   gap: var(--sp-2);
   min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .nudge-count strong {
-  font: 500 clamp(34px, 4vw, 44px) / 1 var(--font-mono);
-
+  font: 500 28px / 1 var(--font-mono);
   color: var(--ink);
   min-width: 0;
   max-width: 100%;
@@ -906,12 +898,6 @@
   overflow-wrap: anywhere;
 }
 
-.nudge-counter {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
-
 .nudge-actions {
   display: grid;
   grid-template-columns: 1fr 2fr;
@@ -920,6 +906,7 @@
 
 .nudge-actions button {
   justify-content: center;
+  padding-inline: var(--sp-2);
   min-height: 44px;
 }
 
@@ -931,22 +918,30 @@
   overflow-wrap: anywhere;
 }
 
+/* Reminder and history lines start under the title, past the bloom. */
+.nudge-row > :not(.nudge-main) {
+  margin-left: calc(56px + var(--sp-4));
+}
 .nudge-reminders,
 .nudge-history-head,
 .nudge-history-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
+}
+.nudge-reminders {
+  min-height: 44px;
+}
+.nudge-reminders > .nudge-meta {
+  flex: 1;
+  min-width: 0;
 }
 .nudge-reminder-label {
   font-size: 14px;
 }
-.nudge-history-disclosure {
-  border-top: 1px solid var(--hair);
-  padding-top: var(--sp-2);
-}
 .nudge-history {
+  max-width: 560px;
   border: 0;
   padding-top: var(--sp-3);
 }
@@ -972,9 +967,6 @@
     grid-template-columns: repeat(7, minmax(44px, 1fr));
   }
 }
-.nudge-count {
-  font-variant-numeric: tabular-nums;
-}
 .disclosure-btn {
   display: flex;
   align-items: center;
@@ -990,9 +982,6 @@
   text-align: left;
   cursor: pointer;
 }
-.daily-history-section > .disclosure-btn {
-  font: 500 clamp(20px, 1.8vw, 24px) / 1.4 var(--font-display);
-}
 .daily-activity {
   padding-top: var(--sp-4);
 }
@@ -1007,11 +996,6 @@
 }
 .modal.sm.routine-editor {
   width: min(100%, 520px);
-}
-@media (min-width: 1280px) {
-  .nudge-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 @media (hover: hover) and (pointer: fine) {
   :is(.daily-title, .disclosure-btn):hover {
@@ -1038,7 +1022,8 @@
 
 .nudge-goal-row {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: end;
   gap: var(--sp-3);
 }
 
@@ -1078,34 +1063,71 @@
   color: var(--ink-soft);
 }
 
+/* Set times fill two columns when the form is wide enough, one on phones. */
+.nudge-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nudge-times > li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.nudge-times .picker-wrap {
+  flex: 1;
+}
+
+.nudge-times .icon-btn {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.nudge-add-time {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+.nudge-add-time[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .nudge-on-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-4);
-}
-
-.nudge-on-row .fld-label {
-  margin: 0;
-}
-
-/* Keep notification consent visible while the form fields scroll. */
-.nudge-notify-section {
-  flex: none;
-  padding: var(--sp-3) var(--modal-pad);
-  border-top: 1px solid var(--border);
-  background: var(--surface-2);
-}
-.nudge-notify-section .nudge-on-row {
   min-height: 44px;
-}
-.nudge-notify-section .fld-label {
-  color: var(--ink);
   font-weight: 600;
 }
-.nudge-notify-section .fld-hint {
+
+.nudge-when {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  min-width: 0;
   margin: 0;
-  color: var(--ink-soft);
+  padding: 0;
+  border: 0;
+}
+
+.nudge-when > :is(.seg, .fld-hint) {
+  margin: 0;
+}
+
+.nudge-when > .seg {
+  align-self: flex-start;
+}
+
+.nudge-when:disabled {
+  opacity: 0.5;
 }
 
 /* Editors own the field rhythm; inputs and helper text do not add competing margins. */
@@ -1151,8 +1173,20 @@
   .daily-archive-list :is(.todo-task-title, .daily-streak, .daily-archive-actions) {
     flex-basis: 100%;
   }
-  .nudge-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .nudge-main {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+  }
+  .nudge-actions {
+    grid-column: 1 / -1;
+  }
+  .nudge-row > :not(.nudge-main) {
+    margin-left: 0;
+  }
+  .nudge-goal-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nudge-goal-row > :last-child {
+    grid-column: 1 / -1;
   }
   .nudge-hours {
     flex-direction: column;
@@ -1183,11 +1217,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .nudge-card {
-    transition: none;
-  }
-}
 .journal-sync {
   display: flex;
   align-items: center;
@@ -1627,7 +1656,6 @@
     .capital-pace-metric-value,
     .psig-value,
     .insight-card-metric-value,
-    .calculator-alloc-amt,
     .ctip-total,
     .ctip-amt,
     .amount-live-total

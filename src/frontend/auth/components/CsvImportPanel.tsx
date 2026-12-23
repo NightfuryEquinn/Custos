@@ -14,6 +14,8 @@ export type CsvImportPreview = {
 
 type CsvImportPanelProps = {
   importLead: string;
+  /** Blocks export and file reading while the records they need are loading. */
+  disabled?: boolean;
   exported: boolean;
   exportLabel: string;
   onExport: () => void;
@@ -32,6 +34,7 @@ type CsvImportPanelProps = {
 
 export function CsvImportPanel({
   importLead,
+  disabled = false,
   exported,
   exportLabel,
   onExport,
@@ -59,7 +62,7 @@ export function CsvImportPanel({
   }, [preview]);
 
   const handleFiles = (files: FileList | null) => {
-    if (!files?.length) return;
+    if (disabled || !files?.length) return;
     const file = files[0];
     if (!file) return;
     setFileName(file.name);
@@ -74,7 +77,7 @@ export function CsvImportPanel({
 
   return (
     <div className="csv-data-panel">
-      <button className="primary-btn full" type="button" onClick={onExport}>
+      <button className="primary-btn full" type="button" disabled={disabled} onClick={onExport}>
         <Icon name={exported ? "check" : "download"} size={17} />
         {exported ? t("state.downloaded") : exportLabel}
       </button>
@@ -85,6 +88,7 @@ export function CsvImportPanel({
         className={`csv-dropzone${dragging ? " csv-dropzone--drag" : ""}`}
         role="button"
         tabIndex={0}
+        aria-disabled={disabled}
         aria-label={t("csv.choose")}
         onClick={() => fileRef.current?.click()}
         onKeyDown={(e) => {
@@ -124,6 +128,7 @@ export function CsvImportPanel({
         type="file"
         accept=".csv,text/csv"
         hidden
+        disabled={disabled}
         onChange={(e) => handleFiles(e.target.files)}
       />
 

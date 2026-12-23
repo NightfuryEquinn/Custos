@@ -57,7 +57,11 @@ export async function sendNudgeEntry(entry: OutboxEntry) {
         expectedRevision: current.revision ?? 0,
       };
     } else {
-      const draft = await decodeNudge({ ...(entry.request.body as NudgeWire), id }, key);
+      /* An edit queued before 9.1.0 has no `times`, so the saved ones stay; null clears them. */
+      const draft = await decodeNudge(
+        { times: current.times, ...(entry.request.body as NudgeWire), id },
+        key,
+      );
       body = {
         ...(await encodeNudge(
           { ...draft, progress: latest.progress, history: latest.history },

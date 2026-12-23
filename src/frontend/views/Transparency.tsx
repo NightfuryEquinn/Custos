@@ -267,6 +267,11 @@ export const COLLECTIONS: CollectionDoc[] = [
         value: 'true · 90 · "08:00" · "22:00"',
         note: "on or off, how often, and the hours it may notify; plaintext",
       },
+      {
+        key: "times?",
+        value: '["08:00", "13:00"]',
+        note: "set reminder times that replace the interval, so the server knows when to send; plaintext",
+      },
       { key: "nextAt", value: "ISO date", note: "next send time; null while off; plaintext" },
       { key: "revision?", value: "number", note: "counter used to order check-in changes" },
       {

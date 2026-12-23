@@ -115,9 +115,9 @@ const VIEW_STEPS: Record<ViewId, TourStep[]> = {
   ],
   calculator: [
     step("calculator-nav", navTarget("calculator"), "right"),
-    step("calculator-summary", '[data-tour="tour-calculator-summary"]'),
     step("calculator-income", '[data-tour="tour-calculator-income"]'),
     step("calculator-tax", '[data-tour="tour-calculator-tax"]'),
+    step("calculator-summary", '[data-tour="tour-calculator-summary"]'),
     step("calculator-allocate", '[data-tour="tour-calculator-allocate"]'),
     lastStep("calculator-apply", '[data-tour="tour-calculator-apply"]', "top"),
   ],

@@ -3,10 +3,9 @@ import { useT } from "@/frontend/lib/hooks/useT";
 import { t } from "@/lib/i18n";
 import { categoryName, subcategoryName } from "@/frontend/lib/category-name";
 import { liveSubs } from "@/frontend/lib/categories";
-import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
-import { CatGlyph, EmptyState, Icon, Segmented, SummaryCard } from "@/frontend/components/ui";
+import { CatGlyph, EmptyState, Icon, Segmented } from "@/frontend/components/ui";
 import {
   computeTax,
   isValidAllocationAmounts,
@@ -34,8 +33,9 @@ import { createPortal } from "react-dom";
  * net across expense categories. Each category can set a ceiling above its
  * subcategory amounts; a blank ceiling uses the subcategory total. Apply
  * writes both to wallet budgets after confirmation.
- * Layout: Income + Deductions share a setup grid on wider screens;
- * Allocate by category uses a live progress bar and responsive cards.
+ * Layout: one worksheet read top to bottom (gross, deductions, net, then
+ * allocation) with every amount in the same right-hand column. The amount left
+ * and Apply stay in view at the foot.
  */
 
 type TaxLine = {
@@ -80,6 +80,44 @@ function emptyTaxLine(index: number): TaxLine {
     mode: "pct",
     value: "",
   };
+}
+
+/** A right-aligned money or percentage input; money shows its symbol first. */
+function AmountField({
+  label,
+  unit,
+  value,
+  onChange,
+  placeholder = "0.00",
+  className = "",
+}: {
+  label: string;
+  unit: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  className?: string;
+}) {
+  const unitLabel = <span className="calculator-field-unit">{unit}</span>;
+
+  return (
+    <label className={`calculator-field ${className}`}>
+      {unit === "%" ? null : unitLabel}
+      <input
+        type="number"
+        min="0"
+        step="0.01"
+        inputMode="decimal"
+        placeholder={placeholder}
+        value={value}
+        aria-label={label}
+        onChange={(e) => onChange(stripNegativeInput(e.target.value))}
+        onKeyDown={preventNegativeKeys}
+        onWheel={preventWheelChange}
+      />
+      {unit === "%" ? unitLabel : null}
+    </label>
+  );
 }
 
 export function Calculator({
@@ -296,46 +334,27 @@ export function Calculator({
 
   return (
     <div className="view">
-      <div className="summary-grid sg-2" data-tour="tour-calculator-summary">
-        <SummaryCard
-          label={t("calc.taxTotal")}
-          tone="spent"
-          value={fmtMoney(taxAmount, { currency })}
-        />
-        <SummaryCard
-          label={t("calc.net")}
-          tone={taxOk ? "ok" : "danger"}
-          value={fmtMoney(net, { currency })}
-        />
-      </div>
-
-      <div className="calculator-setup-grid">
-        <section className="panel" data-tour="tour-calculator-income">
+      <section className="panel calculator-sheet">
+        <div data-tour="tour-calculator-income">
           <div className="panel-head" data-animate="fade-up">
             <h2>{t("money.income")}</h2>
           </div>
-          <label className="fld-label">{t("calc.gross")}</label>
-          <div className="amount-field">
-            <span className="amount-cur">{cur.symbol}</span>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              inputMode="decimal"
-              placeholder="0.00"
+          <div className="calculator-row calculator-row--gross">
+            <span>{t("calc.gross")}</span>
+            <AmountField
+              label={t("calc.gross")}
+              unit={cur.symbol}
               value={grossDraft}
-              onChange={(e) => {
+              onChange={(value) => {
                 markDirty();
                 grossDirty.current = true;
-                setGrossDraft(stripNegativeInput(e.target.value));
+                setGrossDraft(value);
               }}
-              onKeyDown={preventNegativeKeys}
-              onWheel={preventWheelChange}
             />
           </div>
-        </section>
+        </div>
 
-        <section className="panel" data-tour="tour-calculator-tax">
+        <div className="calculator-deductions" data-tour="tour-calculator-tax">
           <div className="panel-head" data-animate="fade-up">
             <h2>{t("calc.deductions")}</h2>
           </div>
@@ -357,93 +376,83 @@ export function Calculator({
               );
             })}
           </div>
-          <div className="calculator-tax-list">
-            {taxLines.map((line) => (
-              <div key={line.id} className="calculator-tax-row" data-animate="fade-up">
-                <div className="calculator-tax-title">
-                  <label className="fld-label">{t("calc.title")}</label>
-                  <input
-                    className="text-in"
-                    type="text"
-                    value={line.title}
-                    placeholder={t("calc.taxName")}
-                    onChange={(e) => {
-                      markDirty();
-                      patchTax(line.id, { title: e.target.value });
-                    }}
-                  />
-                </div>
-                <div className="calculator-tax-value">
-                  <label className="fld-label">
-                    {line.mode === "pct" ? t("calc.percent") : t("calc.amount")}
-                  </label>
-                  <div className="calculator-field">
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      inputMode="decimal"
-                      placeholder="0"
-                      value={line.value}
-                      onChange={(e) => {
-                        markDirty();
-                        patchTax(line.id, { value: stripNegativeInput(e.target.value) });
-                      }}
-                      onKeyDown={preventNegativeKeys}
-                      onWheel={preventWheelChange}
-                    />
-                    <span className="calculator-field-suffix">
-                      {line.mode === "pct" ? "%" : cur.symbol}
-                    </span>
-                  </div>
-                </div>
-                <div className="calculator-tax-mode">
-                  <label className="fld-label">{t("transaction.type")}</label>
-                  <Segmented
-                    label={t("calc.deductionType")}
-                    options={[
-                      { v: "pct", label: "%" },
-                      { v: "fixed", label: cur.symbol },
-                    ]}
-                    value={line.mode}
-                    onChange={(mode) => {
-                      markDirty();
-                      patchTax(line.id, { mode });
-                    }}
-                  />
-                </div>
-                <button
-                  type="button"
-                  className="icon-btn calculator-tax-remove"
-                  aria-label={t("calc.removeLine")}
-                  disabled={taxLines.length <= 1}
-                  onClick={() => {
+
+          {taxLines.map((line, index) => (
+            <div key={line.id} className="calculator-tax-row">
+              <input
+                className="text-in calculator-tax-title"
+                type="text"
+                value={line.title}
+                placeholder={t("calc.taxName")}
+                aria-label={t("calc.taxName")}
+                onChange={(e) => {
+                  markDirty();
+                  patchTax(line.id, { title: e.target.value });
+                }}
+              />
+              <div className="calculator-tax-mode">
+                <Segmented
+                  label={t("calc.deductionType")}
+                  options={[
+                    { v: "pct", label: "%" },
+                    { v: "fixed", label: cur.symbol },
+                  ]}
+                  value={line.mode}
+                  onChange={(mode) => {
                     markDirty();
-                    removeTax(line.id);
+                    patchTax(line.id, { mode });
                   }}
-                >
-                  <Icon name="trash" size={16} />
-                </button>
+                />
               </div>
-            ))}
-          </div>
+              <AmountField
+                className="calculator-tax-value"
+                label={`${line.title}: ${line.mode === "pct" ? t("calc.percent") : t("calc.amount")}`}
+                unit={line.mode === "pct" ? "%" : cur.symbol}
+                placeholder="0"
+                value={line.value}
+                onChange={(value) => {
+                  markDirty();
+                  patchTax(line.id, { value });
+                }}
+              />
+              <button
+                type="button"
+                className="icon-btn calculator-tax-remove"
+                aria-label={t("calc.removeLine")}
+                disabled={taxLines.length <= 1}
+                onClick={() => {
+                  markDirty();
+                  removeTax(line.id);
+                }}
+              >
+                <Icon name="trash" size={16} />
+              </button>
+              <span className="num calculator-tax-amount">
+                {fmtMoney(computeTax(gross, [taxInputs[index]!]).taxAmount, { currency })}
+              </span>
+            </div>
+          ))}
+
           {!taxOk ? (
             <p className="calculator-warn" role="status">
               {!isValidTaxTotal([taxed.pctSum]) ? t("calc.pctOver") : t("calc.taxOver")}
             </p>
           ) : null}
-          <div className="calculator-row-actions">
-            <button
-              type="button"
-              className="ghost-btn sm"
-              onClick={() => {
-                markDirty();
-                addTax();
-              }}
-            >
-              {t("calc.addLine")}
-            </button>
-            <span className="calculator-meta">
+          <button
+            type="button"
+            className="ghost-btn sm calculator-add"
+            onClick={() => {
+              markDirty();
+              addTax();
+            }}
+          >
+            {t("calc.addLine")}
+          </button>
+        </div>
+
+        <div data-tour="tour-calculator-summary">
+          <div className="calculator-row">
+            <span>
               {t("calc.totalTax", {
                 value:
                   [
@@ -452,144 +461,112 @@ export function Calculator({
                   ]
                     .filter(Boolean)
                     .join(" + ") || formatPct(0),
-                value2: taxOk && taxAmount > 0 ? ` = ${fmtMoney(taxAmount, { currency })}` : "",
               })}
             </span>
+            <span className="num">− {fmtMoney(taxAmount, { currency })}</span>
           </div>
-        </section>
-      </div>
+          <div className={"calculator-row calculator-net" + (taxOk ? "" : " is-over")}>
+            <strong>{t("calc.net")}</strong>
+            <strong className="num">{fmtMoney(net, { currency })}</strong>
+          </div>
+        </div>
+      </section>
 
-      <section className="panel" data-tour="tour-calculator-allocate">
+      <section className="panel calculator-sheet" data-tour="tour-calculator-allocate">
         <div className="panel-head" data-animate="fade-up">
-          <h2>{t("calc.allocate")}</h2>
+          <div>
+            <h2>{t("calc.allocate")}</h2>
+            <p className="panel-sub">{t("calc.allocateHint")}</p>
+          </div>
         </div>
 
         {!expenseCategories.length ? (
           <EmptyState title={t("calc.noCategories")} sub={t("calc.noCategoriesHint")} />
         ) : (
           <>
-            <div
-              className={
-                "calculator-alloc-progress" +
-                (allocOk
-                  ? " calculator-alloc-progress--ok"
-                  : remainingAmt < 0
-                    ? " calculator-alloc-progress--over"
-                    : " calculator-alloc-progress--under")
-              }
-              role="status"
-              aria-label={t("calc.allocatedOf", {
-                allocAmtSum: fmtMoney(allocAmtSum, { currency }),
-                net: fmtMoney(net, { currency }),
-              })}
-            >
-              <div className="calculator-alloc-progress-head">
-                <span>{t("calc.allocation")}</span>
-                <span className="num">
-                  {fmtMoney(allocAmtSum, { currency })}
-                  {allocOk
-                    ? t("calc.ready")
-                    : t(remainingAmt > 0 ? "calc.left" : "calc.over", {
-                        amount: fmtMoney(Math.abs(remainingAmt), { currency }),
-                      })}
-                </span>
-              </div>
-              <div className="calculator-alloc-track" aria-hidden="true">
-                <div
-                  className="calculator-alloc-fill"
-                  style={{ width: `${Math.min(Math.max(fillPct, 0), 100)}%` }}
-                />
-              </div>
+            <div className="calculator-row calculator-columns" aria-hidden="true">
+              <span>{t("category.one")}</span>
+              <span>{t("calc.share")}</span>
+              <span>{t("calc.budget")}</span>
             </div>
+            {expenseCategories.map((c) => {
+              const amount = amountRows.find((row) => row.id === c.id)?.amount ?? 0;
+              const name = categoryName(c);
 
-            <div className="calculator-alloc-list">
-              {expenseCategories.map((c) => {
-                const amount = amountRows.find((row) => row.id === c.id)?.amount ?? 0;
-                return (
-                  <div
-                    key={c.id}
-                    className="calculator-alloc-row calculator-category-breakdown"
-                    data-animate="fade-up"
-                  >
-                    <div className="calculator-alloc-name">
+              return (
+                <div key={c.id} className="calculator-group" role="group" aria-label={name}>
+                  <div className="calculator-row calculator-category">
+                    <span className="calculator-name">
                       <CatGlyph glyph={c.glyph} id={c.id} />
-                      <span>{categoryName(c)}</span>
-                    </div>
-                    <div className="calculator-alloc-summary">
-                      <strong className="num">{fmtMoney(amount, { currency })}</strong>
-                      <ReadableValue className="calculator-alloc-amt num">
-                        {formatPct(net > 0 ? (amount / net) * 100 : 0)}
-                      </ReadableValue>
-                    </div>
-                    <div className="calculator-alloc-controls">
-                      <span>{t("calc.categoryBudget")}</span>
-                      <div className="calculator-field calculator-amt-field">
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          inputMode="decimal"
-                          placeholder={t("calc.subTotal")}
-                          value={ceilingByCat[c.id] ?? ""}
-                          onChange={(e) => {
-                            markDirty();
-                            setCeilingByCat((prev) => ({
-                              ...prev,
-                              [c.id]: stripNegativeInput(e.target.value),
-                            }));
-                          }}
-                          onKeyDown={preventNegativeKeys}
-                          onWheel={preventWheelChange}
-                          aria-label={t("calc.categoryBudgetOf", { name: c.name })}
-                        />
-                        <span className="calculator-field-suffix">{cur.symbol}</span>
-                      </div>
-                    </div>
-                    {overCategoryIds.includes(c.id) ? (
-                      <p className="calculator-warn" role="status">
-                        {t("calc.belowSubs")}
-                      </p>
-                    ) : null}
-                    {liveSubs(c).map((sub) => (
-                      <label className="calculator-sub-allocation" key={sub.id}>
-                        <span>{subcategoryName(sub)}</span>
-                        <div className="calculator-field calculator-amt-field">
-                          <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            inputMode="decimal"
-                            placeholder="0.00"
-                            value={amtByCat[`${c.id}:${sub.id}`] ?? ""}
-                            onChange={(e) => {
-                              markDirty();
-                              setAmtByCat((prev) => ({
-                                ...prev,
-                                [`${c.id}:${sub.id}`]: stripNegativeInput(e.target.value),
-                              }));
-                            }}
-                            onKeyDown={preventNegativeKeys}
-                            onWheel={preventWheelChange}
-                            aria-label={t("calc.subAmountOf", { name: c.name, name2: sub.name })}
-                          />
-                          <span className="calculator-field-suffix">{cur.symbol}</span>
-                        </div>
-                      </label>
-                    ))}
+                      <span>{name}</span>
+                    </span>
+                    <span className="num calculator-share">
+                      {formatPct(net > 0 ? (amount / net) * 100 : 0)}
+                    </span>
+                    <AmountField
+                      label={t("calc.categoryBudgetOf", { name })}
+                      unit={cur.symbol}
+                      placeholder={amount.toFixed(2)}
+                      value={ceilingByCat[c.id] ?? ""}
+                      onChange={(value) => {
+                        markDirty();
+                        setCeilingByCat((prev) => ({ ...prev, [c.id]: value }));
+                      }}
+                    />
                   </div>
-                );
-              })}
-            </div>
+                  {overCategoryIds.includes(c.id) ? (
+                    <p className="calculator-warn" role="status">
+                      {t("calc.belowSubs")}
+                    </p>
+                  ) : null}
+                  {liveSubs(c).map((sub) => (
+                    <div className="calculator-row calculator-sub" key={sub.id}>
+                      <span>{subcategoryName(sub)}</span>
+                      <AmountField
+                        label={t("calc.subAmountOf", { name, name2: subcategoryName(sub) })}
+                        unit={cur.symbol}
+                        value={amtByCat[`${c.id}:${sub.id}`] ?? ""}
+                        onChange={(value) => {
+                          markDirty();
+                          setAmtByCat((prev) => ({ ...prev, [`${c.id}:${sub.id}`]: value }));
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
           </>
         )}
       </section>
 
-      <div className="calculator-apply" data-tour="tour-calculator-apply">
+      <div className="calculator-foot" data-tour="tour-calculator-apply">
         {overCategoryIds.length > 0 ? (
           <p className="calculator-warn" role="status">
             {t("calc.someBelow")}
           </p>
         ) : null}
+        <div
+          className={
+            "calculator-progress" + (allocOk ? " is-ok" : remainingAmt < 0 ? " is-over" : "")
+          }
+          role="status"
+        >
+          <strong className="num">
+            {t(remainingAmt < 0 ? "calc.over" : "calc.left", {
+              amount: fmtMoney(Math.abs(remainingAmt), { currency }),
+            })}
+          </strong>
+          <span className="num">
+            {t("calc.allocatedOf", {
+              allocAmtSum: fmtMoney(allocAmtSum, { currency }),
+              net: fmtMoney(net, { currency }),
+            })}
+          </span>
+          <div className="calculator-track" aria-hidden="true">
+            <div style={{ width: `${Math.min(Math.max(fillPct, 0), 100)}%` }} />
+          </div>
+        </div>
         <button
           type="button"
           className={"primary-btn" + (applied ? " calculator-apply-success" : "")}

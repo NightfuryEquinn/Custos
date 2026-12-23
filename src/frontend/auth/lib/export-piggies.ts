@@ -3,8 +3,20 @@ import type { CategoryIndex } from "@/frontend/lib/categories";
 import { buildPiggies } from "@/frontend/lib/piggies";
 import type { Expense } from "@/frontend/lib/types";
 
-function buildPiggiesCsv(savingsTxns: Expense[], categoryIndex: CategoryIndex, currency = "MYR") {
-  const piggies = buildPiggies(savingsTxns, categoryIndex);
+/** Savings balances as CSV. Names are the stored ones, so the file is the same in every language. */
+export function buildPiggiesCsv(
+  savingsTxns: Expense[],
+  categoryIndex: CategoryIndex,
+  currency = "MYR",
+) {
+  const piggies = buildPiggies(savingsTxns, categoryIndex).map((p) => ({
+    ...p,
+    name: categoryIndex.catById[p.catId]?.name ?? p.name,
+    piglets: p.piglets.map((s) => ({
+      ...s,
+      name: categoryIndex.subById[s.subId]?.name ?? s.name,
+    })),
+  }));
   const header = [
     "CategoryId",
     "Category",

@@ -28,7 +28,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "menu.services": "商业服务与自托管",
     "menu.source": "源代码与许可",
     "footer.label": "页脚",
-    "footer.legal": `&copy; 2026 Yip Zi Xian。Custos v9.0.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Custos Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
+    "footer.legal": `&copy; 2026 Yip Zi Xian。Custos v9.1.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Custos Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
     "og.alt": "静水之上的水墨山景，旁边写着：少一点纷扰，多一点生活。",
     sample: "图中为示例数据。",
 
@@ -61,7 +61,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "time.text": "账单、预约和计划都放在同一个日历里。账单到期前先预留预算，付款时再关联那笔支出。",
     "time.alt.schedule":
       "日程页面，使用示例数据：月历上有预约、已预留预算的电费，以及一个外出的周末。",
-    "time.alt.daily": "日常打卡页面，使用示例数据：今天的两项习惯都已完成。",
+    "time.alt.daily": "日常打卡页面，使用示例数据：今天的两项习惯已完成一项。",
     "time.tasks": "待办事项",
     "time.tasks.text": "本周一张清单，买菜一张清单，需要多少就建多少。",
     "time.routines": "日常习惯",

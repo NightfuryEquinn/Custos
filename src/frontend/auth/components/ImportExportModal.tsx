@@ -13,12 +13,13 @@ import type {
   CategoryIndex,
   Expense,
   FinancialWallet,
-  LedgerEvent,
   TodoList,
   CapitalPlan,
   Vehicle,
   FuelFill,
 } from "@/frontend/lib/types";
+import { DEFAULT_ACCENT_NAME } from "@/lib/accents";
+import { DEFAULT_SURFACE_NAME } from "@/lib/surfaces";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -42,8 +43,8 @@ type CsvKey = "txn" | "sched" | "todo";
 
 type ImportExportModalProps = {
   accountAddress: string;
-  expenses: Expense[];
-  events?: LedgerEvent[];
+  /** Every transaction on the account; null until the full history has loaded. */
+  expenses: Expense[] | null;
   todoLists?: TodoList[];
   wallets?: FinancialWallet[];
   categoryIndex?: CategoryIndex;
@@ -75,8 +76,7 @@ type ImportExportModalProps = {
 
 export function ImportExportModal({
   accountAddress,
-  expenses,
-  events = [],
+  expenses: history,
   todoLists = [],
   wallets = [],
   categoryIndex,
@@ -94,12 +94,15 @@ export function ImportExportModal({
   onClose,
 }: ImportExportModalProps) {
   const t = useT();
+  const ready = history !== null;
+  const expenses = history ?? [];
   const [txnExported, setTxnExported] = useState(false);
   const [schedExported, setSchedExported] = useState(false);
   const [todoExported, setTodoExported] = useState(false);
   const [piggiesExported, setPiggiesExported] = useState(false);
   const [backupExported, setBackupExported] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
+  const [schedExporting, setSchedExporting] = useState(false);
   /* "reading" while the file is decrypted, "restoring" once the user confirmed. */
   const [restorePhase, setRestorePhase] = useState<"reading" | "restoring" | null>(null);
   const backupBusy = exportBusy || restorePhase !== null;
@@ -113,7 +116,7 @@ export function ImportExportModal({
   const [txnBusy, setTxnBusy] = useState(false);
   const [schedBusy, setSchedBusy] = useState(false);
   const [todoBusy, setTodoBusy] = useState(false);
-  const modalBusy = backupBusy || txnBusy || schedBusy || todoBusy;
+  const modalBusy = backupBusy || schedExporting || txnBusy || schedBusy || todoBusy;
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const { dismiss } = useModalMotion(scrimRef, panelRef, {
@@ -150,7 +153,6 @@ export function ImportExportModal({
   } | null>(null);
 
   const txnCount = expenses.length;
-  const eventCount = events.length;
   const todoTaskCount = todoLists.reduce((n, l) => n + l.tasks.length, 0);
 
   const flashTimers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
@@ -176,9 +178,15 @@ export function ImportExportModal({
     flash(setTxnExported);
   };
 
-  const exportSchedule = () => {
-    downloadEventsCsv(events);
-    flash(setSchedExported);
+  /** Export the whole schedule, not only the month being viewed. */
+  const exportSchedule = async () => {
+    setSchedExporting(true);
+    try {
+      downloadEventsCsv(await loadEventsBackup(accountAddress));
+      flash(setSchedExported);
+    } finally {
+      setSchedExporting(false);
+    }
   };
 
   const exportTodos = () => {
@@ -188,7 +196,8 @@ export function ImportExportModal({
 
   const exportPiggies = () => {
     if (!categoryIndex) return;
-    downloadPiggiesCsv(savingsTxns, categoryIndex, wallets[0]?.currency);
+    const wallet = wallets.find((w) => w.id === activeWalletId) ?? wallets[0];
+    downloadPiggiesCsv(savingsTxns, categoryIndex, wallet?.currency);
     flash(setPiggiesExported);
   };
 
@@ -229,7 +238,9 @@ export function ImportExportModal({
           budgetAlertsEnabled: user.budgetAlertsEnabled,
           tourPreference: profile.tourPreference,
           toursSeen: profile.toursSeen,
-          accent: profile.accent,
+          /* An unset color means the default; name it so a restore brings it back. */
+          accent: profile.accent ?? DEFAULT_ACCENT_NAME,
+          surface: profile.surface ?? DEFAULT_SURFACE_NAME,
           navTabs: profile.navTabs,
           navOrder: profile.navOrder,
           startView: profile.startView,
@@ -321,10 +332,11 @@ export function ImportExportModal({
       setSchedResult(null);
       return;
     }
+    const existing = await loadEventsBackup(accountAddress);
     setSchedPreview(
       parseEventsCsv(
         await file.text(),
-        events.map((e) => e.id),
+        existing.map((e) => e.id),
       ),
     );
     setSchedResult(null);
@@ -408,7 +420,7 @@ export function ImportExportModal({
         errors: txnPreview.errors,
         notices: txnPreview.notices,
         canImport: txnPreview.rows.length > 0,
-        importButtonLabel: t("csv.txnImport", { count: txnPreview.rows.length || "" }),
+        importButtonLabel: t("csv.txnImport", { count: txnPreview.rows.length }),
       }
     : null;
 
@@ -420,7 +432,7 @@ export function ImportExportModal({
         errors: schedPreview.errors,
         notices: schedPreview.notices,
         canImport: schedPreview.rows.length > 0,
-        importButtonLabel: t("csv.eventImport", { count: schedPreview.rows.length || "" }),
+        importButtonLabel: t("csv.eventImport", { count: schedPreview.rows.length }),
       }
     : null;
 
@@ -482,13 +494,18 @@ export function ImportExportModal({
         <div className="modal-body modal-scroll">
           <div className="dm-sec">
             <p className="dm-lead">{t("backup.lead")}</p>
+            {!ready ? (
+              <p className="dm-note" role="status">
+                {t("backup.historyLoading")}
+              </p>
+            ) : null}
 
             <p className="dm-subhead">{t("backup.encrypted")}</p>
             <p className="dm-note">{t("backup.encryptedHint")}</p>
             <button
               className="primary-btn full"
               type="button"
-              disabled={backupBusy}
+              disabled={backupBusy || !ready}
               onClick={() => void exportEncryptedBackup()}
             >
               <Icon name={backupExported ? "check" : "download"} size={17} />
@@ -510,7 +527,7 @@ export function ImportExportModal({
                   type="file"
                   accept="application/json,.json"
                   hidden
-                  disabled={backupBusy}
+                  disabled={backupBusy || !ready}
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     e.target.value = "";
@@ -558,6 +575,7 @@ export function ImportExportModal({
             {onImportExpenses && categoryIndex ? (
               <CsvImportPanel
                 importLead={t("csv.txnLead")}
+                disabled={!ready}
                 exported={txnExported}
                 exportLabel={t("csv.txnExport")}
                 onExport={exportTransactions}
@@ -594,7 +612,12 @@ export function ImportExportModal({
               />
             ) : (
               <>
-                <button className="primary-btn full" type="button" onClick={exportTransactions}>
+                <button
+                  className="primary-btn full"
+                  type="button"
+                  disabled={!ready}
+                  onClick={exportTransactions}
+                >
                   <Icon name={txnExported ? "check" : "download"} size={17} />
                   {txnExported ? t("state.downloaded") : t("csv.txnExport")}
                 </button>
@@ -608,10 +631,11 @@ export function ImportExportModal({
             {onImportEvents ? (
               <CsvImportPanel
                 importLead={t("csv.eventLead")}
+                disabled={schedExporting}
                 exported={schedExported}
                 exportLabel={t("csv.eventExport")}
-                onExport={exportSchedule}
-                countNote={t("csv.eventCount", { eventCount })}
+                onExport={() => void guard("sched", exportSchedule, t("csv.exportFailed"))}
+                countNote={t("csv.eventScope")}
                 onReadFile={(file) =>
                   guard("sched", () => readSchedFile(file), t("csv.readFailed"))
                 }
@@ -640,11 +664,16 @@ export function ImportExportModal({
               />
             ) : (
               <>
-                <button className="primary-btn full" type="button" onClick={exportSchedule}>
+                <button
+                  className="primary-btn full"
+                  type="button"
+                  disabled={schedExporting}
+                  onClick={() => void guard("sched", exportSchedule, t("csv.exportFailed"))}
+                >
                   <Icon name={schedExported ? "check" : "download"} size={17} />
                   {schedExported ? t("state.downloaded") : t("csv.eventExport")}
                 </button>
-                <p className="dm-note">{t("csv.eventCount", { eventCount })}</p>
+                <p className="dm-note">{t("csv.eventScope")}</p>
               </>
             )}
 
@@ -701,7 +730,12 @@ export function ImportExportModal({
                 <div className="dm-div" />
 
                 <p className="dm-subhead">{t("nav.piggies")}</p>
-                <button className="primary-btn full" type="button" onClick={exportPiggies}>
+                <button
+                  className="primary-btn full"
+                  type="button"
+                  disabled={!ready}
+                  onClick={exportPiggies}
+                >
                   <Icon name={piggiesExported ? "check" : "download"} size={17} />
                   {piggiesExported ? t("state.downloaded") : t("csv.savingsExport")}
                 </button>

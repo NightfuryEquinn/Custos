@@ -62,8 +62,8 @@ export const tour = {
   ],
   "tour.daily-list": ["Routines", "日常习惯"],
   "tour.daily-list.text": [
-    "Tick to complete; select a title to edit. The number beside it is its streak. Open Activity to update past check-ins, or Archived to restore a routine.",
-    "勾选即表示完成，点按名称可编辑。旁边的数字是连续打卡次数。打开“打卡记录”可更新过去的打卡，打开“已归档”可恢复习惯。",
+    "Tick to complete; select a title to edit. The number beside it is its streak. Use Activity to update past check-ins, or Archived to restore a routine.",
+    "勾选即表示完成，点按名称可编辑。旁边的数字是连续打卡次数。可在“打卡记录”中更新过去的打卡，打开“已归档”可恢复习惯。",
   ],
   "tour.daily-add": ["Add A routine", "添加日常习惯"],
   "tour.daily-add.text": [
@@ -72,8 +72,8 @@ export const tour = {
   ],
   "tour.nudge-nav": ["Nudge", "习惯提醒"],
   "tour.nudge-nav.text": [
-    "Repeating reminders for habits like drinking water. Pick how often, from every 30 minutes to every 12 hours, and a goal for the day.",
-    "为喝水等习惯设定重复提醒。可选择每 30 分钟到每 12 小时提醒一次，并设定每日目标。",
+    "Repeating reminders for habits like drinking water. Pick how often, from every 30 minutes to every 12 hours, or set your own times, and choose a goal for the day.",
+    "为喝水等习惯设定重复提醒。可选择每 30 分钟到每 12 小时提醒一次，或指定自己的时间，并设定每日目标。",
   ],
   "tour.nudge-list": ["Your nudges", "你的习惯提醒"],
   "tour.nudge-list.text": [
@@ -82,8 +82,8 @@ export const tour = {
   ],
   "tour.nudge-add": ["Add A Nudge", "添加习惯提醒"],
   "tour.nudge-add.text": [
-    "Set the goal, how often it repeats, and the hours it may notify you. Notifications arrive on the devices where you turned them on.",
-    "设定目标、提醒频率和可提醒的时段。通知会发送到已开启通知的设备。",
+    "Set the goal and when it reminds you: at an interval within your hours, or at times you choose. Notifications arrive on the devices where you turned them on.",
+    "设定目标和提醒方式：在选定时段内按间隔提醒，或在指定时间提醒。通知会发送到已开启通知的设备。",
   ],
   "tour.todos-nav": ["To-Do", "待办事项"],
   "tour.todos-nav.text": [
@@ -162,8 +162,8 @@ export const tour = {
   ],
   "tour.calculator-summary": ["Totals", "总额"],
   "tour.calculator-summary.text": [
-    "Gross income, tax taken, and net left to allocate across categories.",
-    "税前收入、扣除的税款，以及可分配到各分类的净额。",
+    "The tax taken, and the net left to allocate across categories.",
+    "扣除的税款，以及可分配到各分类的净额。",
   ],
   "tour.calculator-income": ["Income", "收入"],
   "tour.calculator-income.text": [
@@ -182,7 +182,7 @@ export const tour = {
   ],
   "tour.calculator-apply": ["Apply", "应用"],
   "tour.calculator-apply.text": [
-    "Confirm to apply subcategory amounts and their parent totals to wallet budgets. Blank categories stay unchanged.",
+    "Confirm to apply subcategory amounts and their parent totals to wallet budgets. Blank and zero categories clear their saved budgets.",
     "确认后，子分类金额和分类总额会应用到钱包预算。留空和填零的分类会清除已保存的预算。",
   ],
   "tour.categories-nav": ["Categories", "分类"],
