@@ -1,3 +1,4 @@
+import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { DatePicker, TimePicker } from "@/frontend/components/DateTimePicker";
 import { CategoryPicker } from "@/frontend/components/CategoryPicker";
@@ -39,6 +40,8 @@ import type { EventDay } from "@/frontend/lib/data";
 import { isActiveHoldOccurrence } from "@/frontend/lib/envelope-holds";
 import { evaluateExpression, isPlainNumber } from "@/frontend/lib/arithmetic";
 import { useAccountNotifyEmail } from "@/frontend/lib/hooks/useAccountNotifyEmail";
+import { readCachedNotifyChannel } from "@/frontend/lib/notify-channel-cache";
+import { allowsEmail } from "@/lib/notify-channel";
 import type { CategoryIndex, EventComment, LedgerEvent } from "@/frontend/lib/types";
 import type { DeleteScope } from "@/lib/delete-scope";
 import { CATEGORY_GLYPH_OPTIONS, displayGlyph } from "@/lib/glyphs";
@@ -461,6 +464,8 @@ type EventModalProps = {
   defaultDate?: string;
   occurrenceIso?: string;
   hasLinkedPayment?: boolean;
+  /** Booked from a vehicle service: it keeps one date with the service, so it cannot repeat. */
+  serviceLinked?: boolean;
   categoryIndex: CategoryIndex;
   currency: string;
   onSave: (data: LedgerEvent & { id?: string }) => void;
@@ -475,6 +480,7 @@ export function EventModal({
   defaultDate,
   occurrenceIso,
   hasLinkedPayment = false,
+  serviceLinked = false,
   categoryIndex,
   currency,
   onSave,
@@ -486,6 +492,7 @@ export function EventModal({
   const editing = !!(initial && initial.id);
   const customMeta = EVENT_CATS.find((c) => c.id === "custom")!;
   const accountNotifyEmail = useAccountNotifyEmail();
+  const emailsReminders = allowsEmail(readCachedNotifyChannel());
 
   const [title, setTitle] = useState(initial ? initial.title : "");
   const [catId, setCatId] = useState(initial ? initial.catId : "bill");
@@ -877,13 +884,18 @@ export function EventModal({
           <div className="sub-row">
             {REPEATS.map((r) => {
               const allowed = repeatAllowed(r.id);
+              const locked = serviceLinked && r.id !== "once";
               return (
                 <button
                   key={r.id}
                   type="button"
                   className={"sub-chip" + (repeat === r.id ? " active" : "")}
-                  disabled={!allowed}
-                  title={allowed ? undefined : t("event.cannotRepeat", { span, repeat: r.label })}
+                  disabled={!allowed || locked}
+                  title={
+                    allowed || locked
+                      ? undefined
+                      : t("event.cannotRepeat", { span, repeat: r.label })
+                  }
                   onClick={() => setRepeat(r.id)}
                 >
                   {r.label}
@@ -891,7 +903,11 @@ export function EventModal({
               );
             })}
           </div>
-          {span > 1 ? <p className="fld-hint">{t("event.overlapNote", { span })}</p> : null}
+          {serviceLinked ? (
+            <p className="fld-hint">{t("event.serviceNoRepeat")}</p>
+          ) : span > 1 ? (
+            <p className="fld-hint">{t("event.overlapNote", { span })}</p>
+          ) : null}
           <div className="event-div" />
           <div className="notify-head">
             <label className="toggle-line tight">
@@ -902,7 +918,7 @@ export function EventModal({
               />
               <span className="toggle-ui" />{" "}
               <span>
-                <Icon name="bell" size={15} /> {t("event.emailReminder")}
+                <Icon name="bell" size={15} /> {t("event.reminder")}
               </span>
             </label>
           </div>
@@ -918,15 +934,17 @@ export function EventModal({
                     onChange={setLead}
                   />
                 </div>
-                <p className="notify-send-to">
-                  {accountNotifyEmail
-                    ? t("event.sendTo", { email: accountNotifyEmail })
-                    : t("event.setEmail")}
-                </p>
+                {emailsReminders ? (
+                  <p className="notify-send-to">
+                    {accountNotifyEmail
+                      ? t("event.sendTo", { email: accountNotifyEmail })
+                      : t("event.setEmail")}
+                  </p>
+                ) : null}
               </div>
-              <p className="notify-note">{t("event.emailOnly")}</p>
+              <p className="notify-note">{t("event.delivery")}</p>
               <p className="notify-note">{t("event.alsoAtStart")}</p>
-              <p className="notify-note">{t("event.emailPrivacy")}</p>
+              <p className="notify-note">{t("event.reminderPrivacy")}</p>
             </div>
           )}
           <div className="event-div" />
@@ -956,17 +974,20 @@ export function EventModal({
                   ) : null}
                   <div className="hold-amt-row">
                     <span className="hold-cur">{getCurrency(currency).symbol}</span>
-                    <input
-                      className="text-in"
-                      type="text"
-                      inputMode="text"
-                      placeholder="0"
-                      value={holdAmount}
-                      onChange={(e) => setHoldAmount(e.target.value)}
-                      onBlur={() => {
-                        if (holdAmountIsExpression) setHoldAmount(String(holdAmountEvaluated));
-                      }}
-                    />
+                    <span className="field-affix">
+                      <input
+                        className="text-in"
+                        type="text"
+                        inputMode="text"
+                        placeholder="0"
+                        value={holdAmount}
+                        onChange={(e) => setHoldAmount(e.target.value)}
+                        onBlur={() => {
+                          if (holdAmountIsExpression) setHoldAmount(String(holdAmountEvaluated));
+                        }}
+                      />
+                      <AmountCalculator value={holdAmount} onUse={setHoldAmount} />
+                    </span>
                   </div>
                 </div>
                 <div className="hold-fields-grid__category">

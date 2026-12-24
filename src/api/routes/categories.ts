@@ -3,7 +3,7 @@ import type { SessionVariables } from "@/api/middleware/session";
 import { sessionAuth } from "@/api/middleware/session";
 import { getCollections, getDb } from "@/db";
 import { updateCategoriesSchema } from "@/schemas/category";
-import { zValidator } from "@hono/zod-validator";
+import { zValidator } from "@/api/lib/validator";
 import { Hono } from "hono";
 
 export const categoriesRoutes = new Hono<{ Variables: SessionVariables }>();

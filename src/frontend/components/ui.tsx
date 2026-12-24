@@ -1,3 +1,4 @@
+import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { categoryName, subcategoryName } from "@/frontend/lib/category-name";
 import { rich, useT } from "@/frontend/lib/hooks/useT";
 import { t } from "@/lib/i18n";
@@ -1252,6 +1253,7 @@ function AddExpenseModal({
                 if (amountIsExpression) setAmount(String(amountEvaluated));
               }}
             />
+            <AmountCalculator value={amount} onUse={setAmount} />
           </div>
 
           {!locked ? (

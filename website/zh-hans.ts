@@ -28,7 +28,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "menu.services": "商业服务与自托管",
     "menu.source": "源代码与许可",
     "footer.label": "页脚",
-    "footer.legal": `&copy; 2026 Yip Zi Xian。Custos v9.1.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Custos Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
+    "footer.legal": `&copy; 2026 Yip Zi Xian。Custos v9.1.1 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Custos Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
     "og.alt": "静水之上的水墨山景，旁边写着：少一点纷扰，多一点生活。",
     sample: "图中为示例数据。",
 

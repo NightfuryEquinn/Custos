@@ -392,6 +392,18 @@ export function shiftIso(iso: string, delta: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Move an event to a new start date, keeping how many days it lasts. */
+export function moveEventTo<T extends { date: string; endDate?: string | null }>(
+  ev: T,
+  date: string,
+): T {
+  return {
+    ...ev,
+    date,
+    ...(ev.endDate ? { endDate: shiftIso(date, spanDaysBetween(ev.date, ev.endDate) - 1) } : {}),
+  };
+}
+
 function formatIsoDate(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");

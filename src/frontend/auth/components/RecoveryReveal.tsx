@@ -1,4 +1,5 @@
 import { useT } from "@/frontend/lib/hooks/useT";
+import { PasswordInput } from "@/frontend/components/PasswordInput";
 import { Icon } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
 import type { IdentityRecord } from "@/frontend/lib/types";
@@ -81,9 +82,7 @@ export function RecoveryReveal({ identity, onClose }: RecoveryRevealProps) {
             <>
               <label className="fld-label">
                 {t("auth.devicePassphrase")}
-                <input
-                  className="text-in"
-                  type="password"
+                <PasswordInput
                   autoComplete="current-password"
                   value={passphrase}
                   onChange={(e) => setPassphrase(e.target.value)}

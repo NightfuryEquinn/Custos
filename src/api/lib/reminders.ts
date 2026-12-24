@@ -10,6 +10,7 @@ import {
 } from "@/api/lib/push";
 import { getCollections, getDb } from "@/db";
 import type { EventDocument, ReminderChannel, ReminderLogDocument } from "@/db/collections";
+import { allowsEmail, allowsPush } from "@/lib/notify-channel";
 import {
   formatOccurrenceWhen,
   isOccurrencePast,
@@ -99,6 +100,7 @@ const REMINDERS_LOCK_ID = "cron-lock:reminders";
  * `emailEnabled` is the global opt-out from the Data & privacy modal; an absent
  * field means enabled (default opt-in per event). `pushEnabled` is simply
  * whether any device registered a push endpoint — the subscription is the opt-in.
+ * The account's `notifyChannel` then narrows both; without one, neither is narrowed.
  */
 type UserReminderPrefs = {
   emailEnabled: boolean;
@@ -113,14 +115,14 @@ async function userReminderPrefs(accountId: string): Promise<UserReminderPrefs> 
   const [user, hasPush] = await Promise.all([
     users.findOne(
       { _id: new ObjectId(accountId) },
-      { projection: { emailRemindersEnabled: 1, timezone: 1, notifyEmail: 1 } },
+      { projection: { emailRemindersEnabled: 1, timezone: 1, notifyEmail: 1, notifyChannel: 1 } },
     ),
     pushConfigured() ? accountHasPushSubscription(accountId) : Promise.resolve(false),
   ]);
 
   return {
-    emailEnabled: user?.emailRemindersEnabled !== false,
-    pushEnabled: hasPush,
+    emailEnabled: user?.emailRemindersEnabled !== false && allowsEmail(user?.notifyChannel),
+    pushEnabled: hasPush && allowsPush(user?.notifyChannel),
     timezone: user?.timezone ?? DEFAULT_TIMEZONE,
     notifyEmail: user?.notifyEmail?.trim() ?? "",
   };

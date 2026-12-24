@@ -16,6 +16,11 @@ import {
   writeCachedNotifyEmail,
 } from "@/frontend/lib/hooks/useAccountNotifyEmail";
 import { writeCachedBudgetAlertsEnabled } from "@/frontend/lib/hooks/useBudgetAlertsEnabled";
+import {
+  readCachedNotifyChannel,
+  writeCachedNotifyChannel,
+} from "@/frontend/lib/notify-channel-cache";
+import { allowsEmail } from "@/lib/notify-channel";
 
 /*
  * Data & privacy modal
@@ -44,6 +49,8 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
   /* Email reminders: global preference stored on the user record. */
   const [remindersOn, setRemindersOn] = useState(true);
   const [remindersBusy, setRemindersBusy] = useState(false);
+  /* Device-only delivery overrides both email switches below. */
+  const [emailAllowed, setEmailAllowed] = useState(() => allowsEmail(readCachedNotifyChannel()));
 
   /* Budget alerts: email preference + notification address. */
   const [budgetAlertsOn, setBudgetAlertsOn] = useState(true);
@@ -91,6 +98,8 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
       .me()
       .then(({ user }) => {
         setRemindersOn(user.emailRemindersEnabled !== false);
+        setEmailAllowed(allowsEmail(user.notifyChannel));
+        writeCachedNotifyChannel(user.notifyChannel);
         setBudgetAlertsOn(user.budgetAlertsEnabled !== false);
         writeCachedBudgetAlertsEnabled(user.budgetAlertsEnabled !== false);
         const email = user.notifyEmail?.trim() || "";
@@ -320,16 +329,20 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
                   <input
                     type="checkbox"
                     aria-labelledby={`${uid}-reminders`}
-                    checked={remindersOn}
-                    disabled={remindersBusy}
+                    checked={remindersOn && emailAllowed}
+                    disabled={remindersBusy || !emailAllowed}
                     onChange={toggleReminders}
                   />
                   <span className="toggle-ui" />
                 </label>
               </div>
-              <div className={`consent-status ${remindersOn ? "cs-on" : "cs-off"}`}>
+              <div className={`consent-status ${remindersOn && emailAllowed ? "cs-on" : "cs-off"}`}>
                 <span className="cs-dot" />
-                {remindersOn ? t("privacy.emailsOn") : t("privacy.emailsOff")}
+                {!emailAllowed
+                  ? t("privacy.deviceOnly")
+                  : remindersOn
+                    ? t("privacy.emailsOn")
+                    : t("privacy.emailsOff")}
               </div>
             </div>
           </div>
@@ -352,20 +365,24 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
                   <input
                     type="checkbox"
                     aria-labelledby={`${uid}-budget`}
-                    checked={budgetAlertsOn}
-                    disabled={budgetAlertsBusy}
+                    checked={budgetAlertsOn && emailAllowed}
+                    disabled={budgetAlertsBusy || !emailAllowed}
                     onChange={toggleBudgetAlerts}
                   />
                   <span className="toggle-ui" />
                 </label>
               </div>
-              <div className={`consent-status ${budgetAlertsOn ? "cs-on" : "cs-off"}`}>
+              <div
+                className={`consent-status ${budgetAlertsOn && emailAllowed ? "cs-on" : "cs-off"}`}
+              >
                 <span className="cs-dot" />
-                {budgetAlertsOn
-                  ? notifyEmail
-                    ? t("privacy.alertsOnTo", { notifyEmail })
-                    : t("privacy.alertsOnNoEmail")
-                  : t("privacy.alertsOff")}
+                {!emailAllowed
+                  ? t("privacy.deviceOnly")
+                  : budgetAlertsOn
+                    ? notifyEmail
+                      ? t("privacy.alertsOnTo", { notifyEmail })
+                      : t("privacy.alertsOnNoEmail")
+                    : t("privacy.alertsOff")}
               </div>
             </div>
 

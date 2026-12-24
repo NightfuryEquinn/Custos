@@ -1,7 +1,8 @@
 import { useT } from "@/frontend/lib/hooks/useT";
 import { Brand } from "@/frontend/components/Brand";
 import { useEnter } from "@/frontend/lib/animate";
-import { api } from "@/frontend/lib/api";
+import { api, ApiError } from "@/frontend/lib/api";
+import { updateApp } from "@/frontend/lib/pwa/update";
 import { TERMS_VERSION, termsUpdated } from "@/lib/legal";
 import { useRef, useState } from "react";
 import { TermsModal } from "./LegalModals";
@@ -27,6 +28,9 @@ export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGa
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  /* The server only rejects the Terms version itself when this copy of the app is old. */
+  const [outdated, setOutdated] = useState(false);
+  const [updating, setUpdating] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   useEnter(cardRef);
@@ -39,9 +43,22 @@ export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGa
       const { profile } = await api.profile.update({ termsVersion: TERMS_VERSION });
       onAccepted(profile.termsVersion);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error.save"));
+      const old = e instanceof ApiError && e.status === 400;
+      setOutdated(old);
+      setError(old ? t("terms.outdated") : e instanceof Error ? e.message : t("error.save"));
       setBusy(false);
     }
+  };
+
+  /** Load the current release; the page reloads unless the update could not be fetched. */
+  const update = async () => {
+    setUpdating(true);
+    try {
+      await updateApp();
+    } catch {
+      setError(t("terms.updateFailed"));
+    }
+    setUpdating(false);
   };
 
   return (
@@ -65,15 +82,30 @@ export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGa
             <span className="toggle-ui" />
             <span>{t("terms.agree")}</span>
           </label>
-          {error ? <div className="auth-error">{error}</div> : null}
-          <button
-            className="primary-btn lg full"
-            type="button"
-            disabled={!checked || busy}
-            onClick={() => void accept()}
-          >
-            {busy ? t("state.saving") : t("action.continue")}
-          </button>
+          {error ? (
+            <div className="auth-error" role="alert">
+              {error}
+            </div>
+          ) : null}
+          {outdated ? (
+            <button
+              className="primary-btn lg full"
+              type="button"
+              disabled={updating}
+              onClick={() => void update()}
+            >
+              {updating ? t("terms.updating") : t("terms.update")}
+            </button>
+          ) : (
+            <button
+              className="primary-btn lg full"
+              type="button"
+              disabled={!checked || busy}
+              onClick={() => void accept()}
+            >
+              {busy ? t("state.saving") : t("action.continue")}
+            </button>
+          )}
           <button
             className="ghost-btn full u-gap-top"
             type="button"

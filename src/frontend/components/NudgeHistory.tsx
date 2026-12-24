@@ -1,5 +1,5 @@
 import { useT } from "@/frontend/lib/hooks/useT";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { monthLog, type Nudge } from "@/lib/nudge";
 import { monthLabel, weekdayLabels } from "@/frontend/lib/data";
 import { weekdayOf } from "@/lib/daily";
@@ -42,18 +42,30 @@ export function NudgeBloom({ count, target }: { count: number; target: number })
   );
 }
 
+/** Largest count a day can be corrected to. */
+const MAX_COUNT = 99_999;
+
 export function NudgeHistory({
   row,
   today,
   month: initialMonth,
   initialDay,
+  onAdjust,
 }: {
   row: Nudge;
   today: string;
   month: string;
   initialDay?: string;
+  /** Change one day's count by this much. */
+  onAdjust: (day: string, change: number) => Promise<unknown>;
 }) {
   const t = useT();
+  /** The count being typed for the selected day; null when not editing. */
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  /* The change is relative, so saving twice would apply it twice. */
+  const savingRef = useRef(false);
+  const editRef = useRef<HTMLButtonElement>(null);
   const [month, setMonth] = useState(initialDay?.slice(0, 7) ?? initialMonth);
   const [selectedDay, setDay] = useState<string | null>(initialDay ?? null);
   const day = selectedDay?.startsWith(month)
@@ -72,7 +84,41 @@ export function NudgeHistory({
   const browse = (direction: number) => {
     const date = new Date(Date.UTC(year!, monthNumber! - 1 + direction, 1));
     setMonth(date.toISOString().slice(0, 7));
-    setDay(null);
+    pickDay(null);
+  };
+  /** Leave the count editor without saving. */
+  const closeEditor = () => {
+    setDraft(null);
+    setError("");
+  };
+  /** Show another day, dropping any unsaved count. */
+  const pickDay = (date: string | null) => {
+    setDay(date);
+    closeEditor();
+  };
+  /** Close the editor and keep keyboard focus on the button that opened it. */
+  const finishEditor = () => {
+    closeEditor();
+    requestAnimationFrame(() => editRef.current?.focus());
+  };
+  /** Save the typed count as the difference from what the day already has. */
+  const saveCount = async () => {
+    if (draft === null || savingRef.current) return;
+    const count = Number(draft);
+    if (!draft.trim() || !Number.isInteger(count) || count < 0 || count > MAX_COUNT) {
+      setError(t("nudge.countInvalid", { max: MAX_COUNT }));
+      return;
+    }
+    const change = count - (counts[day] ?? 0);
+    savingRef.current = true;
+    try {
+      if (change) await onAdjust(day, change);
+      finishEditor();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("nudge.updateFailed"));
+    } finally {
+      savingRef.current = false;
+    }
   };
   return (
     <div className="nudge-history">
@@ -119,7 +165,7 @@ export function NudgeHistory({
                 aria-pressed={date === day}
                 disabled={date > today}
                 aria-label={`${date}: ${count} ${row.unit}`}
-                onClick={() => setDay(date)}
+                onClick={() => pickDay(date)}
               >
                 {index + 1}
                 {count > 0 ? (
@@ -130,12 +176,64 @@ export function NudgeHistory({
           })}
         </div>
       </div>
-      <div className="nudge-calendar-total" role="status">
-        <strong>{day}</strong>
-        <span>
-          {counts[day] ?? 0} {row.unit}
-        </span>
-      </div>
+      {draft === null ? (
+        <div className="nudge-calendar-total">
+          <strong>{day}</strong>
+          <span role="status">
+            {counts[day] ?? 0} {row.unit}
+          </span>
+          {day <= today ? (
+            <button
+              ref={editRef}
+              type="button"
+              className="ghost-btn sm"
+              aria-label={t("nudge.editDay", { title: row.title, day })}
+              onClick={() => setDraft(String(counts[day] ?? 0))}
+            >
+              {t("action.edit")}
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        <form
+          className="nudge-calendar-total"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            void saveCount();
+          }}
+        >
+          <strong>{day}</strong>
+          <input
+            className="text-in nudge-day-count"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={MAX_COUNT}
+            step={1}
+            autoFocus
+            value={draft}
+            aria-label={t("nudge.dayCount", { day, unit: row.unit })}
+            aria-invalid={!!error}
+            aria-describedby={error ? `nudge-day-error-${row.id}` : undefined}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") finishEditor();
+            }}
+          />
+          <button type="button" className="ghost-btn sm" onClick={finishEditor}>
+            {t("action.cancel")}
+          </button>
+          <button type="submit" className="primary-btn">
+            {t("action.save")}
+          </button>
+        </form>
+      )}
+      {error ? (
+        <p className="auth-error" role="alert" id={`nudge-day-error-${row.id}`}>
+          {error}
+        </p>
+      ) : null}
       <p className="panel-sub">{t("nudge.shading", { target: row.target, unit: row.unit })}</p>
     </div>
   );

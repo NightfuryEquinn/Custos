@@ -18,6 +18,7 @@ import type {
   Vehicle,
   ViewId,
 } from "@/frontend/lib/types";
+import type { NotifyChannel } from "@/lib/notify-channel";
 import type { TourPreference } from "@/schemas/profile";
 
 export const BACKUP_FORMAT = "custos-backup" as const;
@@ -39,6 +40,8 @@ export type BackupSettings = {
   timezone?: string;
   emailRemindersEnabled?: boolean;
   budgetAlertsEnabled?: boolean;
+  /** Present on backups from 9.1.1 onward, once the account has chosen. */
+  notifyChannel?: NotifyChannel;
   tourPreference?: TourPreference;
   toursSeen?: string[];
   accent?: string;

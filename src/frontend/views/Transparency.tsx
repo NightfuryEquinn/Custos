@@ -37,6 +37,11 @@ export const COLLECTIONS: CollectionDoc[] = [
       { key: "emailRemindersEnabled?", value: "true" },
       { key: "budgetAlertsEnabled?", value: "true" },
       {
+        key: "notifyChannel?",
+        value: '"both"',
+        note: "email | push | both; where event reminders and budget alerts go",
+      },
+      {
         key: "supporterSince?",
         value: "ISO date",
         note: "Set only by the grant script; drives a cosmetic chip and gates nothing",
@@ -333,7 +338,7 @@ export const COLLECTIONS: CollectionDoc[] = [
       {
         key: "payload",
         value: "base64 AES-GCM",
-        note: "name, model, plate, glyph, odometerStart, tankCapacity, notes",
+        note: "name, model, plate, glyph, odometerStart, tankCapacity, notes, services[]",
       },
       { key: "createdAt / updatedAt", value: "ISO dates" },
     ],

@@ -7,7 +7,7 @@ import { sessionAuth } from "@/api/middleware/session";
 import { getCollections, getDb } from "@/db";
 import { objectIdSchema } from "@/schemas/common";
 import { createTodoListSchema, updateTodoListSchema } from "@/schemas/todo";
-import { zValidator } from "@hono/zod-validator";
+import { zValidator } from "@/api/lib/validator";
 import { Hono } from "hono";
 import { ObjectId } from "mongodb";
 

@@ -236,6 +236,7 @@ export function ImportExportModal({
           timezone: user.timezone,
           emailRemindersEnabled: user.emailRemindersEnabled,
           budgetAlertsEnabled: user.budgetAlertsEnabled,
+          notifyChannel: user.notifyChannel,
           tourPreference: profile.tourPreference,
           toursSeen: profile.toursSeen,
           /* An unset color means the default; name it so a restore brings it back. */

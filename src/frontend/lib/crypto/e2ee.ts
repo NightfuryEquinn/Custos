@@ -5,6 +5,7 @@ import { getAddress } from "ethers";
 import { normalizeRecurring, type RecurringField } from "@/lib/recurring";
 import { AUTH_MESSAGE_PREAMBLE, AUTH_MESSAGE_VERIFY_LINE } from "@/lib/auth-message";
 import { base64ToBytes, bytesToBase64 } from "@/frontend/auth/lib/device-vault";
+import type { VehicleService } from "@/frontend/lib/types";
 
 /** Current ledger-key derivation message prefix (Custos). */
 export const DERIVATION_MESSAGE_PREFIX = "Custos data encryption key v1";
@@ -115,6 +116,7 @@ export type VehicleSecrets = {
   odometerStart?: number;
   tankCapacity?: number;
   notes?: string;
+  services?: VehicleService[];
 };
 
 export type VehicleFillSecrets = {

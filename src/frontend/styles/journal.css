@@ -830,7 +830,7 @@
 }
 
 .nudge-row {
-  padding-block: var(--sp-4) var(--sp-2);
+  padding-block: var(--sp-6);
   border-top: 1px solid var(--border);
 }
 
@@ -900,7 +900,7 @@
 
 .nudge-actions {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: 1fr 1fr;
   gap: var(--sp-2);
 }
 
@@ -956,6 +956,24 @@
 }
 .nudge-calendar-total {
   flex-wrap: wrap;
+  align-items: center;
+  min-height: 44px;
+}
+.nudge-calendar-total > strong {
+  margin-right: auto;
+}
+.text-in.nudge-day-count {
+  width: 112px;
+}
+@media (max-width: 639px) {
+  /* The date takes its own line so the field and both buttons fit on one. */
+  form.nudge-calendar-total > strong {
+    flex-basis: 100%;
+  }
+  .text-in.nudge-day-count {
+    flex: 1;
+    min-width: 0;
+  }
 }
 .nudge-calendar-scroll {
   overflow-x: auto;
@@ -1961,7 +1979,7 @@
   .journal-app .capital-item-row > .capital-item-name {
     grid-area: name;
   }
-  .journal-app .capital-item-row > :is(.capital-item-cost, .capital-item-cost-in) {
+  .journal-app .capital-item-row > :is(.capital-item-cost, .capital-item-cost-edit) {
     grid-area: cost;
     justify-self: start;
     text-align: left;

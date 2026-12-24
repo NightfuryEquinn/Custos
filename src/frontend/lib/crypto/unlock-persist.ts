@@ -15,13 +15,15 @@ export const UNLOCK_TTL_MS = 12 * 60 * 60 * 1000;
 
 /* The `ledger:` prefix is what "Clear local data" sweeps out of localStorage. */
 const FLAG_KEY = "ledger:keep-unlocked";
+/* Addresses that answered either way, so "off" can be told apart from "never asked". */
+const CHOSEN_KEY = "ledger:keep-unlocked-chosen";
 
 type UnlockRow = { address: string; key: CryptoKey; seriesKey: CryptoKey; expiresAt: number };
 
-/** Addresses that opted in on this device. */
-function readFlags(): string[] {
+/** Addresses saved under one of the keys above; the default lists who opted in. */
+function readFlags(storageKey = FLAG_KEY): string[] {
   try {
-    const parsed = JSON.parse(localStorage.getItem(FLAG_KEY) ?? "[]") as unknown;
+    const parsed = JSON.parse(localStorage.getItem(storageKey) ?? "[]") as unknown;
 
     return Array.isArray(parsed) ? parsed.filter((a): a is string => typeof a === "string") : [];
   } catch {
@@ -34,11 +36,18 @@ export function keepUnlockedEnabled(address: string): boolean {
   return readFlags().includes(address.toLowerCase());
 }
 
+/** Whether this address has answered the stay-unlocked question on this device. */
+export function keepUnlockedChosen(address: string): boolean {
+  return keepUnlockedEnabled(address) || readFlags(CHOSEN_KEY).includes(address.toLowerCase());
+}
+
 /** Turn the choice on or off; turning it off also deletes any saved keys. */
 export async function setKeepUnlocked(address: string, on: boolean): Promise<void> {
   const addr = address.toLowerCase();
   const rest = readFlags().filter((a) => a !== addr);
+  const chosen = new Set(readFlags(CHOSEN_KEY)).add(addr);
   try {
+    localStorage.setItem(CHOSEN_KEY, JSON.stringify([...chosen]));
     localStorage.setItem(FLAG_KEY, JSON.stringify(on ? [...rest, addr] : rest));
   } catch {
     /* ignore quota / private mode */

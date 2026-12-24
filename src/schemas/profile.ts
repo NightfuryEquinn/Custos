@@ -5,6 +5,10 @@ import { ACCENT_NAMES } from "@/lib/accents";
 import { SURFACE_NAMES } from "@/lib/surfaces";
 import { TAB_SLOTS, VIEW_IDS } from "@/lib/views";
 
+/** Shown by an app too old to know the current Terms; it cannot accept them until it updates. */
+const TERMS_OUTDATED =
+  "Custos has been updated. Close every Custos tab, reopen it, then accept again.";
+
 const accentSchema = z.enum(ACCENT_NAMES as [string, ...string[]]);
 const surfaceSchema = z.enum(SURFACE_NAMES as [string, ...string[]]);
 
@@ -68,9 +72,12 @@ export const updateProfileSchema = z
     currentMonth: monthKeySchema.optional(),
     tourPreference: tourPreferenceSchema.optional(),
     toursSeen: toursSeenSchema.optional(),
-    /* Literal, not a free string — a client cannot declare acceptance of a
-       version it was never shown. */
-    termsVersion: z.literal(TERMS_VERSION).optional(),
+    /* Only the current version — a client cannot declare acceptance of one it was
+       never shown. A mismatch means the app is out of date, so the answer says so. */
+    termsVersion: z
+      .string()
+      .refine((version) => version === TERMS_VERSION, TERMS_OUTDATED)
+      .optional(),
     accent: accentSchema.optional(),
     surface: surfaceSchema.optional(),
     navTabs: navTabsSchema.optional(),

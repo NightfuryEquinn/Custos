@@ -23,7 +23,7 @@ import type { SessionDocument } from "@/db/collections";
 import { getCollections, getDb } from "@/db";
 import { authChallengeSchema, authVerifySchema } from "@/schemas/auth";
 import { objectIdSchema } from "@/schemas/common";
-import { zValidator } from "@hono/zod-validator";
+import { zValidator } from "@/api/lib/validator";
 import { getAddress } from "ethers";
 import { Hono } from "hono";
 import { ObjectId, type Filter } from "mongodb";

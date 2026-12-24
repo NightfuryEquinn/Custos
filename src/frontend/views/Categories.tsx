@@ -1,3 +1,4 @@
+import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { useT } from "@/frontend/lib/hooks/useT";
 import {
   categoryName,
@@ -330,16 +331,19 @@ function CategoryEditor({
                 <label className="fld-label" htmlFor="cat-target">
                   {t("category.target")}
                 </label>
-                <input
-                  id="cat-target"
-                  className="text-in wallet-field"
-                  type="text"
-                  inputMode="decimal"
-                  placeholder={t("category.noTarget")}
-                  value={target}
-                  onChange={(e) => setTarget(e.target.value)}
-                  aria-invalid={targetInvalid || undefined}
-                />
+                <span className="field-affix wallet-field">
+                  <input
+                    id="cat-target"
+                    className="text-in"
+                    type="text"
+                    inputMode="decimal"
+                    placeholder={t("category.noTarget")}
+                    value={target}
+                    onChange={(e) => setTarget(e.target.value)}
+                    aria-invalid={targetInvalid || undefined}
+                  />
+                  <AmountCalculator value={target} onUse={setTarget} />
+                </span>
                 {targetInvalid ? <p className="fld-error">{t("form.numberInvalid")}</p> : null}
 
                 <label className="fld-label" htmlFor="cat-deadline">

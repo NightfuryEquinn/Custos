@@ -70,6 +70,13 @@ export const common = {
   "nav.account": ["Account", "账户"],
 
   "error.generic": ["Something went wrong. Try again.", "出了点问题，请重试。"],
+  "amountCalc.open": ["Open calculator", "打开计算器"],
+  "amountCalc.title": ["Calculator", "计算器"],
+  "amountCalc.sum": ["Sum to work out", "算式"],
+  "amountCalc.invalid": ["Finish the sum, 0 or more", "请输入完整算式，结果不能小于 0"],
+  "amountCalc.clear": ["Clear", "清除"],
+  "amountCalc.backspace": ["Delete last character", "删除一个字符"],
+  "amountCalc.use": ["Use amount", "使用金额"],
   "error.request": ["The request could not be completed. Try again.", "请求未能完成，请重试。"],
   "error.save": ["Could not save. Try again.", "无法保存，请重试。"],
   "error.delete": ["Could not delete. Try again.", "无法删除，请重试。"],

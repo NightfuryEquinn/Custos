@@ -13,7 +13,8 @@ export type SearchKind =
   | "nudge"
   | "capital"
   | "vehicle"
-  | "fill";
+  | "fill"
+  | "service";
 export type SearchTarget = {
   kind: SearchKind;
   view: ViewId;
