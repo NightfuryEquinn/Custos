@@ -59,6 +59,35 @@ export const account = {
     "这台设备无法使用面容 ID。",
   ],
   "auth.faceIdFailed": ["Could not set up Face ID.", "无法设置面容 ID。"],
+  "setup.title": ["Set your preferences", "设置你的偏好"],
+  "setup.notifications": ["Reminders and alerts", "提醒和通知"],
+  "setup.login": ["Login", "登录"],
+  "setup.later": [
+    "You can change these anytime under Account → Preferences.",
+    "之后可随时在“账户 → 偏好设置”更改。",
+  ],
+  "channel.lead": [
+    "Choose how event reminders and budget alerts reach you. Nudge and Daily reminders always use device notifications.",
+    "选择接收日程提醒和预算提醒的方式。习惯提醒和日常打卡始终使用设备通知。",
+  ],
+  "channel.email": ["Email", "邮件"],
+  "channel.emailHint": ["Sent to the address below.", "发送到下方的邮箱。"],
+  "channel.push": ["Device", "设备通知"],
+  "channel.pushHint": [
+    "Notifications on every device where they are turned on, starting with this one.",
+    "发送到所有已开启通知的设备，并先为这台设备开启。",
+  ],
+  "channel.both": ["Email and device", "邮件和设备通知"],
+  "channel.bothHint": ["Every reminder arrives in both places.", "每次提醒都会同时发送到两处。"],
+  "channel.saved": ["Reminder choice saved", "已保存提醒方式"],
+  "channel.emailOnlyHere": [
+    "Saved. This device could not turn on notifications, so it will only get email for now.",
+    "已保存。这台设备无法开启通知，目前只会收到邮件。",
+  ],
+  "channel.loadFailed": [
+    "Could not load your reminder settings. Try again online.",
+    "无法载入提醒设置，请联网后重试。",
+  ],
   "prefs.push": ["Notifications on this device", "这台设备上的通知"],
   "prefs.pushHint": [
     "Get event reminders and Nudges while Custos is closed. Checked every 15 minutes; this setting affects only this device.",
@@ -154,6 +183,22 @@ export const account = {
     "At least 8 characters. Used to unlock this browser.",
     "至少 8 个字符，用于解锁此浏览器。",
   ],
+  "auth.showPassphrase": ["Show passphrase", "显示加密口令"],
+  "reset.forgot": ["Forgot passphrase?", "不记得加密口令？"],
+  "reset.title": ["Reset your passphrase", "重设加密口令"],
+  "reset.lead": [
+    "Enter this account’s recovery phrase, then choose a new passphrase for this device. The phrase stays on this device, and your ledger is not changed.",
+    "输入这个账户的助记词，再为这台设备设置新的加密口令。助记词只会留在这台设备上，账本不会改变。",
+  ],
+  "reset.faceId": [
+    "Face ID will be turned off. Turn it on again under Account → Preferences.",
+    "面容 ID 会关闭。请在“账户 → 偏好设置”重新开启。",
+  ],
+  "reset.otherAccount": [
+    "That recovery phrase belongs to a different account.",
+    "这组助记词属于另一个账户。",
+  ],
+  "reset.submit": ["Reset and unlock", "重设并解锁"],
   "auth.signing": ["Signing…", "正在签名…"],
   "auth.signEnter": ["Sign & enter ledger", "签名并进入账本"],
   "auth.unlockDevice": ["Unlock this device", "解锁这台设备"],
@@ -221,6 +266,16 @@ export const account = {
   "terms.changedNote": [
     "Updated {TERMS_UPDATED}. Continuing means accepting the current Terms & Conditions.",
     "更新日期：{TERMS_UPDATED}。继续使用即表示你接受现行的条款与条件。",
+  ],
+  "terms.outdated": [
+    "This copy of Custos is out of date. Update it, then accept the current Terms.",
+    "这个 Custos 版本已过期。请先更新，再接受现行条款。",
+  ],
+  "terms.update": ["Update Custos", "更新 Custos"],
+  "terms.updating": ["Updating…", "正在更新…"],
+  "terms.updateFailed": [
+    "Could not update. Close every Custos tab, then open it again.",
+    "无法更新。请关闭所有 Custos 标签页，然后重新打开。",
   ],
   "terms.readFull": ["Read the full Terms & Conditions", "阅读完整的条款与条件"],
   "terms.agree": ["I agree to the Terms & Conditions", "我同意条款与条件"],

@@ -6,6 +6,8 @@ import type { Budgets, Expense, FinancialWallet, LedgerEvent } from "@/frontend/
 import { budgetAlertDedupeKey, evaluateBudgetAlerts, type BudgetAlert } from "@/lib/budget-alerts";
 import { monthStats } from "@/frontend/lib/stats";
 import { readCachedBudgetAlertsEnabled } from "@/frontend/lib/hooks/useBudgetAlertsEnabled";
+import { readCachedNotifyChannel } from "@/frontend/lib/notify-channel-cache";
+import { allowsEmail, allowsPush } from "@/lib/notify-channel";
 import { readCachedNotifyEmail } from "@/frontend/lib/hooks/useAccountNotifyEmail";
 
 const LOCAL_SENT_KEY = "ledger:budget-alerts-sent";
@@ -46,7 +48,7 @@ function notificationBody(alert: BudgetAlert, currency: string): string {
   return t("alert.nearBody", { spent, budget, pct, month: monthLabel(alert.month, true) });
 }
 
-/** Show an in-tab Notification for a budget alert when permission is granted. */
+/** Show a budget alert on this device when permission is granted. */
 async function showBudgetAlertNotification(alert: BudgetAlert, currency: string): Promise<boolean> {
   if (typeof Notification === "undefined") return false;
   if (Notification.permission !== "granted") return false;
@@ -56,16 +58,21 @@ async function showBudgetAlertNotification(alert: BudgetAlert, currency: string)
       ? t("alert.overTitle", { categoryName: alert.categoryName })
       : t("alert.nearTitle", { categoryName: alert.categoryName });
 
+  const options = {
+    body: notificationBody(alert, currency),
+    tag: budgetAlertDedupeKey({
+      walletId: "local",
+      categoryId: alert.categoryId,
+      month: alert.month,
+      level: alert.level,
+    }),
+  };
+
   try {
-    new Notification(title, {
-      body: notificationBody(alert, currency),
-      tag: budgetAlertDedupeKey({
-        walletId: "local",
-        categoryId: alert.categoryId,
-        month: alert.month,
-        level: alert.level,
-      }),
-    });
+    /* Phones only allow notifications through the worker; the constructor throws there. */
+    const worker = await navigator.serviceWorker?.getRegistration();
+    if (worker) await worker.showNotification(title, options);
+    else new Notification(title, options);
     return true;
   } catch {
     return false;
@@ -75,7 +82,7 @@ async function showBudgetAlertNotification(alert: BudgetAlert, currency: string)
 /**
  * After an expense mutation, evaluate category budgets and deliver email alerts.
  * Amounts never leave the client except as already-computed alert summaries.
- * In-tab Notification is a fallback while the app is open.
+ * A notification on this device goes out as well, unless the account chose email only.
  */
 export async function maybeNotifyBudgetAlerts(opts: {
   expenses: Expense[];
@@ -115,18 +122,20 @@ export async function maybeNotifyBudgetAlerts(opts: {
   });
   if (!fresh.length) return [];
 
-  for (const alert of fresh) {
-    await showBudgetAlertNotification(alert, opts.currency);
+  const channel = readCachedNotifyChannel();
+  if (allowsPush(channel)) {
+    for (const alert of fresh) await showBudgetAlertNotification(alert, opts.currency);
   }
 
   /*
    * Gate egress on the device's own cached preference *before* building the
    * request — the plaintext wallet/category names and amounts below must
-   * never leave the browser when alerts are off or no notify email is set.
+   * never leave the browser when alerts are off, email was not chosen, or no
+   * notify email is set.
    * The server enforces the same rule on receipt (src/api/lib/budget-alerts.ts),
    * but that check runs after the payload has already crossed the network.
    */
-  if (readCachedBudgetAlertsEnabled() && readCachedNotifyEmail()) {
+  if (allowsEmail(channel) && readCachedBudgetAlertsEnabled() && readCachedNotifyEmail()) {
     try {
       await api.budgetAlerts.notify({
         walletId: opts.wallet.id,

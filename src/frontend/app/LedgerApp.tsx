@@ -1,6 +1,12 @@
 import { useT } from "@/frontend/lib/hooks/useT";
 import { AccountMenu } from "@/frontend/auth";
+import {
+  SetupPreferencesModal,
+  type SetupNeeds,
+} from "@/frontend/auth/components/SetupPreferencesModal";
 import { TourWelcomeModal } from "@/frontend/auth/components/TourWelcomeModal";
+import { keepUnlockedChosen } from "@/frontend/lib/crypto/unlock-persist";
+import { connectivity } from "@/frontend/lib/net/connectivity";
 
 import type { LedgerBackupPlain } from "@/frontend/auth/lib/encrypted-backup";
 import { loadEventsBackup } from "@/frontend/auth/lib/backup-history";
@@ -248,6 +254,36 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     if (welcomeDue) setWelcomeOpen(true);
   }, [welcomeDue]);
 
+  /* Preferences never set on this account or device, asked once per launch and after the
+     welcome. "checking" and an open popup both hold back tours and What's New. */
+  const [setup, setSetup] = useState<"checking" | "done" | SetupNeeds>("checking");
+  const setupDue = tourReady && !welcomeDue && !welcomeOpen && setup === "checking";
+
+  useEffect(() => {
+    if (!setupDue) return;
+    /* Nothing can be saved offline, so wait for the next launch. */
+    if (!connectivity.isOnline()) {
+      setSetup("done");
+      return;
+    }
+
+    let live = true;
+    api.users
+      .me()
+      .then(({ user }) => {
+        if (!live) return;
+        const needs = { channel: !user.notifyChannel, login: !keepUnlockedChosen(account.address) };
+        setSetup(needs.channel || needs.login ? needs : "done");
+      })
+      .catch(() => {
+        if (live) setSetup("done");
+      });
+
+    return () => {
+      live = false;
+    };
+  }, [setupDue, account.address]);
+
   /* Arm the offline write queue's drain triggers once, then try an
      immediate drain on mount (covers "reopened the app while online with
      something still queued from last time"). */
@@ -323,7 +359,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
 
   const { startViewTour } = useLedgerTour({
     view,
-    ready: tourReady,
+    ready: tourReady && setup === "done",
     preference: tourPreference,
     seen: toursSeen,
     onSeen: markTourSeen,
@@ -337,7 +373,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     ready: tourReady,
     /* welcomeDue blocks from frame 0 before welcomeOpen latches; welcomeOpen
        keeps the gate closed through the exit animation after the choice. */
-    blocked: welcomeOpen || welcomeDue,
+    blocked: welcomeOpen || welcomeDue || setup !== "done",
   });
 
   /** Take the guided walkthrough; the shell tour starts once this lands. */
@@ -1232,6 +1268,13 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
             onExplore={chooseExploreAlone}
             onStartView={(startView) => ledger.setNavPrefs({ startView })}
             onClosed={() => setWelcomeOpen(false)}
+          />
+        ) : null}
+        {typeof setup === "object" ? (
+          <SetupPreferencesModal
+            address={account.address}
+            needs={setup}
+            onClosed={() => setSetup("done")}
           />
         ) : null}
         {whatsNewOpen ? (

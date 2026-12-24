@@ -73,6 +73,8 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
   "title, comments, customLabel/Glyph, budget hold fields":
     "标题、评论、自定义类型名称和图标、预留预算",
   "inclusive last day; end clock on timed spans": "包含当天的最后一天；有时间的日程则为结束时间",
+  "email | push | both; where event reminders and budget alerts go":
+    "email | push | both；日程提醒和预算提醒的发送方式",
   "legacy per-event field; delivery uses users.notifyEmail":
     "旧版的单项日程字段；现在使用 users.notifyEmail 发送",
   "readable copy for email/push while notify is on — deleted when notify is off":

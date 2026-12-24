@@ -23,6 +23,19 @@ function pushSupported(): boolean {
   );
 }
 
+/** Longest wait for a first install, which downloads the offline app before it activates. */
+const WORKER_READY_MS = 20_000;
+
+/** The active registration, or null when there is none; `ready` alone would never settle. */
+async function workerReady(): Promise<ServiceWorkerRegistration | null> {
+  if (!(await navigator.serviceWorker.getRegistration())) return null;
+
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), WORKER_READY_MS)),
+  ]);
+}
+
 /** VAPID keys arrive base64url-encoded; subscribe() needs raw bytes. */
 function urlBase64ToBuffer(base64: string): ArrayBuffer {
   const padded = (base64 + "=".repeat((4 - (base64.length % 4)) % 4))
@@ -42,8 +55,8 @@ export async function pushStatus(): Promise<PushStatus> {
     return { supported: false, permission: "default", subscribed: false };
   }
 
-  const reg = await navigator.serviceWorker.ready;
-  const sub = await reg.pushManager.getSubscription();
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = await reg?.pushManager.getSubscription();
 
   return { supported: true, permission: Notification.permission, subscribed: Boolean(sub) };
 }
@@ -63,7 +76,8 @@ export async function enablePush(): Promise<EnablePushResult> {
   if (!key) return { ok: false, reason: "unconfigured" };
 
   try {
-    const reg = await navigator.serviceWorker.ready;
+    const reg = await workerReady();
+    if (!reg) return { ok: false, reason: "failed" };
     const existing = await reg.pushManager.getSubscription();
     const sub =
       existing ??
@@ -88,8 +102,8 @@ export async function enablePush(): Promise<EnablePushResult> {
 export async function disablePush(): Promise<boolean> {
   if (!pushSupported()) return false;
 
-  const reg = await navigator.serviceWorker.ready;
-  const sub = await reg.pushManager.getSubscription();
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = await reg?.pushManager.getSubscription();
   if (!sub) return true;
 
   const { endpoint } = sub;

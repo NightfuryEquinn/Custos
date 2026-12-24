@@ -140,6 +140,10 @@ export const support = {
     "On: events you opt into will email you",
     "已开启：开启提醒的日程会发送邮件",
   ],
+  "privacy.deviceOnly": [
+    "Off: you chose device only under Preferences",
+    "已关闭：你在偏好设置中选择了只用设备通知",
+  ],
   "privacy.emailsOff": ["Off: no reminder emails will be sent", "已关闭：不会发送提醒邮件"],
   "privacy.alerts": ["Budget alerts", "预算提醒"],
   "privacy.alertsHint": [

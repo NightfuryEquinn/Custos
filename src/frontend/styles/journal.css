@@ -900,7 +900,7 @@
 
 .nudge-actions {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: 1fr 1fr;
   gap: var(--sp-2);
 }
 
@@ -1961,7 +1961,7 @@
   .journal-app .capital-item-row > .capital-item-name {
     grid-area: name;
   }
-  .journal-app .capital-item-row > :is(.capital-item-cost, .capital-item-cost-in) {
+  .journal-app .capital-item-row > :is(.capital-item-cost, .capital-item-cost-edit) {
     grid-area: cost;
     justify-self: start;
     text-align: left;

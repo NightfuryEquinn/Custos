@@ -1,3 +1,4 @@
+import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { rich } from "@/frontend/lib/hooks/useT";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { t } from "@/lib/i18n";
@@ -115,7 +116,7 @@ function AmountField({
         onKeyDown={preventNegativeKeys}
         onWheel={preventWheelChange}
       />
-      {unit === "%" ? unitLabel : null}
+      {unit === "%" ? unitLabel : <AmountCalculator value={value} onUse={onChange} />}
     </label>
   );
 }

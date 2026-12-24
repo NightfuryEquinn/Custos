@@ -1,3 +1,4 @@
+import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { evaluateExpression, isPlainNumber } from "@/frontend/lib/arithmetic";
 import { useSearchReveal } from "@/frontend/lib/search/reveal";
@@ -327,6 +328,7 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
                         if (incomeIsExpression) setIncome(String(incomeEvaluated));
                       }}
                     />
+                    <AmountCalculator value={income} onUse={setIncome} />
                   </div>
                   {amountError ? <p className="fld-error">{amountError}</p> : null}
                 </>
@@ -351,6 +353,7 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
                           setStartingBalance(String(startingBalanceEvaluated));
                       }}
                     />
+                    <AmountCalculator value={startingBalance} onUse={setStartingBalance} />
                   </div>
                   {amountError ? <p className="fld-error">{amountError}</p> : null}
                 </>

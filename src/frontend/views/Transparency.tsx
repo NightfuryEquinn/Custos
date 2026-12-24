@@ -37,6 +37,11 @@ export const COLLECTIONS: CollectionDoc[] = [
       { key: "emailRemindersEnabled?", value: "true" },
       { key: "budgetAlertsEnabled?", value: "true" },
       {
+        key: "notifyChannel?",
+        value: '"both"',
+        note: "email | push | both; where event reminders and budget alerts go",
+      },
+      {
         key: "supporterSince?",
         value: "ISO date",
         note: "Set only by the grant script; drives a cosmetic chip and gates nothing",

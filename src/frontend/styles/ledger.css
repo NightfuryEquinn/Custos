@@ -794,6 +794,143 @@ textarea::placeholder {
   margin-bottom: 0;
 }
 
+/* A field with an icon button inside its right edge: show password, open calculator. */
+.field-affix {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.field-affix > input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.field-affix-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ink-soft);
+  border-radius: var(--r-sm);
+}
+
+.field-affix > .field-affix-btn {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .field-affix-btn:hover:not(:disabled) {
+    color: var(--ink);
+  }
+}
+
+/* Popup calculator */
+.amount-calc-sum {
+  font-family: var(--font-num);
+  font-size: 22px;
+  text-align: right;
+}
+
+.amount-calc-total {
+  display: block;
+  min-height: 24px;
+  margin-block: var(--sp-2) var(--sp-3);
+  font-family: var(--font-num);
+  font-size: 15px;
+  text-align: right;
+  color: var(--ink-soft);
+}
+
+.amount-calc-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-2);
+}
+
+.amount-calc-key {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-family: var(--font-num);
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.amount-calc-key[data-kind="action"] {
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+.amount-calc-key:active {
+  background: var(--surface-3);
+}
+
+/* One choice from a short list, each with a line of explanation */
+.choice-list {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-4);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.choice-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  min-height: 44px;
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+
+.choice-row:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.choice-row input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.choice-row strong,
+.choice-row small {
+  display: block;
+}
+
+.choice-row strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.choice-row small {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.auth-forgot {
+  display: block;
+  min-height: 44px;
+  margin: var(--sp-2) auto 0;
+}
+
 .fld-hint,
 .fld-error {
   font-size: 12px;
@@ -3508,6 +3645,10 @@ textarea::placeholder {
   font-size: 14px;
 }
 
+.be-edit .field-affix-btn {
+  margin: calc(-1 * var(--sp-1)) calc(-1 * var(--sp-3)) calc(-1 * var(--sp-1)) 0;
+}
+
 .be-edit input {
   width: 80px;
   border: none;
@@ -4369,7 +4510,8 @@ textarea::placeholder {
   gap: var(--sp-3);
 }
 
-.todo-add-row .text-in {
+.todo-add-row .text-in,
+.todo-add-row .field-affix {
   flex: 1 1 160px;
   min-width: 0;
 }
@@ -4566,7 +4708,7 @@ textarea::placeholder {
 
 /* ── 9c. Views: calculator ────────────────────────────────────────── */
 .calculator-sheet {
-  --calc-col: 156px;
+  --calc-col: 184px;
   max-width: 880px;
 }
 
@@ -4596,7 +4738,7 @@ textarea::placeholder {
 
 .calculator-tax-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 132px 44px var(--calc-col);
+  grid-template-columns: minmax(0, 1fr) auto 168px 44px var(--calc-col);
   align-items: center;
   gap: var(--sp-3);
   padding-block: var(--sp-2);
@@ -4640,6 +4782,10 @@ textarea::placeholder {
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--surface);
+}
+
+.calculator-field .field-affix-btn {
+  margin: 0 calc(-1 * var(--sp-3)) 0 calc(-1 * var(--sp-2));
 }
 
 .calculator-field:focus-within {
@@ -4804,7 +4950,7 @@ textarea::placeholder {
 
 @media (max-width: 639px) {
   .calculator-sheet {
-    --calc-col: 132px;
+    --calc-col: 164px;
   }
 
   .calculator-tax-row {
@@ -5591,6 +5737,10 @@ ul.allocation-confirm-subs {
   font-weight: 600;
   color: var(--ink-soft);
   flex: none;
+}
+
+.capital-item-cost-edit {
+  flex: 0 0 124px;
 }
 
 .capital-item-cost-in {
@@ -7229,7 +7379,8 @@ ul.allocation-confirm-subs {
   gap: var(--sp-2);
 }
 
-.settings-inline-row > .text-in {
+.settings-inline-row > .text-in,
+.settings-inline-row > .field-affix {
   flex: 1 1 160px;
   min-width: 0;
 }

@@ -1,3 +1,4 @@
+import { NOTIFY_CHANNELS } from "@/lib/notify-channel";
 import { isValidTimezone } from "@/lib/timezone";
 import { z } from "zod";
 import { walletAddressSchema } from "./common";
@@ -17,6 +18,9 @@ const userSchema = z.object({
   emailRemindersEnabled: z.boolean().optional(),
   /* Budget-near-limit emails (default: enabled when notifyEmail is set). */
   budgetAlertsEnabled: z.boolean().optional(),
+  /* Where event reminders and budget alerts go. Undefined means never asked: every
+     available channel stays on and the app offers the choice once per launch. */
+  notifyChannel: z.enum(NOTIFY_CHANNELS).optional(),
   /* Last authenticated activity (login or session renew); used for stale-account purge. */
   lastSeenAt: z.coerce.date().optional(),
   /* Set only by scripts/grant-supporter.ts — never client-writable (not in
@@ -39,6 +43,7 @@ export const updateUserSchema = z
     timezone: timezoneSchema.optional(),
     emailRemindersEnabled: z.boolean().optional(),
     budgetAlertsEnabled: z.boolean().optional(),
+    notifyChannel: z.enum(NOTIFY_CHANNELS).optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field is required",

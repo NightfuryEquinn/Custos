@@ -25,7 +25,7 @@ import {
   type RepeatId,
 } from "@/schemas/common";
 import { createEventSchema, listEventsQuerySchema, updateEventSchema } from "@/schemas/event";
-import { zValidator } from "@hono/zod-validator";
+import { zValidator } from "@/api/lib/validator";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { ObjectId } from "mongodb";

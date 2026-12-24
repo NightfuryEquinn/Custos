@@ -38,6 +38,38 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "9.1.1",
+    date: "December 2026",
+    lead: "Choose where reminders reach you, reset a forgotten passphrase, and work out amounts where you type them.",
+    highlights: [
+      {
+        icon: "bell",
+        title: "Email, device or both",
+        body: "Choose how event reminders and budget alerts reach you. Custos asks once if you have not chosen, and you can change it under Account → Preferences. Nudge and Daily reminders always use device notifications.",
+      },
+      {
+        icon: "shield",
+        title: "Forgot your passphrase?",
+        body: "Reset it from the unlock screen with your recovery phrase. Your ledger is not changed. Face ID is turned off, so turn it on again under Preferences. Passphrase fields also have an eye button that shows what you typed.",
+      },
+      {
+        icon: "calculator",
+        title: "A calculator in every money field",
+        body: "Tap the calculator icon beside an amount, work out the total, then use it. It is there for transactions, budgets, wallets, savings targets, plans, fuel and event holds.",
+      },
+      {
+        icon: "info",
+        title: "Clearer Terms message",
+        body: "Accepting the Terms on an outdated copy of Custos showed “[object Object]”. It now explains the problem and offers an update.",
+      },
+      {
+        icon: "piggy",
+        title: "Easier to read and tap",
+        body: "Savings subcategories have more space between them, and the Nudge decrease and increase buttons are the same width.",
+      },
+    ],
+  },
+  {
     version: "9.1.0",
     date: "December 2026",
     lead: "Set your own Nudge reminder times, export your full history, and read Calculator at a glance.",

@@ -5,7 +5,7 @@ import type { SessionVariables } from "@/api/middleware/session";
 import { sessionAuth } from "@/api/middleware/session";
 import { getCollections, getDb } from "@/db";
 import { createBudgetAlertsSchema } from "@/schemas/budget-alert";
-import { zValidator } from "@hono/zod-validator";
+import { zValidator } from "@/api/lib/validator";
 import { Hono } from "hono";
 import { ObjectId } from "mongodb";
 

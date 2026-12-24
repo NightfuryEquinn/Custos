@@ -1,3 +1,4 @@
+import { AmountCalculator, isCalculatorFocus } from "@/frontend/components/AmountCalculator";
 import { categoryName, subcategoryName } from "@/frontend/lib/category-name";
 import { formatLocale } from "@/lib/i18n";
 import { useT } from "@/frontend/lib/hooks/useT";
@@ -925,7 +926,18 @@ export function Budgets({
                             if (e.key === "Enter") void commit();
                             if (e.key === "Escape") closeEdit();
                           }}
-                          onBlur={() => void commit()}
+                          onBlur={(e) => {
+                            if (!isCalculatorFocus(e)) void commit();
+                          }}
+                        />
+                        <AmountCalculator
+                          value={draft}
+                          disabled={savingEdit || budgetsSaving}
+                          onUse={(value) => {
+                            setDraft(value);
+                            setEditError("");
+                          }}
+                          onLeave={() => void commit()}
                         />
                       </div>
                     </>
@@ -1007,7 +1019,18 @@ export function Budgets({
                                   if (e.key === "Enter") void commit();
                                   if (e.key === "Escape") closeEdit();
                                 }}
-                                onBlur={() => void commit()}
+                                onBlur={(e) => {
+                                  if (!isCalculatorFocus(e)) void commit();
+                                }}
+                              />
+                              <AmountCalculator
+                                value={draft}
+                                disabled={savingEdit || budgetsSaving}
+                                onUse={(value) => {
+                                  setDraft(value);
+                                  setEditError("");
+                                }}
+                                onLeave={() => void commit()}
                               />
                             </div>
                           ) : (

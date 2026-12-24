@@ -17,6 +17,7 @@ import type {
 } from "@/frontend/lib/crypto/codec";
 import { getCipherCache, putCipherCache } from "@/frontend/lib/pwa/cipher-cache";
 import { identityStorage } from "@/frontend/auth/lib/identity-storage";
+import type { NotifyChannel } from "@/lib/notify-channel";
 import type { TourPreference } from "@/schemas/profile";
 import { ApiError } from "@/frontend/lib/net/api-error";
 import { isOfflineFailure } from "@/frontend/lib/net/offline-failure";
@@ -63,6 +64,8 @@ type ApiUser = {
   timezone?: string;
   emailRemindersEnabled?: boolean;
   budgetAlertsEnabled?: boolean;
+  /* Reminder and alert delivery; undefined = never asked. */
+  notifyChannel?: NotifyChannel;
   /* ISO timestamp set only by the manual grant script; undefined = not a supporter. */
   supporterSince?: string;
 };
@@ -250,6 +253,7 @@ export const api = {
       timezone?: string;
       emailRemindersEnabled?: boolean;
       budgetAlertsEnabled?: boolean;
+      notifyChannel?: NotifyChannel;
     }) {
       return request<{ user: ApiUser }>("/users/me", { method: "PATCH", body });
     },

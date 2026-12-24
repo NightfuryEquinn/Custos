@@ -2,7 +2,10 @@ import { useT } from "@/frontend/lib/hooks/useT";
 import { t } from "@/lib/i18n";
 import { useEnter, useRevealMotion } from "@/frontend/lib/animate";
 import { Brand } from "@/frontend/components/Brand";
+import { PasswordInput } from "@/frontend/components/PasswordInput";
 import { Icon } from "@/frontend/components/ui";
+import { PassphraseReset } from "@/frontend/auth/components/PassphraseReset";
+import type { ResetIdentity } from "@/frontend/auth/lib/passphrase-reset";
 import { identityStorage } from "@/frontend/auth/lib/identity-storage";
 import {
   unwrapSecrets,
@@ -104,6 +107,7 @@ export function UnlockScreen({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [passphrase, setPassphrase] = useState("");
+  const [resetting, setResetting] = useState(false);
   const [canBiometricUnlock, setCanBiometricUnlock] = useState(false);
   const [showOffer, setShowOffer] = useState(false);
   const [offerBusy, setOfferBusy] = useState(false);
@@ -219,6 +223,29 @@ export function UnlockScreen({
     onUnlocked();
   }
 
+  /** Open the ledger with the key a passphrase reset just sealed again. */
+  async function finishReset(identity: ResetIdentity) {
+    const { mnemonic, privateKey } = identity;
+    sessionSecrets.set(identity.address, { mnemonic, privateKey });
+    await unlockLedgerKey(identity);
+    onUnlocked();
+  }
+
+  if (resetting) {
+    return (
+      <div className="auth-wrap">
+        <div ref={cardRef} className="auth-card">
+          <Brand />
+          <PassphraseReset
+            address={account.address}
+            onBack={() => setResetting(false)}
+            onReset={finishReset}
+          />
+        </div>
+      </div>
+    );
+  }
+
   if (showOffer) {
     return (
       <div className="auth-wrap">
@@ -270,9 +297,7 @@ export function UnlockScreen({
               : canBiometricUnlock
                 ? t("auth.orPassphrase")
                 : t("auth.devicePassphrase")}
-            <input
-              className="text-in"
-              type="password"
+            <PasswordInput
               autoComplete={migrating ? "new-password" : "current-password"}
               value={passphrase}
               onChange={(e) => setPassphrase(e.target.value)}
@@ -291,6 +316,20 @@ export function UnlockScreen({
         >
           {busy ? t("auth.unlocking") : needsWalletSign ? t("auth.signUnlock") : t("auth.unlock")}
         </button>
+        {!idn?.injected && !session ? (
+          <button
+            type="button"
+            className="link-btn auth-forgot"
+            disabled={busy}
+            onClick={() => {
+              biometricAbort.current?.abort();
+              setError("");
+              setResetting(true);
+            }}
+          >
+            {t("reset.forgot")}
+          </button>
+        ) : null}
         {!idn && walletClient.hasInjected() && (
           <button
             type="button"

@@ -6,12 +6,10 @@ import { useNetworkStatus } from "@/frontend/lib/hooks/useNetworkStatus";
 import { discardOutbox, retryOutbox } from "@/frontend/lib/sync/outbox";
 import type { OutboxEntry } from "@/frontend/lib/sync/types";
 import { useOutboxEntries, useReadableLabels } from "@/frontend/lib/sync/useOutbox";
+import { activateWaitingWorker } from "@/frontend/lib/pwa/update";
 import { useOfflineReadiness, type OfflinePrep } from "@/frontend/lib/pwa/readiness";
 import { drainOutbox } from "@/frontend/lib/sync/engine";
 import { useEffect, useRef, useState } from "react";
-
-/** How long to wait for a waiting worker to become the page controller. */
-const UPDATE_TAKEOVER_MS = 4000;
 
 /** Panel sentence for the offline-preparation state. */
 function prepNote(prep: OfflinePrep) {
@@ -21,54 +19,6 @@ function prepNote(prep: OfflinePrep) {
   }
 
   return t("sync.prepIncomplete");
-}
-
-/** True while an update click is waiting to see if that worker takes control. */
-let updateRequested = false;
-
-/** Reload after this waiting worker becomes the controller; otherwise drop the listener. */
-function activateWaitingWorker(worker: ServiceWorker) {
-  if (updateRequested) return;
-
-  updateRequested = true;
-  let settled = false;
-  let timer = 0;
-
-  /** Clear the takeover listeners, and reload only when this worker won. */
-  const finish = (reload: boolean) => {
-    if (settled) return;
-
-    settled = true;
-    updateRequested = false;
-    window.clearTimeout(timer);
-    navigator.serviceWorker.removeEventListener("controllerchange", onController);
-    worker.removeEventListener("statechange", onState);
-    if (reload) window.location.reload();
-  };
-
-  /** Reload once the page is controlled by the worker we asked to activate. */
-  const onController = () => {
-    if (navigator.serviceWorker.controller === worker) finish(true);
-  };
-
-  /** Reload when this worker activates; drop the listener if it is discarded. */
-  const onState = () => {
-    if (worker.state === "activated") finish(true);
-    if (worker.state === "redundant") finish(false);
-  };
-
-  timer = window.setTimeout(() => {
-    if (navigator.serviceWorker.controller !== worker) finish(false);
-  }, UPDATE_TAKEOVER_MS);
-
-  navigator.serviceWorker.addEventListener("controllerchange", onController);
-  worker.addEventListener("statechange", onState);
-
-  try {
-    worker.postMessage({ type: "ACTIVATE_UPDATE" });
-  } catch {
-    finish(false);
-  }
 }
 
 export function OfflineBanner({

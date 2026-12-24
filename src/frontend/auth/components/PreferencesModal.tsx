@@ -1,4 +1,5 @@
 import { useT } from "@/frontend/lib/hooks/useT";
+import { PasswordInput } from "@/frontend/components/PasswordInput";
 import { Icon } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
 import {
@@ -8,6 +9,7 @@ import {
   pushStatus,
   type PushStatus,
 } from "@/frontend/lib/push/subscribe";
+import { toast } from "@/frontend/lib/feedback";
 import type { Account } from "@/frontend/lib/types";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -20,16 +22,18 @@ import {
 import { keepUnlockedEnabled, setKeepUnlocked } from "@/frontend/lib/crypto/unlock-persist";
 import { unwrapSecrets } from "../lib/device-vault";
 import { AppearanceSettings } from "./AppearanceSettings";
+import { NotifyChannelFields, useNotifyChannelDraft } from "./NotifyChannelFields";
 import { identityStorage } from "../lib/identity-storage";
 import { codenameFor } from "../lib/codename";
 
 /*
  * Preferences modal
  * ──────────────────
- * Language and colors, then per-device settings:
- *   1. Push notifications — Web Push reminders for this device
- *   2. Stay unlocked      — keep the unlock keys on this device for 12 hours
- *   3. Face ID            — biometric unlock instead of the device passphrase
+ * Language and colors, then:
+ *   1. Reminders          — email, device or both, for the whole account
+ *   2. Push notifications — Web Push reminders for this device
+ *   3. Stay unlocked      — keep the unlock keys on this device for 12 hours
+ *   4. Face ID            — biometric unlock instead of the device passphrase
  */
 
 type PreferencesModalProps = {
@@ -137,14 +141,23 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
     void setKeepUnlocked(account.address, next);
   };
 
+  const channel = useNotifyChannelDraft();
+  /** Save the delivery choice; it may have turned notifications on for this device. */
+  const saveChannel = async () => {
+    if (!(await channel.save())) return;
+    toast(t("channel.saved"));
+    setStatus(await pushStatus());
+  };
+
   const on = status?.subscribed === true;
   const unsupported = status !== null && !status.supported;
-  const modalBusy = busy || bioBusy;
+  const modalBusy = busy || bioBusy || channel.busy;
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const { dismiss } = useModalMotion(scrimRef, panelRef, {
     variant: "center",
     onDismiss: modalBusy ? false : onClose,
+    dirty: channel.dirty,
   });
 
   return createPortal(
@@ -177,6 +190,19 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
 
         <div className="modal-body modal-scroll">
           <AppearanceSettings />
+          <div className="dm-div" />
+          <div className="dm-sec">
+            <span className="fld-label">{t("setup.notifications")}</span>
+            <NotifyChannelFields draft={channel} />
+            <button
+              className="ghost-btn"
+              type="button"
+              disabled={channel.busy || !channel.dirty}
+              onClick={() => void saveChannel()}
+            >
+              {channel.busy ? t("state.saving") : t("action.save")}
+            </button>
+          </div>
           <div className="dm-div" />
           <div className="dm-sec">
             <div className="consent-card">
@@ -277,9 +303,7 @@ export function PreferencesModal({ account, onClose }: PreferencesModalProps) {
                   <label className="fld u-gap-top">
                     <p className="dm-subhead">{t("prefs.confirmPassphrase")}</p>
                     <div className="settings-inline-row">
-                      <input
-                        className="text-in"
-                        type="password"
+                      <PasswordInput
                         autoComplete="current-password"
                         value={bioConfirmPass}
                         onChange={(e) => setBioConfirmPass(e.target.value)}

@@ -3,6 +3,7 @@ import { t } from "@/lib/i18n";
 import { useEnter, useRevealMotion } from "@/frontend/lib/animate";
 import { Brand } from "@/frontend/components/Brand";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
+import { PasswordInput } from "@/frontend/components/PasswordInput";
 import { Icon } from "@/frontend/components/ui";
 import { api } from "@/frontend/lib/api";
 import type { Account, IdentityRecord } from "@/frontend/lib/types";
@@ -21,6 +22,7 @@ import {
   biometricAutoUnlockIdentity,
   biometricEnrolled,
   biometricSupported,
+  disableBiometric,
   enrollBiometric,
   markAskedToEnrollBiometric,
   unlockWithBiometric,
@@ -42,6 +44,9 @@ import { markSessionVerified } from "@/frontend/auth/lib/session-trust";
 import { hasSharingChoiceMade, markSharingChoiceMade, setConsent } from "./lib/consent";
 import { walletClient } from "./lib/wallet";
 import { TermsModal } from "./components/LegalModals";
+import { PassphraseReset } from "./components/PassphraseReset";
+import type { ResetIdentity } from "./lib/passphrase-reset";
+import { writeCachedNotifyChannel } from "@/frontend/lib/notify-channel-cache";
 
 type DraftWallet = {
   address: string;
@@ -62,6 +67,7 @@ type AuthMode =
   | "passphrase"
   | "restore"
   | "device-unlock"
+  | "reset"
   | "biometric-offer"
   | "consent-choice";
 
@@ -108,6 +114,7 @@ async function finishAuth(
   writeCachedNotifyEmail(savedEmail);
   if (savedEmail) emitNotifyEmailChanged();
   writeCachedBudgetAlertsEnabled(user.budgetAlertsEnabled !== false);
+  writeCachedNotifyChannel(user.notifyChannel);
 
   if (sharingOptIn !== undefined) {
     await api.consent.update(sharingOptIn);
@@ -351,6 +358,8 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       setError(t("auth.passphraseMismatch"));
       return;
     }
+    /* A record left from an earlier passphrase cannot open the vault about to be written. */
+    disableBiometric(draft.address);
     if ((await biometricSupported()) && !wasAskedToEnrollBiometric(draft.address)) {
       setOfferSource("create");
       setOfferError("");
@@ -466,6 +475,16 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       setError(e instanceof Error ? e.message : t("auth.vaultFailed"));
       setBusy(false);
     }
+  }
+
+  /** Sign in with the key a passphrase reset just sealed again. */
+  async function continueAfterReset(identity: ResetIdentity) {
+    const { mnemonic: _mnemonic, privateKey: _privateKey, ...stored } = identity;
+    /* Back to the unlock screen first: it shows any sign-in error and takes the new passphrase. */
+    setPendingIdn(stored);
+    setUnlockPass("");
+    setMode("device-unlock");
+    await enterWithConsentGate(identity);
   }
 
   /** Face ID button on the device-unlock screen. A tap cancels a silent prompt. */
@@ -708,9 +727,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         <p className="auth-lead">{t("auth.devicePassphraseHint")}</p>
         <label className="fld-label" data-animate="fade-up">
           {t("auth.passphrase")}
-          <input
-            className="text-in"
-            type="password"
+          <PasswordInput
             autoComplete="new-password"
             value={passphrase}
             onChange={(e) => setPassphrase(e.target.value)}
@@ -718,9 +735,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         </label>
         <label className="fld-label" data-animate="fade-up">
           {t("auth.passphraseConfirm")}
-          <input
-            className="text-in"
-            type="password"
+          <PasswordInput
             autoComplete="new-password"
             value={passphrase2}
             onChange={(e) => setPassphrase2(e.target.value)}
@@ -775,9 +790,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         ) : null}
         <label className="fld-label" data-animate="fade-up">
           {canBiometricUnlock ? t("auth.orPassphrase") : t("auth.devicePassphrase")}
-          <input
-            className="text-in"
-            type="password"
+          <PasswordInput
             autoComplete="current-password"
             value={unlockPass}
             onChange={(e) => setUnlockPass(e.target.value)}
@@ -795,6 +808,30 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         >
           {busy ? t("auth.unlocking") : t("auth.unlockSignIn")}
         </button>
+        <button
+          className="link-btn auth-forgot"
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            biometricAbort.current?.abort();
+            setError("");
+            setMode("reset");
+          }}
+        >
+          {t("reset.forgot")}
+        </button>
+      </AuthShell>
+    );
+  }
+
+  if (mode === "reset" && pendingIdn) {
+    return (
+      <AuthShell cardRef={cardRef} tight>
+        <PassphraseReset
+          address={pendingIdn.address}
+          onBack={() => setMode("device-unlock")}
+          onReset={continueAfterReset}
+        />
       </AuthShell>
     );
   }

@@ -92,20 +92,20 @@ export const everyday = {
     "Repeats that would overlap a {span}-day run are unavailable.",
     "会与这项 {span} 天日程重叠的重复方式无法使用。",
   ],
-  "event.emailReminder": ["Email reminder", "邮件提醒"],
+  "event.reminder": ["Reminder", "提醒"],
   "event.send": ["Send", "发送时间"],
   "event.leadLabel": ["Reminder lead time", "提醒时间"],
-  "event.emailOnly": [
-    "Reminders go to your account email only. Set it under Data & privacy.",
-    "提醒只会发送到账户邮箱。请在“隐私设置”中设置邮箱。",
+  "event.delivery": [
+    "Choose email, device or both under Account → Preferences.",
+    "可在“账户 → 偏好设置”选择邮件、设备通知或两者。",
   ],
   "event.alsoAtStart": [
     "Also reminds you at the start time, or 9:00 AM for all-day events.",
     "开始时也会提醒；全天日程会在上午 9:00 提醒。",
   ],
-  "event.emailPrivacy": [
-    "The email includes this event’s name, budget hold and comments. Email is not encrypted, so a readable copy is stored for delivery until you turn reminders off.",
-    "邮件包含日程名称、预留预算和评论，内容未加密。为了发送提醒，服务器会保留可读副本，直到你关闭提醒。",
+  "event.reminderPrivacy": [
+    "The reminder includes this event’s name, budget hold and comments. To send it, the server keeps a readable copy until you turn the reminder off. Email is not encrypted.",
+    "提醒包含日程名称、预留预算和评论。为了发送提醒，服务器会保留可读副本，直到你关闭提醒。邮件内容未加密。",
   ],
   "event.hold": ["Hold from budget", "从预算中预留"],
   "event.comments": ["Comments", "评论"],

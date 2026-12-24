@@ -8,7 +8,7 @@ import { getCollections, getDb } from "@/db";
 import { objectIdSchema } from "@/schemas/common";
 import { e2eeVersionSchema, encryptedPayloadSchema } from "@/schemas/encryption";
 import { createWalletSchema, updateWalletSchema, type CreateWalletInput } from "@/schemas/wallet";
-import { zValidator } from "@hono/zod-validator";
+import { zValidator } from "@/api/lib/validator";
 import { Hono } from "hono";
 import { ObjectId } from "mongodb";
 import { z } from "zod";

@@ -1,3 +1,4 @@
+import { AmountCalculator, isCalculatorFocus } from "@/frontend/components/AmountCalculator";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { formatLocale } from "@/lib/i18n";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
@@ -244,16 +245,19 @@ function PlanEditor({
             <label className="fld-label" htmlFor="capital-plan-budget">
               {t("plan.budget")}
             </label>
-            <input
-              id="capital-plan-budget"
-              className="text-in wallet-field"
-              type="text"
-              inputMode="decimal"
-              value={initialBudget}
-              onChange={(e) => setInitialBudget(e.target.value)}
-              placeholder="0"
-              aria-invalid={budget === null || undefined}
-            />
+            <span className="field-affix wallet-field">
+              <input
+                id="capital-plan-budget"
+                className="text-in"
+                type="text"
+                inputMode="decimal"
+                value={initialBudget}
+                onChange={(e) => setInitialBudget(e.target.value)}
+                placeholder="0"
+                aria-invalid={budget === null || undefined}
+              />
+              <AmountCalculator value={initialBudget} onUse={setInitialBudget} />
+            </span>
             {budget === null ? <p className="fld-error">{t("form.numberInvalid")}</p> : null}
 
             <label className="fld-label">{t("form.icon")}</label>
@@ -719,24 +723,36 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                           </button>
                           <span className="capital-item-name">{item.name}</span>
                           {editingCost === item.id ? (
-                            <input
-                              autoFocus
-                              className="capital-item-cost-in"
-                              type="text"
-                              inputMode="decimal"
-                              value={costDraft}
-                              aria-label={t("plan.costOf", { name: item.name })}
-                              aria-invalid={!!costError || undefined}
-                              onChange={(e) => {
-                                setCostDraft(e.target.value);
-                                setCostError("");
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") void commitCost(plan, item);
-                                if (e.key === "Escape") cancelEditCost();
-                              }}
-                              onBlur={() => void commitCost(plan, item)}
-                            />
+                            <span className="field-affix capital-item-cost-edit">
+                              <input
+                                autoFocus
+                                className="capital-item-cost-in"
+                                type="text"
+                                inputMode="decimal"
+                                value={costDraft}
+                                aria-label={t("plan.costOf", { name: item.name })}
+                                aria-invalid={!!costError || undefined}
+                                onChange={(e) => {
+                                  setCostDraft(e.target.value);
+                                  setCostError("");
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") void commitCost(plan, item);
+                                  if (e.key === "Escape") cancelEditCost();
+                                }}
+                                onBlur={(e) => {
+                                  if (!isCalculatorFocus(e)) void commitCost(plan, item);
+                                }}
+                              />
+                              <AmountCalculator
+                                value={costDraft}
+                                onUse={(value) => {
+                                  setCostDraft(value);
+                                  setCostError("");
+                                }}
+                                onLeave={() => void commitCost(plan, item)}
+                              />
+                            </span>
                           ) : (
                             <button
                               type="button"
@@ -798,22 +814,31 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                         if (e.key === "Escape") setItemDraftFor(null);
                       }}
                     />
-                    <input
-                      className="text-in capital-item-cost-in"
-                      type="text"
-                      inputMode="decimal"
-                      value={itemCost}
-                      aria-label={t("plan.estimate")}
-                      aria-invalid={!!itemError || undefined}
-                      onChange={(e) => {
-                        setItemCost(e.target.value);
-                        setItemError("");
-                      }}
-                      placeholder="0"
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") void submitAddItem(plan);
-                      }}
-                    />
+                    <span className="field-affix">
+                      <input
+                        className="text-in capital-item-cost-in"
+                        type="text"
+                        inputMode="decimal"
+                        value={itemCost}
+                        aria-label={t("plan.estimate")}
+                        aria-invalid={!!itemError || undefined}
+                        onChange={(e) => {
+                          setItemCost(e.target.value);
+                          setItemError("");
+                        }}
+                        placeholder="0"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") void submitAddItem(plan);
+                        }}
+                      />
+                      <AmountCalculator
+                        value={itemCost}
+                        onUse={(value) => {
+                          setItemCost(value);
+                          setItemError("");
+                        }}
+                      />
+                    </span>
                     <button
                       className="primary-btn"
                       type="button"

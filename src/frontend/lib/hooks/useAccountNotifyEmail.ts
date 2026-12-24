@@ -1,5 +1,6 @@
 import { api } from "@/frontend/lib/api";
 import { useEffect, useState } from "react";
+import { writeCachedNotifyChannel } from "@/frontend/lib/notify-channel-cache";
 import { writeCachedBudgetAlertsEnabled } from "@/frontend/lib/hooks/useBudgetAlertsEnabled";
 
 export const NOTIFY_EMAIL_CHANGED = "ledger:notify-email-changed";
@@ -44,6 +45,7 @@ export function useAccountNotifyEmail(): string {
           const next = user.notifyEmail?.trim() || "";
           writeCachedNotifyEmail(next);
           writeCachedBudgetAlertsEnabled(user.budgetAlertsEnabled !== false);
+          writeCachedNotifyChannel(user.notifyChannel);
           if (!cancelled) setEmail(next);
         })
         .catch(() => {

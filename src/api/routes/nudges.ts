@@ -15,7 +15,7 @@ import {
   nudgeCheckInSchema,
   recordNudgeCheckInSchema,
 } from "@/schemas/nudge";
-import { zValidator } from "@hono/zod-validator";
+import { zValidator } from "@/api/lib/validator";
 import { Hono } from "hono";
 import { ObjectId } from "mongodb";
 

@@ -1,3 +1,4 @@
+import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { DatePicker } from "@/frontend/components/DateTimePicker";
@@ -415,18 +416,21 @@ function FillEditor({
             <label className="fld-label" htmlFor="fill-price">
               {t("vehicle.totalPrice")}
             </label>
-            <input
-              id="fill-price"
-              className="text-in wallet-field"
-              type="text"
-              inputMode="decimal"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              aria-required="true"
-              aria-invalid={priceBad}
-              aria-describedby={priceBad ? "fill-price-err" : undefined}
-              placeholder="0"
-            />
+            <span className="field-affix wallet-field">
+              <input
+                id="fill-price"
+                className="text-in"
+                type="text"
+                inputMode="decimal"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                aria-required="true"
+                aria-invalid={priceBad}
+                aria-describedby={priceBad ? "fill-price-err" : undefined}
+                placeholder="0"
+              />
+              <AmountCalculator value={price} disabled={busy} onUse={setPrice} />
+            </span>
             {priceBad ? (
               <p className="fld-error" id="fill-price-err">
                 {t("vehicle.priceInvalid")}
