@@ -224,15 +224,16 @@ export function useNudges(
     onSuccess: (_res, id) => patchCache((data) => data.filter((n) => n.id !== id)),
   });
 
-  const recordCheckIn = async (row: Nudge, direction: 1 | -1) => {
+  /** Queue a change to one day's count: today's by default, or a past day being corrected. */
+  const recordCheckIn = async (row: Nudge, change: number, onDay?: string) => {
     if (!timeZone) throw new Error(t("nudge.notReady"));
-    const day = zonedTodayIso(timeZone);
+    const day = onDay ?? zonedTodayIso(timeZone);
     const event: NudgeCheckIn = {
       id: clientObjectId(),
       nudgeId: row.id,
       day,
       at: new Date().toISOString(),
-      change: direction * (row.step ?? 1),
+      change,
       delta: 0,
       count: 0,
       target: row.target,

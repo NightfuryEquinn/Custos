@@ -1325,7 +1325,9 @@ export function useLedger(walletAddress: string) {
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: ["events", wallet] });
     },
-    mutationFn: async (data: Omit<LedgerEvent, "id"> & { id?: string }) => {
+    /* `known`: the caller read this event itself, from outside the loaded months. Without it an
+       id that is not loaded counts as new, and the server ignores a create it already has. */
+    mutationFn: async (data: Omit<LedgerEvent, "id"> & { id?: string; known?: boolean }) => {
       const cryptoKey = requireKey(wallet);
       assertCustomEventFields(data);
       /* Wallet currency + hold category name are E2EE — resolve them for the email copy. */
@@ -1344,7 +1346,8 @@ export function useLedger(walletAddress: string) {
          exchange for reads/writes never blocking on the network. */
       const knownEvent =
         Boolean(data.id) &&
-        (overlaidEventData.some((event) => event.id === data.id) ||
+        (data.known ||
+          overlaidEventData.some((event) => event.id === data.id) ||
           overlaidHomeEventData.some((event) => event.id === data.id));
 
       if (data.id && knownEvent) {

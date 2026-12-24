@@ -5732,6 +5732,53 @@ ul.allocation-confirm-subs {
   white-space: nowrap;
 }
 
+/* Maintenance record: the name and details open the editor, actions wrap below on phones. */
+.service-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+}
+
+.service-main {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sp-1);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+  /* The text and remove button share the first line; the actions sit under them. */
+  .service-main {
+    flex-basis: calc(100% - 44px - var(--sp-2));
+  }
+
+  .service-row > .capital-item-remove {
+    order: 1;
+  }
+
+  .service-row > .ghost-btn {
+    order: 2;
+    min-height: 44px;
+  }
+}
+
+.service-name {
+  font-weight: 600;
+}
+
+.service-meta {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
 .capital-item-cost {
   font-family: var(--font-mono);
   font-weight: 600;
@@ -7387,6 +7434,11 @@ ul.allocation-confirm-subs {
 
 .dm-sec {
   margin-bottom: 0;
+}
+
+/* A hint after a whole section, not under a field, so it must not be pulled up onto a card. */
+.dm-sec + .fld-hint {
+  margin-top: var(--sp-3);
 }
 
 .dm-lead {

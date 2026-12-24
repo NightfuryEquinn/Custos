@@ -65,7 +65,27 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "piggy",
         title: "Easier to read and tap",
-        body: "Savings subcategories have more space between them, and the Nudge decrease and increase buttons are the same width.",
+        body: "Savings subcategories and nudges have more space between them, and the Nudge decrease and increase buttons are the same width.",
+      },
+      {
+        icon: "car",
+        title: "Maintenance log for vehicles",
+        body: "Record each service with its name, date, service mileage, odometer and fee. Add it to your calendar as an appointment that keeps the same name and date as the service, log the payment as a transaction, and find any service in search.",
+      },
+      {
+        icon: "daily",
+        title: "Correct a past Nudge count",
+        body: "Open a nudge's History, choose a day and edit its count. Today's count does not change.",
+      },
+      {
+        icon: "list",
+        title: "Your tasks on Home",
+        body: "Home now lists every unfinished task with its list's icon, so you no longer open To-Do to see what is left.",
+      },
+      {
+        icon: "download",
+        title: "Sharper home screen icon",
+        body: "Custos now includes icons sized for iPhone and Android home screens. If you already added it, remove it and add it again to see the new icon.",
       },
     ],
   },

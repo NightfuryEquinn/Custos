@@ -13,7 +13,14 @@ import {
   FUEL_MIN_FILLS,
   VEHICLE_TYPES,
 } from "@/frontend/lib/fuelInsights";
-import type { FuelFill, Vehicle, VehicleType } from "@/frontend/lib/types";
+import { clientObjectId } from "@/frontend/lib/sync/object-id";
+import type { FuelFill, Vehicle, VehicleService, VehicleType } from "@/frontend/lib/types";
+import {
+  generatedServiceName,
+  renameForKm,
+  renameForVehicle,
+  serviceName,
+} from "@/frontend/lib/vehicle-services";
 import {
   forwardRef,
   useCallback,
@@ -32,6 +39,7 @@ import { createPortal } from "react-dom";
  * VEHICLE_TYPES supplies every unit and noun the view renders, so an EV
  * reads as kWh/charge/kWh-per-100km throughout while a car reads litres.
  * Fuel Insights runs per selected vehicle from the shared ranked-card model.
+ * Maintenance records live inside the vehicle itself, so saving one saves the vehicle.
  */
 
 type VehiclesProps = {
@@ -45,7 +53,16 @@ type VehiclesProps = {
   onSaveFill: (data: Omit<FuelFill, "id"> & { id?: string }) => Promise<FuelFill>;
   onDeleteFill: (id: string) => Promise<unknown>;
   onLogFill: (vehicle: Vehicle, fill: FuelFill) => void;
-  /** Expense ids that still exist, so a fill whose payment was deleted can be re-logged. */
+  /** Open a calendar appointment prefilled from a service. */
+  onScheduleService: (vehicle: Vehicle, service: VehicleService) => void;
+  /** Give services' linked appointments the same name and date. */
+  onSyncServiceEvents: (
+    changes: { eventId: string; title: string; date: string }[],
+  ) => Promise<void>;
+  /** Show a service's appointment in Schedule. */
+  onViewService: (service: VehicleService) => void;
+  onLogService: (vehicle: Vehicle, service: VehicleService) => void;
+  /** Expense ids that still exist, so a fill or service whose payment was deleted can be re-logged. */
   linkedExpenseIds: Set<string>;
 };
 
@@ -59,13 +76,19 @@ type EditorMode =
   | { type: "edit-vehicle"; vehicleId: string }
   | { type: "add-fill"; vehicleId: string }
   | { type: "edit-fill"; fillId: string }
+  | { type: "add-service"; vehicleId: string }
+  | { type: "edit-service"; vehicleId: string; serviceId: string }
   | null;
 
 const VEHICLE_TYPE_LIST: VehicleType[] = ["car", "ev", "bike", "van"];
 
 type VehicleDraft = Omit<Vehicle, "id" | "createdAt">;
 type FillDraft = Omit<FuelFill, "id" | "vehicleId" | "expenseId">;
+type ServiceDraft = Omit<VehicleService, "id" | "eventId" | "expenseId">;
 type VehicleMeta = (typeof VEHICLE_TYPES)[VehicleType];
+
+/** Common milestone services offered as one-tap choices, in km. */
+const SERVICE_KM_PRESETS = [1_000, 5_000, 10_000, 20_000, 40_000];
 
 /** Parse an optional decimal draft: undefined when blank, null when invalid. */
 function parseDecimal(raw: string): number | null | undefined {
@@ -531,6 +554,258 @@ function FillEditor({
   );
 }
 
+/** Add / edit maintenance record dialog. Errors from `onSave` stay inline. */
+function ServiceEditor({
+  vehicle,
+  initial,
+  deleting,
+  onSave,
+  onDelete,
+  onClose,
+}: {
+  vehicle: Vehicle;
+  initial?: VehicleService;
+  deleting: boolean;
+  onSave: (draft: ServiceDraft) => Promise<void>;
+  onDelete: () => void;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const editing = !!initial;
+  const [date, setDate] = useState(initial?.date ?? TODAY_ISO);
+  const [name, setName] = useState(initial ? serviceName(vehicle, initial) : "");
+  const [serviceKm, setServiceKm] = useState(initial ? String(initial.serviceKm) : "");
+  /* The mileage the name was last matched to, kept while the field is empty or invalid. */
+  const namedKm = useRef(initial?.serviceKm);
+  const [odometer, setOdometer] = useState(
+    initial?.odometer != null ? String(initial.odometer) : "",
+  );
+  const [fee, setFee] = useState(initial?.fee != null ? String(initial.fee) : "");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const savingRef = useRef(false);
+  const busy = saving || deleting;
+  const fields = JSON.stringify([name, date, serviceKm, odometer, fee]);
+  const [baseline] = useState(fields);
+  const scrimRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLFormElement>(null);
+  const { dismiss } = useModalMotion(scrimRef, panelRef, {
+    variant: "center",
+    onDismiss: busy ? false : onClose,
+    dirty: fields !== baseline,
+  });
+
+  const kmNum = parseDecimal(serviceKm);
+  const odometerNum = parseDecimal(odometer);
+  const feeNum = parseDecimal(fee);
+  const kmBad = serviceKm.trim() !== "" && !isPositive(kmNum);
+
+  /** Change the mileage, and the name with it unless the name was typed by hand. */
+  const changeKm = (value: string) => {
+    setServiceKm(value);
+    const km = parseDecimal(value);
+    if (!isPositive(km)) return;
+    const oldKm = namedKm.current;
+    namedKm.current = km;
+    setName((current) =>
+      current.trim()
+        ? renameForKm(current, oldKm ?? km, km)
+        : generatedServiceName(km, vehicle.name),
+    );
+  };
+  const valid = !!date && isPositive(kmNum) && odometerNum !== null && feeNum !== null;
+
+  const submit = async () => {
+    if (
+      !date ||
+      !isPositive(kmNum) ||
+      odometerNum === null ||
+      feeNum === null ||
+      busy ||
+      savingRef.current
+    )
+      return;
+    savingRef.current = true;
+    setSaving(true);
+    setError("");
+    try {
+      await onSave({
+        name: name.trim() || generatedServiceName(kmNum, vehicle.name),
+        date,
+        serviceKm: kmNum,
+        odometer: odometerNum,
+        fee: feeNum,
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("vehicle.serviceFailed"));
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  };
+
+  return createPortal(
+    <div
+      ref={scrimRef}
+      className="modal-scrim center"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) dismiss();
+      }}
+    >
+      <form
+        ref={panelRef}
+        className="modal sm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="service-editor-title"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <div className="modal-head">
+          <h3 id="service-editor-title">
+            {editing ? t("vehicle.serviceEdit") : t("vehicle.serviceAdd")}
+          </h3>
+          <button
+            className="icon-btn"
+            type="button"
+            onClick={dismiss}
+            aria-label={t("action.close")}
+            disabled={busy}
+          >
+            <Icon name="close" size={18} />
+          </button>
+        </div>
+        <div className="modal-body modal-scroll">
+          <div className="dm-sec">
+            <label className="fld-label" htmlFor="service-name">
+              {t("vehicle.serviceNameLabel")}
+            </label>
+            <input
+              id="service-name"
+              className="text-in wallet-field"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={generatedServiceName(10_000, vehicle.name)}
+            />
+
+            <label className="fld-label">{t("date.label")}</label>
+            <DatePicker value={date} onChange={setDate} className="wallet-field" />
+
+            <label className="fld-label" htmlFor="service-km">
+              {t("vehicle.serviceKm")}
+            </label>
+            <div className="capital-template-row">
+              {SERVICE_KM_PRESETS.map((km) => (
+                <button
+                  key={km}
+                  type="button"
+                  className={"fchip" + (kmNum === km ? " active" : "")}
+                  aria-pressed={kmNum === km}
+                  onClick={() => changeKm(String(km))}
+                >
+                  {t("vehicle.kmShort", { km: km.toLocaleString() })}
+                </button>
+              ))}
+            </div>
+            <input
+              id="service-km"
+              className="text-in wallet-field"
+              type="text"
+              inputMode="decimal"
+              value={serviceKm}
+              onChange={(e) => changeKm(e.target.value)}
+              aria-required="true"
+              aria-invalid={kmBad}
+              aria-describedby={kmBad ? "service-km-err" : undefined}
+              placeholder="10000"
+            />
+            {kmBad ? (
+              <p className="fld-error" id="service-km-err">
+                {t("vehicle.serviceKmInvalid")}
+              </p>
+            ) : null}
+
+            <label className="fld-label" htmlFor="service-odometer">
+              {t("vehicle.odometer")}
+            </label>
+            <input
+              id="service-odometer"
+              className="text-in wallet-field"
+              type="text"
+              inputMode="decimal"
+              value={odometer}
+              onChange={(e) => setOdometer(e.target.value)}
+              aria-invalid={odometerNum === null}
+              aria-describedby={odometerNum === null ? "service-odometer-err" : undefined}
+              placeholder="0"
+            />
+            {odometerNum === null ? (
+              <p className="fld-error" id="service-odometer-err">
+                {t("form.numberMin0")}
+              </p>
+            ) : null}
+
+            <label className="fld-label" htmlFor="service-fee">
+              {t("vehicle.serviceFee")}
+            </label>
+            <span className="field-affix wallet-field">
+              <input
+                id="service-fee"
+                className="text-in"
+                type="text"
+                inputMode="decimal"
+                value={fee}
+                onChange={(e) => setFee(e.target.value)}
+                aria-invalid={feeNum === null}
+                aria-describedby={feeNum === null ? "service-fee-err" : undefined}
+                placeholder="0"
+              />
+              <AmountCalculator value={fee} disabled={busy} onUse={setFee} />
+            </span>
+            {feeNum === null ? (
+              <p className="fld-error" id="service-fee-err">
+                {t("form.numberMin0")}
+              </p>
+            ) : null}
+
+            {error ? (
+              <p className="auth-error auth-error--gap" role="alert">
+                {error}
+              </p>
+            ) : null}
+          </div>
+        </div>
+        <div className="modal-foot">
+          {editing ? (
+            <button className="ghost-btn danger" type="button" onClick={onDelete} disabled={busy}>
+              {deleting ? t("state.deleting") : t("action.delete")}
+            </button>
+          ) : (
+            <span />
+          )}
+          <div className="mf-right">
+            <button className="ghost-btn" type="button" onClick={dismiss} disabled={busy}>
+              {t("action.cancel")}
+            </button>
+            <button className="primary-btn" type="submit" disabled={!valid || busy}>
+              {saving
+                ? t("state.saving")
+                : editing
+                  ? t("action.saveChanges")
+                  : t("vehicle.serviceAdd")}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>,
+    document.body,
+  );
+}
+
 export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehicles(
   {
     vehicles,
@@ -542,6 +817,10 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
     onSaveFill,
     onDeleteFill,
     onLogFill,
+    onScheduleService,
+    onSyncServiceEvents,
+    onViewService,
+    onLogService,
     linkedExpenseIds,
   },
   ref,
@@ -551,10 +830,13 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
   const [fillList, setFillList] = useState(fills);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editor, setEditor] = useState<EditorMode>(null);
-  /* Id of the vehicle or fill being deleted right now. */
+  /* Id of the vehicle, fill or service being deleted right now. */
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<
-    { type: "vehicle"; id: string } | { type: "fill"; id: string } | null
+    | { type: "vehicle"; id: string }
+    | { type: "fill"; id: string }
+    | { type: "service"; id: string; vehicleId: string }
+    | null
   >(null);
 
   useEffect(() => setVehicleList(vehicles), [vehicles]);
@@ -581,6 +863,10 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
         : [],
     [selectedVehicle, fillList],
   );
+  /* Services are rare, so their log shows the full history whatever the month. */
+  const selectedServices = [...(selectedVehicle?.services ?? [])].sort((a, b) =>
+    b.date.localeCompare(a.date),
+  );
   /* The log follows the month switcher; insights below still read the full history. */
   const monthFills = useMemo(
     () => selectedFills.filter((f) => f.date.startsWith(month)),
@@ -597,10 +883,35 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
     });
   }, [assessment, selectedMeta, selectedVehicle, money]);
 
+  /**
+   * Update the calendar for services whose name or date changed. Runs before the services are
+   * saved: if the calendar cannot be read, nothing is saved and the two still match.
+   */
+  const syncEvents = async (before: Vehicle, services: VehicleService[]) => {
+    const changes = services.flatMap((s) => {
+      const old = before.services?.find((row) => row.id === s.id);
+      const title = serviceName(before, s);
+      return old?.eventId && (serviceName(before, old) !== title || old.date !== s.date)
+        ? [{ eventId: old.eventId, title, date: s.date }]
+        : [];
+    });
+    if (changes.length) await onSyncServiceEvents(changes);
+  };
+
   /* Save handlers let failures propagate: the editor shows them inline. */
   const saveVehicle = async (draft: VehicleDraft) => {
     const id = editor?.type === "edit-vehicle" ? editor.vehicleId : undefined;
-    const saved = await onSaveVehicle(id ? { id, ...draft } : draft);
+    /* The form only holds its own fields; keep the maintenance log and notes it does not show. */
+    const existing = id ? vehicleList.find((v) => v.id === id) : undefined;
+    let services = existing?.services;
+    if (existing && services && existing.name !== draft.name) {
+      services = services.map((s) => ({
+        ...s,
+        name: renameForVehicle(serviceName(existing, s), existing.name, draft.name),
+      }));
+      await syncEvents(existing, services);
+    }
+    const saved = await onSaveVehicle({ ...existing, ...draft, services });
     setVehicleList((prev) =>
       id ? prev.map((v) => (v.id === saved.id ? saved : v)) : [...prev, saved],
     );
@@ -635,6 +946,31 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
     );
   };
 
+  /** Save one vehicle's whole maintenance log. */
+  const saveServices = async (
+    vehicleId: string,
+    change: (services: VehicleService[]) => VehicleService[],
+  ) => {
+    const vehicle = vehicleList.find((v) => v.id === vehicleId);
+    if (!vehicle) throw new Error(t("vehicle.entryGone"));
+    const services = change(vehicle.services ?? []);
+    await syncEvents(vehicle, services);
+    const saved = await onSaveVehicle({ ...vehicle, services });
+    setVehicleList((prev) => prev.map((v) => (v.id === saved.id ? saved : v)));
+  };
+
+  const saveService = async (draft: ServiceDraft) => {
+    if (editor?.type !== "add-service" && editor?.type !== "edit-service") return;
+    const id = editor.type === "edit-service" ? editor.serviceId : undefined;
+    await saveServices(editor.vehicleId, (services) =>
+      id
+        ? services.map((s) => (s.id === id ? { ...s, ...draft } : s))
+        : [...services, { id: clientObjectId(), ...draft }],
+    );
+    setEditor(null);
+    toast(t(id ? "vehicle.serviceUpdated" : "vehicle.serviceAdded"));
+  };
+
   /* Delete handlers also let failures propagate: ConfirmDialog shows them inline. */
   const removeVehicle = async (vehicleId: string) => {
     setDeletingId(vehicleId);
@@ -661,13 +997,30 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
     }
   };
 
-  useSearchReveal(["vehicle", "fill"], (target) => {
+  const removeService = async (vehicleId: string, serviceId: string) => {
+    setDeletingId(serviceId);
+    try {
+      await saveServices(vehicleId, (services) => services.filter((s) => s.id !== serviceId));
+      setEditor(null);
+      toast(t("vehicle.serviceDeleted"));
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  useSearchReveal(["vehicle", "fill", "service"], (target) => {
     if (target.kind === "fill") {
       const fill = fills.find((row) => row.id === target.id);
       if (!fill) return false;
       setSelectedId(fill.vehicleId);
       setFillList(fills);
       openEditFill(fill);
+    } else if (target.kind === "service") {
+      const vehicle = vehicles.find((row) => row.id === target.parentId);
+      if (!vehicle?.services?.some((row) => row.id === target.id)) return false;
+      setSelectedId(vehicle.id);
+      setVehicleList(vehicles);
+      setEditor({ type: "edit-service", vehicleId: vehicle.id, serviceId: target.id });
     } else {
       const vehicle = vehicles.find((row) => row.id === target.id);
       if (!vehicle) return false;
@@ -718,6 +1071,28 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
           deleting={!!vehicle && deletingId === vehicle.id}
           onSave={saveVehicle}
           onDelete={() => vehicle && setConfirmDelete({ type: "vehicle", id: vehicle.id })}
+          onClose={() => setEditor(null)}
+        />
+      );
+    }
+
+    if (editor.type === "add-service" || editor.type === "edit-service") {
+      const vehicle = vehicleList.find((v) => v.id === editor.vehicleId);
+      const service =
+        editor.type === "edit-service"
+          ? vehicle?.services?.find((s) => s.id === editor.serviceId)
+          : undefined;
+      if (!vehicle || (editor.type === "edit-service" && !service)) return null;
+      return (
+        <ServiceEditor
+          vehicle={vehicle}
+          initial={service}
+          deleting={!!service && deletingId === service.id}
+          onSave={saveService}
+          onDelete={() =>
+            service &&
+            setConfirmDelete({ type: "service", id: service.id, vehicleId: editor.vehicleId })
+          }
           onClose={() => setEditor(null)}
         />
       );
@@ -933,6 +1308,99 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
         </section>
       ) : null}
 
+      {selectedVehicle ? (
+        <section className="panel">
+          <div className="panel-head panel-head--row" data-animate="fade-up">
+            <h2>{t("vehicle.serviceLog", { name: selectedVehicle.name })}</h2>
+            <button
+              type="button"
+              className="ghost-btn"
+              onClick={() => setEditor({ type: "add-service", vehicleId: selectedVehicle.id })}
+            >
+              <Icon name="plus" size={15} /> {t("vehicle.serviceAdd")}
+            </button>
+          </div>
+          {selectedServices.length ? (
+            <div className="capital-item-list">
+              {selectedServices.map((service) => (
+                <div key={service.id} className="service-row" data-animate="fade-up">
+                  <button
+                    type="button"
+                    className="service-main"
+                    disabled={!!deletingId}
+                    aria-label={t("vehicle.serviceEditNamed", {
+                      name: serviceName(selectedVehicle, service),
+                      date: dayLabel(service.date, true),
+                    })}
+                    onClick={() =>
+                      setEditor({
+                        type: "edit-service",
+                        vehicleId: selectedVehicle.id,
+                        serviceId: service.id,
+                      })
+                    }
+                  >
+                    <span className="service-name">{serviceName(selectedVehicle, service)}</span>
+                    <span className="service-meta">
+                      {dayLabel(service.date, true)}
+                      {serviceName(selectedVehicle, service).includes(
+                        service.serviceKm.toLocaleString(),
+                      )
+                        ? ""
+                        : ` · ${t("vehicle.serviceName", { km: service.serviceKm.toLocaleString() })}`}
+                      {service.odometer != null
+                        ? t("vehicle.km", { odometer: service.odometer.toLocaleString() })
+                        : ""}
+                      {service.fee != null ? ` · ${money(service.fee)}` : ""}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost-btn sm"
+                    onClick={() =>
+                      service.eventId
+                        ? onViewService(service)
+                        : onScheduleService(selectedVehicle, service)
+                    }
+                  >
+                    {t(service.eventId ? "vehicle.serviceInCalendar" : "vehicle.serviceToCalendar")}
+                  </button>
+                  {service.fee &&
+                  (!service.expenseId || !linkedExpenseIds.has(service.expenseId)) ? (
+                    <button
+                      type="button"
+                      className="ghost-btn sm"
+                      onClick={() => onLogService(selectedVehicle, service)}
+                    >
+                      {t("plan.log")}
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="capital-item-remove"
+                    disabled={!!deletingId}
+                    onClick={() =>
+                      setConfirmDelete({
+                        type: "service",
+                        id: service.id,
+                        vehicleId: selectedVehicle.id,
+                      })
+                    }
+                    aria-label={
+                      deletingId === service.id ? t("state.removing") : t("vehicle.serviceDelete")
+                    }
+                  >
+                    <Icon name="close" size={13} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="panel-sub">{t("vehicle.serviceEmpty")}</p>
+          )}
+        </section>
+      ) : null}
+
       {renderEditor()}
 
       {confirmDelete ? (
@@ -940,7 +1408,9 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
           title={
             confirmDelete.type === "vehicle"
               ? t("vehicle.delete")
-              : t("vehicle.fillDelete", { fillNoun: selectedMeta.fillNoun })
+              : confirmDelete.type === "service"
+                ? t("vehicle.serviceDelete")
+                : t("vehicle.fillDelete", { fillNoun: selectedMeta.fillNoun })
           }
           message={
             confirmDelete.type === "vehicle"
@@ -948,26 +1418,40 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
                   const vehicle = vehicleList.find((v) => v.id === confirmDelete.id);
                   const count = fillsFor(confirmDelete.id).length;
                   const noun = VEHICLE_TYPES[vehicle?.type ?? "car"].fillNoun;
+                  const services = vehicle?.services?.length ?? 0;
+                  if (services)
+                    return t("vehicle.deleteConfirmServices", {
+                      name: vehicle?.name ?? "",
+                      count,
+                      noun,
+                      services,
+                    });
                   return count
                     ? t("vehicle.deleteConfirm", { name: vehicle?.name ?? "", count, noun })
                     : t("category.deleteConfirm", { name: vehicle?.name ?? "" });
                 })()
-              : (() => {
-                  const fill = fillList.find((f) => f.id === confirmDelete.id);
-                  return t("vehicle.fillDeleteConfirm", {
-                    fillNoun: selectedMeta.fillNoun,
-                    date: fill ? dayLabel(fill.date) : "",
-                  });
-                })()
+              : confirmDelete.type === "service"
+                ? t("vehicle.serviceDeleteConfirm")
+                : (() => {
+                    const fill = fillList.find((f) => f.id === confirmDelete.id);
+                    return t("vehicle.fillDeleteConfirm", {
+                      fillNoun: selectedMeta.fillNoun,
+                      date: fill ? dayLabel(fill.date) : "",
+                    });
+                  })()
           }
           requireText={
-            confirmDelete.type === "vehicle" && fillsFor(confirmDelete.id).length > 0
+            confirmDelete.type === "vehicle" &&
+            (fillsFor(confirmDelete.id).length > 0 ||
+              vehicleList.find((v) => v.id === confirmDelete.id)?.services?.length)
               ? vehicleList.find((v) => v.id === confirmDelete.id)?.name
               : undefined
           }
           onCancel={() => setConfirmDelete(null)}
           onConfirm={async () => {
             if (confirmDelete.type === "vehicle") await removeVehicle(confirmDelete.id);
+            else if (confirmDelete.type === "service")
+              await removeService(confirmDelete.vehicleId, confirmDelete.id);
             else await removeFill(confirmDelete.id);
             setConfirmDelete(null);
           }}

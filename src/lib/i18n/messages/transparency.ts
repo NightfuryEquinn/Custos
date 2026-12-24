@@ -111,8 +111,8 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
   "legacy readable timestamp on pre-migration rows": "迁移前旧记录中的可读时间",
   "name, templateId, glyph, targetDate, initialBudget, items[]":
     "名称、模板编号、图标、目标日期、总预算、项目",
-  "name, model, plate, glyph, odometerStart, tankCapacity, notes":
-    "名称、型号、车牌、图标、起始里程、油箱或电池容量、备注",
+  "name, model, plate, glyph, odometerStart, tankCapacity, notes, services[]":
+    "名称、型号、车牌、图标、起始里程、油箱或电池容量、备注、保养记录",
   "true when the tank/battery was not filled to full": "未加满油或充满电时为 true",
   "optional link once Log to ledger runs": "记入收支后的可选关联",
   "price, quantity, odometer, station": "价格、数量、里程、油站或充电站",

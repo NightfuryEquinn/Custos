@@ -34,6 +34,9 @@ const server = serve({
       new Response(Bun.file("public/manifest.webmanifest"), {
         headers: { "Content-Type": "application/manifest+json" },
       }),
+    "/logo.png": () => new Response(Bun.file("public/logo.png")),
+    "/icon-192.png": () => new Response(Bun.file("public/icon-192.png")),
+    "/apple-touch-icon.png": () => new Response(Bun.file("public/apple-touch-icon.png")),
     "/sw.js": () =>
       new Response(Bun.file("public/sw.js"), {
         headers: { "Content-Type": "application/javascript", "Service-Worker-Allowed": "/" },

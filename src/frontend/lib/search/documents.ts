@@ -3,6 +3,7 @@ import { t, type MessageKey } from "@/lib/i18n";
 import { messages } from "@/lib/i18n/messages";
 import type { useLedger } from "@/frontend/lib/hooks/useLedger";
 import type { Expense, LedgerEvent, FuelFill } from "@/frontend/lib/types";
+import { serviceName } from "@/frontend/lib/vehicle-services";
 import type { NudgeCheckIn } from "@/lib/nudge";
 import { NAV_ITEMS, navLabel } from "@/frontend/lib/nav";
 import type { SearchDocument, SearchTarget } from "./model";
@@ -253,7 +254,7 @@ export function buildSearchDocuments(
       );
   }
   const vehicles = new Map(ledger.vehicles.map((vehicle) => [vehicle.id, vehicle]));
-  for (const vehicle of vehicles.values())
+  for (const vehicle of vehicles.values()) {
     add(
       vehicle.name,
       vehicle.model,
@@ -261,6 +262,23 @@ export function buildSearchDocuments(
       t("nav.vehicles"),
       { kind: "vehicle", view: "vehicles", id: vehicle.id },
     );
+    for (const service of vehicle.services ?? [])
+      add(
+        serviceName(vehicle, service),
+        [vehicle.name, t("search.service"), service.date, service.fee]
+          .filter((part) => part != null)
+          .join(" · "),
+        `${t("vehicle.serviceName", { km: service.serviceKm.toLocaleString() })} ${service.odometer ?? ""} ${everyName("search.service")}`,
+        t("nav.vehicles"),
+        {
+          kind: "service",
+          view: "vehicles",
+          id: service.id,
+          parentId: vehicle.id,
+          date: service.date,
+        },
+      );
+  }
   for (const fill of history.fills)
     add(
       fill.station || t("search.fill"),

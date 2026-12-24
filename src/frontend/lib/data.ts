@@ -569,11 +569,15 @@ export function monthLabel(key: string, long?: boolean) {
   });
 }
 
-/** Format an ISO date as day + short month. */
-export function dayLabel(iso: string) {
+/** Format an ISO date as day + short month, with the year for lists that span several. */
+export function dayLabel(iso: string, withYear = false) {
   const d = new Date(iso + "T00:00:00");
 
-  return d.toLocaleString(formatLocale(), { day: "numeric", month: "short" });
+  return d.toLocaleString(formatLocale(), {
+    day: "numeric",
+    month: "short",
+    ...(withYear ? { year: "numeric" } : {}),
+  });
 }
 
 /** Short weekday names, Monday first. */

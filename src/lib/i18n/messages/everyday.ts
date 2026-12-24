@@ -88,6 +88,10 @@ export const everyday = {
   "event.runsFor": ["Runs for {span} days.", "持续 {span} 天。"],
   "event.allDay": ["All-day event", "全天日程"],
   "event.repeats": ["Repeats", "重复"],
+  "event.serviceNoRepeat": [
+    "An appointment linked to a vehicle service can’t repeat.",
+    "与车辆保养关联的日程不能重复。",
+  ],
   "event.overlapNote": [
     "Repeats that would overlap a {span}-day run are unavailable.",
     "会与这项 {span} 天日程重叠的重复方式无法使用。",
@@ -317,6 +321,9 @@ export const everyday = {
   ],
   "nudge.prevMonth": ["{title}: previous month", "{title}：上个月"],
   "nudge.nextMonth": ["{title}: next month", "{title}：下个月"],
+  "nudge.editDay": ["{title}: edit the count for {day}", "{title}：修改 {day} 的次数"],
+  "nudge.dayCount": ["Count for {day} ({unit})", "{day} 的次数（{unit}）"],
+  "nudge.countInvalid": ["Enter a whole number from 0 to {max}", "请输入 0 到 {max} 的整数"],
   "nudge.shading": [
     "Shading uses your current goal: {target} {unit}.",
     "颜色深浅以目前的目标为准：{target} {unit}。",
@@ -368,6 +375,7 @@ export const everyday = {
   "search.unpaid": ["Unpaid", "未支付"],
   "search.fill": ["Fill-up", "加油记录"],
   "search.vehicle": ["Vehicle", "车辆"],
+  "search.service": ["Maintenance", "保养记录"],
   "search.nudgeHistory": ["Nudge history", "习惯提醒记录"],
   "search.gone": [
     "This record is no longer available. Search again to refresh.",

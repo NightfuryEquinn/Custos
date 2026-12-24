@@ -338,7 +338,7 @@ export const COLLECTIONS: CollectionDoc[] = [
       {
         key: "payload",
         value: "base64 AES-GCM",
-        note: "name, model, plate, glyph, odometerStart, tankCapacity, notes",
+        note: "name, model, plate, glyph, odometerStart, tankCapacity, notes, services[]",
       },
       { key: "createdAt / updatedAt", value: "ISO dates" },
     ],

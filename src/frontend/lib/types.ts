@@ -162,7 +162,27 @@ export type Vehicle = {
   /** Litres, or kWh of usable battery on an EV. Enables tank-share hints. */
   tankCapacity?: number;
   notes?: string;
+  /** Maintenance log. */
+  // ponytail: kept inside the vehicle's 64 KB payload (~200 services); give it its own collection if that fills up.
+  services?: VehicleService[];
   createdAt: string;
+};
+
+export type VehicleService = {
+  id: string;
+  /** Shared with the calendar event. Absent means the one generated from mileage and vehicle. */
+  name?: string;
+  date: string;
+  /** Which milestone service this is, in km (1,000, 10,000...). */
+  serviceKm: number;
+  /** Odometer at the service, in km. Absent when booked ahead or skipped. */
+  odometer?: number;
+  /** Total paid, in the active wallet's currency. */
+  fee?: number;
+  /** Calendar appointment created from this service. */
+  eventId?: string;
+  /** Ledger expense that paid for this service. */
+  expenseId?: string;
 };
 
 export type FuelFill = {

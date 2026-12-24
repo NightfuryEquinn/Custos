@@ -42,8 +42,8 @@ export const tour = {
   ],
   "tour.overview-oldest-todo": ["To-Do", "待办事项"],
   "tour.overview-oldest-todo.text": [
-    "Lists with unfinished tasks appear here. The checklist icon opens all your to-do lists.",
-    "还有未完成事项的清单会显示在这里。点按清单图标可打开所有待办清单。",
+    "Every unfinished task appears here with its list’s icon. The checklist icon opens all your to-do lists.",
+    "所有未完成的待办事项会连同清单图标显示在这里。点按清单图标可打开所有待办清单。",
   ],
   "tour.overview-daily": ["Daily", "日常打卡"],
   "tour.overview-daily.text": [
@@ -252,8 +252,8 @@ export const tour = {
   ],
   "tour.vehicles-log": ["Fill / charge log", "加油或充电记录"],
   "tour.vehicles-log.text": [
-    "Every fill-up or charge for the selected vehicle, with price, quantity, odometer, and an optional Log to record it as a real transaction.",
-    "所选车辆的每次加油或充电，包括价格、数量和里程。也可以选择“记账”，记入收支记录。",
+    "Every fill-up or charge for the selected vehicle, with price, quantity, odometer, and an optional Log to record it as a real transaction. The maintenance log is below it.",
+    "所选车辆的每次加油或充电，包括价格、数量和里程。也可以选择“记账”，记入收支记录。保养记录就在下方。",
   ],
   "tour.insights-nav": ["Insights", "财务分析"],
   "tour.insights-nav.text": [

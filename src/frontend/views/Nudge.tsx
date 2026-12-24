@@ -238,7 +238,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
   const step = (row: NudgeRow, direction: 1 | -1) =>
     withBusy(row.id, async () => {
       if (!today) return;
-      await nudge.recordCheckIn(row, direction);
+      await nudge.recordCheckIn(row, direction * (row.step ?? 1));
     });
 
   const setOn = (row: NudgeRow, on: boolean) =>
@@ -524,6 +524,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                           today={today}
                           month={month}
                           initialDay={initialDay}
+                          onAdjust={(day, change) => nudge.recordCheckIn(row, change, day)}
                         />
                       ) : null}
                     </div>

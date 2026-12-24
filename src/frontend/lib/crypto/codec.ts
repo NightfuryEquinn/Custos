@@ -657,6 +657,7 @@ export async function decodeVehicle(wire: VehicleWire, key: CryptoKey): Promise<
     odometerStart: secrets.odometerStart,
     tankCapacity: secrets.tankCapacity,
     notes: secrets.notes,
+    services: secrets.services,
   };
 }
 
@@ -669,6 +670,7 @@ function vehicleSecrets(data: Omit<Vehicle, "id" | "createdAt">): VehicleSecrets
     odometerStart: data.odometerStart,
     tankCapacity: data.tankCapacity,
     notes: data.notes,
+    services: data.services,
   };
 }
 

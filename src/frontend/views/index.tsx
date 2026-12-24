@@ -116,9 +116,13 @@ import { createPortal } from "react-dom";
 /** Trailing window Piggy Insights reads on the Insights view. */
 const SAVINGS_WINDOW_MONTHS = 12;
 
-/** Every list (main category) that still has at least one incomplete task. */
-function pendingTodoLists(todoLists: TodoList[]) {
-  return todoLists.filter((list) => list.tasks.some((t) => !t.done));
+/** Every incomplete task across the lists, with its list's icon. */
+function pendingTasks(todoLists: TodoList[]) {
+  return todoLists.flatMap((list) =>
+    list.tasks
+      .filter((task) => !task.done)
+      .map((task) => ({ key: `${list.id}:${task.id}`, icon: list.icon, title: task.title })),
+  );
 }
 
 /** ISO date YYYY-MM-DD for a Date. */
@@ -174,7 +178,7 @@ type OverviewProps = {
   daily?: ReactNode;
 };
 
-/** Rows each Home list previews; the full lists live on their own pages. */
+/** Rows Home previews for schedule and transactions; to-dos show every unfinished task. */
 const HOME_ROWS = 5;
 
 // ── Overview ────────────────────────────────────────────────────────
@@ -204,7 +208,7 @@ export function Overview({
       }),
     [expenses, budgets, wallet, month, categoryIndex, events, balanceExpenses],
   );
-  const pendingTodos = useMemo(() => pendingTodoLists(todoLists), [todoLists]);
+  const pendingTodos = useMemo(() => pendingTasks(todoLists), [todoLists]);
   const todayEvents = useMemo(() => todaysEvents(events, loadedAt), [events, loadedAt]);
   const recent = sortExpensesByDateDesc(st.list).slice(0, HOME_ROWS);
 
@@ -303,29 +307,21 @@ export function Overview({
             </div>
             <div className="recent-list">
               {pendingTodos.length ? (
-                pendingTodos.slice(0, HOME_ROWS).map((list) => {
-                  const done = list.tasks.filter((t) => t.done).length;
-                  const total = list.tasks.length;
-
-                  return (
-                    <button
-                      key={list.id}
-                      type="button"
-                      className="recent-row"
-                      onClick={() => setView("todos")}
-                    >
-                      <span className="rr-glyph" style={{ background: "var(--surface-3)" }}>
-                        {list.icon}
-                      </span>
-                      <span className="rr-main">
-                        <span className="rr-note">{list.name}</span>
-                        <span className="rr-sub">
-                          {total ? t("todo.doneOf", { done, total }) : t("todo.noTasks")}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })
+                pendingTodos.map((task) => (
+                  <button
+                    key={task.key}
+                    type="button"
+                    className="recent-row"
+                    onClick={() => setView("todos")}
+                  >
+                    <span className="rr-glyph" style={{ background: "var(--surface-3)" }}>
+                      {task.icon}
+                    </span>
+                    <span className="rr-main">
+                      <span className="rr-note">{task.title}</span>
+                    </span>
+                  </button>
+                ))
               ) : (
                 <EmptyState title={t("todo.allDone")} />
               )}

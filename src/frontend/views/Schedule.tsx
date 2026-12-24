@@ -464,6 +464,8 @@ type EventModalProps = {
   defaultDate?: string;
   occurrenceIso?: string;
   hasLinkedPayment?: boolean;
+  /** Booked from a vehicle service: it keeps one date with the service, so it cannot repeat. */
+  serviceLinked?: boolean;
   categoryIndex: CategoryIndex;
   currency: string;
   onSave: (data: LedgerEvent & { id?: string }) => void;
@@ -478,6 +480,7 @@ export function EventModal({
   defaultDate,
   occurrenceIso,
   hasLinkedPayment = false,
+  serviceLinked = false,
   categoryIndex,
   currency,
   onSave,
@@ -881,13 +884,18 @@ export function EventModal({
           <div className="sub-row">
             {REPEATS.map((r) => {
               const allowed = repeatAllowed(r.id);
+              const locked = serviceLinked && r.id !== "once";
               return (
                 <button
                   key={r.id}
                   type="button"
                   className={"sub-chip" + (repeat === r.id ? " active" : "")}
-                  disabled={!allowed}
-                  title={allowed ? undefined : t("event.cannotRepeat", { span, repeat: r.label })}
+                  disabled={!allowed || locked}
+                  title={
+                    allowed || locked
+                      ? undefined
+                      : t("event.cannotRepeat", { span, repeat: r.label })
+                  }
                   onClick={() => setRepeat(r.id)}
                 >
                   {r.label}
@@ -895,7 +903,11 @@ export function EventModal({
               );
             })}
           </div>
-          {span > 1 ? <p className="fld-hint">{t("event.overlapNote", { span })}</p> : null}
+          {serviceLinked ? (
+            <p className="fld-hint">{t("event.serviceNoRepeat")}</p>
+          ) : span > 1 ? (
+            <p className="fld-hint">{t("event.overlapNote", { span })}</p>
+          ) : null}
           <div className="event-div" />
           <div className="notify-head">
             <label className="toggle-line tight">

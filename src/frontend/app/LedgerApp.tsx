@@ -49,6 +49,7 @@ import type {
   FuelFill,
   LedgerEvent,
   Vehicle,
+  VehicleService,
   ViewId,
 } from "@/frontend/lib/types";
 import { VEHICLE_TYPES } from "@/frontend/lib/fuelInsights";
@@ -67,6 +68,8 @@ import type { DailyHandle } from "@/frontend/views/Daily";
 import type { NudgeHandle } from "@/frontend/views/Nudge";
 import type { CategoriesHandle } from "@/frontend/views/Categories";
 import type { TodoListViewHandle } from "@/frontend/views/TodoList";
+import { serviceName } from "@/frontend/lib/vehicle-services";
+import { moveEventTo } from "@/lib/schedule";
 import { VIEW_IDS } from "@/lib/views";
 import type { VehiclesHandle } from "@/frontend/views/Vehicles";
 import {
@@ -207,6 +210,8 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
         /** Piggy-withdraw mode: subId → balance, locks the form to withdrawing from these. */
         withdrawFrom?: Record<string, number>;
         title?: string;
+        /** Vehicle service this payment is for, linked once saved. */
+        serviceId?: string;
       }
     | null
   >(null);
@@ -219,7 +224,16 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
   const [fillLogTarget, setFillLogTarget] = useState<{ vehicle: Vehicle; fill: FuelFill } | null>(
     null,
   );
-  const [evModal, setEvModal] = useState<LedgerEvent | { add: true; date: string } | null>(null);
+  const [evModal, setEvModal] = useState<
+    | LedgerEvent
+    | {
+        add: true;
+        date: string;
+        /** Vehicle service being booked: prefills the event, then links to it. */
+        service?: { id: string; title: string };
+      }
+    | null
+  >(null);
   const [evOccurrenceIso, setEvOccurrenceIso] = useState<string | undefined>(undefined);
   const [walletModal, setWalletModal] = useState(false);
   const monthInitialized = useRef(false);
@@ -451,6 +465,55 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     setActiveWalletId,
   } = ledger;
 
+  /**
+   * Change the links on matching vehicle services. They sit inside the vehicle's encrypted
+   * payload, so the server cannot do it. Best-effort: the linked record is already saved.
+   */
+  const patchServices = async (
+    match: (service: VehicleService) => boolean,
+    patch: Partial<Pick<VehicleService, "name" | "date" | "eventId" | "expenseId">>,
+  ) => {
+    for (const vehicle of ledger.vehicles) {
+      if (!vehicle.services?.some(match)) continue;
+      try {
+        await ledger.saveVehicle({
+          ...vehicle,
+          services: vehicle.services.map((s) => (match(s) ? { ...s, ...patch } : s)),
+        });
+      } catch {
+        /* The service can be linked again from its row. */
+      }
+    }
+  };
+
+  /**
+   * Give services' appointments the same name and date as the services. An appointment that
+   * already repeats keeps its dates: moving it would shift the whole series.
+   * Throws before changing anything when the schedule cannot be read.
+   */
+  const syncServiceEvents = async (changes: { eventId: string; title: string; date: string }[]) => {
+    let known = [...events, ...ledger.homeEvents];
+    if (changes.some((change) => !known.some((ev) => ev.id === change.eventId))) {
+      try {
+        known = [...known, ...(await loadEventsBackup(account.address))];
+      } catch {
+        throw new Error(t("vehicle.serviceMoveFailed"));
+      }
+    }
+    for (const { eventId, title, date } of changes) {
+      const ev = known.find((row) => row.id === eventId);
+      if (!ev) continue;
+      const moved = ev.repeat === "once" ? moveEventTo(ev, date) : ev;
+      if (ev.title === title && ev.date === moved.date) continue;
+      await ledger.saveEvent({ ...moved, title, known: true });
+    }
+  };
+
+  /** The payment for an event: its own link, or the one on the vehicle service it was booked from. */
+  const eventExpenseId = (ev: { id: string; expenseId?: string }) =>
+    ev.expenseId ??
+    ledger.vehicles.flatMap((v) => v.services ?? []).find((s) => s.eventId === ev.id)?.expenseId;
+
   const saveExpense = async (data: Omit<Expense, "id"> & { id?: string }) => {
     const walletId = data.walletId || activeWallet?.id;
     if (!walletId) return;
@@ -502,6 +565,20 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
         /* Expense already saved; the fill stays unlinked if this fails. */
       }
     }
+    /* A service is paid from its own row or from its calendar event; either way it is one payment. */
+    if (!data.id && saved?.expense) {
+      const serviceId = modal && "add" in modal ? modal.serviceId : undefined;
+      if (serviceId || data.eventId)
+        await patchServices(
+          /* A repeating appointment's later payments must not replace the service's own. */
+          (s) =>
+            s.id === serviceId ||
+            (!!data.eventId &&
+              s.eventId === data.eventId &&
+              !(s.expenseId && liveExpenseIds.has(s.expenseId))),
+          { expenseId: saved.expense.id },
+        );
+    }
     setModal(null);
     toast(data.id ? t("transaction.updated") : t("transaction.added"));
   };
@@ -532,6 +609,21 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     });
   };
 
+  /** Open the transaction modal prefilled to log a vehicle service's payment. */
+  const logService = (vehicle: Vehicle, service: VehicleService) => {
+    const title = serviceName(vehicle, service);
+    setModal({
+      add: true,
+      kind: "expense",
+      serviceId: service.id,
+      eventId: service.eventId,
+      date: service.date,
+      note: title,
+      amount: service.fee,
+      title: t("event.logPayment", { name: title }),
+    });
+  };
+
   /** Open expense modal prefilled from a schedule event. */
   const logPaymentFromEvent = (ev: {
     id: string;
@@ -539,8 +631,9 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     date: string;
     expenseId?: string;
   }) => {
-    if (ev.expenseId) {
-      const linked = allExpenses.find((e) => e.id === ev.expenseId);
+    const expenseId = eventExpenseId(ev);
+    if (expenseId) {
+      const linked = allExpenses.find((e) => e.id === expenseId);
       if (linked) {
         setEvModal(null);
         setModal(linked);
@@ -772,7 +865,25 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
   };
 
   const saveEvent = async (data: LedgerEvent & { id?: string }) => {
-    await ledger.saveEvent(data);
+    const saved = await ledger.saveEvent(data);
+    const service = evModal && "add" in evModal ? evModal.service : undefined;
+    if (service)
+      await patchServices((s) => s.id === service.id, {
+        eventId: saved.id,
+        name: saved.title,
+        date: saved.date,
+      });
+    else {
+      const patch = {
+        name: saved.title,
+        ...(saved.repeat === "once" ? { date: saved.date } : {}),
+      };
+      await patchServices(
+        (s) =>
+          s.eventId === saved.id && (s.name !== patch.name || (patch.date ?? s.date) !== s.date),
+        patch,
+      );
+    }
     setEvModal(null);
     setEvOccurrenceIso(undefined);
     toast(data.id ? t("event.updated") : t("event.added"));
@@ -782,7 +893,10 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     id: string,
     opts?: { scope?: "this" | "future" | "all"; fromDate?: string },
   ) => {
-    await ledger.deleteEvent(id, opts);
+    const res = await ledger.deleteEvent(id, opts);
+    /* A trimmed repeating event still exists, so only a removed one is unlinked. */
+    if (res.deleted || !res.event)
+      await patchServices((s) => s.eventId === id, { eventId: undefined });
     setEvModal(null);
     setEvOccurrenceIso(undefined);
     toast(t("event.deleted"));
@@ -1166,6 +1280,23 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                     onSaveFill={ledger.saveVehicleFill}
                     onDeleteFill={ledger.deleteVehicleFill}
                     onLogFill={logFuelFill}
+                    onScheduleService={(vehicle, service) => {
+                      setEvOccurrenceIso(undefined);
+                      setEvModal({
+                        add: true,
+                        date: service.date,
+                        service: {
+                          id: service.id,
+                          title: serviceName(vehicle, service),
+                        },
+                      });
+                    }}
+                    onSyncServiceEvents={syncServiceEvents}
+                    onViewService={(service) => {
+                      setMonth(service.date.slice(0, 7));
+                      setView("schedule");
+                    }}
+                    onLogService={logService}
                     linkedExpenseIds={liveExpenseIds}
                   />
                 )}
@@ -1242,13 +1373,35 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
         {evModal && (
           <Suspense fallback={null}>
             <EventModal
-              initial={"add" in evModal ? null : evModal}
+              initial={
+                !("add" in evModal)
+                  ? evModal
+                  : evModal.service
+                    ? {
+                        id: "",
+                        title: evModal.service.title,
+                        catId: "appointment",
+                        date: evModal.date,
+                        allDay: true,
+                        time: null,
+                        repeat: "once",
+                        notify: false,
+                        lead: "1d",
+                        email: "",
+                        comments: [],
+                      }
+                    : null
+              }
               defaultDate={"add" in evModal ? evModal.date : undefined}
               occurrenceIso={"add" in evModal ? undefined : evOccurrenceIso}
               hasLinkedPayment={
                 !("add" in evModal) &&
-                !!evModal.expenseId &&
-                allExpenses.some((expense) => expense.id === evModal.expenseId)
+                allExpenses.some((expense) => expense.id === eventExpenseId(evModal))
+              }
+              serviceLinked={
+                "add" in evModal
+                  ? !!evModal.service
+                  : ledger.vehicles.some((v) => v.services?.some((s) => s.eventId === evModal.id))
               }
               categoryIndex={ledger.categoryIndex}
               currency={currency}

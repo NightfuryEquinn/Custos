@@ -50,7 +50,6 @@ export const money = {
   "home.openSchedule": ["Open schedule", "打开日程"],
   "home.agendaEmpty": ["Nothing scheduled today.", "今天暂无日程安排。"],
   "home.openTodos": ["View all to-do lists", "查看所有待办清单"],
-  "todo.doneOf": ["{done}/{total} done", "已完成 {done}/{total}"],
   "todo.noTasks": ["No tasks yet", "还没有待办事项"],
   "todo.allDone": ["All tasks are done.", "待办事项都完成了。"],
   "home.recent": ["Recent transactions", "最近的收支记录"],
