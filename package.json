@@ -30,6 +30,7 @@
     "animejs": "^4.5.0",
     "ethers": "^6.17.0",
     "hono": "^4.13.18",
+    "howler": "^2.2.4",
     "ldrs": "^1.1.9",
     "mermaid": "^12.3.0",
     "mongodb": "6.12.0",
@@ -43,6 +44,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/bun": "latest",
+    "@types/howler": "^2.2.13",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/subset-font": "^2.3.0",

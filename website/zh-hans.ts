@@ -13,6 +13,10 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     language: "语言",
     "theme.dark": "切换到深色模式",
     "theme.light": "切换到浅色模式",
+    "music.label": "背景音乐",
+    "music.play": "开启音乐",
+    "music.pause": "暂停音乐",
+    "music.volume": "音乐音量",
     menu: "菜单",
     "menu.title": "了解 Custos",
     "menu.close": "关闭",
@@ -29,6 +33,8 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "menu.source": "源代码与许可",
     "footer.label": "页脚",
     "footer.legal": `&copy; 2026 Yip Zi Xian。Custos v9.1.1 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Custos Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
+    "footer.disclaimer":
+      "本网站免费向公众开放。背景音乐使用 Suno 制作，仅供非商业欣赏，不出售、不授权，也不属于任何付费服务。",
     "og.alt": "静水之上的水墨山景，旁边写着：少一点纷扰，多一点生活。",
     sample: "图中为示例数据。",
 

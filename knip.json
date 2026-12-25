@@ -9,7 +9,7 @@
     "website/motion.ts",
     "website/theme.ts"
   ],
-  "project": ["src/**", "scripts/**"],
+  "project": ["src/**", "scripts/**", "website/*.ts"],
   "exclude": ["duplicates"],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": ["lint-staged"]

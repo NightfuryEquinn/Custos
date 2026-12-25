@@ -1,15 +1,18 @@
-import { useT } from "@/frontend/lib/hooks/useT";
+import { useLocale, useT } from "@/frontend/lib/hooks/useT";
 import { Icon } from "@/frontend/components/ui";
 import { Seal } from "@/frontend/components/Seal";
 import { navLabel, type resolveNav, type NavItem } from "@/frontend/lib/nav";
+import { getStoredSidebarCollapsed, setStoredSidebarCollapsed } from "@/frontend/lib/theme";
 import { dismissActiveTour } from "@/frontend/lib/tour";
 import { bindMegaMenu } from "@/lib/mega-menu";
 import type { ViewId } from "@/lib/views";
-import { List } from "@phosphor-icons/react";
-import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
+import { List, SidebarSimple } from "@phosphor-icons/react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 
 type Group = ReturnType<typeof resolveNav>["groups"][number];
 type NavProps = { view: ViewId; favorites: readonly NavItem[]; setView: (view: ViewId) => void };
+
+const WEBSITE = "https://intro-custos.nightfuryequinn.app/";
 
 /** Follow a view link in place, leaving modified clicks to the browser. */
 function followLink(event: MouseEvent, id: ViewId, setView: NavProps["setView"]) {
@@ -56,21 +59,43 @@ export function Sidebar({
   setView,
 }: NavProps & { groups: readonly Group[] }) {
   const t = useT();
+  const locale = useLocale();
+  const [collapsed, setCollapsed] = useState(getStoredSidebarCollapsed);
   const sections = [
     { id: "favorites", label: t("nav.favorites"), items: favorites },
     ...groups.map(({ id, items }) => ({ id, label: t(`nav.group.${id}`), items })),
   ];
 
+  /** Collapse or expand, and remember it for the next visit. */
+  const toggle = () => {
+    setCollapsed(!collapsed);
+    setStoredSidebarCollapsed(!collapsed);
+  };
+
   return (
-    <aside className="sidebar">
-      <button
-        type="button"
+    <aside className="sidebar" data-collapsed={collapsed || undefined}>
+      {/* A new tab, because leaving the app would lock the ledger. */}
+      <a
         className="journal-brand"
-        onClick={() => setView("overview")}
-        aria-label={`Custos — ${t("nav.overview")}`}
+        href={locale === "zh-Hans" ? `${WEBSITE}zh-hans/` : WEBSITE}
+        target="_blank"
+        rel="noreferrer noopener"
+        aria-label={t("shell.website")}
+        data-hint={t("shell.website")}
       >
         <Seal size={30} />
-        Custos
+        <span>Custos</span>
+      </a>
+      <button
+        type="button"
+        className="sidebar-link"
+        aria-expanded={!collapsed}
+        aria-label={t(collapsed ? "shell.sidebarExpand" : "shell.sidebarCollapse")}
+        data-hint={collapsed ? t("shell.sidebarExpand") : undefined}
+        onClick={toggle}
+      >
+        <SidebarSimple size={18} aria-hidden="true" />
+        <span>{t("shell.sidebarCollapse")}</span>
       </button>
       <nav aria-label={t("nav.pages")} data-tour="tour-nav">
         {sections.map(({ id: section, label, items }) => (
@@ -83,10 +108,11 @@ export function Sidebar({
                     className="sidebar-link"
                     href={`#${id}`}
                     aria-current={view === id ? "page" : undefined}
+                    data-hint={collapsed ? navLabel(id) : undefined}
                     onClick={(event) => followLink(event, id, setView)}
                   >
                     <Icon name={icon} size={18} />
-                    {navLabel(id)}
+                    <span>{navLabel(id)}</span>
                   </a>
                 </li>
               ))}

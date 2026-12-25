@@ -66,6 +66,11 @@ test.each(files)("%s: names its language, canonical address and alternatives", (
   expect(expected.filter((text) => !html[file]!.includes(text))).toEqual([]);
 });
 
+test.each(files)("%s: has the music player at 35%, and its track is published", async (file) => {
+  expect(html[file]!.match(/<div class="music".*?<\/div>/)?.[0]).toContain('value="35"');
+  expect(await Bun.file("website/audio.mp3").exists()).toBe(true);
+});
+
 test.each(files)("%s: shows the current app version", (file) => {
   const versions = html[file]!.match(/(?<=v|"softwareVersion": ?")\d+\.\d+\.\d+/g) ?? [];
 

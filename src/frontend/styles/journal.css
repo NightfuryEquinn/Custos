@@ -140,6 +140,8 @@
 :root {
   --journal-measure: 1120px;
   --sidebar: 224px;
+  /* Leaves the icons where they are when the sidebar collapses, centered in what remains. */
+  --sidebar-collapsed: 67px;
   --pad: clamp(16px, 4vw, 56px);
   --vgap: clamp(var(--sp-7), 4vw, var(--sp-9));
 }
@@ -209,7 +211,7 @@
 @media (min-width: 1024px) {
   .journal-app {
     display: grid;
-    grid-template-columns: var(--sidebar) minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
   }
   .tabbar {
     display: none;
@@ -218,13 +220,33 @@
     display: flex;
     flex-direction: column;
     gap: var(--sp-6);
+    width: var(--sidebar);
     height: 100dvh;
     padding: var(--sp-6) var(--sp-3) var(--sp-6) var(--sp-6);
-    overflow-y: auto;
+    overflow: hidden auto;
     border-right: 1px solid var(--hair);
+    transition: width var(--dur-slow) var(--ease);
+  }
+  .sidebar[data-collapsed] {
+    width: var(--sidebar-collapsed);
+  }
+  .sidebar .journal-brand {
+    text-decoration: none;
+    transition: translate var(--dur-slow) var(--ease);
+  }
+  .sidebar[data-collapsed] .journal-brand {
+    translate: -6px;
+  }
+  .sidebar :is(span, h2) {
+    white-space: nowrap;
+    transition: opacity var(--dur-slow) var(--ease);
+  }
+  .sidebar[data-collapsed] :is(span, h2) {
+    opacity: 0;
   }
   .sidebar nav {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-6);
   }
   .sidebar h2 {
@@ -239,16 +261,22 @@
   }
   .sidebar-link {
     display: flex;
+    overflow: hidden;
     align-items: center;
     gap: var(--sp-3);
     min-height: 36px;
     margin-left: calc(-1 * var(--sp-3));
     padding: var(--sp-1) var(--sp-3);
+    border: 0;
     border-radius: var(--r-md);
+    background: none;
     color: var(--ink-soft);
+    font-family: inherit;
     font-size: 15px;
     line-height: 1.4;
+    text-align: left;
     text-decoration: none;
+    cursor: pointer;
     transition:
       color var(--dur-fast) var(--ease),
       background-color var(--dur-fast) var(--ease);

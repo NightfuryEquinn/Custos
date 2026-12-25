@@ -37,6 +37,9 @@ export const shell = {
   ],
   "search.eventGone": ["This event is no longer available.", "这项日程已经不存在。"],
   "shell.search": ["Search Custos", "搜索 Custos"],
+  "shell.website": ["Custos website (opens in a new tab)", "Custos 官网（在新标签页打开）"],
+  "shell.sidebarCollapse": ["Collapse sidebar", "收起侧边栏"],
+  "shell.sidebarExpand": ["Expand sidebar", "展开侧边栏"],
   "shell.refresh": ["Refresh {view}", "刷新{view}"],
   "shell.refreshing": ["Refreshing {view}…", "正在刷新{view}…"],
   "shell.unavailable": [

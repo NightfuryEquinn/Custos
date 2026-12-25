@@ -23,6 +23,7 @@ export type ThemePreference = "light" | "dark" | "system";
 const THEME_KEY = "ledger:theme";
 const ACCENT_KEY = "ledger:accent";
 const SURFACE_KEY = "ledger:surface";
+const SIDEBAR_KEY = "ledger:sidebar";
 
 export function getSystemDark(): boolean {
   if (typeof window === "undefined") return false;
@@ -113,6 +114,24 @@ export function setStoredSurface(name: SurfaceName): void {
 export function applySurface(name: SurfaceName): void {
   document.documentElement.setAttribute("data-surface", name);
   syncBrowserColor();
+}
+
+/** Whether this device last left the desktop sidebar collapsed. */
+export function getStoredSidebarCollapsed(): boolean {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) === "collapsed";
+  } catch {
+    return false;
+  }
+}
+
+/** Remember the desktop sidebar state on this device. */
+export function setStoredSidebarCollapsed(collapsed: boolean): void {
+  try {
+    localStorage.setItem(SIDEBAR_KEY, collapsed ? "collapsed" : "expanded");
+  } catch {
+    /* ignore */
+  }
 }
 
 /** Resolve the hex + contrast pair for an accent name in the given theme. */

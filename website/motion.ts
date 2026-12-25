@@ -1,5 +1,6 @@
 import { bindMegaMenu } from "../src/lib/mega-menu";
 import { bindRevealMotion, playPageEntrance } from "../src/lib/animation";
+import "./music";
 
 const navigation = performance.getEntriesByType("navigation")[0] as
   PerformanceNavigationTiming | undefined;

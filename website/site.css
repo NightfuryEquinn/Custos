@@ -241,7 +241,8 @@ main > section {
 .footer {
   display: grid;
   gap: 24px 48px;
-  padding: 48px var(--gutter) max(48px, env(safe-area-inset-bottom));
+  /* The music player floats over the end of the page; keep the legal text clear of it. */
+  padding: 48px var(--gutter) calc(96px + env(safe-area-inset-bottom));
   font-size: 15px;
 }
 .footer nav {
@@ -259,6 +260,53 @@ main > section {
 }
 .footer p {
   max-width: 64ch;
+}
+
+/* ── Background music ─────────────────────────────────────────────── */
+.music {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  padding-right: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: var(--shadow);
+}
+.music[hidden],
+.music .pause,
+.music[data-playing] .play {
+  display: none;
+}
+.music button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.music button:hover {
+  color: var(--accent);
+}
+.music .play,
+.music[data-playing] .pause {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.music input {
+  width: 96px;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 
 /* ── Opening ──────────────────────────────────────────────────────── */
