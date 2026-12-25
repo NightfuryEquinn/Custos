@@ -53,6 +53,13 @@
 *::after {
   box-sizing: border-box;
 }
+* {
+  scrollbar-width: none;
+}
+/* Safari before 18.2 */
+*::-webkit-scrollbar {
+  display: none;
+}
 html {
   scroll-padding-top: 32px;
   -webkit-text-size-adjust: 100%;

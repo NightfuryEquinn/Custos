@@ -498,6 +498,8 @@ On the homepage, Offers, and Services, open **Menu** by clicking, tapping, or pr
 
 `website/music.ts` plays `website/audio.mp3` with Howler.js on every public page. It starts at 35% on the visitor's first click or key press, because browsers block sound before one, and continues from the same position on the next page. The volume and a pause are remembered.
 
+Lenis smooths wheel and keyboard scrolling and the menu's section links on every public page, except when the visitor asks for reduced motion. The scrollbar is hidden in `website/site.css`.
+
 ### Interface text
 
 Every interface string is a pair, `"key": [English, 简体中文]`, in `src/lib/i18n/messages/`. Use `useT()` in components, `t()` elsewhere and `rich()` for inline markup. `{name}` inserts a value and `{n#one|other}` picks an English plural. Known API errors are translated in the client from `api-errors.ts`; the API itself answers in English. Built-in categories are translated only on screen and only while they keep their original name, so stored data, exports and backups are the same in both languages.

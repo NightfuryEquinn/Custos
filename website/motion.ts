@@ -1,6 +1,18 @@
+import Lenis from "lenis";
 import { bindMegaMenu } from "../src/lib/mega-menu";
 import { bindRevealMotion, playPageEntrance } from "../src/lib/animation";
+import { REDUCED_MOTION } from "../src/lib/motion";
 import "./music";
+
+const lenis = new Lenis({
+  autoRaf: true,
+  /* Lenis still eases for a few frames under reduced motion, so leave the wheel to the browser. */
+  smoothWheel: !window.matchMedia(REDUCED_MOTION).matches,
+  /* Otherwise a scroll key pressed while the wheel is still easing is lost. */
+  smoothKeyboard: true,
+  /* The open menu scrolls on its own. */
+  prevent: (node) => node instanceof HTMLDialogElement,
+});
 
 const navigation = performance.getEntriesByType("navigation")[0] as
   PerformanceNavigationTiming | undefined;
@@ -52,12 +64,13 @@ if (menuTrigger && menuDialog?.showModal && fallback && menuLinks && menuPanel) 
       return;
     }
 
-    if (destination.hash !== current.hash) window.location.hash = destination.hash;
+    /* Setting location.hash would jump there before Lenis can scroll. */
+    if (destination.hash !== current.hash) history.pushState(null, "", destination.hash);
     const section = document.getElementById(destination.hash.slice(1));
     if (section) {
       section.tabIndex = -1;
       section.focus({ preventScroll: true });
-      section.scrollIntoView();
+      lenis.scrollTo(section);
     }
   });
 }
