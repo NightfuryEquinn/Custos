@@ -123,7 +123,7 @@ let armed = false;
 let currentGetAddress: (() => string | null) | null = null;
 
 /**
- * Wire up the drain triggers: `online`, tab becoming visible/focused, and a
+ * Wire up the drain triggers: `online`, tab focused, shown or hidden, and a
  * periodic heartbeat while online (covers a queued entry whose backoff has
  * since elapsed). No Background Sync API — iOS Safari has never shipped it,
  * and these in-page triggers cover "sync the instant the user reopens the
@@ -148,13 +148,11 @@ export function armSyncTriggers(getAddress: () => string | null): void {
     const address = currentGetAddress?.();
     if (address) void drainOutbox(address);
   };
-  const onVisible = () => {
-    if (!document.hidden) trigger();
-  };
 
   window.addEventListener("online", trigger);
   window.addEventListener("focus", trigger);
-  document.addEventListener("visibilitychange", onVisible);
+  /* Both ways: hiding the app sends Nudge taps still waiting to be batched. */
+  document.addEventListener("visibilitychange", trigger);
   /* A probe-detected reconnect fires no `online` event; drain as soon as the store flips. */
   connectivity.subscribe(() => {
     if (connectivity.get() === "online") trigger();

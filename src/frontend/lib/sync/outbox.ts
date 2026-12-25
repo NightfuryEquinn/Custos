@@ -167,6 +167,40 @@ export async function enqueueOutbox(entry: NewOutboxEntry): Promise<OutboxEntry>
   return stored;
 }
 
+/**
+ * Whether the server cannot have seen this entry. One that was tried and got no answer may
+ * already be saved there, and a replay of its id is ignored, so its body must not change.
+ */
+export const isUnsent = (entry: OutboxEntry) => entry.status === "pending" && !entry.lastError;
+
+/**
+ * Swap the body of an unsent entry, or drop the entry when `body` is null. Returns false,
+ * changing nothing, if it was claimed or edited since `previous` was read.
+ */
+export async function replaceUnsentOutbox(previous: OutboxEntry, body: unknown): Promise<boolean> {
+  const db = await openCustosDb();
+  const tx = db.transaction(STORE, "readwrite");
+  const store = tx.objectStore(STORE);
+  const current = (await reqAsPromise(store.get(previous.opId))) as OutboxEntry | undefined;
+  const unchanged =
+    !!current &&
+    isUnsent(current) &&
+    JSON.stringify(current.request) === JSON.stringify(previous.request);
+  if (unchanged) {
+    if (body === null) store.delete(current.opId);
+    else {
+      store.put({
+        ...current,
+        request: { ...current.request, body },
+        updatedAt: Date.now(),
+      } satisfies OutboxEntry);
+    }
+  }
+  await txAsPromise(tx);
+  if (unchanged) notify();
+  return unchanged;
+}
+
 /** Entries blocked on `opId` via the dependsOn cascade (see failOutboxPermanently). */
 async function blockedOn(store: IDBObjectStore, opId: string): Promise<OutboxEntry[]> {
   return (

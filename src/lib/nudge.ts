@@ -80,6 +80,18 @@ export function applyNudgeCheckIn(row: Nudge, event: NudgeCheckIn) {
   };
 }
 
+/**
+ * Fold a later change for the same day into a check-in that has not been sent. Counts
+ * stop at zero after each tap, so the net change comes from the counts, not the raw sum.
+ */
+export function mergeNudgeCheckIns(queued: NudgeCheckIn, next: NudgeCheckIn): NudgeCheckIn {
+  const before = queued.count - queued.delta;
+  const count = Math.max(0, queued.count + next.change);
+  const delta = count - before;
+
+  return { ...next, id: queued.id, change: delta, delta, count };
+}
+
 /** Minutes after midnight for an `HH:mm` string. */
 export const toMinutes = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number) as [number, number];

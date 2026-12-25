@@ -12,9 +12,15 @@ import { ledgerKeyStore } from "@/frontend/lib/crypto/key-store";
 import { drainOutbox } from "@/frontend/lib/sync/engine";
 import { sealLabel } from "@/frontend/lib/sync/labels";
 import { clientObjectId } from "@/frontend/lib/sync/object-id";
-import { enqueueOutbox, listOutbox, discardOutbox } from "@/frontend/lib/sync/outbox";
+import {
+  discardOutbox,
+  enqueueOutbox,
+  isUnsent,
+  listOutbox,
+  replaceUnsentOutbox,
+} from "@/frontend/lib/sync/outbox";
 import { useOutboxEntries } from "@/frontend/lib/sync/useOutbox";
-import { applyNudgeCheckIn, type Nudge, type NudgeCheckIn } from "@/lib/nudge";
+import { applyNudgeCheckIn, mergeNudgeCheckIns, type Nudge, type NudgeCheckIn } from "@/lib/nudge";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { zonedTodayIso } from "@/lib/recurring";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -24,6 +30,16 @@ export type NudgesState = ReturnType<typeof useNudges>;
 const keys = {
   data: (address: string) => ["nudges", address] as const,
 };
+
+/** How long after the last + / − tap the batch is sent. */
+const BATCH_MS = 1500;
+let batchTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Send once tapping pauses. Taps are already queued on disk, so an earlier drain is harmless. */
+function drainAfterTaps(address: string) {
+  clearTimeout(batchTimer);
+  batchTimer = setTimeout(() => void drainOutbox(address), BATCH_MS);
+}
 
 /**
  * Nudges: encrypted reads and offline-queued writes. The day and timezone come from
@@ -224,7 +240,11 @@ export function useNudges(
     onSuccess: (_res, id) => patchCache((data) => data.filter((n) => n.id !== id)),
   });
 
-  /** Queue a change to one day's count: today's by default, or a past day being corrected. */
+  /**
+   * Queue a change to one day's count: today's by default, or a past day being corrected.
+   * Changes to the same day join the check-in still waiting to be sent, so a run of taps
+   * is one write; taps that cancel out send nothing.
+   */
   const recordCheckIn = async (row: Nudge, change: number, onDay?: string) => {
     if (!timeZone) throw new Error(t("nudge.notReady"));
     const day = onDay ?? zonedTodayIso(timeZone);
@@ -239,8 +259,25 @@ export function useNudges(
       target: row.target,
       unit: row.unit,
     };
+    const cryptoKey = ledgerKeyStore.require(address);
+    const queue = await listOutbox(address);
+    const waiting = queue.findLast((e) => {
+      if (e.entity !== "nudgeCheckIn" || e.request.method !== "POST" || !isUnsent(e)) return false;
+      const body = e.request.body as NudgeCheckInWire;
+      return body.nudgeId === row.id && body.day === day;
+    });
+    if (waiting) {
+      const queued = await decodeNudgeCheckIn(waiting.request.body as NudgeCheckInWire, cryptoKey);
+      const merged = mergeNudgeCheckIns(queued, event);
+      const body = merged.delta ? await encodeNudgeCheckIn(merged, cryptoKey) : null;
+      if (await replaceUnsentOutbox(waiting, body)) {
+        drainAfterTaps(address);
+        return;
+      }
+      /* It started sending in the meantime: queue this change on its own. */
+    }
     const applied = applyNudgeCheckIn(row, event);
-    const create = (await listOutbox(address)).find(
+    const create = queue.find(
       (e) => e.entity === "nudge" && e.targetId === row.id && e.op === "create",
     );
     await enqueueOutbox({
@@ -251,13 +288,12 @@ export function useNudges(
       request: {
         method: "POST",
         path: `/nudges/${row.id}/check-ins`,
-        body: await encodeNudgeCheckIn(applied.event, ledgerKeyStore.require(address)),
+        body: await encodeNudgeCheckIn(applied.event, cryptoKey),
       },
       dependsOn: create ? [create.opId] : [],
       label: "Nudge check-in",
     });
-    void drainOutbox(address);
-    return applied.nudge;
+    drainAfterTaps(address);
   };
   const restoreCheckIn = async (event: NudgeCheckIn) => {
     const create = (await listOutbox(address)).find(
