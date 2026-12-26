@@ -20,8 +20,7 @@ import { armSyncTriggers, drainOutbox } from "@/frontend/lib/sync/engine";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { OfflineBanner } from "@/frontend/components/OfflineBanner";
 import { toast } from "@/frontend/lib/feedback";
-import { MegaMenu, Sidebar, TabBar } from "@/frontend/components/Navigation";
-import { Seal } from "@/frontend/components/Seal";
+import { BrandLink, MegaMenu, Sidebar, TabBar } from "@/frontend/components/Navigation";
 import { DailyHomePanel } from "@/frontend/components/DailyHomePanel";
 import { SearchRevealContext } from "@/frontend/lib/search/reveal";
 import type { SearchTarget } from "@/frontend/lib/search/model";
@@ -1039,15 +1038,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
         <main className="main">
           <header className="topbar">
             <div ref={masthead} className="journal-masthead">
-              <button
-                type="button"
-                className="journal-brand"
-                onClick={() => setView("overview")}
-                aria-label={t("nav.overview")}
-              >
-                <Seal size={28} />
-                Custos
-              </button>
+              <BrandLink size={28} />
               <div className="tb-actions">
                 <button
                   type="button"

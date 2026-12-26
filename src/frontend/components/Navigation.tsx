@@ -51,6 +51,25 @@ function MenuGroup({
   );
 }
 
+/** The logo, linking to the public website. A new tab, because leaving the app would lock the ledger. */
+export function BrandLink({ size }: { size: number }) {
+  const t = useT();
+  const locale = useLocale();
+  return (
+    <a
+      className="journal-brand"
+      href={locale === "zh-Hans" ? `${WEBSITE}zh-hans/` : WEBSITE}
+      target="_blank"
+      rel="noreferrer noopener"
+      aria-label={t("shell.website")}
+      data-hint={t("shell.website")}
+    >
+      <Seal size={size} />
+      <span>Custos</span>
+    </a>
+  );
+}
+
 /** Desktop navigation: favorites first, then every other view by group. */
 export function Sidebar({
   view,
@@ -59,7 +78,6 @@ export function Sidebar({
   setView,
 }: NavProps & { groups: readonly Group[] }) {
   const t = useT();
-  const locale = useLocale();
   const [collapsed, setCollapsed] = useState(getStoredSidebarCollapsed);
   const sections = [
     { id: "favorites", label: t("nav.favorites"), items: favorites },
@@ -74,18 +92,7 @@ export function Sidebar({
 
   return (
     <aside className="sidebar" data-collapsed={collapsed || undefined}>
-      {/* A new tab, because leaving the app would lock the ledger. */}
-      <a
-        className="journal-brand"
-        href={locale === "zh-Hans" ? `${WEBSITE}zh-hans/` : WEBSITE}
-        target="_blank"
-        rel="noreferrer noopener"
-        aria-label={t("shell.website")}
-        data-hint={t("shell.website")}
-      >
-        <Seal size={30} />
-        <span>Custos</span>
-      </a>
+      <BrandLink size={30} />
       <button
         type="button"
         className="sidebar-link"

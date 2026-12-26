@@ -231,7 +231,6 @@
     width: var(--sidebar-collapsed);
   }
   .sidebar .journal-brand {
-    text-decoration: none;
     transition: translate var(--dur-slow) var(--ease);
   }
   .sidebar[data-collapsed] .journal-brand {
@@ -334,6 +333,7 @@
   letter-spacing: 0.03em;
   cursor: pointer;
   min-height: 44px;
+  text-decoration: none;
 }
 .journal-app .page-title {
   font: 500 clamp(28px, 2.6vw, 40px) / 1.25 var(--font-display);
