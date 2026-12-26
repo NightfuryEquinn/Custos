@@ -107,26 +107,9 @@ a {
 a:hover {
   color: var(--accent);
 }
-/* Focus is a soft fill, never a border or ring. The transparent outline shows only in
-   Windows high-contrast mode. The fill reaches 4px past bare text. */
+/* No focus styling, by design. */
 :focus-visible {
-  --focus-tint: color-mix(in srgb, var(--accent) 14%, transparent);
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  border-radius: 4px;
-  background-image: linear-gradient(var(--focus-tint), var(--focus-tint)) !important;
-  box-shadow: 0 0 0 4px var(--focus-tint);
-}
-a:not(.btn):focus-visible {
-  color: var(--text);
-}
-.btn:focus-visible {
-  --focus-tint: color-mix(in srgb, var(--text) 26%, transparent);
-  box-shadow: none;
-}
-:is(.btn--quiet, .theme-toggle, .music button, .langs a):focus-visible {
-  --focus-tint: color-mix(in srgb, var(--accent) 14%, transparent);
-  box-shadow: none;
+  outline: none;
 }
 img {
   display: block;
@@ -637,14 +620,6 @@ main > section {
 @media (max-width: 379px) {
   .masthead {
     gap: clamp(0px, (100vw - 334px) / 4, 8px);
-  }
-  /* No room to spread here, so the focus fill stays inside each control. */
-  .masthead > :focus-visible:not(.btn),
-  .langs a:focus-visible {
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: calc(100% - 4px) calc(100% - 4px);
-    box-shadow: none;
   }
   .masthead > .mega-menu-control {
     justify-content: center;

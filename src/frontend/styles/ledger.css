@@ -7807,78 +7807,12 @@ ul.allocation-confirm-subs {
 }
 
 /* Shared finishing rules: all views, dialogs, and picker surfaces. */
-/*
- * Focus is a soft fill, never a border or ring. The transparent outline shows only in
- * Windows high-contrast mode, which drops backgrounds. The fill is an image so it sits on
- * top of any background colour; !important keeps later `background` shorthands from
- * clearing it.
- */
-:root {
-  --focus-tint: color-mix(in srgb, var(--accent) 14%, transparent);
-}
+/* No focus styling, by design. */
 :focus-visible {
-  outline: 2px solid transparent;
-  outline-offset: 2px;
+  outline: none;
 }
-:focus-visible:not([tabindex="-1"]),
-[data-search-id]:focus,
-:is(.search, .journal-search, .amount-field, .calculator-field, .be-edit):has(
-  > input:focus-visible
-),
-:is(.switch, .toggle-line) input:focus-visible + .toggle-ui {
-  background-image: linear-gradient(var(--focus-tint), var(--focus-tint)) !important;
-}
-/* Fields use neutral ink: a red-tinted field would read as an error. */
-input:not([type="checkbox"], [type="radio"], [type="range"]):focus-visible,
-textarea:focus-visible,
-:is(.search, .journal-search, .amount-field, .calculator-field, .be-edit):has(
-  > input:focus-visible
-) {
-  --focus-tint: color-mix(in srgb, var(--ink) 7%, transparent);
-}
-/* The wrapper is the visible field, so the input inside it adds nothing. */
-:is(.search, .journal-search, .amount-field, .calculator-field, .be-edit) > input:focus-visible {
-  background-image: none !important;
-}
-/* Accent and faint text would lose contrast on the fill. */
-:where(a, button, summary):where(
-    :not(.primary-btn, .active, .is-selected, .complete, .cmt-send)
-  ):focus-visible {
-  color: var(--ink);
-}
-/* Filled controls: the accent would vanish on itself. */
-:is(.primary-btn, .active, .is-selected, .complete, .cmt-send, .toggle-ui):focus-visible,
-input:checked:focus-visible + .toggle-ui {
-  --focus-tint: color-mix(in srgb, var(--ink) 26%, transparent);
-}
-/* Controls without padding of their own: the fill reaches 4px past the text. */
-:is(.text-btn, .link-btn, .journal-brand, .readable-value):focus-visible,
-summary:not(.offline-banner):focus-visible,
-:is(.mega-menu-control, .mega-menu-link):focus-visible,
-[data-search-id]:focus,
-a:not([class]):focus-visible,
-input:is([type="checkbox"], [type="radio"], [type="range"]):focus-visible {
-  border-radius: var(--r-xs);
-  box-shadow: 0 0 0 4px var(--focus-tint);
-}
-/* Inside a field: the fill stays 4px clear of the field's edge and text. */
-.field-affix-btn:focus-visible {
-  border: 4px solid transparent;
-  background-clip: padding-box;
-}
-.tabbar > :is(a, button):focus-visible {
-  border-radius: var(--r-md);
-  box-shadow: none;
-}
-/* Its 44px box touches the page title row on phones. */
-.offline-banner:focus-visible {
-  border-block: 6px solid transparent;
-  background-clip: padding-box;
-}
-.accent-swatch:focus-visible {
-  box-shadow:
-    0 0 0 2px var(--ink),
-    0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
+.cat-color-picker .react-colorful__interactive:focus .react-colorful__pointer {
+  transform: translate(-50%, -50%);
 }
 
 .icon-btn[aria-label],

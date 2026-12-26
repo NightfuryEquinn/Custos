@@ -342,9 +342,6 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.journal-app .page-title:focus {
-  outline: none;
-}
 .journal-app .page-title-icon {
   display: none;
 }
@@ -397,7 +394,7 @@
   flex-direction: column;
   gap: 0;
 }
-/* Interactive rows: content and dividers sit on the page edge; only the hover/focus fill bleeds
+/* Interactive rows: content and dividers sit on the page edge; only the hover fill bleeds
    outward by --row-bleed (always inside the page gutter). The fill is drawn by ::before. */
 .journal-app :is(.txn, .recent-row, .rec-row, .legend-row) {
   position: relative;
@@ -436,14 +433,6 @@
   pointer-events: none;
   transition: background 0.15s;
 }
-/* The fill bleeds with the row, so the row itself stays clear. */
-.journal-app :is(.recent-row, .rec-row, .legend-row):focus-visible {
-  background-image: none !important;
-}
-.journal-app :is(.recent-row, .rec-row, .legend-row):focus-visible::before {
-  inset-block: 2px;
-  background: var(--focus-tint);
-}
 .journal-app :is(.recent-row, .rec-row, .legend-row):active::before {
   background: var(--surface-2);
 }
@@ -458,10 +447,6 @@
   .journal-app .txn-actions button:hover {
     background: var(--surface-3);
   }
-}
-/* Keyboard users reach the row actions without hovering. */
-.journal-app .txn:focus-within .txn-actions {
-  opacity: 1;
 }
 /* One definition per tier: glyph, main, amount, actions form straight columns (phone grid below). */
 .journal-app .txn {

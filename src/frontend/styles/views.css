@@ -488,11 +488,6 @@
 .modal .legal-p a {
   color: var(--accent);
 }
-.modal :is([data-autofocus]:not(input)):focus,
-.modal:focus {
-  outline: none;
-}
-
 /* ── Tablet ───────────────────────────────────────────────────────── */
 .donut-stage svg {
   width: 100%;
