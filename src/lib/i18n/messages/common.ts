@@ -40,7 +40,7 @@ export const common = {
   "state.yesterday": ["Yesterday", "昨天"],
 
   "common.listSeparator": [", ", "、"],
-  "common.discardTitle": ["Discard changes?", "要放弃更改吗？"],
+  "common.discardTitle": ["Discard Changes?", "要放弃更改吗？"],
   "common.discardBody": ["Your unsaved edits will be lost.", "尚未保存的内容将会丢失。"],
   "common.language": ["Language", "语言"],
   "common.lightMode": ["Switch to light mode", "切换到浅色模式"],
@@ -57,7 +57,7 @@ export const common = {
   "nav.vehicles": ["Vehicles", "车辆管理"],
   "nav.categories": ["Categories", "分类"],
   "nav.piggies": ["Savings", "储蓄"],
-  "nav.capitals": ["Big expenses", "大额支出"],
+  "nav.capitals": ["Big Expenses", "大额支出"],
   "nav.calculator": ["Calculator", "预算计算器"],
   "nav.insights": ["Insights", "财务分析"],
   "nav.transparency": ["Transparency", "数据与隐私"],

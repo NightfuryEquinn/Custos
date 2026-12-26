@@ -44,27 +44,27 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "insights",
-        title: "Insights in four questions",
+        title: "Insights in Four Questions",
         body: "What came in, what did you keep, where did it go, and what could change? Each question opens with one figure, and the charts and trends you had before sit under it.",
       },
       {
         icon: "daily",
-        title: "The same time picker for routines",
+        title: "The Same Time Picker for Routines",
         body: "Choose a routine's reminder time with the picker you already use for events.",
       },
       {
         icon: "sparkle",
-        title: "Softer keyboard focus",
+        title: "Softer Keyboard Focus",
         body: "The control you reach with Tab now has a soft fill instead of a border, with space around it.",
       },
       {
         icon: "tags",
-        title: "Tidier categories on phones",
+        title: "Tidier Categories on Phones",
         body: "The type and Built-in labels now sit together under each category name.",
       },
       {
         icon: "info",
-        title: "The logo opens our website on phones",
+        title: "The Logo Opens Our Website on Phones",
         body: "Tap the Custos logo to open the website in a new tab, as on desktop. Use the bottom bar or Menu to go to Home.",
       },
     ],
@@ -76,47 +76,47 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "bell",
-        title: "Email, device or both",
+        title: "Email, Device or Both",
         body: "Choose how event reminders and budget alerts reach you. Custos asks once if you have not chosen, and you can change it under Account → Preferences. Nudge and Daily reminders always use device notifications.",
       },
       {
         icon: "shield",
-        title: "Forgot your passphrase?",
+        title: "Forgot Your Passphrase?",
         body: "Reset it from the unlock screen with your recovery phrase. Your ledger is not changed. Face ID is turned off, so turn it on again under Preferences. Passphrase fields also have an eye button that shows what you typed.",
       },
       {
         icon: "calculator",
-        title: "A calculator in every money field",
+        title: "A Calculator in Every Money Field",
         body: "Tap the calculator icon beside an amount, work out the total, then use it. It is there for transactions, budgets, wallets, savings targets, plans, fuel and event holds.",
       },
       {
         icon: "info",
-        title: "Clearer Terms message",
+        title: "Clearer Terms Message",
         body: "Accepting the Terms on an outdated copy of Custos showed “[object Object]”. It now explains the problem and offers an update.",
       },
       {
         icon: "piggy",
-        title: "Easier to read and tap",
+        title: "Easier to Read and Tap",
         body: "Savings subcategories and nudges have more space between them, and the Nudge decrease and increase buttons are the same width.",
       },
       {
         icon: "car",
-        title: "Maintenance log for vehicles",
+        title: "Maintenance Log for Vehicles",
         body: "Record each service with its name, date, service mileage, odometer and fee. Add it to your calendar as an appointment that keeps the same name and date as the service, log the payment as a transaction, and find any service in search.",
       },
       {
         icon: "daily",
-        title: "Correct a past Nudge count",
+        title: "Correct a Past Nudge Count",
         body: "Open a nudge's History, choose a day and edit its count. Today's count does not change.",
       },
       {
         icon: "list",
-        title: "Your tasks on Home",
+        title: "Your Tasks on Home",
         body: "Home now lists every unfinished task with its list's icon, so you no longer open To-Do to see what is left.",
       },
       {
         icon: "download",
-        title: "Sharper home screen icon",
+        title: "Sharper Home Screen Icon",
         body: "Custos now includes icons sized for iPhone and Android home screens. If you already added it, remove it and add it again to see the new icon.",
       },
     ],
@@ -128,32 +128,32 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "download",
-        title: "Complete exports and backups",
+        title: "Complete Exports and Backups",
         body: "Transaction CSVs and encrypted backups now include every record, not only the last 36 months, and schedule CSVs include every month. Backups also keep your base color. If you rely on an older file, download a new one from Account → Exports & imports.",
       },
       {
         icon: "calculator",
-        title: "Calculator as one worksheet",
+        title: "Calculator as One Worksheet",
         body: "Read down from gross amount to deductions, net and category budgets, with every amount in one column. The amount left to allocate stays in view.",
       },
       {
         icon: "bell",
-        title: "Nudge at times you choose",
+        title: "Nudge at Times You Choose",
         body: "Give a nudge up to 12 set times a day, such as 8:00 AM, 1:00 PM and 6:00 PM, or keep the repeating interval. Reminders usually arrive within 15 minutes of the time and stop once you reach the day's goal. Changing your timezone now moves nudges to the new time.",
       },
       {
         icon: "bell",
-        title: "A simpler Nudge page",
+        title: "A Simpler Nudge Page",
         body: "Each nudge is now a compact row with its count, check-in buttons and reminder switch. The form groups the habit, daily goal and reminders.",
       },
       {
         icon: "piggy",
-        title: "Savings by subcategory",
+        title: "Savings by Subcategory",
         body: "Open the subcategory list on a savings card to see the amount saved, goal and progress for each one.",
       },
       {
         icon: "tags",
-        title: "Built-in labels and open Activity",
+        title: "Built-in Labels and Open Activity",
         body: "Categories and subcategories that came with Custos now carry a Built-in label. Only these names are translated. Daily always shows your Activity.",
       },
     ],
@@ -165,7 +165,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "sparkle",
-        title: "A calmer design",
+        title: "A Calmer Design",
         body: "Every page has more space, larger text and fewer boxes, in light and dark. New profiles start with a warm red. If you chose an accent or surface color, it stays.",
       },
       {
@@ -175,7 +175,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "list",
-        title: "Clearer page names",
+        title: "Clearer Page Names",
         body: "Piggies is now Savings, and Capitals is now Big expenses. Your records, exports and backups are unchanged.",
       },
     ],
@@ -187,12 +187,12 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "bell",
-        title: "Daily routine reminders",
+        title: "Daily Routine Reminders",
         body: "Each unfinished routine can remind you on subscribed devices. Set a time in the routine editor or use 7 PM in your account timezone. Weekly reminders run on Monday.",
       },
       {
         icon: "daily",
-        title: "Shorter Activity views",
+        title: "Shorter Activity Views",
         body: "Switch between 7, 14 and 28 days. Browse earlier weeks and select a scheduled occurrence to update your check-in.",
       },
     ],
@@ -434,7 +434,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "bell",
-        title: "Your Habit Garden At A Glance",
+        title: "Your Habit Garden At a Glance",
         body: "Nudge blooms as you reach your goal. Its calendar shows daily totals without a detailed log. Notify me stays visible above the buttons when adding or editing a nudge.",
       },
       {
@@ -675,7 +675,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "sparkle",
-        title: "Supporter Chip, And A Leaner Profile",
+        title: "Supporter Chip, And a Leaner Profile",
         body: "Supporters get a gradient chip with their start month beside their name. The Expense and Income profiles drop the Data Pattern and Behavior text so the result reads faster.",
       },
     ],
@@ -773,7 +773,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "car",
-        title: "One Tap To Log A Fill-Up",
+        title: "One Tap To Log a Fill-Up",
         body: "The Vehicles quick-add button now opens Add Fill Up directly. With more than one vehicle, pick which one first — with just one, it skips straight to the form.",
       },
     ],
@@ -1045,7 +1045,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "capital",
-        title: "Deleting A Plan Returns Its Savings",
+        title: "Deleting a Plan Returns Its Savings",
         body:
           "Deposits you assigned to a Capital plan go back to their savings envelope instead of disappearing from " +
           "both Piggies and Capitals. Deposits stranded by a plan you deleted earlier come back on their own, and the " +
@@ -1084,7 +1084,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "budget",
-        title: "Plans Without A Budget",
+        title: "Plans Without a Budget",
         body:
           "A plan with line items but no budget typed in now measures itself against the sum of those estimates, " +
           "so it no longer reads as Overpaid the moment you pay for anything.",
@@ -1323,7 +1323,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "shield",
-        title: "Fixed A Blank-Load Bug",
+        title: "Fixed a Blank-Load Bug",
         body:
           "Some deploys of 3.0.0 could load to a blank screen. The build now always ships the " +
           "correct startup script.",
@@ -1407,7 +1407,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "sparkle",
-        title: "Changelog, Not A One-Shot Note",
+        title: "Changelog, Not a One-Shot Note",
         body:
           "Account → What's New lists every version in one scroll. Got It stays at the bottom, " +
           "so you can close the modal without reading the whole archive.",
@@ -1449,7 +1449,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "shield",
-        title: "Fixed A Load-Time Crash",
+        title: "Fixed a Load-Time Crash",
         body:
           "A hooks-ordering bug could crash the app right as your ledger finished loading. Fixed at " +
           "the root: the loading and loaded states now use the exact same hooks.",

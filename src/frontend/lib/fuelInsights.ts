@@ -37,6 +37,9 @@ type VehicleTypeMeta = {
 };
 
 /** Units and wording for one vehicle type, in the active language. */
+/** A noun used inside a heading: "fill-up" → "Fill-Up". Chinese is unchanged. */
+export const titleNoun = (noun: string) => noun.replace(/\b[a-z]/g, (c) => c.toUpperCase());
+
 const vehicleType = (id: VehicleType, mode: "fuel" | "power", glyph: string): VehicleTypeMeta => ({
   id,
   mode,
@@ -421,7 +424,7 @@ export function computeFuelInsights(
       pushInsight(out, {
         id: "fuel-cadence",
         kind: "fuel-cadence",
-        title: t("fuel.longer", { fillNoun: meta.fillNoun }),
+        title: t("fuel.longer", { fillNoun: titleNoun(meta.fillNoun) }),
         body: t("fuel.longerBody", {
           lastGapDays,
           medianDaysBetweenFills: Math.round(metrics.medianDaysBetweenFills),
@@ -435,7 +438,7 @@ export function computeFuelInsights(
       pushInsight(out, {
         id: "fuel-cadence",
         kind: "fuel-cadence",
-        title: t("fuel.sooner", { stationNoun: meta.stationNoun }),
+        title: t("fuel.sooner", { stationNoun: titleNoun(meta.stationNoun) }),
         body: t("fuel.soonerBody", {
           lastGapDays,
           fillNoun: meta.fillNoun,

@@ -3169,6 +3169,11 @@ textarea::placeholder {
   color: var(--ink-faint);
 }
 
+/* Room before the next category. On the item, so a collapsed list clips it too. */
+.legend-sub-list li:last-child {
+  margin-bottom: var(--sp-4);
+}
+
 .lg-sub-amt {
   color: var(--ink-soft);
 }

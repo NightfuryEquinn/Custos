@@ -1,6 +1,6 @@
 /** Support messages. */
 export const support = {
-  "discard.title": ["Discard changes?", "要放弃更改吗？"],
+  "discard.title": ["Discard Changes?", "要放弃更改吗？"],
   "discard.message": ["Your edits will not be saved.", "你的编辑不会保存。"],
   "discard.confirm": ["Discard", "放弃"],
   "discard.pending": ["Discarding…", "正在放弃…"],
@@ -75,7 +75,7 @@ export const support = {
     "Custos does not share your data with anyone, and never has. The data-sharing switch under Account → Data & privacy only records a preference for a possible future opt-in program that does not exist yet. If one is ever built, it will be described here and announced before any data leaves your device. Transaction amounts, titles, and notes stay end-to-end encrypted either way. Custos is free on the official host with full features. Optional tips help fund it, and never gate anything in the core ledger.",
     "Custos 从未与任何人共享你的数据，现在也不会。“账户 → 隐私设置”中的数据共享开关，只记录你对未来可能推出的自愿计划的偏好，该计划目前并不存在。如果将来推出，我们会在这里说明，并在任何数据离开你的设备之前公布。无论如何选择，收支金额、标题和备注都会保持端到端加密。官方托管的 Custos 可免费使用全部功能。自愿赞助有助于维持运作，但不会影响核心记账功能的使用。",
   ],
-  "legal.shareTitle": ["Share anonymized category totals", "共享匿名的分类总额"],
+  "legal.shareTitle": ["Share Anonymized Category Totals", "共享匿名的分类总额"],
   "legal.shareBody": [
     "Nothing is shared today, and nothing has ever been shared. This switch only records a preference for a possible future opt-in program. If one is ever built, Custos will describe it here and announce it before any data leaves your device. Your name, wallet address, notes, and decrypted amounts always stay end-to-end encrypted.",
     "目前没有共享任何数据，过去也从未共享。这个开关只记录你对未来可能推出的自愿计划的偏好。如果将来推出，Custos 会在这里说明，并在任何数据离开你的设备之前公布。你的名称、钱包地址、备注和解密后的金额始终保持端到端加密。",
@@ -85,7 +85,7 @@ export const support = {
     "已开启：只记录为偏好，目前不会发送任何数据。",
   ],
   "legal.shareOff": ["Off: nothing is shared.", "已关闭：不共享任何数据。"],
-  "legal.signupTitle": ["Optional data sharing", "自愿共享数据"],
+  "legal.signupTitle": ["Optional Data Sharing", "自愿共享数据"],
   "legal.signupBody": [
     "Record a preference for a possible future opt-in program sharing de-identified category totals, not your name, wallet address, notes, or decrypted ledger amounts. Nothing is shared today. Change this anytime under Account → Data & privacy.",
     "记录你对未来可能推出的自愿计划的偏好。该计划只会共享去除身份信息的分类总额，不包括你的名称、钱包地址、备注或解密后的金额。目前没有共享任何数据，你可以随时在“账户 → 隐私设置”中更改。",
@@ -118,8 +118,8 @@ export const support = {
     "Cleared on this device. Other devices stay signed in until you’re online.",
     "已清除这台设备的数据。其他设备会在你联网后退出登录。",
   ],
-  "privacy.title": ["Data & privacy", "隐私设置"],
-  "privacy.sessions": ["Active sessions", "已登录的设备"],
+  "privacy.title": ["Data & Privacy", "隐私设置"],
+  "privacy.sessions": ["Active Sessions", "已登录的设备"],
   "privacy.sessionsHint": [
     "Signed-in devices and browsers. Revoke any you do not recognize.",
     "已登录的设备和浏览器。如果有不认识的设备，请将它退出。",
@@ -130,8 +130,8 @@ export const support = {
   "privacy.revoke": ["Revoke", "退出"],
   "privacy.noSessions": ["No active sessions found.", "没有已登录的设备。"],
   "privacy.signOutOthers": ["Sign out all other devices", "退出所有其他设备"],
-  "privacy.emailReminders": ["Email reminders", "邮件提醒"],
-  "privacy.allowEmails": ["Allow reminder emails", "允许提醒邮件"],
+  "privacy.emailReminders": ["Email Reminders", "邮件提醒"],
+  "privacy.allowEmails": ["Allow Reminder Emails", "允许提醒邮件"],
   "privacy.emailsNote": [
     "Events can send you email reminders when you turn them on per event. Those emails include the event name, budget hold and comments, so events with reminders on keep a readable copy on the server for delivery. Turn an event’s reminder off to delete it. Switching this off stops all reminder delivery at once, without editing each event.",
     "你可以为单项日程开启邮件提醒。邮件包含日程名称、预留预算和评论，因此开启提醒的日程会在服务器保留可读副本；关闭该日程的提醒即可删除副本。关闭这里的开关会一次停止所有提醒邮件，不用逐项修改。",
@@ -145,12 +145,12 @@ export const support = {
     "已关闭：你在偏好设置中选择了只用设备通知",
   ],
   "privacy.emailsOff": ["Off: no reminder emails will be sent", "已关闭：不会发送提醒邮件"],
-  "privacy.alerts": ["Budget alerts", "预算提醒"],
+  "privacy.alerts": ["Budget Alerts", "预算提醒"],
   "privacy.alertsHint": [
     "When a category reaches 80% of its monthly budget, or goes over, Custos can notify you. Spend amounts stay encrypted. Only the alert summary is sent.",
     "当某个分类用到每月预算的 80% 或超出预算时，Custos 可以通知你。支出金额始终加密，只会发送提醒摘要。",
   ],
-  "privacy.alertsEmail": ["Email when nearing a limit", "接近预算上限时发送邮件"],
+  "privacy.alertsEmail": ["Email When Nearing a Limit", "接近预算上限时发送邮件"],
   "privacy.alertsEmailHint": [
     "Uses the notification email below. One email per category per month at the warning and exceeded levels.",
     "发送到下方的通知邮箱。每个分类每月在接近和超出预算时各发送一封。",
@@ -162,27 +162,27 @@ export const support = {
   ],
   "privacy.alertsOff": ["Off: no budget alert emails", "已关闭：不会发送预算提醒邮件"],
   "privacy.email": ["Notification email", "通知邮箱"],
-  "privacy.sharing": ["Third-party data sharing", "第三方数据共享"],
+  "privacy.sharing": ["Third-Party Data Sharing", "第三方数据共享"],
   "privacy.sharingNote": [
     "This saves your preference across devices. No data-sharing program is active.",
     "这项偏好会同步到所有设备。目前没有任何数据共享计划。",
   ],
-  "privacy.local": ["Cookies & local data", "Cookies 和本地数据"],
+  "privacy.local": ["Cookies & Local Data", "Cookies 和本地数据"],
   "privacy.localHint": [
     "Sign out everywhere and remove ledger data stored in this browser, including saved identities and preferences. Your ledger itself stays on the server. Restore it anytime with your recovery phrase.",
     "在所有设备上退出登录，并清除这个浏览器中保存的账本数据，包括身份和偏好设置。你的账本仍保留在服务器上，可随时用恢复短语找回。",
   ],
   "state.clearing": ["Clearing…", "正在清除…"],
   "privacy.clear": ["Clear sessions, cookies & local data", "清除登录状态、Cookies 和本地数据"],
-  "privacy.revokeTitle": ["Sign out this device", "退出这台设备"],
-  "privacy.othersTitle": ["Sign out other devices", "退出其他设备"],
+  "privacy.revokeTitle": ["Sign Out This Device", "退出这台设备"],
+  "privacy.othersTitle": ["Sign Out Other Devices", "退出其他设备"],
   "privacy.othersConfirm": [
     "Sign out every device except this one? They can sign back in anytime.",
     "要退出这台设备以外的所有设备吗？它们可以随时重新登录。",
   ],
-  "privacy.clearTitle": ["Clear local data", "清除本地数据"],
+  "privacy.clearTitle": ["Clear Local Data", "清除本地数据"],
   "privacy.clearConfirm": ["Clear data", "清除数据"],
-  "legal.terms": ["Terms & conditions", "条款与条件"],
+  "legal.terms": ["Terms & Conditions", "条款与条件"],
   "legal.updated": [
     "Last updated {TERMS_UPDATED}. By using Custos you agree to these terms.",
     "更新日期：{TERMS_UPDATED}。使用 Custos 即表示你同意这些条款。",
@@ -192,12 +192,12 @@ export const support = {
     "Custos is a private expense ledger and schedule app. You sign in with a Web3 wallet identity. We do not require an email or password. You are responsible for safeguarding your wallet keys and recovery phrase. Prefer creating a ledger-only identity in the app rather than reconnecting a funded exchange or hot wallet, so the login address is less likely to be correlated with on-chain activity.",
     "Custos 是私密的记账和日程应用。你使用 Web3 钱包身份登录，无需邮箱或密码。你需要自行妥善保管钱包密钥和恢复短语。建议在应用中创建记账专用身份，不要连接存有资金的交易所钱包或热钱包，以减少登录地址与链上活动的关联。",
   ],
-  "legal.hosted": ["Hosted service", "托管服务"],
+  "legal.hosted": ["Hosted Service", "托管服务"],
   "legal.hostedBody": [
     "The public may use the Licensor’s official hosted app free of charge with full features. That free path applies only to the official host. Self-hosting, rebranding, claiming Custos as your product, or offering a competing product or hosted service requires a written commercial agreement with the Licensor (monthly fee, collaboration, or copyright buyout). Contact <a>xianzyip8@gmail.com</a>.",
     "公众可以免费使用许可方的官方托管应用及其全部功能。此免费许可仅适用于官方托管版本。自行托管、更换品牌、声称 Custos 为自己的产品，或提供竞争产品或托管服务，均须与许可方签订书面商业协议（月费、合作或版权买断）。请联系 <a>xianzyip8@gmail.com</a>。",
   ],
-  "legal.data": ["Your data", "你的数据"],
+  "legal.data": ["Your Data", "你的数据"],
   "legal.dataBody": [
     "Ledger data you create (transactions, budgets, events, categories, and related preferences) is stored with your account. You can download an encrypted backup or CSV copies from Account → Exports & imports. An encrypted backup opens only with the Custos identity that made it. CSV files are not encrypted, so keep them somewhere safe. You can manage sessions, reminder preferences, and data sharing from Account → Data & privacy. Clearing local browser data does not delete your server-side ledger. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their associated data.",
     "你创建的账本数据（收支记录、预算、日程、分类和相关偏好）会保存在你的账户中。你可以在“账户 → 导出与导入”下载加密备份或 CSV 副本。加密备份只能用创建它的 Custos 身份打开。CSV 文件没有加密，请妥善保管。你可以在“账户 → 隐私设置”中管理登录设备、提醒偏好和数据共享。清除浏览器的本地数据不会删除服务器上的账本。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其相关数据可能会被删除。",
@@ -207,8 +207,8 @@ export const support = {
     "Email and push reminders are optional. To send one while Custos is closed, the server keeps a readable copy of its text: an event’s title with any included comments or reserved budget amount, or a Nudge’s title, goal, and description. Turning that reminder off removes the copy. Daily routine reminders use general wording without your routine titles. A budget alert email contains the category name, budget and spending totals, and the wallet name if included. Email and push reminders are delivered through outside email and browser notification services.",
     "邮件提醒和推送提醒都由你自愿开启。为了在 Custos 关闭时发送提醒，服务器会保存一份可读取的提醒内容：日程标题，以及其中包含的评论或预留预算金额；或习惯提醒的名称、目标和说明。关闭该提醒后，这份内容会被删除。日常习惯提醒只使用通用文字，不包含习惯名称。预算提醒邮件包含分类名称、预算和支出总额，以及钱包名称（如有）。邮件和推送提醒会通过外部的邮件服务和浏览器通知服务送达。",
   ],
-  "legal.sharing": ["Free use & data sharing", "免费使用与数据共享"],
-  "legal.use": ["Acceptable use", "使用规范"],
+  "legal.sharing": ["Free Use & Data Sharing", "免费使用与数据共享"],
+  "legal.use": ["Acceptable Use", "使用规范"],
   "legal.useBody": [
     "Use the service only for lawful expense tracking and scheduling. Do not attempt to disrupt the service, circumvent security controls, or access another person’s account.",
     "请仅将本服务用于合法的记账和日程安排。不得干扰服务、规避安全措施，或访问他人的账户。",
@@ -218,7 +218,7 @@ export const support = {
     "The Custos source code is proprietary (Custos Proprietary License). The repository is public for transparency and evaluation. Using this hosted service does not grant you rights to copy, modify, redistribute, self-host, rebrand, or offer Custos as a competing commercial product or hosted service except under a separate written commercial agreement with the Licensor. See the project LICENSE file and Copyright notice.",
     "Custos 源代码为专有代码（Custos Proprietary License）。代码仓库公开，是为了透明度和供人评估。除非与许可方另有书面商业协议，使用本托管服务并不授予你复制、修改、再分发、自行托管、更换品牌，或将 Custos 作为竞争性商业产品或托管服务提供的权利。请参阅项目的 LICENSE 文件和版权声明。",
   ],
-  "legal.availability": ["Availability & disclaimer", "可用性与免责声明"],
+  "legal.availability": ["Availability & Disclaimer", "可用性与免责声明"],
   "legal.availabilityBody": [
     "The service is provided as-is. We may change or discontinue features. Custos is not financial, tax, or legal advice. Reminder emails and push notifications may be delayed or skipped depending on your settings, your device, and scheduling infrastructure.",
     "本服务按现状提供。我们可能会更改或停止部分功能。Custos 不提供财务、税务或法律建议。提醒邮件和推送通知可能会因你的设置、设备和定时系统而延迟或未发送。",
@@ -262,7 +262,7 @@ export const support = {
     "请先解锁账本，再恢复备份。",
   ],
   "backup.readFailed": ["Could not read this backup.", "无法读取这份备份。"],
-  "backup.restoreTitle": ["Restore backup", "恢复备份"],
+  "backup.restoreTitle": ["Restore Backup", "恢复备份"],
   "backup.restoreConfirm": [
     "This replaces your categories and account settings (notification email, timezone, accent and base colors, navigation layout, data-sharing choice) with the backup’s. Wallets, transactions, events, to-do lists, savings and vehicles are merged: ones you already have are kept, and the rest are added.",
     "备份中的分类和账户设置（通知邮箱、时区、强调色、底色、页面导航、数据共享选择）会替换现有设置。记账钱包、收支记录、日程、待办清单、储蓄和车辆会合并：已有的会保留，其余会添加。",
@@ -292,7 +292,7 @@ export const support = {
   ],
   "csv.taskNone": ["No valid tasks found", "没有有效的待办事项"],
   "csv.taskImport": ["Import tasks ({todoTaskReady})", "导入待办事项（{todoTaskReady}）"],
-  "backup.title": ["Exports & imports", "导出与导入"],
+  "backup.title": ["Exports & Imports", "导出与导入"],
   "backup.lead": [
     "Back up your ledger or move records to a spreadsheet.",
     "备份账本，或将记录导出为表格。",

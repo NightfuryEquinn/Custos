@@ -15,7 +15,7 @@ export const tour = {
     "Most views are scoped to the selected month. Use the arrows or tap the label to pick another month.",
     "大部分页面只显示所选月份的内容。用箭头切换，或点按月份名称选择其他月份。",
   ],
-  "tour.shell-action": ["Page action", "页面操作"],
+  "tour.shell-action": ["Page Action", "页面操作"],
   "tour.shell-action.text": [
     "Each page’s main action sits beside its title.",
     "每个页面的主要操作都在标题旁边。",
@@ -30,12 +30,12 @@ export const tour = {
     "This month at a glance, what is left, spent, earned and saved, plus today.",
     "一眼看清本月剩余、支出、收入和存入的金额，以及今天的安排。",
   ],
-  "tour.overview-recent": ["Recent transactions", "最近的收支记录"],
+  "tour.overview-recent": ["Recent Transactions", "最近的收支记录"],
   "tour.overview-recent.text": [
     "The receipt icon opens Transactions. Select any of the five recent entries to edit it.",
     "点按收据图标可打开收支记录。点按最近五笔中的任何一笔即可编辑。",
   ],
-  "tour.overview-today-schedule": ["Today’s schedule", "今日日程"],
+  "tour.overview-today-schedule": ["Today’s Schedule", "今日日程"],
   "tour.overview-today-schedule.text": [
     "Today’s events appear in time order. The calendar icon opens Schedule.",
     "今天的日程按时间排列。点按日历图标可打开日程。",
@@ -65,7 +65,7 @@ export const tour = {
     "Tick to complete; select a title to edit. The number beside it is its streak. Use Activity to update past check-ins, or Archived to restore a routine.",
     "勾选即表示完成，点按名称可编辑。旁边的数字是连续打卡次数。可在“打卡记录”中更新过去的打卡，打开“已归档”可恢复习惯。",
   ],
-  "tour.daily-add": ["Add A routine", "添加日常习惯"],
+  "tour.daily-add": ["Add a Routine", "添加日常习惯"],
   "tour.daily-add.text": [
     "Choose a title and recurrence. New routines default to the selected Today or This week period.",
     "填写名称并选择重复方式。新习惯会默认使用所选的“今天”或“本周”时段。",
@@ -75,12 +75,12 @@ export const tour = {
     "Repeating reminders for habits like drinking water. Pick how often, from every 30 minutes to every 12 hours, or set your own times, and choose a goal for the day.",
     "为喝水等习惯设定重复提醒。可选择每 30 分钟到每 12 小时提醒一次，或指定自己的时间，并设定每日目标。",
   ],
-  "tour.nudge-list": ["Your nudges", "你的习惯提醒"],
+  "tour.nudge-list": ["Your Nudges", "你的习惯提醒"],
   "tour.nudge-list.text": [
     "Use plus and minus to grow your bloom. Open History to browse daily totals. Reminders stop after your goal and resume tomorrow; turning them off still lets you log progress.",
     "用加号和减号记录进度，让花朵慢慢绽放。打开“记录”可查看每日总数。完成目标后提醒会停止，明天继续；关闭提醒后仍可打卡。",
   ],
-  "tour.nudge-add": ["Add A Nudge", "添加习惯提醒"],
+  "tour.nudge-add": ["Add a Nudge", "添加习惯提醒"],
   "tour.nudge-add.text": [
     "Set the goal and when it reminds you: at an interval within your hours, or at times you choose. Notifications arrive on the devices where you turned them on.",
     "设定目标和提醒方式：在选定时段内按间隔提醒，或在指定时间提醒。通知会发送到已开启通知的设备。",
@@ -90,7 +90,7 @@ export const tour = {
     "Organize tasks into separate lists, groceries, work, travel, and more.",
     "把事项分成不同清单，例如买菜、工作和旅行。",
   ],
-  "tour.todos-tabs": ["Switch lists", "切换清单"],
+  "tour.todos-tabs": ["Switch Lists", "切换清单"],
   "tour.todos-tabs.text": [
     "Each tab is a list. The badge shows completed vs total tasks. Create a list first if you have none yet.",
     "每个标签是一个清单，数字表示已完成和全部事项。如果还没有清单，请先创建一个。",
@@ -105,7 +105,7 @@ export const tour = {
     "Plan events and reminders on a calendar tied to your selected month.",
     "在所选月份的日历上安排日程和提醒。",
   ],
-  "tour.schedule-summary": ["At A glance", "概览"],
+  "tour.schedule-summary": ["At a Glance", "概览"],
   "tour.schedule-summary.text": [
     "See how many events you have this month and when your next reminder is due.",
     "查看本月有多少项日程，以及下一次提醒的时间。",
@@ -130,7 +130,7 @@ export const tour = {
     "Filter by note text or category name to find a specific entry.",
     "按备注或分类名称查找记录。",
   ],
-  "tour.transactions-filters": ["Category filters", "分类筛选"],
+  "tour.transactions-filters": ["Category Filters", "分类筛选"],
   "tour.transactions-filters.text": [
     "Pick any number of categories and subcategories to narrow the list.",
     "选择任意数量的分类和子分类，缩小范围。",
@@ -150,7 +150,7 @@ export const tour = {
     "Total budget, amount spent so far, and what’s left to allocate.",
     "总预算、目前支出，以及还可分配的金额。",
   ],
-  "tour.budgets-list": ["Per category", "各分类预算"],
+  "tour.budgets-list": ["Per Category", "各分类预算"],
   "tour.budgets-list.text": [
     "Tap a category or subcategory amount on the card. The category budget is the ceiling. Progress bars show spend vs limit.",
     "点按卡片上的分类或子分类金额即可修改。分类预算是上限，进度条会显示支出占预算的比例。",
@@ -170,7 +170,7 @@ export const tour = {
     "Set the gross amount to plan from, it stays on this screen only until you apply budgets.",
     "设定用来规划的税前金额。在你应用预算前，它只保留在这个页面。",
   ],
-  "tour.calculator-tax": ["Tax lines", "扣款项目"],
+  "tour.calculator-tax": ["Tax Lines", "扣款项目"],
   "tour.calculator-tax.text": [
     "Add titled deductions, a percentage of gross or a fixed amount each. They stay on this screen only.",
     "添加扣款项目，可用税前金额的百分比或固定金额。它们只保留在这个页面。",
@@ -195,7 +195,7 @@ export const tour = {
     "Filter by type here, add a new category from the + button.",
     "在这里按类型筛选，用 + 按钮添加新分类。",
   ],
-  "tour.categories-tree": ["Category tree", "分类列表"],
+  "tour.categories-tree": ["Category Tree", "分类列表"],
   "tour.categories-tree.text": [
     "Expand categories to manage subcategories, colors, and icons. Built-in and custom categories delete when unused and archive when they have history; transfer archived ones onto another category. Savings categories use the custom date picker for optional deadline goals.",
     "展开分类可管理子分类、颜色和图标。没有使用过的分类会删除，有过往记录的会归档；归档后可将记录转移到其他分类。储蓄分类可设定目标日期。",
@@ -205,12 +205,12 @@ export const tour = {
     "Fixed charges that repeat monthly, quarterly, or yearly.",
     "每月、每季度或每年重复的固定收支。",
   ],
-  "tour.recurring-summary": ["This month", "本月"],
+  "tour.recurring-summary": ["This Month", "本月"],
   "tour.recurring-summary.text": [
     "Total recurring due and the normalized monthly equivalent.",
     "本月到期的周期收支总额，以及折合每月的金额。",
   ],
-  "tour.recurring-list": ["Scheduled items", "周期项目"],
+  "tour.recurring-list": ["Scheduled Items", "周期项目"],
   "tour.recurring-list.text": [
     "Tap a row to edit the underlying transaction. Add new ones via Add Transaction with Recurring enabled.",
     "点按一行可编辑对应的收支记录。添加收支记录时开启“周期收支”，即可新增项目。",
@@ -220,17 +220,17 @@ export const tour = {
     "One glance at every savings category and its lifetime balance.",
     "一眼看清每个储蓄分类和累积余额。",
   ],
-  "tour.piggies-grid": ["Piggy cards", "储蓄罐卡片"],
+  "tour.piggies-grid": ["Piggy Cards", "储蓄罐卡片"],
   "tour.piggies-grid.text": [
     "Each card is a savings category, its progress ring (when it has a goal), subcategories, and Add / Withdraw actions. Unassigned savings land here; assign deposits to a Capital from Add Transaction.",
     "每张卡片是一个储蓄分类，显示进度环（如有目标）、子项目，以及存入和取出。没有指定用途的储蓄会留在这里；记一笔时可将存款分配给大额支出计划。",
   ],
-  "tour.capitals-nav": ["Big expenses", "大额支出"],
+  "tour.capitals-nav": ["Big Expenses", "大额支出"],
   "tour.capitals-nav.text": [
     "Plan for big future expenses, marriage, trips, loans, or anything custom. Start from a template or build a fully custom plan, set a total budget and a target date to see how much to save each month; assign savings deposits to a plan and paying an item spends them down.",
     "为将来的大额支出做计划，例如婚礼、旅行或贷款。可从模板开始，也可以完全自定义。设定总预算和目标日期，就能看到每月需要存多少；把存款分配给计划，支付项目时会从中扣除。",
   ],
-  "tour.capitals-grid": ["Plan cards", "计划卡片"],
+  "tour.capitals-grid": ["Plan Cards", "计划卡片"],
   "tour.capitals-grid.text": [
     "Each card shows Total, Saved, Paid and Unspent with a progress bar, then Save/mo (and what is left to deposit this month) beside what is Remaining, or Overpaid, plus line items, and Log to record a real payment in the ledger. Deleting a plan returns its assigned savings to their envelopes.",
     "每张卡片显示总预算、已存金额、已支付和尚未支出，还有本月需要存入的金额和还差多少。用“记账”可将付款记入收支。删除计划后，已分配的储蓄会退回原来的分类。",
@@ -240,17 +240,17 @@ export const tour = {
     "Track fuel or charging costs per vehicle, cars, EVs, bikes, and vans each get their own history and Fuel Insights.",
     "记录每辆车的加油或充电费用。汽车、电动车、摩托车和货车都有各自的记录和分析。",
   ],
-  "tour.vehicles-insights": ["Fuel insights", "用车分析"],
+  "tour.vehicles-insights": ["Fuel Insights", "用车分析"],
   "tour.vehicles-insights.text": [
     "Consumption trend, price timing, running cost projection, and cadence, generated once the selected vehicle has enough fill history.",
     "有足够的加油记录后，会显示油耗趋势、价格比较、用车费用预测和加油频率。",
   ],
-  "tour.vehicles-grid": ["Vehicle cards", "车辆卡片"],
+  "tour.vehicles-grid": ["Vehicle Cards", "车辆卡片"],
   "tour.vehicles-grid.text": [
     "Tap a card to select it. EVs automatically switch every label to kWh, charge, and kWh/100km.",
     "点按卡片选择车辆。电动车会自动改用 kWh、充电和 kWh/100km。",
   ],
-  "tour.vehicles-log": ["Fill / charge log", "加油或充电记录"],
+  "tour.vehicles-log": ["Fill / Charge Log", "加油或充电记录"],
   "tour.vehicles-log.text": [
     "Every fill-up or charge for the selected vehicle, with price, quantity, odometer, and an optional Log to record it as a real transaction. The maintenance log is below it.",
     "所选车辆的每次加油或充电，包括价格、数量和里程。也可以选择“记账”，记入收支记录。保养记录就在下方。",
@@ -260,27 +260,27 @@ export const tour = {
     "Your month in four questions, after Kakeibo, the Japanese household ledger: what came in, what you kept, where it went and what could change.",
     "参考日本家计簿，用四个问题回顾本月：收入多少、留下多少、花在哪里、如何改进。",
   ],
-  "tour.insights-fx": ["Currency view", "显示货币"],
+  "tour.insights-fx": ["Currency View", "显示货币"],
   "tour.insights-fx.text": [
     "Preview amounts in another currency using live exchange rates.",
     "用实时汇率查看其他货币的金额。",
   ],
-  "tour.insights-income": ["What came in?", "收入多少？"],
+  "tour.insights-income": ["What Came In?", "收入多少？"],
   "tour.insights-income.text": [
     "Income for the month, how it compares to last month, and trends by source.",
     "查看本月收入、与上个月的比较，以及各来源的趋势。",
   ],
-  "tour.insights-savings": ["What did you keep?", "留下多少？"],
+  "tour.insights-savings": ["What Did You Keep?", "留下多少？"],
   "tour.insights-savings.text": [
     "The share of income you kept, your saving streak, and the pace of each big expense plan.",
     "查看留下的收入比例、连续储蓄，以及各大额支出计划的进度。",
   ],
-  "tour.insights-donut": ["Where did it go?", "花在哪里？"],
+  "tour.insights-donut": ["Where Did It Go?", "花在哪里？"],
   "tour.insights-donut.text": [
     "Tap or hover slices to see how spending breaks down across categories.",
     "点按或悬停图表，查看各分类的支出比例。",
   ],
-  "tour.insights-trend": ["Spending & earning trend", "支出与收入趋势"],
+  "tour.insights-trend": ["Spending & Earning Trend", "支出与收入趋势"],
   "tour.insights-trend.text": [
     "Track cumulative spending and earning against your total budget as the month progresses, plus what you’ve saved and have remaining. Hover any day to see what you spent and earned, broken down by category.",
     "随着本月推进，对照总预算查看累积支出和收入，以及已存入和剩余的金额。悬停任何一天，可查看当天各分类的收支。",
@@ -290,12 +290,12 @@ export const tour = {
     "Category trends vs last month and your top subcategories this month.",
     "各分类与上个月的比较，以及本月支出最多的子分类。",
   ],
-  "tour.insights-habits": ["What could change?", "如何改进？"],
+  "tour.insights-habits": ["What Could Change?", "如何改进？"],
   "tour.insights-habits.text": [
     "After five transaction days, see your month or year spending style, clockwork, burst, dripper, and more.",
     "记录满五天支出后，即可查看本月或今年的消费风格。",
   ],
-  "tour.insights-chart": ["Month over month", "每月对比"],
+  "tour.insights-chart": ["Month Over Month", "每月对比"],
   "tour.insights-chart.text": [
     "Switch between daily, monthly, quarterly, and yearly bars. Hover a bar for its total spend and income, or tap it to jump to that period.",
     "切换每日、每月、每季度和每年的图表。悬停可查看总支出和总收入，点按可跳到该期间。",
@@ -305,18 +305,18 @@ export const tour = {
     "See which details Custos can read and which ones your device keeps private.",
     "查看 Custos 能读取哪些信息，哪些只留在你的设备上。",
   ],
-  "tour.transparency-intro": ["What stays private?", "哪些内容保持私密？"],
+  "tour.transparency-intro": ["What Stays Private?", "哪些内容保持私密？"],
   "tour.transparency-intro.text": [
     "Your device encrypts details such as transaction amounts and notes before saving them.",
     "收支金额和备注等内容会先在你的设备上加密，再保存。",
   ],
-  "tour.transparency-infer": ["What can Custos see?", "Custos 能看到什么？"],
+  "tour.transparency-infer": ["What Can Custos See?", "Custos 能看到什么？"],
   "tour.transparency-infer.text": [
     "Some details, such as record dates and your sign-in address, stay readable.",
     "记录日期和登录地址等信息仍可读取。",
   ],
   "tour.transparency-reminders": [
-    "What changes when I enable reminders?",
+    "What Changes When I Enable Reminders?",
     "开启提醒后会有什么变化？",
   ],
   "tour.transparency-reminders.text": [

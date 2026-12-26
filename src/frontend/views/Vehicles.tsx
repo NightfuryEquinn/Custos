@@ -11,6 +11,7 @@ import {
   assessVehicleFuel,
   computeFuelInsights,
   FUEL_MIN_FILLS,
+  titleNoun,
   VEHICLE_TYPES,
 } from "@/frontend/lib/fuelInsights";
 import { clientObjectId } from "@/frontend/lib/sync/object-id";
@@ -420,7 +421,7 @@ function FillEditor({
         }}
       >
         <div className="modal-head">
-          <h3>{editing ? t("vehicle.fillEdit", { noun }) : meta.fillVerb}</h3>
+          <h3>{editing ? t("vehicle.fillEdit", { noun: titleNoun(noun) }) : meta.fillVerb}</h3>
           <button
             className="icon-btn"
             type="button"
@@ -1242,7 +1243,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
             <h2>
               {t("vehicle.logTitle", {
                 name: selectedVehicle.name,
-                fillNoun: selectedMeta.fillNoun,
+                fillNoun: titleNoun(selectedMeta.fillNoun),
                 month: monthLabel(month, true),
               })}
             </h2>
