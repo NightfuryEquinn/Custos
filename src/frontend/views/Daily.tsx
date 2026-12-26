@@ -1,3 +1,4 @@
+import { TimePicker } from "@/frontend/components/DateTimePicker";
 import { weekdayLabels } from "@/frontend/lib/data";
 import { rich, useT } from "@/frontend/lib/hooks/useT";
 import { t } from "@/lib/i18n";
@@ -657,16 +658,12 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Dai
                       </div>
                       {reminderEnabled && (
                         <>
-                          <label className="fld-label" htmlFor="daily-reminder-time">
+                          <span className="fld-label" id="daily-reminder-time">
                             {t("daily.reminderTime", { timeZone: daily.timeZone ?? "" })}
-                          </label>
-                          <input
-                            id="daily-reminder-time"
-                            className="text-in"
-                            type="time"
-                            value={reminderTime}
-                            onChange={(event) => setReminderTime(event.target.value)}
-                          />
+                          </span>
+                          <div role="group" aria-labelledby="daily-reminder-time">
+                            <TimePicker value={reminderTime} onChange={setReminderTime} />
+                          </div>
                           <p className="fld-hint">{t("daily.reminderNote")}</p>
                           {!subscribed && (
                             <button

@@ -4,9 +4,7 @@
  * server-side profile schema (which validates `accent` on PATCH /profile)
  * can import the same list without a schema depending on frontend UI code.
  *
- * Kept in sync with the matching `[data-accent="x"]` blocks in ledger.css —
- * the "accent map and CSS agree" test in theme-contrast.test.ts is what
- * catches the two copies drifting apart.
+ * Keep in sync by hand with the matching `[data-accent="x"]` blocks in ledger.css.
  */
 export const ACCENTS = {
   clay: {

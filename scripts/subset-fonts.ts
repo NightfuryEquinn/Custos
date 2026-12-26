@@ -1,6 +1,6 @@
 /**
  * Rebuild the bundled display and Chinese faces so they cover every character in our own copy.
- * Run it after adding Chinese text: tests/i18n.test.ts names any character that is missing.
+ * Run it after adding Chinese text that uses new characters.
  *
  *   bun scripts/subset-fonts.ts <folder>
  *

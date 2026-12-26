@@ -498,7 +498,7 @@ function MoMBars({
   const innerH = H - padT - padB;
   const nice = axisCeil(Math.max(budget || 0, ...months.map((m) => m.spent), 1));
   const slot = innerW / months.length;
-  const bw = Math.min(slot * 0.5, 54);
+  const bw = Math.min(slot * 0.5, 20);
   const y = (v: number) => padT + innerH - (v / nice) * innerH;
   const cxOf = (i: number) => padL + slot * i + slot / 2;
   const hovered = hover ? months.find((m) => m.key === hover) : null;
@@ -543,7 +543,7 @@ function MoMBars({
                 y={y(m.spent)}
                 width={bw}
                 height={Math.max(h, 1)}
-                rx="6"
+                rx="2"
                 fill={accent}
                 opacity={active || hot ? 1 : 0.32}
                 style={{ transition: "opacity .2s" }}
@@ -623,7 +623,7 @@ function MiniSpark({
         d={d}
         fill="none"
         stroke={color}
-        strokeWidth="1.8"
+        strokeWidth="1.4"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

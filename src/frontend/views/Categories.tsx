@@ -786,12 +786,10 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                       {displayGlyph(cat.glyph, cat.id)}
                     </span>
                     <div className="cat-block-main">
-                      <div className="cat-block-name">
-                        {categoryName(cat)}
-                        {isBuiltinCategory(cat) ? <BuiltinChip /> : null}
-                      </div>
+                      <div className="cat-block-name">{categoryName(cat)}</div>
                       <div className="cat-block-tags">
                         <span className="wallet-badge">{typeLabel(catType)}</span>
+                        {isBuiltinCategory(cat) ? <BuiltinChip /> : null}
                       </div>
                     </div>
                     <div className="cat-block-actions">
@@ -904,12 +902,10 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                     {displayGlyph(cat.glyph, cat.id)}
                   </span>
                   <div className="cat-archived-copy">
-                    <div className="cat-block-name">
-                      {categoryName(cat)}
-                      {isBuiltinCategory(cat) ? <BuiltinChip /> : null}
-                    </div>
+                    <div className="cat-block-name">{categoryName(cat)}</div>
                     <div className="cat-block-tags">
                       <span className="wallet-badge">{typeLabel(resolveCategoryType(cat))}</span>
+                      {isBuiltinCategory(cat) ? <BuiltinChip /> : null}
                     </div>
                   </div>
                   <div className="cat-archived-actions">
@@ -974,6 +970,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                   <div className="cat-block-tags">
                     <span className="wallet-badge">{t("category.sub")}</span>
                     <span className="wallet-badge">{typeLabel(resolveCategoryType(cat))}</span>
+                    {isBuiltinCategory(cat) ? <BuiltinChip /> : null}
                   </div>
                 </div>
                 <div className="cat-archived-actions">

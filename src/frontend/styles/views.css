@@ -511,6 +511,16 @@
   }
 }
 
+@media (max-width: 429px) {
+  /* Three 44px actions leave no room for a whole word of a category name beside them. */
+  .cat-block-head {
+    grid-template-areas:
+      "expand glyph name name"
+      ". . tags tags"
+      ". . actions actions";
+  }
+}
+
 /* ── Very small phones: one header row, whole words in the tab bar ─── */
 @media (max-width: 379px) {
   .journal-app .journal-masthead .journal-brand {

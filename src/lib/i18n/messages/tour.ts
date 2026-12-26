@@ -257,15 +257,25 @@ export const tour = {
   ],
   "tour.insights-nav": ["Insights", "财务分析"],
   "tour.insights-nav.text": [
-    "Longer-range trends, comparisons, and currency views.",
-    "查看较长期的趋势、比较和不同货币。",
+    "Your month in four questions, after Kakeibo, the Japanese household ledger: what came in, what you kept, where it went and what could change.",
+    "参考日本家计簿，用四个问题回顾本月：收入多少、留下多少、花在哪里、如何改进。",
   ],
   "tour.insights-fx": ["Currency view", "显示货币"],
   "tour.insights-fx.text": [
     "Preview amounts in another currency using live exchange rates.",
     "用实时汇率查看其他货币的金额。",
   ],
-  "tour.insights-donut": ["By category", "分类明细"],
+  "tour.insights-income": ["What came in?", "收入多少？"],
+  "tour.insights-income.text": [
+    "Income for the month, how it compares to last month, and trends by source.",
+    "查看本月收入、与上个月的比较，以及各来源的趋势。",
+  ],
+  "tour.insights-savings": ["What did you keep?", "留下多少？"],
+  "tour.insights-savings.text": [
+    "The share of income you kept, your saving streak, and the pace of each big expense plan.",
+    "查看留下的收入比例、连续储蓄，以及各大额支出计划的进度。",
+  ],
+  "tour.insights-donut": ["Where did it go?", "花在哪里？"],
   "tour.insights-donut.text": [
     "Tap or hover slices to see how spending breaks down across categories.",
     "点按或悬停图表，查看各分类的支出比例。",
@@ -280,7 +290,7 @@ export const tour = {
     "Category trends vs last month and your top subcategories this month.",
     "各分类与上个月的比较，以及本月支出最多的子分类。",
   ],
-  "tour.insights-habits": ["Spending habit", "消费习惯"],
+  "tour.insights-habits": ["What could change?", "如何改进？"],
   "tour.insights-habits.text": [
     "After five transaction days, see your month or year spending style, clockwork, burst, dripper, and more.",
     "记录满五天支出后，即可查看本月或今年的消费风格。",
@@ -289,11 +299,6 @@ export const tour = {
   "tour.insights-chart.text": [
     "Switch between daily, monthly, quarterly, and yearly bars. Hover a bar for its total spend and income, or tap it to jump to that period.",
     "切换每日、每月、每季度和每年的图表。悬停可查看总支出和总收入，点按可跳到该期间。",
-  ],
-  "tour.insights-income": ["Income", "收入"],
-  "tour.insights-income.text": [
-    "The same read on money coming in, trends by source, how it compares to last month, and how much you kept.",
-    "从同样的角度看收入：各来源的趋势、与上个月的比较，以及留下了多少。",
   ],
   "tour.transparency-nav": ["Transparency", "数据与隐私"],
   "tour.transparency-nav.text": [

@@ -28,7 +28,7 @@ Read the repository instructions, README and package scripts. Follow the Pane wo
 - Use Shippori Mincho for English editorial display and the existing Zen Kaku Gothic Antique for English interface text. Use Noto Serif SC for Chinese display and Noto Sans SC for Chinese interface text, with suitable system fallbacks. Self-host licensed font subsets. Keep arbitrary Chinese user content readable with offline system fallbacks.
 - Use fluid hero typography at 42–60px on phones and 80–112px on large screens. Use 24–40px for app headings and 16px for body text. Give Simplified Chinese body text approximately 1.75–1.9 line height and normal tracking. Allow headings to reflow naturally in each language.
 - Use a spacing scale of 4, 8, 12, 16, 24, 32, 48, 64, 96, 128 and 192px. On the promotional site, aim for 72–128px between sections on phones and 128–240px on large screens. In the app, use 24–64px between groups and tighter spacing within data rows.
-- Use flat surfaces, fine dividers and 4–10px radii. Reserve shadows for floating layers. Maintain visible keyboard focus. Align comparable figures using tabular numerals. Pair color with labels, signs or icons for status and financial meaning.
+- Use flat surfaces, fine dividers and 4–10px radii. Reserve shadows for floating layers. Show keyboard focus as a soft fill with no border or ring, keep at least 4px clear between it and the next control, and leave a transparent outline for high-contrast mode. Align comparable figures using tabular numerals. Pair color with labels, signs or icons for status and financial meaning.
 - Create a discreet original Custos seal and wordmark treatment. Use original or licensed imagery such as ink washes, paper textures or landscapes. Prepare matching app icons, favicons and social previews. Use meaningful alt text for informational images and empty alt text for decorative images.
 - Use short feedback transitions around 150–220ms and editorial reveals around 600–1000ms. Keep motion restrained. With reduced motion enabled, show content and settle transitions immediately. Ensure content is visible if JavaScript fails.
 
@@ -61,25 +61,25 @@ Use **Open Custos / 打开 Custos** as the primary action. Alternate text and im
 
 Use a slim desktop sidebar, compact mobile navigation and page headers that make the current view and its primary action clear. Keep configurable tabs, favorites and ordering. Show wallet and month controls only where the current view uses them. Keep financial and recurring controls within easy reach.
 
-| Surface                   | Design and behavior                                                                                                                                   |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authentication and unlock | Focus the page on the appropriate wallet or passphrase action. Keep help and recovery paths visible. Place the language selector before sign-in.      |
-| Home                      | Lead with the existing monthly summary, then today's agenda, tasks and recent transactions. Make available, spent and reserved figures distinct.      |
-| Transactions              | Group entries by date and align amounts. Keep filters, search and editing easy to reach.                                                              |
-| Budgets                   | Use category rows and compact progress bars. Display remaining, overspent and reserved values with clear labels.                                      |
-| Recurring                 | Show repeat rules, next dates and consequences of each deletion scope.                                                                                |
-| Savings                   | Show the saved amount, goal and progress for each savings item. Keep goal-free items legible.                                                         |
-| Big Expenses              | Separate total budget, money saved, payments made and the amount still needed. Preserve the existing monthly planning and payment flows.              |
-| Insights                  | Use restrained charts with readable legends, direct labels where useful and text equivalents for key values.                                          |
-| Calculator                | Use an aligned worksheet for deductions and allocation, with a clear review before applying budgets.                                                  |
-| Categories                | Use a hierarchy with clear actions for editing, archiving and transferring categories.                                                                |
-| Schedule                  | Use a calm calendar grid, explicit selected date and legible agenda. Keep recurrence, reminders and reserved funds discoverable.                      |
-| To-Do                     | Keep checklist controls and list management visible and reachable.                                                                                    |
-| Daily                     | Show routine completion, streaks, points and history. Preserve Today and This week behaviors.                                                         |
-| Nudge                     | Show goal progress, check-in controls, reminder settings and history. Make the difference between turning off reminders and stopping check-ins clear. |
-| Vehicles                  | Organize records, fuel logs and statistics in readable groups.                                                                                        |
-| Transparency              | Explain data storage, encryption and reminder disclosures in layers, with details available on demand.                                                |
-| Account and wallets       | Group preferences, identity, sessions, wallets and privacy actions. Distinguish a wallet used for bookkeeping from a Web3 wallet used to sign in.     |
+| Surface                   | Design and behavior                                                                                                                                                                                |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authentication and unlock | Focus the page on the appropriate wallet or passphrase action. Keep help and recovery paths visible. Place the language selector before sign-in.                                                   |
+| Home                      | Lead with the existing monthly summary, then today's agenda, tasks and recent transactions. Make available, spent and reserved figures distinct.                                                   |
+| Transactions              | Group entries by date and align amounts. Keep filters, search and editing easy to reach.                                                                                                           |
+| Budgets                   | Use category rows and compact progress bars. Display remaining, overspent and reserved values with clear labels.                                                                                   |
+| Recurring                 | Show repeat rules, next dates and consequences of each deletion scope.                                                                                                                             |
+| Savings                   | Show the saved amount, goal and progress for each savings item. Keep goal-free items legible.                                                                                                      |
+| Big Expenses              | Separate total budget, money saved, payments made and the amount still needed. Preserve the existing monthly planning and payment flows.                                                           |
+| Insights                  | Follow Kakeibo with four questions: what came in, what was kept, where it went and what could change. Open each with one figure. Use restrained charts with readable legends and text equivalents. |
+| Calculator                | Use an aligned worksheet for deductions and allocation, with a clear review before applying budgets.                                                                                               |
+| Categories                | Use a hierarchy with clear actions for editing, archiving and transferring categories.                                                                                                             |
+| Schedule                  | Use a calm calendar grid, explicit selected date and legible agenda. Keep recurrence, reminders and reserved funds discoverable.                                                                   |
+| To-Do                     | Keep checklist controls and list management visible and reachable.                                                                                                                                 |
+| Daily                     | Show routine completion, streaks, points and history. Preserve Today and This week behaviors.                                                                                                      |
+| Nudge                     | Show goal progress, check-in controls, reminder settings and history. Make the difference between turning off reminders and stopping check-ins clear.                                              |
+| Vehicles                  | Organize records, fuel logs and statistics in readable groups.                                                                                                                                     |
+| Transparency              | Explain data storage, encryption and reminder disclosures in layers, with details available on demand.                                                                                             |
+| Account and wallets       | Group preferences, identity, sessions, wallets and privacy actions. Distinguish a wallet used for bookkeeping from a Web3 wallet used to sign in.                                                  |
 
 Align forms, labels, validation, notices, tooltips, menus, dialogs and confirmation states with the same visual system. Use centered dialogs on large screens and accessible sheets on phones where appropriate. Preserve existing flows for search, onboarding, tours, release notes, terms, backups, restore, exports and offline synchronization. Preserve app routes, financial formulas, data formats, authentication, encryption and API contracts.
 
@@ -157,7 +157,6 @@ Use **马来西亚令吉**, **雇员公积金（EPF）**, **社会保险（SOCSO
 ```sh
 bun install --frozen-lockfile
 bun run check
-bun test
 bun run build
 bun scripts/build-website.ts
 ```

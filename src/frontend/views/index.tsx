@@ -1133,7 +1133,7 @@ function MonthBreakdown({
   const [catKind, setCatKind] = useState<"expense" | "income">("expense");
   const isMobile = useIsMobile();
   const donutSize = isMobile ? 168 : 188;
-  const donutThickness = isMobile ? 24 : 26;
+  const donutThickness = isMobile ? 12 : 14;
   const catByCat = catKind === "income" ? st.incomeByCat : st.byCat;
   const catBySub = catKind === "income" ? st.incomeBySub : st.bySub;
   const catSourceCategories = useMemo(
@@ -1198,10 +1198,10 @@ function MonthBreakdown({
   const activeCat = hoverCat;
 
   return (
-    <div className="ov-grid">
+    <>
       <section className="panel donut-panel" data-tour="tour-insights-donut">
         <div className="panel-head panel-head--row" data-animate="fade-up">
-          <h2>{t("chart.byCategory")}</h2>
+          <h3>{t("chart.byCategory")}</h3>
           <Segmented
             label={t("chart.breakdownType")}
             options={[
@@ -1353,7 +1353,7 @@ function MonthBreakdown({
           format={(n) => fmtMoney(n, { currency })}
         />
       </section>
-    </div>
+    </>
   );
 }
 
@@ -1368,6 +1368,49 @@ type InsightsProps = {
   setMonth: (month: string) => void;
   balanceExpenses?: Expense[];
 };
+
+/** One of the four Kakeibo questions: the question and its figure, then the detail behind it. */
+function Chapter({
+  number,
+  question,
+  label,
+  lead,
+  note,
+  tour,
+  children,
+}: {
+  number: number;
+  question: string;
+  /** What the lead figure measures. */
+  label?: string;
+  lead?: string;
+  note?: ReactNode;
+  tour?: string;
+  children: ReactNode;
+}) {
+  const id = `kakeibo-${number}`;
+
+  return (
+    <section className="kakeibo" data-tour={tour} aria-labelledby={id}>
+      <header className="kakeibo-head" data-animate="fade-up">
+        <span className="kakeibo-no" aria-hidden="true">
+          {number}
+        </span>
+        <h2 id={id}>{question}</h2>
+        {lead ? (
+          <div className="kakeibo-lead">
+            <p className="kakeibo-label">{label}</p>
+            <ReadableValue as="p" className="kakeibo-figure">
+              {lead}
+            </ReadableValue>
+            <p className="kakeibo-note">{note}</p>
+          </div>
+        ) : null}
+      </header>
+      <div className="kakeibo-body">{children}</div>
+    </section>
+  );
+}
 
 // ── Insights ────────────────────────────────────────────────────────
 export function Insights({
@@ -1623,7 +1666,6 @@ export function Insights({
     .slice(0, 6);
   const maxIncomeSub = topIncomeSubs.length ? (topIncomeSubs[0]?.v ?? 1) : 1;
 
-  const earnedDelta = prev ? cur.earned - prev.earned : 0;
   const netKept = cur.earned - cur.spent;
   const keptPct = cur.earned ? Math.round((netKept / cur.earned) * 100) : 0;
 
@@ -1649,8 +1691,30 @@ export function Insights({
   );
   const showDeclaredIncomeNote = declaresMonthlyIncome(wallet);
 
+  /** "Vs last month +RM 80.00, 6% higher" under a chapter's figure. */
+  const versusLast = (now: number, before: number | undefined, more: "good" | "bad") => {
+    if (before === undefined) return t("insights.noPrior");
+    const delta = now - before;
+    const tone = !delta ? "" : delta > 0 === (more === "good") ? "is-good" : "is-bad";
+
+    return (
+      <>
+        {t("insights.vsLastMonth")}{" "}
+        <ReadableValue as="span" className={tone}>
+          {(delta >= 0 ? "+" : "−") + money(Math.abs(delta))}
+        </ReadableValue>{" "}
+        (
+        {t(delta >= 0 ? "insights.higher" : "insights.lower", {
+          pct: Math.round((Math.abs(delta) / (before || 1)) * 100),
+        })}
+        )
+      </>
+    );
+  };
+  const monthName = monthLabel(month, true);
+
   return (
-    <div className="view">
+    <div className="view kakeibo-view">
       <div className="insights-fx" data-tour="tour-insights-fx">
         <div className="insights-fx-main">
           <label className="fld-label" htmlFor="insights-currency">
@@ -1666,343 +1730,90 @@ export function Insights({
         </div>
       </div>
 
-      <MonthBreakdown
-        expenses={expenses}
-        budgets={budgets}
-        wallet={wallet}
-        month={month}
-        currency={currency}
-        categoryIndex={categoryIndex}
-        balanceExpenses={balanceExpenses}
-      />
-
-      <div className="ov-grid" data-tour="tour-insights-trends">
+      <Chapter
+        number={1}
+        question={t("insights.askIncome")}
+        label={`${t("money.income")} · ${monthName}`}
+        lead={money(cur.earned)}
+        note={versusLast(cur.earned, prev?.earned, "good")}
+        tour="tour-insights-income"
+      >
         <section className="panel">
           <div className="panel-head" data-animate="fade-up">
-            <h2>{t("insights.categoryTrends")}</h2>
-            <p className="panel-sub">{t("insights.vsPrevious")}</p>
+            <h3>{t("insights.incomeTrends")}</h3>
+            <p className="panel-sub">{t("insights.bySource")}</p>
           </div>
           <div className="cat-trend-list">
-            {catRows.map(({ c, now, delta, series }) => (
-              <div key={c.id} className="ctrow" data-animate="fade-up">
-                <div className="ct-name">
-                  <CatGlyph glyph={c.glyph} id={c.id} /> {categoryName(c)}
+            {incomeRows.length ? (
+              incomeRows.map(({ sub, name, cat, now, delta, series }) => (
+                <div key={sub} className="ctrow" data-animate="fade-up">
+                  <div className="ct-name">
+                    <CatGlyph glyph={cat!.glyph} id={cat!.id} /> {name}
+                  </div>
+                  <MiniSpark values={series} color={cat!.color} />
+                  <ReadableValue as="div" className="ct-amt">
+                    {money(now)}
+                  </ReadableValue>
+                  <div
+                    className={
+                      "ct-delta ct-delta--income " +
+                      (delta > 0.001 ? "up" : delta < -0.001 ? "down" : "flat")
+                    }
+                  >
+                    {delta > 0.001 ? "▲" : delta < -0.001 ? "▼" : "—"}{" "}
+                    {Math.abs(Math.round(delta * 100))}%
+                  </div>
                 </div>
-                <MiniSpark values={series} color={c.color} />
-                <ReadableValue as="div" className="ct-amt">
-                  {money(now)}
-                </ReadableValue>
-                <div
-                  className={
-                    "ct-delta " + (delta > 0.001 ? "up" : delta < -0.001 ? "down" : "flat")
-                  }
-                >
-                  {delta > 0.001 ? "▲" : delta < -0.001 ? "▼" : "—"}{" "}
-                  {Math.abs(Math.round(delta * 100))}%
-                </div>
-              </div>
-            ))}
+              ))
+            ) : (
+              <EmptyState title={t("chart.noIncome")} sub={t("insights.incomeEmptyHint")} />
+            )}
           </div>
         </section>
 
         <section className="panel">
           <div className="panel-head" data-animate="fade-up">
-            <h2>{t("insights.topSubs")}</h2>
+            <h3>{t("insights.topSources")}</h3>
             <p className="panel-sub">{monthLabel(month, true)}</p>
           </div>
           <div className="topsub-list">
-            {topSubs.map(({ sub, v }) => {
-              const s = categoryIndex.subById[sub];
-              const c = s ? categoryIndex.catById[s.catId] : null;
-              if (!s || !c) return null;
-              return (
-                <div key={sub} className="ts-row">
-                  <div className="ts-head">
-                    <span>
-                      {subcategoryName(s)} <span className="ts-cat">· {categoryName(c)}</span>
-                    </span>
-                    <ReadableValue as="span" className="ts-amt">
-                      {money(v)}
-                    </ReadableValue>
+            {topIncomeSubs.length ? (
+              topIncomeSubs.map(({ sub, v }) => {
+                const s = categoryIndex.subById[sub];
+                const c = s ? categoryIndex.catById[s.catId] : null;
+                if (!s || !c) return null;
+                return (
+                  <div key={sub} className="ts-row">
+                    <div className="ts-head">
+                      <span>
+                        {subcategoryName(s)} <span className="ts-cat">· {categoryName(c)}</span>
+                      </span>
+                      <ReadableValue as="span" className="ts-amt">
+                        {money(v)}
+                      </ReadableValue>
+                    </div>
+                    <div className="ts-track">
+                      <div
+                        className="ts-fill"
+                        style={{ width: (v / maxIncomeSub) * 100 + "%", background: c.color }}
+                      />
+                    </div>
                   </div>
-                  <div className="ts-track">
-                    <div
-                      className="ts-fill"
-                      style={{ width: (v / maxSub) * 100 + "%", background: c.color }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })
+            ) : (
+              <EmptyState
+                title={t("insights.nothingEarned")}
+                sub={t("insights.nothingEarnedIn", { month: monthLabel(month, true) })}
+              />
+            )}
           </div>
         </section>
-      </div>
-
-      <div className="insights-section" data-tour="tour-insights-habits">
-        <div className="insights-section-head" data-animate="fade-up">
-          <h2>{t("insights.habits")}</h2>
-        </div>
-        <section className="panel">
-          <div className="panel-head profile-head" data-animate="fade-up">
-            <div>
-              <h2>{t("insights.expenseProfile")}</h2>
-              <p className="panel-sub">
-                {t("insights.basedOnExpense", { periodLabel: habit.periodLabel })}
-              </p>
-            </div>
-            <Segmented
-              label={t("insights.expensePeriod")}
-              options={[
-                { v: "month", label: t("insights.perMonth") },
-                { v: "year", label: t("insights.perYear") },
-                { v: "rolling90", label: t("insights.last90") },
-              ]}
-              value={habitPeriod}
-              onChange={setHabitPeriod}
-            />
-          </div>
-
-          {habit.status === "insufficient" ? (
-            <div className="profile-locked">
-              <div className="profile-locked-mark" aria-hidden="true">
-                ◌
-              </div>
-              <div className="profile-locked-copy">
-                <p className="profile-locked-title">{t("insights.styleLocked")}</p>
-                <p className="profile-locked-sub">
-                  {habit.daysHave === 0
-                    ? t("insights.habitNone", { period: habit.periodLabel })
-                    : t("insights.habitHave", {
-                        have: habit.daysHave,
-                        needed: habit.daysNeeded,
-                        period: habit.periodLabel,
-                      })}{" "}
-                  {t("insights.habitMore", { days: habit.daysNeeded - habit.daysHave })}
-                </p>
-              </div>
-              <div
-                className="profile-progress"
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={habit.daysNeeded}
-                aria-valuenow={habit.daysHave}
-                aria-label={t("insights.styleProgress")}
-              >
-                <div
-                  className="profile-progress-fill"
-                  style={{ width: `${(habit.daysHave / habit.daysNeeded) * 100}%` }}
-                />
-              </div>
-            </div>
-          ) : (
-            <div className={"profile-result profile-tinted style-" + habit.style.id}>
-              <div className="profile-identity">
-                <div className="profile-crown">
-                  <p className="profile-temperament">{habit.style.temperament}</p>
-                  <span className={"profile-confidence conf-" + habit.confidence.level}>
-                    {t("insights.confidence", { level: t(`level.${habit.confidence.level}`) })}
-                  </span>
-                </div>
-                <h3 className="profile-title">
-                  {habit.style.title}
-                  {habit.blend.secondary && (
-                    <span className="profile-blend">
-                      {t("insights.streakOf", { trait: habit.blend.secondary.trait })}
-                    </span>
-                  )}
-                </h3>
-              </div>
-
-              <div className="profile-signals">
-                <div className="profile-signal">
-                  <p className="psig-label">{t("insights.busiestDay")}</p>
-                  <ReadableValue as="p" className="psig-value">
-                    {habit.metrics.topDowSampleDate
-                      ? weekdayLabel(habit.metrics.topDowSampleDate)
-                      : "—"}
-                  </ReadableValue>
-                  <p className="psig-hint">
-                    {t("insights.shareOf", {
-                      topDowShare: Math.round(habit.metrics.topDowShare * 100),
-                    })}
-                  </p>
-                </div>
-              </div>
-
-              <div className="profile-trajectory">
-                <p className="ptrl-note">{habitShift}</p>
-                <div className="ptrl-grid">
-                  {habitTrail.map((pt) => {
-                    const isReady = pt.status === "ready";
-                    return (
-                      <button
-                        key={pt.monthKey}
-                        type="button"
-                        className={
-                          "ptrl-col profile-tinted " +
-                          (isReady ? "style-" + pt.styleId : "") +
-                          (pt.monthKey === month ? " is-active" : "")
-                        }
-                        onClick={() => setMonth(pt.monthKey)}
-                        disabled={!isReady}
-                      >
-                        <div
-                          className={"ptrl-bar" + (isReady ? "" : " is-empty")}
-                          style={{
-                            height: isReady
-                              ? `${Math.max(6, (pt.spend / habitTrailMaxSpend) * 100)}%`
-                              : "4px",
-                          }}
-                        />
-                        <p className="ptrl-label">{monthLabel(pt.monthKey, false).split(" ")[0]}</p>
-                        <p className="ptrl-style">
-                          {pt.styleId ? HABIT_STYLES[pt.styleId].trait : "—"}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-        </section>
-      </div>
-
-      <div className="summary-grid sg-2">
-        <SummaryCard
-          label={t("insights.thisMonth")}
-          tone="spent"
-          value={money(cur.spent)}
-          sub={monthLabel(month, false)}
-        />
-        <SummaryCard
-          label={t("insights.vsLastMonth")}
-          tone={prev && cur.spent > prev.spent ? "danger" : "saved"}
-          value={
-            prev
-              ? (cur.spent >= prev.spent ? "+" : "−") + money(Math.abs(cur.spent - prev.spent))
-              : "—"
-          }
-          sub={
-            prev
-              ? t(cur.spent >= prev.spent ? "insights.higher" : "insights.lower", {
-                  pct: Math.round((Math.abs(cur.spent - prev.spent) / (prev.spent || 1)) * 100),
-                })
-              : t("insights.noPrior")
-          }
-        />
-      </div>
-
-      <section className="panel" data-tour="tour-insights-chart">
-        <div className="panel-head insights-chart-head" data-animate="fade-up">
-          <div>
-            <h2>{t("insights.monthOverMonth")}</h2>
-          </div>
-          <Segmented
-            label={t("chart.period")}
-            options={[
-              { v: "daily", label: t("chart.daily") },
-              { v: "monthly", label: t("chart.monthly") },
-              { v: "quarterly", label: t("chart.quarterly") },
-              { v: "yearly", label: t("chart.yearly") },
-            ]}
-            value={chartPeriod}
-            onChange={setChartPeriod}
-          />
-        </div>
-        <MoMBars
-          months={chartBars}
-          accent={accent}
-          activeKey={activeChartKey}
-          onSelect={(key) => setMonth(chartSelectionMonth(chartPeriod, key))}
-          budget={chartBudget}
-          format={money}
-        />
-      </section>
-
-      <div className="insights-section" data-tour="tour-insights-income">
-        <div className="insights-section-head" data-animate="fade-up">
-          <h2>{t("money.income")}</h2>
-        </div>
-
-        <div className="ov-grid">
-          <section className="panel">
-            <div className="panel-head" data-animate="fade-up">
-              <h2>{t("insights.incomeTrends")}</h2>
-              <p className="panel-sub">{t("insights.bySource")}</p>
-            </div>
-            <div className="cat-trend-list">
-              {incomeRows.length ? (
-                incomeRows.map(({ sub, name, cat, now, delta, series }) => (
-                  <div key={sub} className="ctrow" data-animate="fade-up">
-                    <div className="ct-name">
-                      <CatGlyph glyph={cat!.glyph} id={cat!.id} /> {name}
-                    </div>
-                    <MiniSpark values={series} color={cat!.color} />
-                    <ReadableValue as="div" className="ct-amt">
-                      {money(now)}
-                    </ReadableValue>
-                    <div
-                      className={
-                        "ct-delta ct-delta--income " +
-                        (delta > 0.001 ? "up" : delta < -0.001 ? "down" : "flat")
-                      }
-                    >
-                      {delta > 0.001 ? "▲" : delta < -0.001 ? "▼" : "—"}{" "}
-                      {Math.abs(Math.round(delta * 100))}%
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <EmptyState title={t("chart.noIncome")} sub={t("insights.incomeEmptyHint")} />
-              )}
-            </div>
-          </section>
-
-          <section className="panel">
-            <div className="panel-head" data-animate="fade-up">
-              <h2>{t("insights.topSources")}</h2>
-              <p className="panel-sub">{monthLabel(month, true)}</p>
-            </div>
-            <div className="topsub-list">
-              {topIncomeSubs.length ? (
-                topIncomeSubs.map(({ sub, v }) => {
-                  const s = categoryIndex.subById[sub];
-                  const c = s ? categoryIndex.catById[s.catId] : null;
-                  if (!s || !c) return null;
-                  return (
-                    <div key={sub} className="ts-row">
-                      <div className="ts-head">
-                        <span>
-                          {subcategoryName(s)} <span className="ts-cat">· {categoryName(c)}</span>
-                        </span>
-                        <ReadableValue as="span" className="ts-amt">
-                          {money(v)}
-                        </ReadableValue>
-                      </div>
-                      <div className="ts-track">
-                        <div
-                          className="ts-fill"
-                          style={{ width: (v / maxIncomeSub) * 100 + "%", background: c.color }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <EmptyState
-                  title={t("insights.nothingEarned")}
-                  sub={t("insights.nothingEarnedIn", { month: monthLabel(month, true) })}
-                />
-              )}
-            </div>
-          </section>
-        </div>
 
         <section className="panel">
           <div className="panel-head profile-head" data-animate="fade-up">
             <div>
-              <h2>{t("insights.incomeProfile")}</h2>
+              <h3>{t("insights.incomeProfile")}</h3>
               <p className="panel-sub">
                 {incomeProfile.status === "ready"
                   ? t("insights.basedOnIncome", { windowLabel: incomeProfile.windowLabel })
@@ -2068,14 +1879,14 @@ export function Insights({
                     })}
                   </span>
                 </div>
-                <h3 className="profile-title">
+                <h4 className="profile-title">
                   {incomeProfile.style.title}
                   {incomeProfile.blend.secondary && (
                     <span className="profile-blend">
                       {t("insights.streakOf", { trait: incomeProfile.blend.secondary.trait })}
                     </span>
                   )}
-                </h3>
+                </h4>
               </div>
             </div>
           )}
@@ -2090,43 +1901,20 @@ export function Insights({
             </p>
           )}
         </section>
+      </Chapter>
 
-        <div className="summary-grid sg-3">
-          <SummaryCard
-            label={t("insights.incomeThisMonth")}
-            tone="saved"
-            value={money(cur.earned)}
-            sub={monthLabel(month, false)}
-          />
-          <SummaryCard
-            label={t("insights.vsLastMonth")}
-            tone={!prev || earnedDelta === 0 ? undefined : earnedDelta > 0 ? "saved" : "danger"}
-            value={prev ? (earnedDelta >= 0 ? "+" : "−") + money(Math.abs(earnedDelta)) : "—"}
-            sub={
-              prev
-                ? t(earnedDelta >= 0 ? "insights.higher" : "insights.lower", {
-                    pct: Math.round((Math.abs(earnedDelta) / (prev.earned || 1)) * 100),
-                  })
-                : t("insights.noPrior")
-            }
-          />
-          <SummaryCard
-            label={t("insights.netKept")}
-            tone={netKept < 0 ? "danger" : "ok"}
-            value={money(netKept)}
-            sub={cur.earned ? t("insights.keptShare", { keptPct }) : t("insights.noIncomeRecorded")}
-          />
-        </div>
-      </div>
-
-      <div className="insights-section" data-tour="tour-insights-savings">
-        <div className="insights-section-head" data-animate="fade-up">
-          <h2>{t("nav.piggies")}</h2>
-        </div>
-        <section className="panel insights-savings">
+      <Chapter
+        number={2}
+        question={t("insights.askKept")}
+        label={`${t("insights.netKept")} · ${monthName}`}
+        lead={money(netKept)}
+        note={cur.earned ? t("insights.keptShare", { keptPct }) : t("insights.noIncomeRecorded")}
+        tour="tour-insights-savings"
+      >
+        <section className="panel">
           <div className="panel-head" data-animate="fade-up">
             <div>
-              <h2>{t("insights.savings")}</h2>
+              <h3>{t("insights.savings")}</h3>
             </div>
           </div>
           <div className="summary-grid sg-2">
@@ -2154,7 +1942,244 @@ export function Insights({
           )}
           <CapitalPaceList plans={savingsInsights.perPlan} money={money} />
         </section>
-      </div>
+      </Chapter>
+
+      <Chapter
+        number={3}
+        question={t("insights.askSpent")}
+        label={`${t("money.spending")} · ${monthName}`}
+        lead={money(cur.spent)}
+        note={versusLast(cur.spent, prev?.spent, "bad")}
+      >
+        <MonthBreakdown
+          expenses={expenses}
+          budgets={budgets}
+          wallet={wallet}
+          month={month}
+          currency={currency}
+          categoryIndex={categoryIndex}
+          balanceExpenses={balanceExpenses}
+        />
+
+        <div className="kakeibo-body" data-tour="tour-insights-trends">
+          <section className="panel">
+            <div className="panel-head" data-animate="fade-up">
+              <h3>{t("insights.categoryTrends")}</h3>
+              <p className="panel-sub">{t("insights.vsPrevious")}</p>
+            </div>
+            <div className="cat-trend-list">
+              {catRows.map(({ c, now, delta, series }) => (
+                <div key={c.id} className="ctrow" data-animate="fade-up">
+                  <div className="ct-name">
+                    <CatGlyph glyph={c.glyph} id={c.id} /> {categoryName(c)}
+                  </div>
+                  <MiniSpark values={series} color={c.color} />
+                  <ReadableValue as="div" className="ct-amt">
+                    {money(now)}
+                  </ReadableValue>
+                  <div
+                    className={
+                      "ct-delta " + (delta > 0.001 ? "up" : delta < -0.001 ? "down" : "flat")
+                    }
+                  >
+                    {delta > 0.001 ? "▲" : delta < -0.001 ? "▼" : "—"}{" "}
+                    {Math.abs(Math.round(delta * 100))}%
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="panel">
+            <div className="panel-head" data-animate="fade-up">
+              <h3>{t("insights.topSubs")}</h3>
+              <p className="panel-sub">{monthLabel(month, true)}</p>
+            </div>
+            <div className="topsub-list">
+              {topSubs.length ? null : (
+                <EmptyState title={t("chart.noSpending")} sub={t("chart.emptyHint")} />
+              )}
+              {topSubs.map(({ sub, v }) => {
+                const s = categoryIndex.subById[sub];
+                const c = s ? categoryIndex.catById[s.catId] : null;
+                if (!s || !c) return null;
+                return (
+                  <div key={sub} className="ts-row">
+                    <div className="ts-head">
+                      <span>
+                        {subcategoryName(s)} <span className="ts-cat">· {categoryName(c)}</span>
+                      </span>
+                      <ReadableValue as="span" className="ts-amt">
+                        {money(v)}
+                      </ReadableValue>
+                    </div>
+                    <div className="ts-track">
+                      <div
+                        className="ts-fill"
+                        style={{ width: (v / maxSub) * 100 + "%", background: c.color }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+      </Chapter>
+
+      <Chapter number={4} question={t("insights.askChange")}>
+        <section className="panel" data-tour="tour-insights-habits">
+          <div className="panel-head profile-head" data-animate="fade-up">
+            <div>
+              <h3>{t("insights.expenseProfile")}</h3>
+              <p className="panel-sub">
+                {t("insights.basedOnExpense", { periodLabel: habit.periodLabel })}
+              </p>
+            </div>
+            <Segmented
+              label={t("insights.expensePeriod")}
+              options={[
+                { v: "month", label: t("insights.perMonth") },
+                { v: "year", label: t("insights.perYear") },
+                { v: "rolling90", label: t("insights.last90") },
+              ]}
+              value={habitPeriod}
+              onChange={setHabitPeriod}
+            />
+          </div>
+
+          {habit.status === "insufficient" ? (
+            <div className="profile-locked">
+              <div className="profile-locked-mark" aria-hidden="true">
+                ◌
+              </div>
+              <div className="profile-locked-copy">
+                <p className="profile-locked-title">{t("insights.styleLocked")}</p>
+                <p className="profile-locked-sub">
+                  {habit.daysHave === 0
+                    ? t("insights.habitNone", { period: habit.periodLabel })
+                    : t("insights.habitHave", {
+                        have: habit.daysHave,
+                        needed: habit.daysNeeded,
+                        period: habit.periodLabel,
+                      })}{" "}
+                  {t("insights.habitMore", { days: habit.daysNeeded - habit.daysHave })}
+                </p>
+              </div>
+              <div
+                className="profile-progress"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={habit.daysNeeded}
+                aria-valuenow={habit.daysHave}
+                aria-label={t("insights.styleProgress")}
+              >
+                <div
+                  className="profile-progress-fill"
+                  style={{ width: `${(habit.daysHave / habit.daysNeeded) * 100}%` }}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className={"profile-result profile-tinted style-" + habit.style.id}>
+              <div className="profile-identity">
+                <div className="profile-crown">
+                  <p className="profile-temperament">{habit.style.temperament}</p>
+                  <span className={"profile-confidence conf-" + habit.confidence.level}>
+                    {t("insights.confidence", { level: t(`level.${habit.confidence.level}`) })}
+                  </span>
+                </div>
+                <h4 className="profile-title">
+                  {habit.style.title}
+                  {habit.blend.secondary && (
+                    <span className="profile-blend">
+                      {t("insights.streakOf", { trait: habit.blend.secondary.trait })}
+                    </span>
+                  )}
+                </h4>
+              </div>
+
+              <div className="profile-signals">
+                <div className="profile-signal">
+                  <p className="psig-label">{t("insights.busiestDay")}</p>
+                  <ReadableValue as="p" className="psig-value">
+                    {habit.metrics.topDowSampleDate
+                      ? weekdayLabel(habit.metrics.topDowSampleDate)
+                      : "—"}
+                  </ReadableValue>
+                  <p className="psig-hint">
+                    {t("insights.shareOf", {
+                      topDowShare: Math.round(habit.metrics.topDowShare * 100),
+                    })}
+                  </p>
+                </div>
+              </div>
+
+              <div className="profile-trajectory">
+                <p className="ptrl-note">{habitShift}</p>
+                <div className="ptrl-grid">
+                  {habitTrail.map((pt) => {
+                    const isReady = pt.status === "ready";
+                    return (
+                      <button
+                        key={pt.monthKey}
+                        type="button"
+                        className={
+                          "ptrl-col profile-tinted " +
+                          (isReady ? "style-" + pt.styleId : "") +
+                          (pt.monthKey === month ? " is-active" : "")
+                        }
+                        onClick={() => setMonth(pt.monthKey)}
+                        disabled={!isReady}
+                      >
+                        <div
+                          className={"ptrl-bar" + (isReady ? "" : " is-empty")}
+                          style={{
+                            height: isReady
+                              ? `${Math.max(6, (pt.spend / habitTrailMaxSpend) * 100)}%`
+                              : "4px",
+                          }}
+                        />
+                        <p className="ptrl-label">{monthLabel(pt.monthKey, false).split(" ")[0]}</p>
+                        <p className="ptrl-style">
+                          {pt.styleId ? HABIT_STYLES[pt.styleId].trait : "—"}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section className="panel" data-tour="tour-insights-chart">
+          <div className="panel-head insights-chart-head" data-animate="fade-up">
+            <div>
+              <h3>{t("insights.monthOverMonth")}</h3>
+            </div>
+            <Segmented
+              label={t("chart.period")}
+              options={[
+                { v: "daily", label: t("chart.daily") },
+                { v: "monthly", label: t("chart.monthly") },
+                { v: "quarterly", label: t("chart.quarterly") },
+                { v: "yearly", label: t("chart.yearly") },
+              ]}
+              value={chartPeriod}
+              onChange={setChartPeriod}
+            />
+          </div>
+          <MoMBars
+            months={chartBars}
+            accent={accent}
+            activeKey={activeChartKey}
+            onSelect={(key) => setMonth(chartSelectionMonth(chartPeriod, key))}
+            budget={chartBudget}
+            format={money}
+          />
+        </section>
+      </Chapter>
     </div>
   );
 }

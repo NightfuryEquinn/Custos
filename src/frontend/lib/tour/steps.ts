@@ -148,12 +148,13 @@ const VIEW_STEPS: Record<ViewId, TourStep[]> = {
   insights: [
     step("insights-nav", navTarget("insights"), "right"),
     step("insights-fx", '[data-tour="tour-insights-fx"]'),
-    step("insights-donut", '[data-tour="tour-insights-donut"]', "left"),
+    step("insights-income", '[data-tour="tour-insights-income"]', "top"),
+    step("insights-savings", '[data-tour="tour-insights-savings"]', "top"),
+    step("insights-donut", '[data-tour="tour-insights-donut"]', "top"),
     step("insights-trend", '[data-tour="tour-insights-trend"]', "top"),
-    step("insights-trends", '[data-tour="tour-insights-trends"]'),
-    step("insights-habits", '[data-tour="tour-insights-habits"]'),
-    step("insights-chart", '[data-tour="tour-insights-chart"]', "top"),
-    lastStep("insights-income", '[data-tour="tour-insights-income"]', "top"),
+    step("insights-trends", '[data-tour="tour-insights-trends"]', "top"),
+    step("insights-habits", '[data-tour="tour-insights-habits"]', "top"),
+    lastStep("insights-chart", '[data-tour="tour-insights-chart"]', "top"),
   ],
   transparency: [
     step("transparency-nav", navTarget("transparency"), "right"),

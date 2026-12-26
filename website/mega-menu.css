@@ -19,12 +19,6 @@
 .mega-menu-link:hover {
   color: var(--accent);
 }
-.mega-menu-control:focus-visible,
-.mega-menu-link:focus-visible,
-.mega-menu-body a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 html:has(.mega-menu[open]) {
   overflow: hidden;
 }

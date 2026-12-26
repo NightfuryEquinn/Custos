@@ -130,9 +130,8 @@ export async function enrollBiometric(
      same value here — the calling origin's effective domain) so a
      credential scope this narrow is a documented decision, not an accident:
      preview/branch deploys on a different hostname correctly get their own,
-     non-portable credential. `location` is absent under `bun test`'s
-     browser-less runtime — the default (undefined `id`) is fine there since
-     navigator.credentials is stubbed in that environment anyway. */
+     non-portable credential. `location` is absent outside a browser, where
+     the default (undefined `id`) is fine. */
   const rp =
     typeof location !== "undefined"
       ? { id: location.hostname, name: "Custos" }

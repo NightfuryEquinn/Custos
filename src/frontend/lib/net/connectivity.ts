@@ -87,8 +87,7 @@ function createConnectivityStore() {
     return inFlightProbe;
   }
 
-  /* `window` without `document` happens in workers and in bun tests that stub
-     `window = globalThis`. */
+  /* `window` without `document` happens in workers. */
   if (typeof window !== "undefined" && typeof document !== "undefined") {
     window.addEventListener("offline", () => setStatus("offline"));
     window.addEventListener("online", () => {

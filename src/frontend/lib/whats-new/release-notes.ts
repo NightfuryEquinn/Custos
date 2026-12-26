@@ -38,6 +38,38 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "9.2.1",
+    date: "December 2026",
+    lead: "Insights now follows Kakeibo, the Japanese household ledger, and the small controls around it are calmer.",
+    highlights: [
+      {
+        icon: "insights",
+        title: "Insights in four questions",
+        body: "What came in, what did you keep, where did it go, and what could change? Each question opens with one figure, and the charts and trends you had before sit under it.",
+      },
+      {
+        icon: "daily",
+        title: "The same time picker for routines",
+        body: "Choose a routine's reminder time with the picker you already use for events.",
+      },
+      {
+        icon: "sparkle",
+        title: "Softer keyboard focus",
+        body: "The control you reach with Tab now has a soft fill instead of a border, with space around it.",
+      },
+      {
+        icon: "tags",
+        title: "Tidier categories on phones",
+        body: "The type and Built-in labels now sit together under each category name.",
+      },
+      {
+        icon: "info",
+        title: "The logo opens our website on phones",
+        body: "Tap the Custos logo to open the website in a new tab, as on desktop. Use the bottom bar or Menu to go to Home.",
+      },
+    ],
+  },
+  {
     version: "9.1.1",
     date: "December 2026",
     lead: "Choose where reminders reach you, reset a forgotten passphrase, and work out amounts where you type them.",
