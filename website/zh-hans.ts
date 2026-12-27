@@ -100,8 +100,8 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "health.note":
       "此功能由你自愿启用，启用前保持关闭，仅供年满 18 岁的成年人使用。所有数字均为估算，仅供日常健康参考，不构成医疗建议。",
     "health.alt.meals":
-      "饮食记录页面，使用示例数据：今天还可摄入 640 千卡，并列出三餐和当天的营养素。",
-    "health.alt.exercise": "运动记录页面，使用示例数据：今天的估计消耗、两个训练模板和最近的训练。",
+      "饮食记录页面，使用示例数据：今天还可摄入 640 千卡，已记录早餐、午餐和加餐。",
+    "health.alt.exercise": "运动记录页面，使用示例数据：今天估计消耗 271 千卡，并有两个训练模板。",
     "privacy.heading": "你的生活，由你掌握。",
     "privacy.text": "你用自己保管的密钥登录。Custos 没有密钥副本，也无法重设。",
     "privacy.encrypted": "哪些内容会加密",
