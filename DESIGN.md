@@ -61,25 +61,28 @@ Use **Open Custos / 打开 Custos** as the primary action. Alternate text and im
 
 Use a slim desktop sidebar, compact mobile navigation and page headers that make the current view and its primary action clear. Keep configurable tabs, favorites and ordering. Show wallet and month controls only where the current view uses them. Keep financial and recurring controls within easy reach.
 
-| Surface                   | Design and behavior                                                                                                                                                                                |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authentication and unlock | Focus the page on the appropriate wallet or passphrase action. Keep help and recovery paths visible. Place the language selector before sign-in.                                                   |
-| Home                      | Lead with the existing monthly summary, then today's agenda, tasks and recent transactions. Make available, spent and reserved figures distinct.                                                   |
-| Transactions              | Group entries by date and align amounts. Keep filters, search and editing easy to reach.                                                                                                           |
-| Budgets                   | Use category rows and compact progress bars. Display remaining, overspent and reserved values with clear labels.                                                                                   |
-| Recurring                 | Show repeat rules, next dates and consequences of each deletion scope.                                                                                                                             |
-| Savings                   | Show the saved amount, goal and progress for each savings item. Keep goal-free items legible.                                                                                                      |
-| Big Expenses              | Separate total budget, money saved, payments made and the amount still needed. Preserve the existing monthly planning and payment flows.                                                           |
-| Insights                  | Follow Kakeibo with four questions: what came in, what was kept, where it went and what could change. Open each with one figure. Use restrained charts with readable legends and text equivalents. |
-| Calculator                | Use an aligned worksheet for deductions and allocation, with a clear review before applying budgets.                                                                                               |
-| Categories                | Use a hierarchy with clear actions for editing, archiving and transferring categories.                                                                                                             |
-| Schedule                  | Use a calm calendar grid, explicit selected date and legible agenda. Keep recurrence, reminders and reserved funds discoverable.                                                                   |
-| To-Do                     | Keep checklist controls and list management visible and reachable.                                                                                                                                 |
-| Daily                     | Show routine completion, streaks, points and history. Preserve Today and This week behaviors.                                                                                                      |
-| Nudge                     | Show goal progress, check-in controls, reminder settings and history. Make the difference between turning off reminders and stopping check-ins clear.                                              |
-| Vehicles                  | Organize records, fuel logs and statistics in readable groups.                                                                                                                                     |
-| Transparency              | Explain data storage, encryption and reminder disclosures in layers, with details available on demand.                                                                                             |
-| Account and wallets       | Group preferences, identity, sessions, wallets and privacy actions. Distinguish a wallet used for bookkeeping from a Web3 wallet used to sign in.                                                  |
+| Surface                   | Design and behavior                                                                                                                                                                                  |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authentication and unlock | Focus the page on the appropriate wallet or passphrase action. Keep help and recovery paths visible. Place the language selector before sign-in.                                                     |
+| Home                      | Lead with the existing monthly summary, then today's agenda, tasks and recent transactions. Make available, spent and reserved figures distinct.                                                     |
+| Transactions              | Group entries by date and align amounts. Keep filters, search and editing easy to reach.                                                                                                             |
+| Budgets                   | Use category rows and compact progress bars. Display remaining, overspent and reserved values with clear labels.                                                                                     |
+| Recurring                 | Show repeat rules, next dates and consequences of each deletion scope.                                                                                                                               |
+| Savings                   | Show the saved amount, goal and progress for each savings item. Keep goal-free items legible.                                                                                                        |
+| Big Expenses              | Separate total budget, money saved, payments made and the amount still needed. Preserve the existing monthly planning and payment flows.                                                             |
+| Insights                  | Follow Kakeibo with four questions: what came in, what was kept, where it went and what could change. Open each with one figure. Use restrained charts with readable legends and text equivalents.   |
+| Calculator                | Use an aligned worksheet for deductions and allocation, with a clear review before applying budgets.                                                                                                 |
+| Categories                | Use a hierarchy with clear actions for editing, archiving and transferring categories.                                                                                                               |
+| Schedule                  | Use a calm calendar grid, explicit selected date and legible agenda. Keep recurrence, reminders and reserved funds discoverable.                                                                     |
+| To-Do                     | Keep checklist controls and list management visible and reachable.                                                                                                                                   |
+| Daily                     | Show routine completion, streaks, points and history. Preserve Today and This week behaviors.                                                                                                        |
+| Nudge                     | Show goal progress, check-in controls, reminder settings and history. Make the difference between turning off reminders and stopping check-ins clear.                                                |
+| Meals                     | Lead with the calories left today, then the day's meals. Show nutrients as plain rows with a thin line, the rest folded. Say High and Low in words and never by color alone. Name what does not fit. |
+| Exercise                  | Lead with today's estimated burn, then templates and sessions by day. Keep burn apart from the food target.                                                                                          |
+| Health opt-in             | One calm notice with a language choice and two unticked boxes. Declining costs nothing.                                                                                                              |
+| Vehicles                  | Organize records, fuel logs and statistics in readable groups.                                                                                                                                       |
+| Transparency              | Explain data storage, encryption and reminder disclosures in layers, with details available on demand.                                                                                               |
+| Account and wallets       | Group preferences, identity, sessions, wallets and privacy actions. Distinguish a wallet used for bookkeeping from a Web3 wallet used to sign in.                                                    |
 
 Align forms, labels, validation, notices, tooltips, menus, dialogs and confirmation states with the same visual system. Use centered dialogs on large screens and accessible sheets on phones where appropriate. Preserve existing flows for search, onboarding, tours, release notes, terms, backups, restore, exports and offline synchronization. Preserve app routes, financial formulas, data formats, authentication, encryption and API contracts.
 
@@ -91,7 +94,7 @@ Use `en` and `zh-Hans` as language identifiers. Use `en-MY` and `zh-Hans-MY` for
 
 | English                                                | 简体中文                                |
 | ------------------------------------------------------ | --------------------------------------- |
-| Home / Everyday / Money / Tools                        | 首页 / 日常 / 财务 / 工具               |
+| Home / Everyday / Health / Money / Tools               | 首页 / 日常 / 健康 / 财务 / 工具        |
 | Transactions / Add transaction                         | 收支记录 / 记一笔                       |
 | Income / Expense                                       | 收入 / 支出                             |
 | Available balance / Starting balance / Monthly income  | 可用余额 / 期初余额 / 每月收入          |
@@ -107,6 +110,8 @@ Use `en` and `zh-Hans` as language identifiers. Use `en-MY` and `zh-Hans-MY` for
 | To-Do / Daily / Routine                                | 待办事项 / 日常打卡 / 日常习惯          |
 | Nudge / Check in / Daily goal                          | 习惯提醒 / 打卡 / 每日目标              |
 | Streak / Activity / Points                             | 连续打卡 / 打卡记录 / 积分              |
+| Meals / Exercise / Template                            | 饮食记录 / 运动记录 / 模板              |
+| Nutrients / Body levels / Marked Low                   | 营养素 / 身体营养状况 / 已标记：偏低    |
 | Vehicles / Fuel log / Transparency                     | 车辆管理 / 加油记录 / 数据与隐私        |
 | Settings / Preferences / Account                       | 设置 / 偏好设置 / 账户                  |
 | Ledger wallet / Web3 wallet / Connect wallet           | 记账钱包 / Web3 钱包 / 连接 Web3 钱包   |
@@ -161,4 +166,4 @@ bun run build
 bun scripts/build-website.ts
 ```
 
-Delivery is complete when all three promotional pages and all 15 app destinations plus account and supporting surfaces are redesigned, both locales are usable end to end, existing behavior passes regression checks, and desktop and mobile Chrome captures demonstrate the result. Deliver the implementation and verification summary for review before production deployment.
+Delivery is complete when all three promotional pages and all 17 app destinations plus account and supporting surfaces are redesigned, both locales are usable end to end, existing behavior passes regression checks, and desktop and mobile Chrome captures demonstrate the result. Deliver the implementation and verification summary for review before production deployment.

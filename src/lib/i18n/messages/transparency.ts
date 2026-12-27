@@ -25,7 +25,9 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
     "大额支出计划（婚礼、旅行、贷款、自定义），包括总预算、每月存入金额，以及通过关联记录分配的储蓄；支付项目时会从中扣除",
   "Tracked vehicles — car, EV, bike, or van": "车辆：汽车、电动车、摩托车或货车",
   "Fuel fills or charging sessions for a vehicle": "车辆的加油或充电记录",
-  "Third-party data-sharing opt-in": "是否同意与第三方共享数据",
+  "Foods, meal and workout templates, meals, workouts, weights and the body profile; the type is encrypted, though a reminder shows if a template is for meals or workouts":
+    "食物、饮食和训练模板、饮食、训练、体重和身体资料；类型已加密，但开启提醒的模板会显示属于饮食还是训练",
+  "Your choices about data sharing and health data": "你对数据共享和健康数据的选择",
   "One-time SIWE / sign-in challenges": "一次性 SIWE 登录验证",
   "Authenticated browser sessions": "已登录的浏览器会话",
   "Web Push endpoints — one row per browser; the row is the opt-in":
@@ -134,7 +136,22 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
   "prefix + client key": "前缀 + 客户端标识",
   "TTL index expires the bucket": "到期后自动清除",
 
+  "date of a meal, workout or weight; plaintext, absent on everything else":
+    "饮食、训练或体重的日期；明文，其他记录没有此字段",
+  "record type, names, nutrients, exercises, weight, body levels; padded in 256-byte steps":
+    "记录类型、名称、营养素、动作、体重、身体营养状况；按 256 字节填充",
+  "meal or workout, and when; plaintext, only while the reminder is on":
+    "饮食或训练，以及提醒时间；明文，仅在提醒开启时保留",
+  "next send time; plaintext, only while the reminder is on":
+    "下次发送时间；明文，仅在提醒开启时保留",
+  "which of that day's reminders are already logged, so they are not sent; cleared after two UTC calendar days":
+    "当天哪些提醒已有记录，因此不再发送；超过两个 UTC 日后清除",
+  "cut to the day, no clock time": "只保留日期，不含具体时间",
+  "the health data notice you agreed to, and when": "你同意的健康数据说明版本和时间",
+  "when you withdrew; kept as proof of your choice": "撤回同意的时间；保留作为你的选择的凭证",
+
   // Diagrams
+  "enc + payload · day and reminder times in the clear": "enc + payload · 日期和提醒时间未加密",
   "Browser client": "浏览器",
   "React UI": "React 界面",
   "menu · search": "菜单 · 搜索",

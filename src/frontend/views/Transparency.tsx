@@ -359,11 +359,57 @@ export const COLLECTIONS: CollectionDoc[] = [
     ],
   },
   {
+    name: "health_records",
+    purpose:
+      "Foods, meal and workout templates, meals, workouts, weights and the body profile; the type is encrypted, though a reminder shows if a template is for meals or workouts",
+    encrypted: true,
+    fields: [
+      { key: "accountId", value: '"64b6…"', note: "users._id hex (opaque)" },
+      {
+        key: "day?",
+        value: '"2026-12-27"',
+        note: "date of a meal, workout or weight; plaintext, absent on everything else",
+      },
+      { key: "enc", value: "1", note: "E2EE version" },
+      {
+        key: "payload",
+        value: "base64 AES-GCM",
+        note: "record type, names, nutrients, exercises, weight, body levels; padded in 256-byte steps",
+      },
+      {
+        key: "reminder?",
+        value: "{ topic, times, schedule }",
+        note: "meal or workout, and when; plaintext, only while the reminder is on",
+      },
+      {
+        key: "nextReminderAt?",
+        value: "ISO date",
+        note: "next send time; plaintext, only while the reminder is on",
+      },
+      {
+        key: "reminderDone?",
+        value: '{ day, times: ["08:00"] }',
+        note: "which of that day's reminders are already logged, so they are not sent; cleared after two UTC calendar days",
+      },
+      { key: "createdAt / updatedAt", value: "ISO dates", note: "cut to the day, no clock time" },
+    ],
+  },
+  {
     name: "consent",
-    purpose: "Third-party data-sharing opt-in",
+    purpose: "Your choices about data sharing and health data",
     fields: [
       { key: "accountId", value: '"64b6…"', note: "users._id hex (opaque)" },
       { key: "optedIn", value: "false" },
+      {
+        key: "healthVersion? / healthAt?",
+        value: '"2026-12-27" / ISO date',
+        note: "the health data notice you agreed to, and when",
+      },
+      {
+        key: "healthWithdrawnAt?",
+        value: "ISO date",
+        note: "when you withdrew; kept as proof of your choice",
+      },
       { key: "createdAt / updatedAt", value: "ISO dates" },
     ],
   },
@@ -494,6 +540,7 @@ const RELATIONSHIP_CHART = `flowchart TB
     Completions["daily_completions<br/>routineId · period · enc + payload"]
     Nudges["nudges<br/>enc + payload · timing and push text in the clear"]
     CheckIns["nudge_check_ins<br/>nudgeId · day · seq · enc + payload"]
+    Health["health_records<br/>enc + payload · day and reminder times in the clear"]
     Consent["consent"]
     Auth["auth_nonces · sessions"]
     Push["push_subscriptions"]
@@ -512,6 +559,7 @@ const RELATIONSHIP_CHART = `flowchart TB
     Routines --> Completions
     Users --> Nudges
     Nudges --> CheckIns
+    Users --> Health
     Users --> Consent
     Users --> Auth
     Users --> Push
@@ -534,6 +582,7 @@ const RELATIONSHIP_CHART = `flowchart TB
   Key -.->|"AES-256-GCM"| Completions
   Key -.->|"AES-256-GCM"| Nudges
   Key -.->|"AES-256-GCM"| CheckIns
+  Key -.->|"AES-256-GCM"| Health
 `;
 
 const E2EE_CHART = `flowchart TB
@@ -700,6 +749,7 @@ export function Transparency() {
         <ul className="transparency-reminders">
           <li>{t("transparency.remindersCalendar")}</li>
           <li>{t("transparency.remindersNudge")}</li>
+          <li>{t("transparency.remindersHealth")}</li>
           <li>{t("transparency.remindersBudget")}</li>
         </ul>
       </section>

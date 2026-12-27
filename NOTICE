@@ -1,0 +1,24 @@
+Custos
+Copyright (c) 2026 Yip Zi Xian. All rights reserved. See LICENSE.
+
+Health in Custos uses published figures from the sources below. Only figures are used, not
+text or tables. None of these sources endorses Custos.
+
+Activity energy values (MET), unchanged and one entry per Compendium code:
+  Herrmann SD, Willis EA, Ainsworth BE, et al. 2024 Adult Compendium of Physical
+  Activities: A third update of the energy costs of human activities. Journal of Sport
+  and Health Science 2024;13(1):6-12. https://pacompendium.com
+  The "light", "moderate" and "vigorous" choices for unlisted exercise are Custos's own
+  round figures, not Compendium entries.
+
+Resting energy:
+  Mifflin MD, St Jeor ST, et al. American Journal of Clinical Nutrition 1990;51:241-247.
+
+Nutrient reference intakes and upper limits for adults:
+  Dietary Reference Intakes, US National Academies of Sciences, Engineering, and Medicine.
+
+Limits for sodium, sugar and saturated fat:
+  World Health Organization guidelines.
+
+BMI cut-offs for Asian adults:
+  WHO Expert Consultation. Lancet 2004;363:157-163.

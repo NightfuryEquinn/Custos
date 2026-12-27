@@ -25,6 +25,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "menu.time": "时间",
     "menu.savings": "储蓄",
     "menu.tools": "日常工具",
+    "menu.health": "健康",
     "menu.privacy": "隐私",
     "menu.questions": "常见问题",
     "menu.more": "更多",
@@ -32,7 +33,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "menu.services": "商业服务与自托管",
     "menu.source": "源代码与许可",
     "footer.label": "页脚",
-    "footer.legal": `&copy; 2026 Yip Zi Xian。Custos v9.2.1 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Custos Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
+    "footer.legal": `&copy; 2026 Yip Zi Xian。Custos v10.0.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Custos Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
     "footer.disclaimer":
       "本网站免费向公众开放。背景音乐使用 Suno 制作，仅供非商业欣赏，不出售、不授权，也不属于任何付费服务。",
     "og.alt": "静水之上的水墨山景，旁边写着：少一点纷扰，多一点生活。",
@@ -92,17 +93,26 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "tools.alt.vehicle": "车辆管理页面，使用示例数据：一辆车的全年费用和油耗。",
     "tools.alt.calculator":
       "预算计算器页面，使用示例数据：税前金额 RM 6,800，以及马来西亚常见扣款。",
+    "health.heading": "好好吃饭，好好活动。",
+    "health.text":
+      "记录饮食，查看当天的热量和营养素。把喜欢的一天存为模板，看看是否符合你身体需要多一些或少一些的营养。",
+    "health.exercise": "记录一次健身、跑步或拉伸，并估算消耗的热量。",
+    "health.note":
+      "此功能由你自愿启用，启用前保持关闭，仅供年满 18 岁的成年人使用。所有数字均为估算，仅供日常健康参考，不构成医疗建议。",
+    "health.alt.meals":
+      "饮食记录页面，使用示例数据：今天还可摄入 640 千卡，并列出三餐和当天的营养素。",
+    "health.alt.exercise": "运动记录页面，使用示例数据：今天的估计消耗、两个训练模板和最近的训练。",
     "privacy.heading": "你的生活，由你掌握。",
     "privacy.text": "你用自己保管的密钥登录。Custos 没有密钥副本，也无法重设。",
     "privacy.encrypted": "哪些内容会加密",
     "privacy.encrypted.text":
-      "你的设备会先加密收支金额和备注、记账钱包名称以及待办事项，再发送出去。加密功能推出前的旧记录可能仍有可读字段。",
+      "你的设备会先加密收支金额和备注、记账钱包名称、待办事项、饮食、训练和身体资料，再发送出去。加密功能推出前的旧记录可能仍有可读字段。",
     "privacy.visible": "Custos 能看到什么",
     "privacy.visible.text":
-      "你的登录地址，以及你填写的通知邮箱；记录日期、收支类型，以及日程何时重复。超过 90 天未使用的账户及其数据可能会被删除。",
+      "你的登录地址，以及你填写的通知邮箱；记录日期、收支类型，以及日程何时重复。如果你启用“饮食记录”和“运动记录”，还包括这些记录的数量、大小和日期。超过 90 天未使用的账户及其数据可能会被删除。",
     "privacy.reminders": "提醒会提供哪些内容",
     "privacy.reminders.text":
-      "提醒需要可读文字才能送达，例如日程标题，或习惯提醒的标题、目标和说明。关闭提醒后，这份副本会被删除。预算提醒邮件会包含分类名称和总额。",
+      "提醒需要可读文字才能送达，例如日程标题，或习惯提醒的标题、目标和说明。关闭提醒后，这份副本会被删除。饮食和训练提醒不会提及任何内容，但会提供提醒时间和是否已记录。预算提醒邮件会包含分类名称和总额。",
     "privacy.offline": "离线时能做什么",
     "privacy.offline.text":
       "记录下载完成后，可以继续添加收支、待办事项和日程。重新联网并打开 Custos 后，更改会自动同步。提醒、记账钱包管理和编辑整组周期记录需要联网。",
@@ -194,6 +204,10 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
       "日常打卡，附连续打卡和可展开的打卡记录",
     "Nudges with habit blooms, daily totals and optional push reminders":
       "习惯提醒，附习惯之花、每日合计和可选的推送提醒",
+    "Meal log with calories, macros, micronutrients, BMI and reusable templates":
+      "饮食记录，包括热量、三大营养素、微量营养素、BMI 和可重复使用的模板",
+    "Exercise log for strength, dynamic and aerobic sessions with estimated calories burned":
+      "运动记录，支持力量、动态和有氧训练，并估算消耗的热量",
     "On-device global search across wallets, records, pages and settings":
       "在设备上搜索所有记账钱包、记录、页面和设置",
     "Recurring transactions and recurring scheduled events": "周期收支和重复日程",

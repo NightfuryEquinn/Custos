@@ -169,13 +169,13 @@ export const vehicles = {
   "transparency.e2ee": ["E2EE payload", "端到端加密内容"],
   "transparency.private": ["What Stays Private?", "哪些内容保持私密？"],
   "transparency.privateBody": [
-    "Your browser encrypts transaction amounts and notes, wallet names, and to-do text before sending them to Custos. Your ledger key stays on your device. Older records may still contain readable fields from before encryption was added.",
-    "你的浏览器会先加密收支金额和备注、记账钱包名称以及待办事项，再发送给 Custos。账本密钥只留在你的设备上。加密功能推出前的旧记录可能仍有可读字段。",
+    "Your browser encrypts transaction amounts and notes, wallet names, to-do text, meals, workouts, and body details before sending them to Custos. Your ledger key stays on your device. Older records may still contain readable fields from before encryption was added.",
+    "你的浏览器会先加密收支金额和备注、记账钱包名称、待办事项、饮食、训练和身体资料，再发送给 Custos。账本密钥只留在你的设备上。加密功能推出前的旧记录可能仍有可读字段。",
   ],
   "transparency.visible": ["What Can Custos See?", "Custos 能看到什么？"],
   "transparency.visibleBody": [
-    "Custos can see your sign-in address and any notification email you add. It can also see record dates, whether a transaction is income or an expense, and when a calendar event repeats. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their data.",
-    "Custos 能看到你的登录地址，以及你填写的通知邮箱；也能看到记录日期、收支类型，以及日程何时重复。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其数据可能会被删除。",
+    "Custos can see your sign-in address and any notification email you add. It can also see record dates, whether a transaction is income or an expense, and when a calendar event repeats. If you turn on Meals and Exercise, it can see how many health records you have, their approximate size, and the date of each meal, workout, or weight, but not which is which. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their data.",
+    "Custos 能看到你的登录地址，以及你填写的通知邮箱；也能看到记录日期、收支类型，以及日程何时重复。如果你启用“饮食记录”和“运动记录”，Custos 还能看到健康记录的数量、大致大小，以及每次饮食、训练或体重记录的日期，但无法分辨是哪一种。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其数据可能会被删除。",
   ],
   "transparency.reminders": ["What Changes When I Enable Reminders?", "开启提醒后会有什么变化？"],
   "transparency.remindersCalendar": [
@@ -185,6 +185,10 @@ export const vehicles = {
   "transparency.remindersNudge": [
     "Nudges keep a readable copy of the push notification text while reminders are on. Turning them off removes that copy.",
     "习惯提醒开启时，会保留推送通知文字的可读副本。关闭后，副本会被删除。",
+  ],
+  "transparency.remindersHealth": [
+    "Meal and workout reminders say nothing about your template. While one is on, Custos can read its days and times, whether it is for a meal or a workout, and which of that day’s reminders are already logged. Turning it off removes them.",
+    "饮食和训练提醒不会提及模板内容。提醒开启时，Custos 可读取提醒的日期和时间、属于饮食还是训练，以及当天哪些提醒已有记录。关闭后，这些信息会被删除。",
   ],
   "transparency.remindersBudget": [
     "To request a budget alert email, your browser shares the category name, budget and spending totals, and the wallet name if included.",

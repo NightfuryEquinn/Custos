@@ -113,7 +113,7 @@
             "applicationSubCategory": "Personal budgeting and expense tracking",
             "operatingSystem": "Web browser, Android, iOS",
             "browserRequirements": "Requires a modern browser with WebCrypto support",
-            "softwareVersion": "9.2.1",
+            "softwareVersion": "10.0.0",
             "description": "Custos brings spending, budgets, savings, schedules, tasks and routines together. Search across wallets and saved history, with financial content encrypted on your device.",
             "image": "https://intro-custos.nightfuryequinn.app/og-image.png",
             "inLanguage": ["en", "zh-Hans"],
@@ -138,6 +138,8 @@
               "Budget calculator with subcategory allocations and custom categories",
               "Daily routines with streaks and expandable activity history",
               "Nudges with habit blooms, daily totals and optional push reminders",
+              "Meal log with calories, macros, micronutrients, BMI and reusable templates",
+              "Exercise log for strength, dynamic and aerobic sessions with estimated calories burned",
               "On-device global search across wallets, records, pages and settings",
               "Recurring transactions and recurring scheduled events",
               "Calendar and agenda views with budget holds for upcoming bills",
@@ -277,6 +279,7 @@
             <li>
               <a class="mega-menu-link" href="#tools" data-i18n="menu.tools">Everyday tools</a>
             </li>
+            <li><a class="mega-menu-link" href="#health" data-i18n="menu.health">Health</a></li>
             <li><a class="mega-menu-link" href="#privacy" data-i18n="menu.privacy">Privacy</a></li>
             <li><a class="mega-menu-link" href="#faq" data-i18n="menu.questions">Questions</a></li>
           </ul>
@@ -649,6 +652,70 @@
         </div>
       </section>
 
+      <section class="wrap savings" id="health">
+        <div class="chapter-copy">
+          <h2 data-animate="fade-up" data-i18n="health.heading">Eat and Move with Care.</h2>
+          <p data-animate="fade-up" data-i18n="health.text">
+            Log your meals and see calories and nutrients for the day. Save a day you like as a
+            template, and see whether it fits what your body needs more or less of.
+          </p>
+          <p data-animate="fade-up" data-i18n="health.exercise">
+            Record a gym session, a run or a stretch, with an estimate of the calories burned.
+          </p>
+          <p data-animate="fade-up" data-i18n="health.note">
+            Optional and off until you turn it on. For adults 18 and over. Figures are estimates for
+            general wellness, not medical advice.
+          </p>
+        </div>
+        <figure class="shots shots--savings" data-animate="fade-up">
+          <div class="shot shot--phone">
+            <img
+              class="shot-light"
+              src="previews/meals-en-light.webp"
+              width="780"
+              height="1560"
+              loading="lazy"
+              decoding="async"
+              alt="The Meals page with sample data: 640 kcal left today, three meals and the day’s nutrients."
+              data-i18n-alt="health.alt.meals"
+            />
+            <img
+              class="shot-dark"
+              src="previews/meals-en-dark.webp"
+              width="780"
+              height="1560"
+              loading="lazy"
+              decoding="async"
+              alt="The Meals page with sample data: 640 kcal left today, three meals and the day’s nutrients."
+              data-i18n-alt="health.alt.meals"
+            />
+          </div>
+          <div class="shot shot--phone">
+            <img
+              class="shot-light"
+              src="previews/exercise-en-light.webp"
+              width="780"
+              height="1560"
+              loading="lazy"
+              decoding="async"
+              alt="The Exercise page with sample data: today’s estimated burn, two workout templates and recent sessions."
+              data-i18n-alt="health.alt.exercise"
+            />
+            <img
+              class="shot-dark"
+              src="previews/exercise-en-dark.webp"
+              width="780"
+              height="1560"
+              loading="lazy"
+              decoding="async"
+              alt="The Exercise page with sample data: today’s estimated burn, two workout templates and recent sessions."
+              data-i18n-alt="health.alt.exercise"
+            />
+          </div>
+          <figcaption data-i18n="sample">Shown with sample data.</figcaption>
+        </figure>
+      </section>
+
       <section class="wrap privacy" id="privacy">
         <div class="chapter-copy">
           <h2 data-animate="fade-up" data-i18n="privacy.heading">Your Life Is Yours.</h2>
@@ -660,15 +727,17 @@
           <div>
             <dt data-i18n="privacy.encrypted">What Is Encrypted</dt>
             <dd data-i18n="privacy.encrypted.text">
-              Your device encrypts transaction amounts and notes, wallet names and to-do text before
-              sending them. Records from before encryption was added may still have readable fields.
+              Your device encrypts transaction amounts and notes, wallet names, to-do text, meals,
+              workouts and body details before sending them. Records from before encryption was
+              added may still have readable fields.
             </dd>
           </div>
           <div>
             <dt data-i18n="privacy.visible">What Custos Can See</dt>
             <dd data-i18n="privacy.visible.text">
               Your sign-in address, and a notification email if you add one. Record dates, whether
-              an entry is income or an expense, and when an event repeats. Accounts inactive for
+              an entry is income or an expense, and when an event repeats. If you turn on Meals and
+              Exercise, the number and size of those records and their dates. Accounts inactive for
               over 90 days may be deleted along with their data.
             </dd>
           </div>
@@ -676,8 +745,9 @@
             <dt data-i18n="privacy.reminders">What Reminders Share</dt>
             <dd data-i18n="privacy.reminders.text">
               A reminder needs readable text to reach you, such as an event’s title or a Nudge’s
-              title, goal and description. Turning the reminder off removes that copy. A budget
-              alert email shares the category name and totals.
+              title, goal and description. Turning the reminder off removes that copy. Meal and
+              workout reminders name nothing, but share their times and whether you have logged. A
+              budget alert email shares the category name and totals.
             </dd>
           </div>
           <div>
@@ -766,7 +836,7 @@
         >
       </nav>
       <p data-i18n="footer.legal">
-        &copy; 2026 Yip Zi Xian. Custos v9.2.1 is free on the official host. The source is public
+        &copy; 2026 Yip Zi Xian. Custos v10.0.0 is free on the official host. The source is public
         for transparency under the
         <a href="https://github.com/NightfuryEquinn/Custos/blob/develop/LICENSE"
           >Custos Proprietary License</a

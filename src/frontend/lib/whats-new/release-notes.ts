@@ -16,6 +16,8 @@ type HighlightIcon =
   | "list"
   | "daily"
   | "tags"
+  | "meals"
+  | "exercise"
   | "wifi-on";
 
 export type ReleaseHighlight = {
@@ -37,6 +39,43 @@ export type ReleaseNotes = {
  * re-announces the popup to every device that has not seen that version.
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
+  {
+    version: "10.0.0",
+    date: "December 2026",
+    lead: "Two new pages, Meals and Exercise, under Health in the Menu. They stay off until you turn them on.",
+    highlights: [
+      {
+        icon: "meals",
+        title: "Meals",
+        body: "Type a food once and use it again. See the calories you have left today, protein, carbs and fat, and 14 more nutrients when you want them.",
+      },
+      {
+        icon: "list",
+        title: "Templates That Fit You",
+        body: "Mark what your body already has too little or too much of. Each day of meals you save as a template shows what is high, what is low and whether it fits.",
+      },
+      {
+        icon: "exercise",
+        title: "Exercise",
+        body: "Log strength, dynamic and aerobic sessions with an estimate of the calories burned. It is shown beside your food target and never changes it.",
+      },
+      {
+        icon: "info",
+        title: "BMI and Daily Targets",
+        body: "Add your height and weight and Custos works them out, using the BMI ranges for Asian adults. These are estimates, not medical advice.",
+      },
+      {
+        icon: "bell",
+        title: "Meal and Workout Reminders",
+        body: "Set a time for each meal or workout. Custos stays quiet once you have logged it, and the notification never names your food or workout.",
+      },
+      {
+        icon: "shield",
+        title: "Your Health Data, Your Choice",
+        body: "Entries are encrypted on your device. You agree first, and can withdraw and delete them under Account → Data & privacy. The Terms have been updated, so Custos asks you to accept them again.",
+      },
+    ],
+  },
   {
     version: "9.2.1",
     date: "December 2026",

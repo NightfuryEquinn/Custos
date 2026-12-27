@@ -86,6 +86,20 @@ export function TermsModal({ onClose }: LegalModalProps) {
           <div className="dm-div" />
 
           <div className="dm-sec">
+            <span className="fld-label">{t("legal.health")}</span>
+            <p className="legal-p">{t("legal.healthBody")}</p>
+          </div>
+
+          <div className="dm-div" />
+
+          <div className="dm-sec">
+            <span className="fld-label">{t("legal.disclaimer")}</span>
+            <p className="legal-p">{t("legal.disclaimerBody")}</p>
+          </div>
+
+          <div className="dm-div" />
+
+          <div className="dm-sec">
             <span className="fld-label">{t("legal.use")}</span>
             <p className="legal-p">{t("legal.useBody")}</p>
           </div>
@@ -95,6 +109,13 @@ export function TermsModal({ onClose }: LegalModalProps) {
           <div className="dm-sec">
             <span className="fld-label">{t("legal.license")}</span>
             <p className="legal-p">{t("legal.licenseBody")}</p>
+          </div>
+
+          <div className="dm-div" />
+
+          <div className="dm-sec">
+            <span className="fld-label">{t("legal.sources")}</span>
+            <p className="legal-p">{t("legal.sourcesBody")}</p>
           </div>
 
           <div className="dm-div" />
@@ -163,6 +184,7 @@ export function CopyrightModal({ onClose }: LegalModalProps) {
                 a: (text) => <a href="mailto:xianzyip8@gmail.com">{text}</a>,
               })}
             </p>
+            <p className="legal-p">{t("legal.sourcesBody")}</p>
             <p className="legal-p">{t("legal.warranty")}</p>
             <p className="dm-note">
               {rich(t("legal.fullText"), { span: (text) => <span className="num">{text}</span> })}

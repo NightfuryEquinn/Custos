@@ -2,7 +2,7 @@
 
 **[Website](https://intro-custos.nightfuryequinn.app/)** · **[Open the app](https://custos.nightfuryequinn.app)**
 
-Private expense ledger, schedule, and to-do app. Track spending across wallets and currencies, plan events with email/push reminders, and sign in with a Web3 wallet — no email or password required.
+Private expense ledger, schedule, to-do and health log app. Track spending across wallets and currencies, plan events with email/push reminders, and sign in with a Web3 wallet — no email or password required.
 
 Built with **Bun**, **Hono**, **MongoDB**, and **React**.
 
@@ -37,6 +37,19 @@ Built with **Bun**, **Hono**, **MongoDB**, and **React**.
 - **Nudge** — repeating reminders for small habits (drink water, stretch): a title, a daily goal with your own unit, and either an interval from 30 minutes to 12 hours inside hours you choose or up to 12 set times a day, at least 15 minutes apart. Use custom increment/decrement steps to grow a habit-garden bloom, with one numeric progress display and a labeled Reminders switch. Turning reminders off does not disable check-ins. An expandable History calendar shows daily totals; selecting a day shows its total, which can be corrected, without a detailed event feed. The Add/Edit form groups Habit, Daily goal, and Reminders; Notify me and its privacy explanation lead the Reminders group, and the schedule is disabled while it is off. Detailed events are retained until the nudge/account is deleted; legacy totals remain without invented timestamps. Encrypted backups include Nudges and all event pages. A nudge stays quiet once the day's goal is met and starts again the next day. Delivered as Web Push only, never email, on the same 15-minute poll as event reminders. While a nudge is on, the server keeps its timing (interval and hours, or set times) and a readable copy of the notification (title, goal, description) so the push can be sent while the app is closed; counts, adjustments, goal snapshots, and units stay encrypted. Check-in linkage, local day and a sort counter are server-readable for pagination; the exact time is encrypted.
 - **Daily and Nudge design** — one creation action in each page header, Nudge history that stays collapsed until you open it or a search result does, and portal-based action hints. Daily defaults new routines to the selected Today / This week period. Nudge calendars support local month browsing. Editors use centered dialogs on larger screens and full-width sheets on phones.
 - **Page actions** — each page's main action (Add transaction, Add event, Add list, Add plan, Add category, Add fill-up) sits beside its title.
+
+### Health
+
+Off until the user turns it on. General wellness only, not medical advice, and for adults aged 18 and over.
+
+- **Meals** — foods are typed in by hand with a serving size and saved for reuse. The day shows calories left, macros, and 14 more nutrients on demand, each marked High or Low in words. A nutrient left blank counts as unknown, never as zero. Past days can be edited, and logged meals keep their own copy of the numbers.
+- **Body profile** — birth year, sex used for the formula, height, weight, activity and goal give BMI (Asian adult cut-offs: 18.5, 23, 27.5) and daily targets. Every target can be overridden. **Body levels** mark nutrients the user already has too little or too much of. While pregnant or breastfeeding is ticked, the BMI range and automatic targets are off.
+- **Meal templates** — a day of eating with at least 2 meals, built from foods or saved from a logged day. Each shows what is high, what is low, and whether it fits the body levels.
+- **Exercise** — sessions of strength, dynamic and aerobic exercises, with workout templates. Burn is MET × weight × hours, saved with the session. It is shown beside the food target and never changes it.
+- **Reminders** — optional times per meal or workout, by Web Push only, on the same 15-minute poll. The text is generic ("Time to log a meal"). The server is told when that meal or workout is already logged, so it stays quiet. A log made offline is unknown to the server until the device syncs.
+- **Consent** — a separate notice in English, Bahasa Malaysia and Simplified Chinese, kept on the `consent` record. The server refuses health writes without it. Withdrawing under **Account → Data & privacy** deletes every health record, reminder and queued write.
+
+Planned for 10.1: food lookup through [Open Food Facts](https://world.openfoodfacts.org). It needs their database licence credit before release.
 
 ### Identity & privacy
 
@@ -101,11 +114,11 @@ src/
 │   ├── middleware/       # session, rate-limit (Mongo + memory fallback), security, db
 │   └── routes/           # auth, users, profile, wallets, categories,
 │                         # expenses, events, todo-lists, nudges, capital-plans, vehicles,
-│                         # consent, budget-alerts, push, fx, cron
+│                         # health-records, consent, budget-alerts, push, fx, cron
 ├── db/                   # MongoDB client, collections, indexes, URI resolver
 ├── schemas/              # Zod schemas (shared API validation)
 ├── lib/                  # i18n (messages in both languages), glyphs, recurring, schedule, timezone, budget-alerts, security-headers,
-│                         # delete-scope, account-retention, nudge, version, accents, surfaces,
+│                         # delete-scope, account-retention, nudge, health, version, accents, surfaces,
 │                         # auth-message, legal, support-links (shared)
 └── frontend/
     ├── app/              # Root, LedgerApp
@@ -139,7 +152,7 @@ src/
     │   └── envelope-holds.ts  # schedule ↔ budget hold math
     ├── styles/           # ledger.css (theme tokens + layout), journal.css (shell, rows, dialogs),
     │                     # views.css (page layouts), fonts.css, fonts-zh.css (generated)
-    ├── views/            # Calculator, Capitals, Categories, Daily, Nudge, Piggies, Schedule, TodoList,
+    ├── views/            # Calculator, Capitals, Categories, Daily, Exercise, Meals, Nudge, Piggies, Schedule, TodoList,
     │                     # Transparency, Vehicles, index.tsx (Overview, Transactions,
     │                     # Budgets, Recurring, Insights)
     └── main.tsx
@@ -219,7 +232,8 @@ Schemas are defined in `src/schemas/` and wired in `src/db/collections.ts`. Inde
 | `capital_plans`       | `capitalPlans`       | Future-expense planners (E2EE name/template/budget/items)                                                                               |
 | `vehicles`            | `vehicles`           | Tracked vehicles — car/EV/bike/van (E2EE name/model/plate/odometer/tank)                                                                |
 | `vehicle_fills`       | `vehicleFills`       | Fuel fills or charges per vehicle (E2EE price/quantity/odometer/station)                                                                |
-| `consent`             | `consent`            | Data-sharing opt-in flag                                                                                                                |
+| `health_records`      | `healthRecords`      | Foods, templates, meals, sessions, weights and the body profile in one shape (E2EE; plaintext `day` on logs, reminder timing while on)  |
+| `consent`             | `consent`            | Data-sharing opt-in flag; health notice version with the dates agreed and withdrawn                                                     |
 | `auth_nonces`         | `authNonces`         | Sign-in challenge nonces (TTL on `expiresAt`)                                                                                           |
 | `sessions`            | `sessions`           | HttpOnly session tokens (hashed; TTL on `expiresAt`)                                                                                    |
 | `reminder_logs`       | `reminderLogs`       | Dedupes sent schedule reminders per occurrence/channel; TTL on `sentAt` (~400 days)                                                     |
@@ -229,23 +243,24 @@ Schemas are defined in `src/schemas/` and wired in `src/db/collections.ts`. Inde
 
 ### Encryption vs plaintext
 
-| Collection            | Encrypted (client-side)                                                                         | Plaintext (needed for queries / cron)                                                                                                                                                                  |
-| --------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `expenses`            | `payload` (amount, subcategory, note) via `enc`                                                 | `accountId`, `date`, `kind`, `recurring`, `walletId`, `seriesKey` (HMAC under a wallet-derived key, not a plain hash of the other fields), `skipped`, optional `eventId`/`capitalPlanId`               |
-| `financial_wallets`   | `payload` (name, income, starting balance, budgets) via `enc`                                   | `accountId`, `currency`, `fundingMode`, `isDefault`                                                                                                                                                    |
-| `category_taxonomies` | `payload` (full `categories[]` tree, incl. optional piggy `target`/`deadline`) via `enc`        | `accountId`                                                                                                                                                                                            |
-| `events`              | `payload` (title, comments, customLabel/Glyph, budget hold fields) via `enc`                    | `accountId`, `catId`, schedule fields, `notify`, `lead`, optional `expenseId`, and `notifyDetails` (title, hold, comments) only while `notify` is on                                                   |
-| `todo_lists`          | `payload` (name, icon, tasks) via `enc`                                                         | `accountId`                                                                                                                                                                                            |
-| `daily_routines`      | `payload` (title, notes, recurrence history, archive day) via `enc`                             | `accountId`, active reminder time, effective schedule and dispatch state                                                                                                                               |
-| `daily_completions`   | `payload` (done state, time) via `enc`                                                          | `accountId`, `routineId`, `period` (a day, or a week's Monday); temporary completion flag for reminder delivery; cron clears flags older than two UTC calendar days                                    |
-| `nudges`              | `payload` (title, description, goal, unit, today's count) via `enc`                             | `accountId`, `enabled`, `everyMin`, `windowStart`, `windowEnd`, `times` (set times, when used), `nextAt`, `metOn` (the day the goal was reached), and `notifyDetails` (title, goal line) only while on |
-| `capital_plans`       | `payload` (name, templateId, glyph, targetDate, initialBudget, items) via `enc`                 | `accountId`                                                                                                                                                                                            |
-| `vehicles`            | `payload` (name, model, plate, glyph, odometerStart, tankCapacity, notes, services[]) via `enc` | `accountId`, `type`                                                                                                                                                                                    |
-| `vehicle_fills`       | `payload` (price, quantity, odometer, station) via `enc`                                        | `accountId`, `vehicleId`, `date`, `partial`, optional `expenseId`                                                                                                                                      |
-| `users`               | —                                                                                               | `address` (SIWE login), notify prefs, `supporterSince`                                                                                                                                                 |
-| `push_subscriptions`  | —                                                                                               | `accountId`, `endpoint`, `p256dh`/`auth` keys — required verbatim to encrypt each push payload                                                                                                         |
-| `sessions`            | —                                                                                               | `accountId`, hashed token (rotated on renewal), `userAgent`, `ip` — used for the Active Sessions list and rate limiting                                                                                |
-| `rate_limits`         | —                                                                                               | `_id` (limit key), `count`, `resetAt`                                                                                                                                                                  |
+| Collection            | Encrypted (client-side)                                                                                       | Plaintext (needed for queries / cron)                                                                                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `expenses`            | `payload` (amount, subcategory, note) via `enc`                                                               | `accountId`, `date`, `kind`, `recurring`, `walletId`, `seriesKey` (HMAC under a wallet-derived key, not a plain hash of the other fields), `skipped`, optional `eventId`/`capitalPlanId`               |
+| `financial_wallets`   | `payload` (name, income, starting balance, budgets) via `enc`                                                 | `accountId`, `currency`, `fundingMode`, `isDefault`                                                                                                                                                    |
+| `category_taxonomies` | `payload` (full `categories[]` tree, incl. optional piggy `target`/`deadline`) via `enc`                      | `accountId`                                                                                                                                                                                            |
+| `events`              | `payload` (title, comments, customLabel/Glyph, budget hold fields) via `enc`                                  | `accountId`, `catId`, schedule fields, `notify`, `lead`, optional `expenseId`, and `notifyDetails` (title, hold, comments) only while `notify` is on                                                   |
+| `todo_lists`          | `payload` (name, icon, tasks) via `enc`                                                                       | `accountId`                                                                                                                                                                                            |
+| `daily_routines`      | `payload` (title, notes, recurrence history, archive day) via `enc`                                           | `accountId`, active reminder time, effective schedule and dispatch state                                                                                                                               |
+| `daily_completions`   | `payload` (done state, time) via `enc`                                                                        | `accountId`, `routineId`, `period` (a day, or a week's Monday); temporary completion flag for reminder delivery; cron clears flags older than two UTC calendar days                                    |
+| `nudges`              | `payload` (title, description, goal, unit, today's count) via `enc`                                           | `accountId`, `enabled`, `everyMin`, `windowStart`, `windowEnd`, `times` (set times, when used), `nextAt`, `metOn` (the day the goal was reached), and `notifyDetails` (title, goal line) only while on |
+| `capital_plans`       | `payload` (name, templateId, glyph, targetDate, initialBudget, items) via `enc`                               | `accountId`                                                                                                                                                                                            |
+| `vehicles`            | `payload` (name, model, plate, glyph, odometerStart, tankCapacity, notes, services[]) via `enc`               | `accountId`, `type`                                                                                                                                                                                    |
+| `vehicle_fills`       | `payload` (price, quantity, odometer, station) via `enc`                                                      | `accountId`, `vehicleId`, `date`, `partial`, optional `expenseId`                                                                                                                                      |
+| `health_records`      | `payload` (record type, names, nutrients, exercises, weight, body levels) via `enc`, padded in 256-byte steps | `accountId`, `day` on logs, `createdAt`/`updatedAt` cut to the day; `reminder` (topic, times, schedule), `nextReminderAt` and `reminderDone` only while a reminder is on                               |
+| `users`               | —                                                                                                             | `address` (SIWE login), notify prefs, `supporterSince`                                                                                                                                                 |
+| `push_subscriptions`  | —                                                                                                             | `accountId`, `endpoint`, `p256dh`/`auth` keys — required verbatim to encrypt each push payload                                                                                                         |
+| `sessions`            | —                                                                                                             | `accountId`, hashed token (rotated on renewal), `userAgent`, `ip` — used for the Active Sessions list and rate limiting                                                                                |
+| `rate_limits`         | —                                                                                                             | `_id` (limit key), `count`, `resetAt`                                                                                                                                                                  |
 
 Owned collections use opaque `accountId` (`users._id` hex).
 
@@ -271,7 +286,7 @@ There is no automated test suite. Before releasing changes to budgeting, check C
 
 Open [http://localhost:3000](http://localhost:3000). The SPA and API share the same origin (`/api/*`).
 
-When `CRON_SECRET` is set in development, the server also polls every 15 minutes for due reminders, due nudges and recurring expense rows. The poller starts even if Mongo is down at boot; `poll()` reconnects. Email needs `RESEND_API_KEY`, push (reminders and nudges) needs the `VAPID_*` keys — each channel is independent, and recurring materialization runs regardless. Each recurring series is stamped `lastScannedAt` only after it is considered, so a time-budget cut does not bury later series.
+When `CRON_SECRET` is set in development, the server also polls every 15 minutes for due reminders, due nudges, Daily and Health reminders, and recurring expense rows. The poller starts even if Mongo is down at boot; `poll()` reconnects. Email needs `RESEND_API_KEY`, push (reminders and nudges) needs the `VAPID_*` keys — each channel is independent, and recurring materialization runs regardless. Each recurring series is stamped `lastScannedAt` only after it is considered, so a time-budget cut does not bury later series.
 
 ### Liveness check
 
@@ -334,6 +349,10 @@ You may be prompted to **unlock** on each visit (device passphrase and/or wallet
 | `CRUD /api/capital-plans`                                                     | Capitals planners and their line items                                                                                                                                                                             |
 | `CRUD /api/vehicles`                                                          | Tracked vehicles (car/EV/bike/van)                                                                                                                                                                                 |
 | `CRUD /api/vehicles/fills`                                                    | Fuel fills or charges (cursor list via `limit`/`before`, filterable by `vehicleId`)                                                                                                                                |
+| `GET /api/health-records`, `PUT/DELETE /api/health-records/:id`               | Session. Health records (E2EE). Writes need health consent, else 412. Cursor list                                                                                                                                  |
+| `PUT /api/health-records`                                                     | Session. Up to 200 records at once, for restore and passphrase changes                                                                                                                                             |
+| `PUT /api/health-records/:id/reminder-done`                                   | Session. Which of a day's reminder times are already logged                                                                                                                                                        |
+| `PUT/DELETE /api/consent/health`                                              | Session. Agree to the health notice, or withdraw and delete every health record                                                                                                                                    |
 | `GET/PATCH /api/consent`                                                      | Data-sharing consent                                                                                                                                                                                               |
 | `POST /api/budget-alerts`                                                     | Deliver client-evaluated budget alerts (email; deduped)                                                                                                                                                            |
 | `GET /api/fx/latest/:base`                                                    | Cached FX rates (requires `EXCHANGE_RATE_API_KEY`)                                                                                                                                                                 |
@@ -455,6 +474,9 @@ curl -sS -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/j
 12. **First-run tour prompt** — sign in with a fresh wallet, confirm the welcome modal shows once; test both **I'll explore** and **Show me around** paths, and that the choice persists across reload.
 13. **Face ID auto-unlock** — with Face ID enrolled, clear the session cookie (keep local storage) and reload: it should jump to unlock with the OS prompt open. Sign out explicitly and confirm the welcome screen returns with no auto-prompt.
 14. **Session dedup** — sign in, clear that browser's `ledger_session` cookie, sign in again, and confirm **Active Sessions** still shows one entry.
+15. **Health opt-in** — open **Meals**: only the notice shows until both boxes are ticked. Decline and confirm the rest of the app still works.
+16. **Health data** — log a meal and a workout, change the passphrase, then restore a backup: every health record must still open. Withdraw under **Account → Data & privacy** and confirm no `health_records` rows remain for the account.
+17. **Meal reminder** — save a template with a reminder due now: one generic push arrives, and none if that meal is already logged.
 
 ### Serverless notes
 
@@ -475,6 +497,7 @@ Custos is proprietary ([LICENSE](LICENSE)). The repository is public for **trans
 - **Free to use** on the Licensor's official hosted app (full features), under the in-app Terms. Custos does not share your data with anyone — the "data sharing" toggle under Data & privacy only records a preference for a possible future opt-in programme that does not exist yet.
 - **Not free to self-host, rebrand, claim as your product, or offer as a competing service.** Those uses need a written commercial agreement (monthly fee, collaboration, or copyright buyout) — see [Commercial and self-hosting](https://intro-custos.nightfuryequinn.app/services.html) for fixed-price options.
 - Contact: [xianzyip8@gmail.com](mailto:xianzyip8@gmail.com)
+- Published figures used for Health (2024 Adult Compendium of Physical Activities and others) are credited in [NOTICE](NOTICE).
 
 ### 7.0.2
 
