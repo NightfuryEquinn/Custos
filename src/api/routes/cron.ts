@@ -1,4 +1,5 @@
 import { processDueDailyReminders } from "@/api/lib/daily-reminders";
+import { processDueHealthReminders } from "@/api/lib/health-reminders";
 import { processDueNudges } from "@/api/lib/nudges";
 import { broadcastPush, pushConfigured } from "@/api/lib/push";
 import { processDueRecurringExpenses } from "@/api/lib/recurring-expenses";
@@ -32,19 +33,20 @@ function assertCronAuth(authHeader: string | undefined): void {
 
 /**
  * External cron (cron-job.org every ~15 min, or manual curl) — scans the database
- * for due event reminder emails, sends due nudge pushes, and materializes recurring
- * expense rows.
+ * for due event reminder emails, sends due nudge, routine, meal and workout pushes, and
+ * materializes recurring expense rows.
  */
 cronRoutes.get("/reminders", async (c) => {
   assertCronAuth(c.req.header("Authorization"));
-  const [reminders, nudges, recurring, daily] = await Promise.all([
+  const [reminders, nudges, recurring, daily, health] = await Promise.all([
     processDueReminders(),
     processDueNudges(),
     processDueRecurringExpenses(),
     processDueDailyReminders(),
+    processDueHealthReminders(),
   ]);
 
-  return c.json({ ok: true, reminders, nudges, recurring, daily });
+  return c.json({ ok: true, reminders, nudges, recurring, daily, health });
 });
 
 const notifyReleaseSchema = z.object({

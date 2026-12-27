@@ -13,6 +13,7 @@ import { eventsRoutes } from "./events";
 import { expensesRoutes } from "./expenses";
 import { fxRoutes } from "./fx";
 import { healthRoutes } from "./health";
+import { healthRecordsRoutes } from "./health-records";
 import { nudgesRoutes } from "./nudges";
 import { profileRoutes } from "./profile";
 import { pushRoutes } from "./push";
@@ -43,6 +44,7 @@ export function createApiRoutes() {
   api.route("/todo-lists", todoListsRoutes);
   api.route("/daily", dailyRoutes);
   api.route("/nudges", nudgesRoutes);
+  api.route("/health-records", healthRecordsRoutes);
   api.route("/capital-plans", capitalPlansRoutes);
   api.route("/vehicles", vehiclesRoutes);
   api.route("/consent", consentRoutes);

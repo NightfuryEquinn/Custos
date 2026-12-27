@@ -21,6 +21,7 @@ export const OWNED_BY_ACCOUNT_ID = [
   COLLECTIONS.dailyCompletions,
   COLLECTIONS.nudges,
   COLLECTIONS.nudgeCheckIns,
+  COLLECTIONS.healthRecords,
   COLLECTIONS.consent,
   COLLECTIONS.budgetAlertLogs,
   COLLECTIONS.reminderLogs,

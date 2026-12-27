@@ -7,7 +7,7 @@ import { objectIdSchema } from "./ids";
  * A period key must be a real calendar day. Kept to Daily on purpose: the shared
  * isoDateSchema also guards live expense and event writes and is left as it is.
  */
-const periodSchema = isoDateSchema.refine((day) => {
+export const periodSchema = isoDateSchema.refine((day) => {
   const [y, m, d] = day.split("-").map(Number) as [number, number, number];
   const at = new Date(Date.UTC(y, m - 1, d));
 

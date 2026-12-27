@@ -1,4 +1,6 @@
 import { createApiApp } from "@/api";
+import { processDueDailyReminders } from "@/api/lib/daily-reminders";
+import { processDueHealthReminders } from "@/api/lib/health-reminders";
 import { processDueNudges } from "@/api/lib/nudges";
 import { processDueRecurringExpenses } from "@/api/lib/recurring-expenses";
 import { processDueReminders } from "@/api/lib/reminders";
@@ -73,6 +75,8 @@ if (process.env.NODE_ENV !== "production" && process.env.CRON_SECRET?.trim()) {
         canRemind ? processDueReminders() : Promise.resolve(null),
         processDueNudges(),
         processDueRecurringExpenses(),
+        processDueDailyReminders(),
+        processDueHealthReminders(),
       ]);
       if (reminders && reminders.sent > 0) {
         console.log(`[reminders] sent ${reminders.sent} reminder(s)`);

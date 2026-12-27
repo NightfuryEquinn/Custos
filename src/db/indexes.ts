@@ -153,6 +153,19 @@ export async function ensureIndexes(db: Db): Promise<void> {
         { nextAt: 1 },
         { partialFilterExpression: { nextAt: { $type: "date" } }, name: "nudges_next_at" },
       ),
+    db.collection(COLLECTIONS.healthRecords).createIndex({ accountId: 1, _id: 1 }),
+    db
+      .collection(COLLECTIONS.healthRecords)
+      .createIndex(
+        { nextReminderAt: 1 },
+        { partialFilterExpression: { nextReminderAt: { $type: "date" } } },
+      ),
+    db
+      .collection(COLLECTIONS.healthRecords)
+      .createIndex(
+        { "reminderDone.day": 1 },
+        { partialFilterExpression: { "reminderDone.day": { $exists: true } } },
+      ),
     db.collection(COLLECTIONS.vehicleFills).createIndex({ accountId: 1, vehicleId: 1, date: -1 }),
     db.collection(COLLECTIONS.vehicleFills).createIndex({ accountId: 1, date: -1 }),
     /* Push subscriptions: one row per browser endpoint, fanned out per account. */

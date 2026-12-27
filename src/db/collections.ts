@@ -29,6 +29,7 @@ export const COLLECTIONS = {
   dailyCompletions: "daily_completions",
   nudges: "nudges",
   nudgeCheckIns: "nudge_check_ins",
+  healthRecords: "health_records",
   rateLimits: "rate_limits",
 } as const;
 
@@ -281,6 +282,24 @@ type NudgeDocument = {
   updatedAt: Date;
 };
 
+/**
+ * One meal, food, weight, session, template or body profile. Which of those it is stays inside
+ * the ciphertext; `day` is set on logs, and the reminder fields only while a reminder is on.
+ */
+type HealthRecordDocument = {
+  _id: ObjectId;
+  accountId: string;
+  day?: string;
+  enc: 1;
+  payload: string;
+  reminder?: import("@/lib/health").HealthReminder;
+  nextReminderAt?: Date | null;
+  /** Reminder times already logged on `day`; removed by the cron after two days. */
+  reminderDone?: { day: string; times: string[] };
+  createdAt: Date;
+  updatedAt: Date;
+};
+
 type Collections = {
   users: Collection<UserDocument>;
   ledgerProfiles: Collection<LedgerProfileDocument>;
@@ -302,6 +321,7 @@ type Collections = {
   dailyCompletions: Collection<DailyCompletionDocument>;
   nudges: Collection<NudgeDocument>;
   nudgeCheckIns: Collection<NudgeCheckInDocument>;
+  healthRecords: Collection<HealthRecordDocument>;
 };
 
 /** Get typed collection handles for the connected database. */
@@ -327,5 +347,6 @@ export function getCollections(db: Db): Collections {
     dailyCompletions: db.collection<DailyCompletionDocument>(COLLECTIONS.dailyCompletions),
     nudges: db.collection<NudgeDocument>(COLLECTIONS.nudges),
     nudgeCheckIns: db.collection<NudgeCheckInDocument>(COLLECTIONS.nudgeCheckIns),
+    healthRecords: db.collection<HealthRecordDocument>(COLLECTIONS.healthRecords),
   };
 }

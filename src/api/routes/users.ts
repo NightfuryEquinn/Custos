@@ -1,4 +1,5 @@
 import { refreshDailyTimezone } from "@/api/lib/daily-reminders";
+import { refreshHealthTimezone } from "@/api/lib/health-reminders";
 import { refreshNudgeTimezone } from "@/api/lib/nudges";
 import { forbidden, notFound } from "@/api/lib/errors";
 import { serializeDoc } from "@/api/lib/serialize";
@@ -61,6 +62,10 @@ usersRoutes.patch("/me", sessionAuth, zValidator("json", updateUserSchema), asyn
 
   if (!updated) notFound("User not found");
   if (body.timezone !== undefined)
-    await Promise.all([refreshDailyTimezone(accountId), refreshNudgeTimezone(accountId)]);
+    await Promise.all([
+      refreshDailyTimezone(accountId),
+      refreshNudgeTimezone(accountId),
+      refreshHealthTimezone(accountId),
+    ]);
   return c.json({ user: serializeDoc(updated, { keepAddress: true }) });
 });

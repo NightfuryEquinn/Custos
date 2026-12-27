@@ -3,7 +3,7 @@ import { serializeDoc } from "@/api/lib/serialize";
 import type { SessionVariables } from "@/api/middleware/session";
 import { sessionAuth } from "@/api/middleware/session";
 import { getCollections, getDb } from "@/db";
-import { updateConsentSchema } from "@/schemas/consent";
+import { healthConsentSchema, updateConsentSchema } from "@/schemas/consent";
 import { zValidator } from "@/api/lib/validator";
 import { Hono } from "hono";
 import { ObjectId } from "mongodb";
@@ -62,6 +62,46 @@ consentRoutes.patch("/", zValidator("json", updateConsentSchema), async (c) => {
     { $set: { optedIn, updatedAt: new Date() } },
     { returnDocument: "after" },
   );
+
+  if (!updated) notFound("Consent record not found");
+  return c.json({ consent: serializeDoc(updated) });
+});
+
+/** Agree to health data being stored. Separate from `optedIn`: neither one turns the other on. */
+consentRoutes.put("/health", zValidator("json", healthConsentSchema), async (c) => {
+  const accountId = c.get("accountId");
+  const { consent } = getCollections(getDb());
+  const now = new Date();
+
+  await getOrCreateConsent(accountId);
+
+  const updated = await consent.findOneAndUpdate(
+    { accountId },
+    { $set: { healthVersion: c.req.valid("json").version, healthAt: now, updatedAt: now } },
+    { returnDocument: "after" },
+  );
+
+  if (!updated) notFound("Consent record not found");
+  return c.json({ consent: serializeDoc(updated) });
+});
+
+/**
+ * Withdraw health consent and erase everything it covered. Consent goes first, so no other
+ * device can add a row while the rest are being deleted; a repeat call finishes the job.
+ */
+consentRoutes.delete("/health", async (c) => {
+  const accountId = c.get("accountId");
+  const { consent, healthRecords } = getCollections(getDb());
+  const now = new Date();
+
+  await getOrCreateConsent(accountId);
+
+  const updated = await consent.findOneAndUpdate(
+    { accountId },
+    { $set: { healthWithdrawnAt: now, updatedAt: now }, $unset: { healthVersion: "" } },
+    { returnDocument: "after" },
+  );
+  await healthRecords.deleteMany({ accountId });
 
   if (!updated) notFound("Consent record not found");
   return c.json({ consent: serializeDoc(updated) });

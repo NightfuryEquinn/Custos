@@ -1,0 +1,496 @@
+/**
+ * Meals and Exercise: nutrient totals, daily targets, body levels, BMI and burn as pure
+ * functions. General wellness figures only: nothing here diagnoses or treats anything.
+ *
+ * Sources (figures only, checked December 2026):
+ * - Reference intakes and upper limits: US National Academies Dietary Reference Intakes,
+ *   adults. Upper limits that apply only to supplements (magnesium, folate) are left out.
+ * - Sodium cap and the 10% caps on sugar and saturated fat: World Health Organization.
+ * - Resting energy: Mifflin MD, St Jeor ST et al., Am J Clin Nutr 1990;51:241-247.
+ * - BMI cut-offs for Asian adults: WHO Expert Consultation, Lancet 2004;363:157-163.
+ * - Activity values: Herrmann SD et al., 2024 Adult Compendium of Physical Activities,
+ *   J Sport Health Sci 2024;13(1):6-12, https://pacompendium.com. Its terms ask that values
+ *   are not changed and activities are not merged, so each entry keeps its own code.
+ */
+import type { DailySchedule } from "@/lib/daily";
+
+/* ---------- nutrients ---------- */
+
+/** `reach` nutrients have a daily target; `limit` ones have a cap to stay under. */
+export const NUTRIENTS = [
+  { key: "protein", unit: "g", kind: "reach", macro: true },
+  { key: "carbs", unit: "g", kind: "reach", macro: true },
+  { key: "fat", unit: "g", kind: "reach", macro: true },
+  { key: "fibre", unit: "g", kind: "reach" },
+  { key: "sugar", unit: "g", kind: "limit" },
+  { key: "satFat", unit: "g", kind: "limit" },
+  { key: "sodium", unit: "mg", kind: "limit" },
+  { key: "potassium", unit: "mg", kind: "reach" },
+  { key: "calcium", unit: "mg", kind: "reach" },
+  { key: "iron", unit: "mg", kind: "reach" },
+  { key: "magnesium", unit: "mg", kind: "reach" },
+  { key: "zinc", unit: "mg", kind: "reach" },
+  { key: "vitA", unit: "µg", kind: "reach" },
+  { key: "vitC", unit: "mg", kind: "reach" },
+  { key: "vitD", unit: "µg", kind: "reach" },
+  { key: "vitB12", unit: "µg", kind: "reach" },
+  { key: "folate", unit: "µg", kind: "reach" },
+] as const satisfies ReadonlyArray<{
+  key: string;
+  unit: string;
+  kind: "reach" | "limit";
+  macro?: boolean;
+}>;
+
+export type NutrientKey = (typeof NUTRIENTS)[number]["key"];
+/** Everything a target can be set for: energy plus every nutrient. */
+export type TargetKey = NutrientKey | "kcal";
+/** Amounts per serving. A key that is absent was left blank, which is not the same as zero. */
+export type NutrientValues = Partial<Record<NutrientKey, number>>;
+
+/** What the person says about their own body before any food is logged. Absent reads as normal. */
+export type BodyLevel = "low" | "high";
+export type BodyLevels = Partial<Record<NutrientKey, BodyLevel>>;
+
+/** Sugar and saturated fat have no amount anyone needs to reach, so "too little" is not offered. */
+export const canBeLow = (key: NutrientKey) => key !== "sugar" && key !== "satFat";
+
+/* ---------- records ---------- */
+
+export const MEAL_SLOTS = ["breakfast", "lunch", "dinner", "snack"] as const;
+export type MealSlot = (typeof MEAL_SLOTS)[number];
+/** A meal template describes a day of eating, so one meal is not enough. */
+export const TEMPLATE_MIN_MEALS = 2;
+
+export type FoodFacts = { name: string; serving: string; kcal: number; n: NutrientValues };
+/** A food inside a meal keeps its own numbers, so editing the saved food never rewrites a past day. */
+export type FoodItem = FoodFacts & { qty: number };
+
+export type Exercise = {
+  activity: ActivityId;
+  /** The person's own name for it, such as "Dumbbell press". */
+  name?: string;
+  minutes: number;
+  sets?: number;
+  reps?: number;
+  kg?: number;
+};
+
+export type ReminderRule = {
+  enabled: boolean;
+  kind: "daily" | "weekdays";
+  weekdays?: number[];
+  /** First day the rule applies. */
+  from: string;
+};
+
+export type TemplateMeal = { slot: MealSlot; items: FoodItem[]; time?: string };
+
+export type Sex = "female" | "male";
+export type Activity = "low" | "light" | "moderate" | "high";
+export type Goal = "lose" | "keep" | "gain";
+
+export type HealthProfile = {
+  k: "profile";
+  birthYear: number;
+  sex: Sex;
+  heightCm: number;
+  activity: Activity;
+  goal: Goal;
+  /** Pregnant or breastfeeding: reference values differ, so only typed targets are used. */
+  expecting?: boolean;
+  levels: BodyLevels;
+  overrides: Partial<Record<TargetKey, number>>;
+};
+
+export type HealthData =
+  | HealthProfile
+  | ({ k: "food" } & FoodFacts)
+  | { k: "meal"; slot: MealSlot; items: FoodItem[] }
+  | { k: "weight"; kg: number }
+  | {
+      k: "session";
+      name: string;
+      exercises: Exercise[];
+      /** Burn at the weight of that day; absent when no weight was known. */
+      kcal?: number;
+      templateId?: string;
+    }
+  | { k: "mealTemplate"; name: string; meals: TemplateMeal[]; reminder?: ReminderRule }
+  | {
+      k: "workoutTemplate";
+      name: string;
+      exercises: Exercise[];
+      time?: string;
+      reminder?: ReminderRule;
+    };
+
+export type HealthKind = HealthData["k"];
+/** `day` is set on logs (meal, weight, session); `at` orders records and is encrypted. */
+export type HealthRecord = { id: string; day?: string; at: string; data: HealthData };
+export type RecordOf<K extends HealthKind> = HealthRecord & {
+  data: Extract<HealthData, { k: K }>;
+};
+
+/** The records of one kind, oldest first. */
+export const recordsOf = <K extends HealthKind>(records: HealthRecord[], kind: K) =>
+  (records.filter((r) => r.data.k === kind) as RecordOf<K>[]).sort((a, b) =>
+    a.at.localeCompare(b.at),
+  );
+
+/* ---------- totals ---------- */
+
+export type Totals = {
+  kcal: number;
+  /** Sum of the amounts that were filled in. */
+  n: Record<NutrientKey, number>;
+  /** Nutrients left blank on at least one food, so the sum is only a lower bound. */
+  partial: Set<NutrientKey>;
+};
+
+/** Add up foods. A blank amount marks the nutrient partial instead of counting as zero. */
+export function sumFoods(items: FoodItem[]): Totals {
+  const n = Object.fromEntries(NUTRIENTS.map(({ key }) => [key, 0])) as Totals["n"];
+  const partial = new Set<NutrientKey>();
+  let kcal = 0;
+
+  for (const item of items) {
+    kcal += item.kcal * item.qty;
+    for (const { key } of NUTRIENTS) {
+      const amount = item.n[key];
+      if (amount === undefined) partial.add(key);
+      else n[key] += amount * item.qty;
+    }
+  }
+
+  return { kcal, n, partial };
+}
+
+/* ---------- body ---------- */
+
+export type BmiBand = "under" | "healthy" | "over" | "high";
+
+/** Body mass index to one decimal. */
+export const bmiOf = (kg: number, heightCm: number) =>
+  Math.round((kg / (heightCm / 100) ** 2) * 10) / 10;
+
+/** Band for the rounded figure, so the label always matches the number beside it. */
+export function bmiBand(bmi: number): BmiBand {
+  if (bmi < 18.5) return "under";
+  if (bmi < 23) return "healthy";
+
+  return bmi < 27.5 ? "over" : "high";
+}
+
+/** The latest weight logged on or before `day`. */
+export function weightOn(records: HealthRecord[], day: string): number | undefined {
+  return recordsOf(records, "weight")
+    .filter((r) => r.day! <= day)
+    .sort((a, b) => a.day!.localeCompare(b.day!) || a.at.localeCompare(b.at))
+    .at(-1)?.data.kg;
+}
+
+const ACTIVITY_FACTOR: Record<Activity, number> = {
+  low: 1.2,
+  light: 1.375,
+  moderate: 1.55,
+  high: 1.725,
+};
+const GOAL_KCAL: Record<Goal, number> = { lose: -500, keep: 0, gain: 300 };
+const KCAL_FLOOR: Record<Sex, number> = { female: 1200, male: 1500 };
+
+export type Target = { target?: number; upper?: number };
+export type Targets = Partial<Record<TargetKey, Target>>;
+
+/** Micronutrient reference intakes for an adult. */
+function microTargets(sex: Sex, age: number): Targets {
+  const male = sex === "male";
+
+  return {
+    potassium: { target: male ? 3400 : 2600 },
+    calcium: {
+      target: age >= (male ? 71 : 51) ? 1200 : 1000,
+      upper: age >= 51 ? 2000 : 2500,
+    },
+    iron: { target: male || age >= 51 ? 8 : 18, upper: 45 },
+    magnesium: { target: male ? (age >= 31 ? 420 : 400) : age >= 31 ? 320 : 310 },
+    zinc: { target: male ? 11 : 8, upper: 40 },
+    vitA: { target: male ? 900 : 700, upper: 3000 },
+    vitC: { target: male ? 90 : 75, upper: 2000 },
+    vitD: { target: age >= 71 ? 20 : 15, upper: 100 },
+    vitB12: { target: 2.4 },
+    folate: { target: 400 },
+  };
+}
+
+/** Whether the "lose" goal applies: never from a weight that is already under the healthy band. */
+export const canLose = (kg: number, heightCm: number) => bmiBand(bmiOf(kg, heightCm)) !== "under";
+
+/** Automatic daily energy: resting energy × activity, moved by the goal, never under the floor. */
+export function dailyKcal(profile: HealthProfile, kg: number, year: number): number {
+  const age = year - profile.birthYear;
+  const resting = 10 * kg + 6.25 * profile.heightCm - 5 * age + (profile.sex === "male" ? 5 : -161);
+  const goal = profile.goal === "lose" && !canLose(kg, profile.heightCm) ? "keep" : profile.goal;
+  const kcal = resting * ACTIVITY_FACTOR[profile.activity] + GOAL_KCAL[goal];
+
+  return Math.max(KCAL_FLOOR[profile.sex], Math.round(kcal / 10) * 10);
+}
+
+/**
+ * Daily targets. A typed target always wins. With the expecting switch on only typed targets
+ * are used, because the reference values below are not meant for pregnancy or breastfeeding.
+ */
+export function targetsFor(
+  profile: HealthProfile | undefined,
+  kg: number | undefined,
+  year: number,
+): Targets {
+  if (!profile) return {};
+  const { overrides, expecting } = profile;
+  const out: Targets = {};
+  const kcal = overrides.kcal ?? (expecting || !kg ? undefined : dailyKcal(profile, kg, year));
+
+  if (kcal) {
+    out.kcal = { target: kcal, upper: kcal * 1.1 };
+    if (!expecting) {
+      const share = (part: number, kcalPerGram: number) => Math.round((kcal * part) / kcalPerGram);
+      out.protein = { target: share(0.2, 4) };
+      out.carbs = { target: share(0.5, 4) };
+      out.fat = { target: share(0.3, 9) };
+      out.fibre = { target: Math.round((kcal * 14) / 1000) };
+      out.sugar = { upper: share(0.1, 4) };
+      out.satFat = { upper: share(0.1, 9) };
+    }
+  }
+  if (!expecting) {
+    /* The target is used only by someone who marked sodium low. */
+    out.sodium = { target: 1500, upper: 2000 };
+    Object.assign(out, microTargets(profile.sex, year - profile.birthYear));
+  }
+
+  for (const { key, kind } of NUTRIENTS) {
+    const typed = overrides[key];
+    if (typed === undefined) continue;
+    const upper = out[key]?.upper;
+    out[key] =
+      kind === "limit"
+        ? { target: typed, upper: typed }
+        : { target: typed, ...(upper ? { upper: Math.max(upper, typed) } : {}) };
+  }
+  for (const nutrient of NUTRIENTS) {
+    const row = out[nutrient.key];
+    if ("macro" in nutrient && row?.target) row.upper = row.target * 1.1;
+  }
+
+  return out;
+}
+
+/* ---------- high, low and fit ---------- */
+
+export type Status = "ok" | "low" | "high" | "unknown";
+export type Reading = {
+  key: NutrientKey;
+  amount: number;
+  partial: boolean;
+  level?: BodyLevel;
+  /** The figure shown after the slash: the target, or the cap for a limit nutrient. */
+  goal?: number;
+  status: Status;
+};
+
+/** Under this share of a target reads as low, unless the person marked the nutrient low. */
+const LOW_SHARE = 0.8;
+
+/**
+ * Compare totals with targets and body levels. A partial sum can already be too high, but it can
+ * never be called low. With `open` (today, still being logged) nothing is called low either.
+ */
+export function readNutrients(
+  totals: Totals,
+  targets: Targets,
+  levels: BodyLevels = {},
+  open = false,
+): Reading[] {
+  return NUTRIENTS.map(({ key, kind }) => {
+    const amount = totals.n[key];
+    const partial = totals.partial.has(key);
+    const level = levels[key];
+    const { target, upper } = targets[key] ?? {};
+    const cap = level === "high" ? (target ?? upper) : upper;
+    const least =
+      level === "high"
+        ? undefined
+        : level === "low"
+          ? target
+          : kind === "reach" && target
+            ? target * LOW_SHARE
+            : undefined;
+    const goal = level === "high" ? cap : kind === "limit" && level !== "low" ? upper : target;
+
+    const status: Status =
+      target === undefined && upper === undefined
+        ? "unknown"
+        : cap !== undefined && amount > cap
+          ? "high"
+          : partial
+            ? "unknown"
+            : !open && least !== undefined && amount < least
+              ? "low"
+              : "ok";
+
+    return { key, amount, partial, level, goal, status };
+  });
+}
+
+export type Fit =
+  | { state: "fits" | "unknown" | "unmarked" }
+  | { state: "clash"; clashes: { key: NutrientKey; status: "low" | "high"; level: BodyLevel }[] };
+
+/** Whether marked nutrients go the way the person needs. Unmarked ones never affect the answer. */
+export function fitOf(readings: Reading[]): Fit {
+  const marked = readings.filter((r) => r.level);
+  if (!marked.length) return { state: "unmarked" };
+
+  const clashes = marked.flatMap((r) =>
+    r.status === "low" || r.status === "high"
+      ? [{ key: r.key, status: r.status, level: r.level! }]
+      : [],
+  );
+  if (clashes.length) return { state: "clash", clashes };
+
+  return { state: marked.some((r) => r.status === "unknown") ? "unknown" : "fits" };
+}
+
+/* ---------- exercise ---------- */
+
+export type ExerciseGroup = "strength" | "dynamic" | "aerobic";
+
+/** 2024 Adult Compendium entries: [id, group, code, MET]. */
+export const ACTIVITIES = [
+  ["weights", "strength", "02054", 3.5],
+  ["weightsHard", "strength", "02050", 6],
+  ["squats", "strength", "02052", 5],
+  ["supersets", "strength", "02055", 5.8],
+  ["kettlebell", "strength", "02058", 9.8],
+  ["bodyweight", "dynamic", "02056", 3],
+  ["bodyweightHard", "dynamic", "02057", 6.5],
+  ["circuit", "dynamic", "02040", 7.5],
+  ["hiit", "dynamic", "02210", 7],
+  ["hiitHard", "dynamic", "02214", 11],
+  ["yoga", "dynamic", "02150", 2.3],
+  ["pilates", "dynamic", "02105", 2.8],
+  ["stretching", "dynamic", "02101", 2.3],
+  ["walk", "aerobic", "17190", 3.8],
+  ["walkBrisk", "aerobic", "17200", 4.8],
+  ["hike", "aerobic", "17080", 6],
+  ["jog", "aerobic", "12020", 7.5],
+  ["run8", "aerobic", "12030", 8.5],
+  ["run10", "aerobic", "12050", 9.3],
+  ["cycle", "aerobic", "01015", 4.3],
+  ["cycleFast", "aerobic", "01030", 8],
+  ["bike", "aerobic", "01200", 6.8],
+  ["spin", "aerobic", "01270", 9],
+  ["elliptical", "aerobic", "02048", 5],
+  ["row", "aerobic", "02071", 5],
+  ["rowHard", "aerobic", "02070", 7.3],
+  ["swim", "aerobic", "18240", 5.8],
+  ["swimFast", "aerobic", "18230", 9.8],
+  ["rope", "aerobic", "15551", 11.8],
+  ["badminton", "aerobic", "15030", 5.5],
+  ["football", "aerobic", "15610", 7],
+  ["basketball", "aerobic", "15055", 7.5],
+  /* Effort bands for anything not listed: our own round figures, not Compendium entries. */
+  ["otherLight", "dynamic", null, 2.5],
+  ["otherModerate", "dynamic", null, 4.5],
+  ["otherVigorous", "dynamic", null, 7],
+] as const satisfies ReadonlyArray<
+  readonly [id: string, group: ExerciseGroup, code: string | null, met: number]
+>;
+
+export type ActivityId = (typeof ACTIVITIES)[number][0];
+
+const ACTIVITY_BY_ID = new Map(ACTIVITIES.map((row) => [row[0] as string, row]));
+
+/** Group and MET of an activity, or undefined for an id this version does not know. */
+export function activityOf(id: string) {
+  const row = ACTIVITY_BY_ID.get(id);
+
+  return row && { group: row[1] as ExerciseGroup, met: row[3] as number };
+}
+
+/** Minutes to suggest for a number of strength sets, rest included. */
+export const minutesForSets = (sets: number) => sets * 2;
+
+/** Total minutes of a workout. */
+export const minutesOf = (exercises: Exercise[]) =>
+  exercises.reduce((sum, e) => sum + e.minutes, 0);
+
+/** Estimated energy used, MET × kg × hours, or undefined without a weight. */
+export function burnOf(exercises: Exercise[], kg: number | undefined): number | undefined {
+  if (!kg) return undefined;
+
+  return Math.round(
+    exercises.reduce(
+      (sum, e) => sum + ((activityOf(e.activity)?.met ?? 0) * kg * e.minutes) / 60,
+      0,
+    ),
+  );
+}
+
+/* ---------- reminders ---------- */
+
+/** What the server needs to send a template's reminders. It never carries a name. */
+export type HealthReminder = {
+  topic: "meal" | "workout";
+  /** Local `HH:mm` times in order. */
+  times: string[];
+  schedule: DailySchedule[];
+};
+
+/** The readable half of a template, or null while its reminders are off. */
+export function reminderColumn(data: HealthData): HealthReminder | null {
+  if (data.k !== "mealTemplate" && data.k !== "workoutTemplate") return null;
+  const { reminder } = data;
+  const times =
+    data.k === "mealTemplate"
+      ? data.meals.flatMap((meal) => meal.time ?? []).sort()
+      : data.time
+        ? [data.time]
+        : [];
+  if (!reminder?.enabled || !times.length) return null;
+  if (reminder.kind === "weekdays" && !reminder.weekdays?.length) return null;
+
+  return {
+    topic: data.k === "mealTemplate" ? "meal" : "workout",
+    times,
+    schedule: [
+      {
+        from: reminder.from,
+        kind: reminder.kind,
+        ...(reminder.kind === "weekdays" ? { weekdays: reminder.weekdays } : {}),
+      },
+    ],
+  };
+}
+
+/**
+ * Which of a template's reminder times are already covered on `day`: a meal time once anything
+ * is logged for that meal, a workout time once a session from that template is logged.
+ */
+export function doneTimes(template: HealthRecord, records: HealthRecord[], day: string): string[] {
+  const { data, id } = template;
+  if (data.k === "mealTemplate") {
+    const logged = new Set(
+      recordsOf(records, "meal")
+        .filter((r) => r.day === day)
+        .map((r) => r.data.slot),
+    );
+
+    return data.meals.flatMap((m) => (m.time && logged.has(m.slot) ? m.time : [])).sort();
+  }
+  if (data.k !== "workoutTemplate" || !data.time) return [];
+
+  return recordsOf(records, "session").some((r) => r.day === day && r.data.templateId === id)
+    ? [data.time]
+    : [];
+}
