@@ -183,6 +183,37 @@ export const support = {
   ],
   "state.clearing": ["Clearing…", "正在清除…"],
   "privacy.clear": ["Clear sessions, cookies & local data", "清除登录状态、Cookies 和本地数据"],
+  "privacy.delete": ["Delete Account", "删除账户"],
+  "privacy.deleteHint": [
+    "Permanently delete your account and everything in it from Custos. Download a backup first if you may want it later.",
+    "从 Custos 永久删除你的账户及其中所有内容。如果以后可能需要，请先下载备份。",
+  ],
+  "privacy.deleteCheck": [
+    "Enter this device’s passphrase and your recovery phrase to show that this account is yours.",
+    "请输入这台设备的加密口令和你的助记词，确认这是你的账户。",
+  ],
+  "privacy.deleteCheckPhrase": [
+    "Enter your recovery phrase to show that this account is yours.",
+    "请输入你的助记词，确认这是你的账户。",
+  ],
+  "privacy.deleteCheckWallet": [
+    "Your wallet will ask you to sign, to show that this account is yours.",
+    "钱包会请你签名，确认这是你的账户。",
+  ],
+  "privacy.deleteFinalTitle": ["Delete This Account for Good?", "要永久删除这个账户吗？"],
+  "privacy.deleteFinal": [
+    "All your transactions, schedules, health data and settings will be deleted. This cannot be undone, and your recovery phrase will not bring them back. Your other devices will be signed out, but keep their saved copy until you clear local data on each one.",
+    "你的所有收支记录、日程、健康数据和设置都会被删除。此操作无法撤销，助记词也无法找回这些内容。其他设备会退出登录，但仍保留已存的副本，直到你在每台设备上清除本地数据。",
+  ],
+  "privacy.deleteUnsent": [
+    "{count} {count#change|changes} not yet synced will be lost too.",
+    "{count} 项尚未同步的更改也会丢失。",
+  ],
+  "privacy.deleteOffline": [
+    "Could not reach Custos. Check your connection and try again.",
+    "无法连接 Custos，请检查网络后重试。",
+  ],
+  "privacy.deleteDone": ["Account deleted", "账户已删除"],
   "privacy.revokeTitle": ["Sign Out This Device", "退出这台设备"],
   "privacy.othersTitle": ["Sign Out Other Devices", "退出其他设备"],
   "privacy.othersConfirm": [
@@ -208,8 +239,8 @@ export const support = {
   ],
   "legal.data": ["Your Data", "你的数据"],
   "legal.dataBody": [
-    "What you enter in Custos stays yours. Ledger data you create (transactions, budgets, events, categories, and related preferences) is stored with your account. Health data has its own section below. You can download an encrypted backup or CSV copies from Account → Exports & imports. An encrypted backup opens only with the Custos identity that made it. CSV files are not encrypted, so keep them somewhere safe. You can manage sessions, reminder preferences, and data sharing from Account → Data & privacy. Clearing local browser data does not delete your server-side ledger. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their associated data.",
-    "你在 Custos 输入的内容归你所有。你创建的账本数据（收支记录、预算、日程、分类和相关偏好）会保存在你的账户中。健康数据请见下方的专门章节。你可以在“账户 → 导出与导入”下载加密备份或 CSV 副本。加密备份只能用创建它的 Custos 身份打开。CSV 文件没有加密，请妥善保管。你可以在“账户 → 隐私设置”中管理登录设备、提醒偏好和数据共享。清除浏览器的本地数据不会删除服务器上的账本。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其相关数据可能会被删除。",
+    "What you enter in Custos stays yours. Ledger data you create (transactions, budgets, events, categories, and related preferences) is stored with your account. Health data has its own section below. You can download an encrypted backup or CSV copies from Account → Exports & imports. An encrypted backup opens only with the Custos identity that made it. CSV files are not encrypted, so keep them somewhere safe. You can manage sessions, reminder preferences, and data sharing from Account → Data & privacy. Clearing local browser data does not delete your server-side ledger. To delete your account and everything in it, use Delete Account on the same screen; this cannot be undone. The Custos database is hosted in Singapore. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their associated data.",
+    "你在 Custos 输入的内容归你所有。你创建的账本数据（收支记录、预算、日程、分类和相关偏好）会保存在你的账户中。健康数据请见下方的专门章节。你可以在“账户 → 导出与导入”下载加密备份或 CSV 副本。加密备份只能用创建它的 Custos 身份打开。CSV 文件没有加密，请妥善保管。你可以在“账户 → 隐私设置”中管理登录设备、提醒偏好和数据共享。清除浏览器的本地数据不会删除服务器上的账本。如需删除账户及其中所有内容，请使用同一页面的“删除账户”；此操作无法撤销。Custos 数据库托管在新加坡。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其相关数据可能会被删除。",
   ],
   "legal.reminders": ["Reminders", "提醒"],
   "legal.remindersBody": [

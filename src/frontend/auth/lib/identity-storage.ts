@@ -136,3 +136,39 @@ export function clearAllLocalData(): void {
     void clearOutboxForAddress(addr);
   }
 }
+
+/**
+ * Forget one deleted account on this device. Other identities saved here keep their keys, cache
+ * and queued writes; with none left, everything goes.
+ */
+export function clearAccountLocalData(address: string): void {
+  const addr = addrKey(address);
+  const others = identityStorage.list().filter((i) => addrKey(i.address) !== addr);
+  if (!others.length) return clearAllLocalData();
+
+  pendingLegacy.delete(addr);
+  identityStorage.save(others);
+  localStorage.removeItem("ledger:notifyEmail");
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith("ledger:") && !key.startsWith("custos:")) continue;
+    if (key.toLowerCase().includes(addr)) {
+      localStorage.removeItem(key);
+      continue;
+    }
+    /* Lists and maps shared by every identity, such as Face ID and stay-unlocked. */
+    try {
+      const value = JSON.parse(localStorage.getItem(key)!) as unknown;
+      if (Array.isArray(value)) {
+        localStorage.setItem(key, JSON.stringify(value.filter((v) => v !== addr)));
+      } else if (value && typeof value === "object" && addr in value) {
+        delete (value as Record<string, unknown>)[addr];
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+    } catch {
+      /* Plain text, not JSON. */
+    }
+  }
+  void forgetUnlock(addr);
+  void clearCipherCacheForAddress(address);
+  void clearOutboxForAddress(address);
+}

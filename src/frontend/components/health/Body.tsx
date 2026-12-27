@@ -116,7 +116,8 @@ export function ProfileDialog({ health, onClose }: { health: HealthState; onClos
   const cm = Number(height);
   const bodyKnown = kg >= MIN_KG && kg <= MAX_KG && cm >= 100 && cm <= 250;
   const under = bodyKnown && !canLose(kg, cm);
-  /* What the empty target boxes would use, updated as the form changes. */
+  /* What the empty target boxes would use, updated as the form changes. Typed calories count,
+     because protein, carbs, fat and the other shares of energy follow them. */
   const automatic = targetsFor(
     bodyKnown && Number(birthYear) > 1900
       ? {
@@ -128,7 +129,7 @@ export function ProfileDialog({ health, onClose }: { health: HealthState; onClos
           goal,
           expecting,
           levels,
-          overrides: {},
+          overrides: Number(typed.kcal) > 0 ? { kcal: Number(typed.kcal) } : {},
         }
       : undefined,
     kg,
@@ -264,22 +265,23 @@ export function ProfileDialog({ health, onClose }: { health: HealthState; onClos
         <summary>{t("body.targets")}</summary>
         <p className="fld-hint">{t("body.targetsHint")}</p>
         <div className="health-pair">
-          {TARGETS.map((key) => (
-            <NumberField
-              key={key}
-              label={t("food.amount", {
-                name: t(`health.n.${key}`),
-                unit: UNIT_OF.get(key) ?? "kcal",
-              })}
-              value={typed[key] ?? ""}
-              placeholder={asText(
-                key === "sugar" || key === "satFat" || key === "sodium"
-                  ? automatic[key]?.upper
-                  : automatic[key]?.target,
-              )}
-              onChange={(value) => setTyped((prev) => ({ ...prev, [key]: value }))}
-            />
-          ))}
+          {TARGETS.map((key) => {
+            const limit = key === "sugar" || key === "satFat" || key === "sodium";
+            const label = t("food.amount", {
+              name: t(`health.n.${key}`),
+              unit: UNIT_OF.get(key) ?? "kcal",
+            });
+
+            return (
+              <NumberField
+                key={key}
+                label={limit ? t("body.targetMax", { label }) : label}
+                value={typed[key] ?? ""}
+                placeholder={asText(limit ? automatic[key]?.upper : automatic[key]?.target)}
+                onChange={(value) => setTyped((prev) => ({ ...prev, [key]: value }))}
+              />
+            );
+          })}
         </div>
       </details>
     </HealthDialog>

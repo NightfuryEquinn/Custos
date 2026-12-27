@@ -57,7 +57,15 @@ export const canBeLow = (key: NutrientKey) => key !== "sugar" && key !== "satFat
 
 /* ---------- records ---------- */
 
-export const MEAL_SLOTS = ["breakfast", "lunch", "dinner", "snack"] as const;
+export const MEAL_SLOTS = [
+  "breakfast",
+  "brunch",
+  "lunch",
+  "teaTime",
+  "dinner",
+  "supper",
+  "snack",
+] as const;
 export type MealSlot = (typeof MEAL_SLOTS)[number];
 /** A meal template describes a day of eating, so one meal is not enough. */
 export const TEMPLATE_MIN_MEALS = 2;

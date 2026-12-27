@@ -174,8 +174,8 @@ export const vehicles = {
   ],
   "transparency.visible": ["What Can Custos See?", "Custos 能看到什么？"],
   "transparency.visibleBody": [
-    "Custos can see your sign-in address and any notification email you add. It can also see record dates, whether a transaction is income or an expense, and when a calendar event repeats. If you turn on Meals and Exercise, it can see how many health records you have, their approximate size, and the date of each meal, workout, or weight, but not which is which. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their data.",
-    "Custos 能看到你的登录地址，以及你填写的通知邮箱；也能看到记录日期、收支类型，以及日程何时重复。如果你启用“饮食记录”和“运动记录”，Custos 还能看到健康记录的数量、大致大小，以及每次饮食、训练或体重记录的日期，但无法分辨是哪一种。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其数据可能会被删除。",
+    "Custos can see your sign-in address and any notification email you add. It can also see record dates, whether a transaction is income or an expense, and when a calendar event repeats. If you turn on Meals and Exercise, it can see how many health records you have, their approximate size, and the date of each meal, workout, or weight, but not which is which. The database is hosted in Singapore. You can delete your account and everything in it under Account → Data & privacy. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their data.",
+    "Custos 能看到你的登录地址，以及你填写的通知邮箱；也能看到记录日期、收支类型，以及日程何时重复。如果你启用“饮食记录”和“运动记录”，Custos 还能看到健康记录的数量、大致大小，以及每次饮食、训练或体重记录的日期，但无法分辨是哪一种。数据库托管在新加坡。你可以在“账户 → 隐私设置”删除账户及其中所有内容。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其数据可能会被删除。",
   ],
   "transparency.reminders": ["What Changes When I Enable Reminders?", "开启提醒后会有什么变化？"],
   "transparency.remindersCalendar": [

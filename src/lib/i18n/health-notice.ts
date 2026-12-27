@@ -1,14 +1,10 @@
-/**
- * The health data notice shown before Meals or Exercise stores anything. Malaysian law asks for
- * it in Bahasa Malaysia and English, so it has a third language that the rest of the app does not.
- * Bump HEALTH_NOTICE_VERSION in @/lib/legal when the meaning of any of them changes.
- */
-export type NoticeLanguage = "en" | "ms" | "zh";
+import type { Locale } from "@/lib/i18n/locale";
 
+/**
+ * The health data notice shown before Meals or Exercise stores anything.
+ * Bump HEALTH_NOTICE_VERSION in @/lib/legal when the meaning of either language changes.
+ */
 type Notice = {
-  /** Shown on the language button, in its own language. */
-  language: string;
-  lang: string;
   title: string;
   lead: string;
   sections: readonly (readonly [heading: string, body: string])[];
@@ -18,10 +14,8 @@ type Notice = {
   decline: string;
 };
 
-export const HEALTH_NOTICE: Record<NoticeLanguage, Notice> = {
+export const HEALTH_NOTICE: Record<Locale, Notice> = {
   en: {
-    language: "English",
-    lang: "en",
     title: "Your Health Data",
     lead: "Meals and Exercise keep information about your health. Please read this before you turn them on. They are optional, and everything else in Custos works without them.",
     sections: [
@@ -39,15 +33,15 @@ export const HEALTH_NOTICE: Record<NoticeLanguage, Notice> = {
       ],
       [
         "Where It Is Kept",
-        "On your device and in the Custos database. MongoDB (database), Vercel (hosting) and your browser’s notification service handle it for Custos, and may do so outside Malaysia. Reminders use general wording with no food, weight or workout details.",
+        "On your device and in the Custos database, which MongoDB hosts in Singapore. Vercel (hosting) and your browser’s notification service also handle it for Custos, and may do so in other countries. Reminders use general wording with no food, weight or workout details.",
       ],
       [
         "How Long",
-        "Until you delete an entry, withdraw your consent, or your account is deleted. The dates you agreed and withdrew are kept as proof of your choice.",
+        "Until you delete an entry, withdraw your consent, or delete your account. The dates you agreed and withdrew are kept as proof of your choice until the account is deleted.",
       ],
       [
         "Your Choices",
-        "You can view, correct and delete entries in the app, and download them from Account → Exports & imports. Withdraw at any time under Account → Data & privacy → Health data. That deletes your health data and nothing else.",
+        "You can view, correct and delete entries in the app, and download them from Account → Exports & imports. Withdraw at any time under Account → Data & privacy → Health data. That deletes your health data and nothing else. You can delete your whole account there too.",
       ],
       [
         "Questions or Complaints",
@@ -63,53 +57,7 @@ export const HEALTH_NOTICE: Record<NoticeLanguage, Notice> = {
     accept: "Turn On",
     decline: "Not Now",
   },
-  ms: {
-    language: "Bahasa Malaysia",
-    lang: "ms",
-    title: "Data Kesihatan Anda",
-    lead: "Meals dan Exercise menyimpan maklumat tentang kesihatan anda. Sila baca notis ini sebelum menghidupkannya. Kedua-duanya adalah pilihan, dan semua bahagian lain dalam Custos tetap berfungsi tanpanya.",
-    sections: [
-      [
-        "Maklumat yang Disimpan",
-        "Hanya maklumat yang anda taip: tahun lahir, jantina, tinggi, berat, tahap aktiviti, matlamat, sama ada anda hamil atau menyusu, nutrien yang anda tandakan rendah atau tinggi, makanan, hidangan, senaman, templat dan peringatan.",
-      ],
-      [
-        "Tujuan",
-        "Untuk menunjukkan jumlah, sasaran, BMI, anggaran kalori yang dibakar dan peringatan kepada anda. Maklumat ini tidak sekali-kali dijual, dikongsi, digunakan untuk pengiklanan atau dihantar kepada analitik.",
-      ],
-      [
-        "Apa yang Boleh Dibaca oleh Pelayan",
-        "Catatan anda disulitkan pada peranti anda sebelum dihantar. Pelayan boleh membaca bilangan rekod anda, anggaran saiznya, hari setiap rekod disimpan, dan tarikh setiap hidangan, senaman atau berat. Semasa peringatan dihidupkan, pelayan juga boleh membaca hari dan masa peringatan, sama ada peringatan itu untuk hidangan atau senaman, dan peringatan mana pada hari itu yang sudah direkodkan.",
-      ],
-      [
-        "Tempat Simpanan",
-        "Pada peranti anda dan dalam pangkalan data Custos. MongoDB (pangkalan data), Vercel (pengehosan) dan perkhidmatan pemberitahuan pelayar anda mengendalikannya bagi pihak Custos, dan mungkin berbuat demikian di luar Malaysia. Peringatan menggunakan perkataan umum tanpa butiran makanan, berat atau senaman.",
-      ],
-      [
-        "Tempoh Simpanan",
-        "Sehingga anda memadamkan sesuatu catatan, menarik balik persetujuan, atau akaun anda dipadamkan. Tarikh anda bersetuju dan menarik balik persetujuan disimpan sebagai bukti pilihan anda.",
-      ],
-      [
-        "Pilihan Anda",
-        "Anda boleh melihat, membetulkan dan memadamkan catatan dalam aplikasi, dan memuat turunnya melalui Account → Exports & imports. Tarik balik persetujuan pada bila-bila masa melalui Account → Data & privacy → Health data. Tindakan ini memadamkan data kesihatan anda sahaja.",
-      ],
-      [
-        "Pertanyaan atau Aduan",
-        "Hubungi Yip Zi Xian di xianzyip8@gmail.com. Anda juga boleh membuat aduan kepada Pesuruhjaya Perlindungan Data Peribadi Malaysia.",
-      ],
-      [
-        "Bukan Nasihat Perubatan",
-        "Custos adalah untuk kesejahteraan umum. Custos tidak mendiagnosis, merawat, mencegah atau memantau sebarang keadaan kesihatan. Semua angka adalah anggaran. Dapatkan nasihat doktor atau pakar diet sebelum mengubah pemakanan atau latihan anda.",
-      ],
-    ],
-    adult: "Saya berumur 18 tahun atau lebih",
-    agree: "Saya bersetuju Custos menyimpan data kesihatan saya seperti yang diterangkan di atas",
-    accept: "Hidupkan",
-    decline: "Bukan Sekarang",
-  },
-  zh: {
-    language: "简体中文",
-    lang: "zh-Hans",
+  "zh-Hans": {
     title: "你的健康数据",
     lead: "“饮食记录”和“运动记录”会保存与你健康有关的信息。启用前请先阅读本说明。这两项功能均可自愿选择，不启用也不影响 Custos 的其他功能。",
     sections: [
@@ -127,15 +75,15 @@ export const HEALTH_NOTICE: Record<NoticeLanguage, Notice> = {
       ],
       [
         "保存在哪里",
-        "保存在你的设备和 Custos 数据库中。MongoDB（数据库）、Vercel（托管）和你的浏览器通知服务会代 Custos 处理数据，处理地点可能在马来西亚境外。提醒只使用通用文字，不含食物、体重或训练内容。",
+        "保存在你的设备和 Custos 数据库中，数据库由 MongoDB 托管在新加坡。Vercel（托管）和你的浏览器通知服务也会代 Custos 处理数据，处理地点可能在其他国家。提醒只使用通用文字，不含食物、体重或训练内容。",
       ],
       [
         "保存多久",
-        "直到你删除记录、撤回同意，或账户被删除为止。你同意和撤回的日期会保留，作为你所作选择的凭证。",
+        "直到你删除记录、撤回同意或删除账户为止。你同意和撤回的日期会保留至账户删除，作为你所作选择的凭证。",
       ],
       [
         "你的选择",
-        "你可以在应用中查看、更正和删除记录，也可以在“账户 → 导出与导入”下载。你可以随时在“账户 → 隐私设置 → 健康数据”撤回同意，此操作只会删除健康数据。",
+        "你可以在应用中查看、更正和删除记录，也可以在“账户 → 导出与导入”下载。你可以随时在“账户 → 隐私设置 → 健康数据”撤回同意，此操作只会删除健康数据。你也可以在那里删除整个账户。",
       ],
       [
         "疑问或投诉",

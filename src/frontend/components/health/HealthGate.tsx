@@ -1,26 +1,16 @@
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
-import { EmptyState, Segmented } from "@/frontend/components/ui";
+import { EmptyState } from "@/frontend/components/ui";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
 import { useLocale, useT } from "@/frontend/lib/hooks/useT";
-import { HEALTH_NOTICE, type NoticeLanguage } from "@/lib/i18n/health-notice";
+import { HEALTH_NOTICE } from "@/lib/i18n/health-notice";
 import { useState, type ReactNode } from "react";
 
-const LANGUAGES = ["en", "ms", "zh"] as const;
-
-/** The health data notice in any of its three languages, starting in the app's own. */
-export function HealthNotice({ children }: { children?: (language: NoticeLanguage) => ReactNode }) {
-  const locale = useLocale();
-  const [language, setLanguage] = useState<NoticeLanguage>(locale === "zh-Hans" ? "zh" : "en");
-  const notice = HEALTH_NOTICE[language];
+/** The health data notice, in the app's language. */
+export function HealthNotice({ children }: { children?: ReactNode }) {
+  const notice = HEALTH_NOTICE[useLocale()];
 
   return (
-    <div className="health-notice" lang={notice.lang}>
-      <Segmented<NoticeLanguage>
-        label="Language / Bahasa / 语言"
-        value={language}
-        onChange={setLanguage}
-        options={LANGUAGES.map((v) => ({ v, label: HEALTH_NOTICE[v].language }))}
-      />
+    <div className="health-notice">
       <h2>{notice.title}</h2>
       <p>{notice.lead}</p>
       <dl>
@@ -31,23 +21,15 @@ export function HealthNotice({ children }: { children?: (language: NoticeLanguag
           </div>
         ))}
       </dl>
-      {children?.(language)}
+      {children}
     </div>
   );
 }
 
 /** The two separate, unticked choices. Nothing is stored until both are ticked and sent. */
-function ConsentForm({
-  language,
-  agree,
-  onDecline,
-}: {
-  language: NoticeLanguage;
-  agree: () => Promise<void>;
-  onDecline: () => void;
-}) {
+function ConsentForm({ agree, onDecline }: { agree: () => Promise<void>; onDecline: () => void }) {
   const t = useT();
-  const notice = HEALTH_NOTICE[language];
+  const notice = HEALTH_NOTICE[useLocale()];
   const [adult, setAdult] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -125,9 +107,7 @@ export function HealthGate({
     return (
       <div className="view">
         <HealthNotice>
-          {(language) => (
-            <ConsentForm language={language} agree={health.agree} onDecline={onDecline} />
-          )}
+          <ConsentForm agree={health.agree} onDecline={onDecline} />
         </HealthNotice>
       </div>
     );

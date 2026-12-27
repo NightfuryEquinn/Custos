@@ -18,7 +18,7 @@ export type SessionVariables = {
 /**
  * Resolve the opaque account id for a session row.
  * Prefers session.accountId — trusted without a users lookup, since account
- * deletion (scripts/lib/purge-account.ts) removes the user's sessions in the
+ * deletion (@/db/purge-account) removes the user's sessions in the
  * same purge, so a session row cannot outlive its account. Legacy
  * address-only sessions still need the users lookup to resolve accountId.
  */

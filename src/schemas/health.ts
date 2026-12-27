@@ -1,3 +1,4 @@
+import { MEAL_SLOTS } from "@/lib/health";
 import { timesSpaced } from "@/lib/nudge";
 import { z } from "zod";
 import { periodSchema } from "./daily";
@@ -8,12 +9,12 @@ import { objectIdSchema } from "./ids";
 const timesSchema = z
   .array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/))
   .min(1)
-  .max(4)
+  .max(MEAL_SLOTS.length)
   .refine(timesSpaced, "Reminder times must be at least 15 minutes apart");
 
 const reminderDoneSchema = z.object({
   day: periodSchema,
-  times: z.array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)).max(4),
+  times: z.array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)).max(MEAL_SLOTS.length),
 });
 
 const reminderSchema = z.object({

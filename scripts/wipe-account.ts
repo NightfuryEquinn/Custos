@@ -12,7 +12,7 @@
 import { ObjectId } from "mongodb";
 import { COLLECTIONS } from "../src/db/collections";
 import { fail, withDb } from "./lib/mongo";
-import { formatCounts, purgeAccount } from "./lib/purge-account";
+import { formatCounts, purgeAccount } from "../src/db/purge-account";
 
 /** Print CLI help. */
 function printHelp(): void {

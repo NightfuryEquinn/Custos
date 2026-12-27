@@ -11,6 +11,7 @@ import { useOutboxEntries } from "@/frontend/lib/sync/useOutbox";
 import type { Account } from "@/frontend/lib/types";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { DeleteAccountDialog } from "./DeleteAccountDialog";
 import { getConsent, markSharingChoiceMade, setConsent } from "../lib/consent";
 import { clearAllLocalData } from "../lib/identity-storage";
 import {
@@ -35,13 +36,14 @@ import { allowsEmail } from "@/lib/notify-channel";
  *   4. Data sharing      — third-party consent (server-persisted opt-in/out)
  *   5. Health data      — consent for Meals and Exercise, and its withdrawal
  *   6. Local data        — clear sessions, cookies & browser storage
+ *   7. Delete account    — remove the account and everything it owns
  */
 
 type DataPrivacyModalProps = {
   account: Account;
   onClose: () => void;
   onSignedOut?: () => void;
-  /** Open Exports & imports, to keep a copy before health data is deleted. */
+  /** Open Exports & imports, to keep a copy before anything is deleted. */
   onExport: () => void;
 };
 
@@ -88,6 +90,7 @@ export function DataPrivacyModal({
   const [confirmRevoke, setConfirmRevoke] = useState<string | null>(null);
   const [confirmRevokeOthers, setConfirmRevokeOthers] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const { dismiss } = useModalMotion(scrimRef, panelRef, {
@@ -521,6 +524,22 @@ export function DataPrivacyModal({
             </button>
           </div>
 
+          <div className="dm-div" />
+
+          {/* 7. Delete account */}
+          <div className="dm-sec">
+            <span className="fld-label">{t("privacy.delete")}</span>
+            <p className="dm-lead">{t("privacy.deleteHint")}</p>
+            <div className="health-choice">
+              <button className="ghost-btn" type="button" onClick={() => setDeleting(true)}>
+                {t("privacy.delete")}
+              </button>
+              <button className="ghost-btn" type="button" onClick={onExport}>
+                {t("privacy.healthExport")}
+              </button>
+            </div>
+          </div>
+
           {error ? (
             <p className="auth-error auth-error--gap" role="alert">
               {error}
@@ -566,6 +585,17 @@ export function DataPrivacyModal({
             setHealthOn(false);
             setConfirmHealth(false);
             toast(t("privacy.healthDone"));
+          }}
+        />
+      ) : null}
+      {deleting ? (
+        <DeleteAccountDialog
+          address={account.address}
+          onCancel={() => setDeleting(false)}
+          onDeleted={() => {
+            onSignedOut?.();
+            onClose();
+            toast(t("privacy.deleteDone"));
           }}
         />
       ) : null}

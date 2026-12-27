@@ -74,6 +74,11 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
         title: "Your Health Data, Your Choice",
         body: "Entries are encrypted on your device. You agree first, and can withdraw and delete them under Account → Data & privacy. The Terms have been updated, so Custos asks you to accept them again.",
       },
+      {
+        icon: "info",
+        title: "Delete Your Account",
+        body: "Under Account → Data & privacy, delete your account and everything in it. Custos asks for your passphrase and recovery phrase, then asks once more.",
+      },
     ],
   },
   {

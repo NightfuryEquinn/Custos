@@ -8,6 +8,20 @@ import type { IdentityRecord } from "@/frontend/lib/types";
 
 export type ResetIdentity = IdentityRecord & { mnemonic: string; privateKey: string };
 
+/** Open a recovery phrase, and refuse one that belongs to another account. */
+export async function secretsFromPhrase(address: string, phrase: string) {
+  const secrets = await walletClient.fromMnemonic(phrase).catch((err: unknown) => {
+    /* Our own length message is translated; the library's word and checksum ones are not. */
+    const message = err instanceof Error ? err.message : "";
+    throw new Error(message === t("wallet3.phraseLength") ? message : t("auth.phraseInvalid"));
+  });
+  if (secrets.address.toLowerCase() !== address.toLowerCase()) {
+    throw new Error(t("reset.otherAccount"));
+  }
+
+  return secrets;
+}
+
 /**
  * Replace a forgotten device passphrase using the recovery phrase. The phrase already
  * holds the key the old passphrase protected, so this only seals it again; the server is
@@ -20,15 +34,7 @@ export async function resetPassphrase(
 ): Promise<ResetIdentity> {
   if (!isValidPassphrase(passphrase)) throw new Error(t("auth.passphraseShort"));
 
-  const secrets = await walletClient.fromMnemonic(phrase).catch((err: unknown) => {
-    /* Our own length message is translated; the library's word and checksum ones are not. */
-    const message = err instanceof Error ? err.message : "";
-    throw new Error(message === t("wallet3.phraseLength") ? message : t("auth.phraseInvalid"));
-  });
-  if (secrets.address.toLowerCase() !== address.toLowerCase()) {
-    throw new Error(t("reset.otherAccount"));
-  }
-
+  const secrets = await secretsFromPhrase(address, phrase);
   const { mnemonic, privateKey } = secrets;
   const vault = await wrapSecrets(passphrase, { mnemonic, privateKey });
   const saved = identityStorage.find(address);

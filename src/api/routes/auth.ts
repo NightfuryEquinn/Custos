@@ -15,12 +15,13 @@ import {
   setSessionCookie,
   verifyAuthSignature,
 } from "@/api/lib/auth";
-import { badRequest, notFound, unauthorized } from "@/api/lib/errors";
+import { badRequest, forbidden, notFound, unauthorized } from "@/api/lib/errors";
 import { authChallengeRateLimit, authVerifyRateLimit } from "@/api/middleware/rate-limit";
 import type { SessionVariables } from "@/api/middleware/session";
 import { sessionAuth } from "@/api/middleware/session";
 import type { SessionDocument } from "@/db/collections";
 import { getCollections, getDb } from "@/db";
+import { purgeAccount } from "@/db/purge-account";
 import { authChallengeSchema, authVerifySchema } from "@/schemas/auth";
 import { objectIdSchema } from "@/schemas/common";
 import { zValidator } from "@/api/lib/validator";
@@ -36,6 +37,17 @@ export const authRoutes = new Hono<{ Variables: SessionVariables }>();
 function sessionOwnershipFilter(accountId: string, address?: string): Filter<SessionDocument> {
   if (!address) return { accountId };
   return { $or: [{ accountId }, { address }, { address: address.toLowerCase() }] };
+}
+
+/** Atomically use up a challenge so concurrent or repeated requests cannot reuse it. */
+async function claimNonce(address: string, message: string, now: Date): Promise<void> {
+  const { authNonces } = getCollections(getDb());
+  const nonceDoc = await authNonces.findOneAndUpdate(
+    { address, message, usedAt: { $exists: false }, expiresAt: { $gt: now } },
+    { $set: { usedAt: now } },
+  );
+
+  if (!nonceDoc) badRequest("Sign-in challenge expired or invalid. Request a new one.");
 }
 
 authRoutes.post(
@@ -74,19 +86,8 @@ authRoutes.post("/verify", authVerifyRateLimit, zValidator("json", authVerifySch
   }
 
   const now = new Date();
-  const { authNonces, sessions, users } = getCollections(getDb());
-  /* Atomically claim the nonce so concurrent verify requests cannot reuse it. */
-  const nonceDoc = await authNonces.findOneAndUpdate(
-    {
-      address: normalized,
-      message,
-      usedAt: { $exists: false },
-      expiresAt: { $gt: now },
-    },
-    { $set: { usedAt: now } },
-  );
-
-  if (!nonceDoc) badRequest("Sign-in challenge expired or invalid. Request a new one.");
+  const { sessions, users } = getCollections(getDb());
+  await claimNonce(normalized, message, now);
 
   /* Upsert user first so the session can store the opaque accountId. */
   const user = await users.findOneAndUpdate(
@@ -298,3 +299,37 @@ authRoutes.post("/clear", sessionAuth, async (c) => {
   clearSessionCookie(c);
   return c.json({ ok: true, cleared: ["session", "cookie"] });
 });
+
+/**
+ * Delete the signed-in account and everything it owns. A session is not enough: the request also
+ * carries a fresh challenge signed with the account's key, so a stolen cookie cannot do this.
+ */
+authRoutes.post(
+  "/delete-account",
+  sessionAuth,
+  authVerifyRateLimit,
+  zValidator("json", authVerifySchema),
+  async (c) => {
+    const accountId = c.get("accountId");
+    const { address, message, signature } = c.req.valid("json");
+    const { sessions, users } = getCollections(getDb());
+    const user = await users.findOne({ _id: new ObjectId(accountId) });
+
+    if (!user || user.address !== address.toLowerCase())
+      forbidden("Address must match your signed-in session");
+    if (!verifyAuthSignature(message, signature, user.address))
+      badRequest("Signature verification failed. Make sure you signed with the correct wallet.");
+    await claimNonce(user.address, message, new Date());
+
+    /* Other devices go first, so none of them writes new rows during the purge. This session
+       goes near the end of it, so a purge that fails part-way can be tried again. */
+    await sessions.deleteMany({
+      ...sessionOwnershipFilter(accountId, user.address),
+      _id: { $ne: new ObjectId(c.get("sessionId")) },
+    });
+    await purgeAccount(getDb(), { accountId, address: user.address, dryRun: false });
+
+    clearSessionCookie(c);
+    return c.json({ ok: true });
+  },
+);

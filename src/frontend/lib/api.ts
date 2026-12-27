@@ -228,6 +228,9 @@ export const api = {
         body,
       });
     },
+    deleteAccount(body: { address: string; message: string; signature: string }) {
+      return request<{ ok: boolean }>("/auth/delete-account", { method: "POST", body });
+    },
     me() {
       return request<{ account: Account; session: ApiSession | null }>("/auth/me");
     },

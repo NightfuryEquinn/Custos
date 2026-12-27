@@ -15,7 +15,7 @@ import type { Db } from "mongodb";
 import { ACCOUNT_STALE_DAYS, ACCOUNT_STALE_MS } from "../src/lib/account-retention";
 import { COLLECTIONS } from "../src/db/collections";
 import { fail, withDb } from "./lib/mongo";
-import { addressMatch, formatCounts, purgeAccount } from "./lib/purge-account";
+import { addressMatch, formatCounts, purgeAccount } from "../src/db/purge-account";
 
 /** Print CLI help. */
 function printHelp(): void {

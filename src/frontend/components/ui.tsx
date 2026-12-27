@@ -226,6 +226,8 @@ function ArmedButton({
  * Confirmation before a destructive action. The button is two-step by
  * default (`arm`), and `requireText` makes the user type a name first.
  * `children` render under the message (e.g. the recurring scope picker).
+ * `safeCancel` is for deleting an account only: a plain confirm on the left, a red Cancel on
+ * the right, so the habitual press backs out.
  */
 function ConfirmDialog({
   title,
@@ -235,6 +237,7 @@ function ConfirmDialog({
   danger = true,
   arm = true,
   requireText,
+  safeCancel = false,
   children,
   onConfirm,
   onCancel,
@@ -246,6 +249,7 @@ function ConfirmDialog({
   danger?: boolean;
   arm?: boolean;
   requireText?: string;
+  safeCancel?: boolean;
   children?: ReactNode;
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
@@ -274,6 +278,17 @@ function ConfirmDialog({
       setBusy(false);
     }
   };
+
+  const cancel = (
+    <button
+      className={"ghost-btn" + (safeCancel ? " danger armed" : "")}
+      type="button"
+      onClick={dismiss}
+      disabled={busy}
+    >
+      {t("action.cancel")}
+    </button>
+  );
 
   return createPortal(
     <div
@@ -330,13 +345,11 @@ function ConfirmDialog({
           ) : null}
         </div>
         <div className="modal-foot">
-          <button className="ghost-btn" type="button" onClick={dismiss} disabled={busy}>
-            {t("action.cancel")}
-          </button>
+          {safeCancel ? null : cancel}
           <ArmedButton
             label={confirmLabel}
             pendingLabel={pendingLabel}
-            danger={danger}
+            danger={danger && !safeCancel}
             arm={arm}
             busy={busy}
             disabled={
@@ -344,6 +357,7 @@ function ConfirmDialog({
             }
             onPress={confirm}
           />
+          {safeCancel ? cancel : null}
         </div>
       </div>
     </div>,

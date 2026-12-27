@@ -38,8 +38,11 @@ export const health = {
   "health.logged": ["Logged", "已记录"],
 
   "health.slot.breakfast": ["Breakfast", "早餐"],
+  "health.slot.brunch": ["Brunch", "早午餐"],
   "health.slot.lunch": ["Lunch", "午餐"],
+  "health.slot.teaTime": ["Tea Time", "下午茶"],
   "health.slot.dinner": ["Dinner", "晚餐"],
+  "health.slot.supper": ["Supper", "宵夜"],
   "health.slot.snack": ["Snack", "加餐"],
 
   "health.n.kcal": ["Calories", "热量"],
@@ -252,11 +255,12 @@ export const health = {
   "body.level.normal": ["Normal", "正常"],
   "body.level.low": ["Low", "偏低"],
   "body.level.high": ["High", "偏高"],
-  "body.targets": ["Your Own Targets", "自定义目标"],
+  "body.targets": ["Set Your Own Daily Targets", "自行设置每日目标"],
   "body.targetsHint": [
-    "Leave a box empty to use the automatic target shown in it.",
-    "留空则使用框内显示的自动目标。",
+    "Custos works out a daily target for calories and each nutrient from your details above, shown in grey. If you have a number of your own, for example from a dietitian, type it over the grey one. Meals and templates are then checked against yours. Clear the box to go back to the automatic target.",
+    "Custos 会根据你在上方填写的资料，计算每日热量和各项营养素的目标，以灰色显示。如果你有自己的数值（例如营养师建议的数值），请直接输入，之后饮食和模板都会以你的数值为准。清空输入框即可恢复自动目标。",
   ],
+  "body.targetMax": ["{label}, maximum", "{label}上限"],
 
   /* Exercise */
   "ex.log": ["Log Workout", "记录训练"],

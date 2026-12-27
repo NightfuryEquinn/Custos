@@ -53,9 +53,12 @@ const UNIT = Object.fromEntries(NUTRIENTS.map(({ key, unit }) => [key, unit]));
 const MACROS = new Set<string>(NUTRIENTS.filter((n) => "macro" in n).map(({ key }) => key));
 const REMINDER_TIMES: Record<MealSlot, string> = {
   breakfast: "08:00",
+  brunch: "10:30",
   lunch: "12:30",
+  teaTime: "15:30",
   dinner: "19:00",
-  snack: "16:00",
+  supper: "22:00",
+  snack: "17:00",
 };
 const SEARCH_KINDS: SearchKind[] = ["food", "mealTemplate"];
 
@@ -94,13 +97,15 @@ function mealChange(meals: RecordOf<"meal">[], day: string, slot: MealSlot, item
   };
 }
 
-/** The meal someone is most likely logging at this hour. */
+/** The meal someone is most likely logging at this hour. Late night counts as supper. */
 function slotNow(): MealSlot {
   const hour = new Date().getHours();
-  if (hour < 11) return "breakfast";
+  if (hour < 4 || hour >= 21) return "supper";
+  if (hour < 10) return "breakfast";
+  if (hour < 12) return "brunch";
   if (hour < 15) return "lunch";
 
-  return hour < 18 ? "snack" : "dinner";
+  return hour < 18 ? "teaTime" : "dinner";
 }
 
 /** Names of the nutrients with one status, as a readable list. */
@@ -228,7 +233,7 @@ function MealDialog({
     >
       <p className="fld-hint">{dayLabel(day, true)}</p>
       {edit ? null : (
-        <div className="editor-field">
+        <div className="editor-field meal-slots">
           <span className="fld-label">{t("meals.which")}</span>
           <Segmented<MealSlot>
             label={t("meals.which")}

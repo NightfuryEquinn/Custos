@@ -769,7 +769,6 @@
   font: 400 13px / 1.6 var(--font-body);
 }
 .health-disclaimer {
-  max-width: 68ch;
   margin: 0;
   color: var(--ink-soft);
   font-size: 13px;
@@ -911,6 +910,12 @@
 }
 .modal .health-levels .seg {
   margin: 0;
+}
+/* Seven meals wrap onto as many rows as they need. */
+.modal .meal-slots .seg {
+  display: grid;
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
 }
 
 /* The notice: one narrow column, a heading and a paragraph at a time. */

@@ -1,10 +1,10 @@
 /**
  * Shared Mongo purge for one opaque accountId (users._id hex).
- * Used by prune-stale-users and wipe-account.
+ * Used by the delete-account route, prune-stale-users and wipe-account.
  */
 
 import { ObjectId, type Db } from "mongodb";
-import { COLLECTIONS } from "../../src/db/collections";
+import { COLLECTIONS } from "./collections";
 
 /** Collections keyed by opaque accountId. */
 export const OWNED_BY_ACCOUNT_ID = [
