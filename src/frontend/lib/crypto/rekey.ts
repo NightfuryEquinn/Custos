@@ -229,4 +229,20 @@ export async function rekeyLedgerToCustos(oldKey: CryptoKey, newKey: CryptoKey):
       payload,
     });
   }
+
+  /* The write replaces a record as a whole, so its day and reminder columns go back unchanged. */
+  const { records } = await api.health.list({ fresh: true });
+
+  await api.health.putAll(
+    await Promise.all(
+      records.map(async ({ id, day, payload, reminder, reminderDone }) => ({
+        id,
+        day,
+        enc: 1 as const,
+        payload: await rewritePayload(oldKey, newKey, payload),
+        reminder,
+        reminderDone,
+      })),
+    ),
+  );
 }

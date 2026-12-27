@@ -1,6 +1,9 @@
 import { formatLocale } from "@/lib/i18n";
 import { useT } from "@/frontend/lib/hooks/useT";
+import { HealthNotice } from "@/frontend/components/health/HealthGate";
 import { ConfirmDialog, Icon } from "@/frontend/components/ui";
+import { withdrawHealth } from "@/frontend/lib/hooks/useHealth";
+import { useQueryClient } from "@tanstack/react-query";
 import { api, type ApiSession } from "@/frontend/lib/api";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
@@ -30,21 +33,33 @@ import { allowsEmail } from "@/lib/notify-channel";
  *   2. Email reminders   — global opt-out for all reminder emails
  *   3. Budget alerts     — email notifications near category limits
  *   4. Data sharing      — third-party consent (server-persisted opt-in/out)
- *   5. Local data        — clear sessions, cookies & browser storage
+ *   5. Health data      — consent for Meals and Exercise, and its withdrawal
+ *   6. Local data        — clear sessions, cookies & browser storage
  */
 
 type DataPrivacyModalProps = {
   account: Account;
   onClose: () => void;
   onSignedOut?: () => void;
+  /** Open Exports & imports, to keep a copy before health data is deleted. */
+  onExport: () => void;
 };
 
-export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyModalProps) {
+export function DataPrivacyModal({
+  account,
+  onClose,
+  onSignedOut,
+  onExport,
+}: DataPrivacyModalProps) {
   const t = useT();
   /* Consent: server is the source of truth; localStorage is a warm cache. */
   const [consent, setConsentState] = useState(() => getConsent(account.address));
   const [consentBusy, setConsentBusy] = useState(false);
   const uid = useId();
+  const queryClient = useQueryClient();
+  /* Null until the server answers, so the section never shows the wrong state. */
+  const [healthOn, setHealthOn] = useState<boolean | null>(null);
+  const [confirmHealth, setConfirmHealth] = useState(false);
 
   /* Email reminders: global preference stored on the user record. */
   const [remindersOn, setRemindersOn] = useState(true);
@@ -92,6 +107,7 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
       .then(({ consent: record }) => {
         setConsentState(record.optedIn);
         setConsent(account.address, record.optedIn);
+        setHealthOn(!!record.healthVersion);
       })
       .catch(() => {});
     api.users
@@ -463,7 +479,35 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
 
           <div className="dm-div" />
 
-          {/* 5. Clear local data */}
+          {/* 5. Health data */}
+          <div className="dm-sec">
+            <span className="fld-label">{t("privacy.health")}</span>
+            {healthOn === null ? null : (
+              <p className="dm-lead">{t(healthOn ? "privacy.healthOn" : "privacy.healthOff")}</p>
+            )}
+            <details className="health-more">
+              <summary>{t("privacy.healthNotice")}</summary>
+              <HealthNotice />
+            </details>
+            {healthOn ? (
+              <div className="health-choice">
+                <button className="ghost-btn" type="button" onClick={onExport}>
+                  {t("privacy.healthExport")}
+                </button>
+                <button
+                  className="ghost-btn danger"
+                  type="button"
+                  onClick={() => setConfirmHealth(true)}
+                >
+                  {t("privacy.healthWithdraw")}
+                </button>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="dm-div" />
+
+          {/* 6. Clear local data */}
           <div className="dm-sec">
             <span className="fld-label">{t("privacy.local")}</span>
             <p className="dm-lead">{t("privacy.localHint")}</p>
@@ -509,6 +553,19 @@ export function DataPrivacyModal({ account, onClose, onSignedOut }: DataPrivacyM
           onConfirm={async () => {
             await revokeOthers();
             setConfirmRevokeOthers(false);
+          }}
+        />
+      ) : null}
+      {confirmHealth ? (
+        <ConfirmDialog
+          title={t("privacy.healthWithdraw")}
+          message={t("privacy.healthConfirm")}
+          onCancel={() => setConfirmHealth(false)}
+          onConfirm={async () => {
+            await withdrawHealth(account.address, queryClient);
+            setHealthOn(false);
+            setConfirmHealth(false);
+            toast(t("privacy.healthDone"));
           }}
         />
       ) : null}

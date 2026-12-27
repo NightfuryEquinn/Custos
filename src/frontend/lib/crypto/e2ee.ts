@@ -1,4 +1,5 @@
 import type { DailyRoutine } from "@/lib/daily";
+import type { HealthRecord } from "@/lib/health";
 import type { Nudge } from "@/lib/nudge";
 import { E2EE_VERSION } from "@/lib/e2ee-version";
 import { getAddress } from "ethers";
@@ -72,6 +73,9 @@ export type DailyRoutineSecrets = Omit<DailyRoutine, "id"> & {
  * documented in Transparency, not hidden.
  */
 export type DailyCompletionSecrets = { d: 0 | 1; at: string };
+
+/** Everything about a health record except the day of a log and an active reminder's times. */
+export type HealthSecrets = Pick<HealthRecord, "at" | "data">;
 
 /**
  * A nudge's content: title, description, goal, unit and today's count. Timing (on/off,

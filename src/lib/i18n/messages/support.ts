@@ -37,6 +37,15 @@ export const support = {
   "backup.part.nudges": ["{n} {n#nudge|nudges}", "{n} 个习惯提醒"],
   "backup.part.nudgeCheckIns": ["{n} {n#check-in|check-ins}", "{n} 次打卡"],
   "backup.part.dailyRoutines": ["{n} {n#routine|routines}", "{n} 个日常习惯"],
+  "backup.part.health": ["{n} health {n#record|records}", "{n} 条健康记录"],
+  "backup.healthOff": [
+    "Health records were left out because health data is off. Turn it on in Meals or Exercise, then restore again.",
+    "健康数据尚未开启，因此未恢复健康记录。请先在“饮食记录”或“运动记录”中开启，再重新恢复。",
+  ],
+  "backup.healthLoading": [
+    "Health records are still loading. Try again in a moment.",
+    "健康记录仍在加载，请稍后重试。",
+  ],
   "backup.part.wallets": ["{n} {n#wallet|wallets}", "{n} 个记账钱包"],
   "csv.failed": ["{n} failed", "{n} 项失败"],
   "csv.refresh": ["Refresh the page to see them.", "刷新页面即可查看。"],

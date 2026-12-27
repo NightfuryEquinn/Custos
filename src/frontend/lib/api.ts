@@ -1,4 +1,5 @@
 import { apiErrorText } from "@/lib/i18n";
+import { HEALTH_NOTICE_VERSION } from "@/lib/legal";
 import type { Account, FinancialWallet, ViewId } from "./types";
 import type {
   CapitalPlanWire,
@@ -7,6 +8,7 @@ import type {
   DailyRoutineWire,
   EventWire,
   ExpenseWire,
+  HealthRecordWire,
   NudgeBody,
   NudgeCheckInWire,
   NudgeWire,
@@ -73,6 +75,8 @@ type ApiUser = {
 type ApiConsent = {
   id: string;
   optedIn: boolean;
+  /** Version of the health notice agreed to; undefined = health data is off. */
+  healthVersion?: string;
   updatedAt: string;
 };
 
@@ -97,6 +101,8 @@ const CACHEABLE_GET_PREFIXES = [
   "/capital-plans",
   "/daily",
   "/nudges",
+  "/consent",
+  "/health-records",
 ];
 
 /** Whether a GET path may fall back to the local ciphertext cache. */
@@ -162,7 +168,12 @@ export async function apiFetch<T>(path: string, opts: RequestOptions = {}): Prom
   return (await res.json()) as T;
 }
 
-async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+/** `fetcher` replaces the single call for a list that is cached whole but fetched in pages. */
+async function request<T>(
+  path: string,
+  opts: RequestOptions = {},
+  fetcher: () => Promise<T> = () => apiFetch<T>(path, opts),
+): Promise<T> {
   const { body } = opts;
   const method = (opts.method ?? (body !== undefined ? "POST" : "GET")).toUpperCase();
   const address = identityStorage.session();
@@ -179,7 +190,7 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   }
 
   try {
-    const json = await apiFetch<T>(path, opts);
+    const json = await fetcher();
     if (address && isCacheableGet(path, method)) {
       void putCipherCache(address, path, json);
     }
@@ -275,14 +286,24 @@ export const api = {
   },
 
   consent: {
-    get() {
-      return request<{ consent: ApiConsent }>("/consent");
+    get(options?: ReadOptions) {
+      return request<{ consent: ApiConsent }>("/consent", readOptions(options));
     },
     update(optedIn: boolean) {
       return request<{ consent: ApiConsent }>("/consent", {
         method: "PATCH",
         body: { optedIn },
       });
+    },
+    agreeHealth() {
+      return request<{ consent: ApiConsent }>("/consent/health", {
+        method: "PUT",
+        body: { version: HEALTH_NOTICE_VERSION, adult: true },
+      });
+    },
+    /** Also deletes every health record on the server. */
+    withdrawHealth() {
+      return request<{ consent: ApiConsent }>("/consent/health", { method: "DELETE" });
     },
   },
 
@@ -550,6 +571,46 @@ export const api = {
     },
     update(id: string, body: NudgeBody) {
       return request<{ nudge: NudgeWire }>(`/nudges/${id}`, { method: "PATCH", body });
+    },
+  },
+
+  health: {
+    /** Every record, in one cached answer. The cursor is an id, so a page can never skip a row. */
+    list(options?: ReadOptions) {
+      return request<{ records: HealthRecordWire[] }>(
+        "/health-records",
+        readOptions(options),
+        async () => {
+          const records: HealthRecordWire[] = [];
+          let after: string | null = null;
+          do {
+            const page: { records: HealthRecordWire[]; after: string | null } = await apiFetch(
+              `/health-records${after ? `?after=${after}` : ""}`,
+              readOptions(options),
+            );
+            records.push(...page.records);
+            after = page.after;
+          } while (after);
+
+          return { records };
+        },
+      );
+    },
+    /** Write many records, in requests small enough for the server's body limit. */
+    async putAll(records: HealthRecordWire[]) {
+      let batch: HealthRecordWire[] = [];
+      let size = 0;
+      for (const [i, record] of records.entries()) {
+        batch.push(record);
+        size += record.payload.length;
+        if (batch.length < 200 && size < 1_000_000 && i < records.length - 1) continue;
+        await request<{ ok: boolean }>("/health-records", {
+          method: "PUT",
+          body: { records: batch },
+        });
+        batch = [];
+        size = 0;
+      }
     },
   },
 

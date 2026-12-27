@@ -113,6 +113,8 @@ export const shell = {
   "sync.label.dailyCompletion": ["Routine check-in", "日常打卡"],
   "sync.label.nudge": ["Nudge", "习惯提醒"],
   "sync.label.nudgeCheckIn": ["Nudge check-in", "习惯提醒打卡"],
+  "sync.label.health": ["Health record", "健康记录"],
+  "sync.label.healthDone": ["Meal or workout reminder", "饮食或运动提醒"],
   "sync.label.profile": ["Profile", "个人设置"],
   "sync.label.delete": ["Delete {what}", "删除{what}"],
   "sync.label.month": ["Selected month", "所选月份"],

@@ -2,6 +2,7 @@ import { timesSpaced } from "@/lib/nudge";
 import { z } from "zod";
 import { periodSchema } from "./daily";
 import { e2eeVersionSchema, encryptedPayloadSchema } from "./encryption";
+import { objectIdSchema } from "./ids";
 
 /** Up to one time per meal of the day, in order and far enough apart for the cron to tell apart. */
 const timesSchema = z
@@ -39,6 +40,15 @@ export const putHealthRecordSchema = z.object({
   payload: encryptedPayloadSchema,
   reminder: reminderSchema.nullable().optional(),
   reminderDone: reminderDoneSchema.nullable().optional(),
+});
+
+export type PutHealthRecord = z.infer<typeof putHealthRecordSchema>;
+
+export const putHealthRecordsSchema = z.object({
+  records: z
+    .array(putHealthRecordSchema.extend({ id: objectIdSchema }))
+    .min(1)
+    .max(200),
 });
 
 export const healthReminderDoneSchema = reminderDoneSchema;

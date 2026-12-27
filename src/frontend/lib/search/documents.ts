@@ -4,6 +4,7 @@ import { messages } from "@/lib/i18n/messages";
 import type { useLedger } from "@/frontend/lib/hooks/useLedger";
 import type { Expense, LedgerEvent, FuelFill } from "@/frontend/lib/types";
 import { serviceName } from "@/frontend/lib/vehicle-services";
+import { activityOf } from "@/lib/health";
 import type { NudgeCheckIn } from "@/lib/nudge";
 import { NAV_ITEMS, navLabel } from "@/frontend/lib/nav";
 import type { SearchDocument, SearchTarget } from "./model";
@@ -15,6 +16,7 @@ export type SearchSource = Pick<
 > & {
   daily: Pick<SearchLedger["daily"], "routines" | "completions">;
   nudges: Pick<SearchLedger["nudges"], "nudges">;
+  health: Pick<SearchLedger["health"], "records" | "allowed">;
 };
 export type SearchHistory = {
   expenses: Expense[];
@@ -202,6 +204,35 @@ export function buildSearchDocuments(
         t("nav.daily"),
         { kind: "daily", view: "daily", id: routine.id, date: completion.period },
         completion.id,
+      );
+  }
+  for (const { id, day, data } of ledger.health.allowed ? ledger.health.records : []) {
+    if (data.k === "food")
+      add(data.name, t("search.food"), data.serving, t("nav.meals"), {
+        kind: "food",
+        view: "meals",
+        id,
+      });
+    else if (data.k === "mealTemplate")
+      add(
+        data.name,
+        t("search.template"),
+        data.meals.flatMap((m) => m.items.map((item) => item.name)).join(" "),
+        t("nav.meals"),
+        { kind: "mealTemplate", view: "meals", id },
+      );
+    else if (data.k === "workoutTemplate" || data.k === "session")
+      add(
+        data.name || t("search.workout"),
+        data.k === "session" ? day! : t("search.template"),
+        data.exercises
+          .map(
+            (e) =>
+              `${e.name ?? ""} ${activityOf(e.activity) ? everyName(`act.${e.activity}`) : ""}`,
+          )
+          .join(" "),
+        t("nav.exercise"),
+        { kind: data.k, view: "exercise", id, ...(day ? { date: day } : {}) },
       );
   }
   const nudges = new Map(ledger.nudges.nudges.map((row) => [row.id, row]));

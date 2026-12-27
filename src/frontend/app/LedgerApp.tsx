@@ -64,6 +64,8 @@ import type { Piggy, Piglet } from "@/frontend/lib/piggies";
    without pulling either module into the eager bundle. */
 import type { CapitalsHandle } from "@/frontend/views/Capitals";
 import type { DailyHandle } from "@/frontend/views/Daily";
+import type { ExerciseHandle } from "@/frontend/views/Exercise";
+import type { MealsHandle } from "@/frontend/views/Meals";
 import type { NudgeHandle } from "@/frontend/views/Nudge";
 import type { CategoriesHandle } from "@/frontend/views/Categories";
 import type { TodoListViewHandle } from "@/frontend/views/TodoList";
@@ -102,6 +104,13 @@ const CategoriesView = lazy(() =>
 );
 const DailyView = lazy(() => import("@/frontend/views/Daily").then((m) => ({ default: m.Daily })));
 const NudgeView = lazy(() => import("@/frontend/views/Nudge").then((m) => ({ default: m.Nudge })));
+const MealsView = lazy(() => import("@/frontend/views/Meals").then((m) => ({ default: m.Meals })));
+const ExerciseView = lazy(() =>
+  import("@/frontend/views/Exercise").then((m) => ({ default: m.Exercise })),
+);
+const HealthGate = lazy(() =>
+  import("@/frontend/components/health/HealthGate").then((m) => ({ default: m.HealthGate })),
+);
 const TodoListView = lazy(() =>
   import("@/frontend/views/TodoList").then((m) => ({ default: m.TodoListView })),
 );
@@ -241,6 +250,8 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
   const todoListRef = useRef<TodoListViewHandle>(null);
   const dailyRef = useRef<DailyHandle>(null);
   const nudgeRef = useRef<NudgeHandle>(null);
+  const mealsRef = useRef<MealsHandle>(null);
+  const exerciseRef = useRef<ExerciseHandle>(null);
   /** The day clicked in Schedule, so the page's Add event action opens on it instead of today. */
   const scheduleDayRef = useRef<string | null>(null);
   const categoriesRef = useRef<CategoriesHandle>(null);
@@ -756,6 +767,9 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
         dailyLoaded: ledger.daily.query.data !== undefined,
         nudges: ledger.nudges.nudges,
         nudgesLoaded: ledger.nudges.ready,
+        health: ledger.health.records,
+        healthLoaded: ledger.health.ready,
+        healthConsented: ledger.health.consented,
       },
       {
         saveCategories: ledger.saveCategories,
@@ -780,6 +794,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
         putDailyCompletion: async (c) => ledger.daily.restoreCompletion(c),
         saveNudge: async (row) => ledger.nudges.saveNudge(row),
         restoreNudgeCheckIn: (event) => ledger.nudges.restoreCheckIn(event),
+        restoreHealth: (rows) => ledger.health.restore(rows),
         updateUser: (settings) => api.users.updateMe(settings),
         updateProfile: async (settings) => {
           const { profile } = await api.profile.update(settings);
@@ -935,6 +950,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
   };
 
   const tools = VIEW_CONTROLS[view] ?? "";
+  const healthOpen = ledger.health.ready && ledger.health.allowed;
   const addTxn = { label: t("transaction.add"), run: () => setModal({ add: true }) };
   const PAGE_ACTIONS: Partial<
     Record<ViewId, { label: string; run: () => void; disabled?: boolean }>
@@ -957,6 +973,16 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       label: t("nudge.add"),
       run: () => nudgeRef.current?.openAdd(),
       disabled: !ledger.nudges.ready,
+    },
+    meals: {
+      label: t("meals.log"),
+      run: () => mealsRef.current?.openAdd(),
+      disabled: !healthOpen,
+    },
+    exercise: {
+      label: t("ex.log"),
+      run: () => exerciseRef.current?.openAdd(),
+      disabled: !healthOpen,
     },
     todos: { label: t("todo.addList"), run: () => todoListRef.current?.openAdd() },
     capitals: { label: t("plan.add"), run: () => capitalsRef.current?.openAdd() },
@@ -983,9 +1009,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
         <button
           type="button"
           className="primary-btn page-action"
-          data-tour={
-            view === "daily" ? "tour-daily-add" : view === "nudge" ? "tour-nudge-add" : undefined
-          }
+          data-tour={`tour-${view}-add`}
           disabled={isSaving || pageAction.disabled}
           onClick={pageAction.run}
         >
@@ -1078,6 +1102,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                   vehicleFills={ledger.vehicleFills}
                   dailyRoutines={ledger.daily.routines}
                   dailyCompletions={ledger.daily.completions}
+                  health={ledger.health.ready ? ledger.health.records : undefined}
                   onImportExpenses={importExpenses}
                   onImportEvents={importEvents}
                   onImportTodos={importTodos}
@@ -1161,6 +1186,15 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                 {landed && view === "daily" && <DailyView ref={dailyRef} daily={ledger.daily} />}
                 {landed && view === "nudge" && (
                   <NudgeView ref={nudgeRef} nudge={ledger.nudges} month={month} />
+                )}
+                {landed && (view === "meals" || view === "exercise") && (
+                  <HealthGate health={ledger.health} onDecline={() => setView("overview")}>
+                    {view === "meals" ? (
+                      <MealsView ref={mealsRef} health={ledger.health} />
+                    ) : (
+                      <ExerciseView ref={exerciseRef} health={ledger.health} month={month} />
+                    )}
+                  </HealthGate>
                 )}
                 {landed && view === "overview" && (
                   <Overview

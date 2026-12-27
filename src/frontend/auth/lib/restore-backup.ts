@@ -16,12 +16,14 @@ import type {
   Vehicle,
 } from "@/frontend/lib/types";
 import type { DailyCompletion, DailyRoutine } from "@/lib/daily";
+import type { HealthRecord } from "@/lib/health";
 import { TAB_SLOTS, VIEW_IDS, type ViewId } from "@/lib/views";
 import type { BackupSettings, LedgerBackupPlain } from "./encrypted-backup";
 
 type BackupRestoreApi = {
   saveNudge?: (row: Omit<Nudge, "id"> & { id?: string }) => Promise<Nudge>;
   restoreNudgeCheckIn?: (event: NudgeCheckIn) => Promise<unknown>;
+  restoreHealth?: (rows: HealthRecord[]) => Promise<unknown>;
   saveCategories: (categories: Category[]) => Promise<unknown>;
   saveWallet: (wallet: Omit<FinancialWallet, "id"> & { id?: string }) => Promise<FinancialWallet>;
   saveExpense: (expense: Omit<Expense, "id"> & { id?: string }) => Promise<unknown>;
@@ -57,6 +59,9 @@ export type BackupRestoreResult = {
   dailyCompletions: number;
   nudges: number;
   nudgeCheckIns: number;
+  health: number;
+  /** The file has health records, but health data is off for this account. */
+  healthOff: boolean;
   settings: boolean;
   failed: number;
 };
@@ -77,6 +82,9 @@ export async function restoreBackupToLedger(
     dailyCompletions?: DailyCompletion[];
     nudges?: Nudge[];
     nudgesLoaded?: boolean;
+    health?: HealthRecord[];
+    healthLoaded?: boolean;
+    healthConsented?: boolean;
     /** False while Daily has not loaded; restoring Daily rows then could duplicate routines and points. */
     dailyLoaded?: boolean;
   },
@@ -94,10 +102,14 @@ export async function restoreBackupToLedger(
 
   if (current.nudgesLoaded === false && (plain.nudges?.length || plain.nudgeCheckIns?.length))
     throw new Error(t("backup.nudgeLoading"));
+  if (current.healthLoaded === false && plain.health?.length)
+    throw new Error(t("backup.healthLoading"));
 
   const result: BackupRestoreResult = {
     nudges: 0,
     nudgeCheckIns: 0,
+    health: 0,
+    healthOff: false,
     wallets: 0,
     categories: false,
     expenses: 0,
@@ -294,6 +306,24 @@ export async function restoreBackupToLedger(
       result.nudgeCheckIns++;
     } catch {
       result.failed++;
+    }
+  }
+
+  /* Consent is asked for on the page, never taken from a file. An account has one body profile,
+     so the backup's is used only when there is none yet. */
+  const existingHealth = new Set((current.health ?? []).map((r) => r.id));
+  const hasProfile = (current.health ?? []).some((r) => r.data.k === "profile");
+  const health = (plain.health ?? []).filter(
+    (r) => !existingHealth.has(r.id) && !(hasProfile && r.data.k === "profile"),
+  );
+  if (health.length && !current.healthConsented) result.healthOff = true;
+  else if (health.length) {
+    try {
+      if (!api.restoreHealth) throw new Error(t("backup.healthLoading"));
+      await api.restoreHealth(health);
+      result.health = health.length;
+    } catch {
+      result.failed += health.length;
     }
   }
 

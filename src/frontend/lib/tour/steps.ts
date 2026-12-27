@@ -91,6 +91,20 @@ const VIEW_STEPS: Record<ViewId, TourStep[]> = {
     step("nudge-list", '[data-tour="tour-nudge-list"]'),
     lastStep("nudge-add", '[data-tour="tour-nudge-add"]'),
   ],
+  meals: [
+    step("meals-nav", navTarget("meals"), "right"),
+    step("meals-day", '[data-tour="tour-meals-day"]'),
+    step("meals-nutrients", '[data-tour="tour-meals-nutrients"]'),
+    step("meals-templates", '[data-tour="tour-meals-templates"]'),
+    step("meals-body", '[data-tour="tour-meals-body"]', "top"),
+    lastStep("meals-add", '[data-tour="tour-meals-add"]'),
+  ],
+  exercise: [
+    step("exercise-nav", navTarget("exercise"), "right"),
+    step("exercise-day", '[data-tour="tour-exercise-day"]'),
+    step("exercise-templates", '[data-tour="tour-exercise-templates"]'),
+    lastStep("exercise-add", '[data-tour="tour-exercise-add"]'),
+  ],
   todos: [
     step("todos-nav", navTarget("todos"), "right"),
     step("todos-tabs", '[data-tour="tour-todos-tabs"]'),

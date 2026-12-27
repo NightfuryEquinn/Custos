@@ -1,0 +1,800 @@
+import { DatePicker } from "@/frontend/components/DateTimePicker";
+import {
+  BodyPanel,
+  ProfileDialog,
+  profileOf,
+  WeightDialog,
+  weightFor,
+} from "@/frontend/components/health/Body";
+import {
+  FoodDialog,
+  itemDrafts,
+  ItemsEditor,
+  liveItems,
+  MAX_ITEMS,
+  readItems,
+  type ItemDraft,
+} from "@/frontend/components/health/Foods";
+import { DeleteButton, figure, HealthDialog } from "@/frontend/components/health/HealthDialog";
+import {
+  reminderDraft,
+  ReminderFields,
+  reminderRule,
+} from "@/frontend/components/health/ReminderFields";
+import { EmptyState, Icon, Segmented } from "@/frontend/components/ui";
+import { dayLabel, fmtTime } from "@/frontend/lib/data";
+import { toast } from "@/frontend/lib/feedback";
+import type { HealthState } from "@/frontend/lib/hooks/useHealth";
+import { useT } from "@/frontend/lib/hooks/useT";
+import type { SearchKind } from "@/frontend/lib/search/model";
+import { focusSearchRecord, useSearchReveal } from "@/frontend/lib/search/reveal";
+import { clientObjectId } from "@/frontend/lib/sync/object-id";
+import {
+  fitOf,
+  MEAL_SLOTS,
+  NUTRIENTS,
+  readNutrients,
+  recordsOf,
+  sumFoods,
+  targetsFor,
+  TEMPLATE_MIN_MEALS,
+  type FoodItem,
+  type HealthRecord,
+  type MealSlot,
+  type Reading,
+  type RecordOf,
+  type TemplateMeal,
+} from "@/lib/health";
+import { t } from "@/lib/i18n";
+import { shiftIso } from "@/lib/schedule";
+import { forwardRef, useImperativeHandle, useState } from "react";
+
+const UNIT = Object.fromEntries(NUTRIENTS.map(({ key, unit }) => [key, unit]));
+const MACROS = new Set<string>(NUTRIENTS.filter((n) => "macro" in n).map(({ key }) => key));
+const REMINDER_TIMES: Record<MealSlot, string> = {
+  breakfast: "08:00",
+  lunch: "12:30",
+  dinner: "19:00",
+  snack: "16:00",
+};
+const SEARCH_KINDS: SearchKind[] = ["food", "mealTemplate"];
+
+export type MealsHandle = { openAdd: () => void };
+
+type Open =
+  | { kind: "meal"; slot: MealSlot; edit: boolean }
+  | { kind: "template"; template?: RecordOf<"mealTemplate">; meals?: TemplateMeal[] }
+  | { kind: "logTemplate"; template: RecordOf<"mealTemplate"> }
+  | { kind: "food"; food: RecordOf<"food"> }
+  | { kind: "weight" }
+  | { kind: "profile" }
+  | null;
+
+/** Everything logged for one meal of a day. Two offline devices can leave two records; read both. */
+const itemsIn = (meals: RecordOf<"meal">[], slot: MealSlot) =>
+  meals.filter((r) => r.data.slot === slot).flatMap((r) => r.data.items);
+
+/** Set what one meal of a day holds, folding any duplicate records into one. */
+function mealChange(meals: RecordOf<"meal">[], day: string, slot: MealSlot, items: FoodItem[]) {
+  const [first, ...rest] = meals.filter((r) => r.data.slot === slot);
+  const save: HealthRecord[] = items.length
+    ? [
+        {
+          id: first?.id ?? clientObjectId(),
+          day,
+          at: first?.at ?? new Date().toISOString(),
+          data: { k: "meal", slot, items },
+        },
+      ]
+    : [];
+
+  return {
+    save,
+    remove: [...(first && !items.length ? [first] : []), ...rest].map((r) => r.id),
+  };
+}
+
+/** The meal someone is most likely logging at this hour. */
+function slotNow(): MealSlot {
+  const hour = new Date().getHours();
+  if (hour < 11) return "breakfast";
+  if (hour < 15) return "lunch";
+
+  return hour < 18 ? "snack" : "dinner";
+}
+
+/** Names of the nutrients with one status, as a readable list. */
+const names = (readings: Reading[], status: Reading["status"]) =>
+  readings
+    .filter((r) => r.status === status)
+    .map((r) => t(`health.n.${r.key}`))
+    .join(t("common.listSeparator"));
+
+/** High, low and fit of a set of foods, in words. */
+function Verdict({ readings }: { readings: Reading[] }) {
+  const t = useT();
+  const high = names(readings, "high");
+  const low = names(readings, "low");
+  const fit = fitOf(readings);
+
+  return (
+    <>
+      {high ? <p>{t("meals.listHigh", { list: high })}</p> : null}
+      {low ? <p>{t("meals.listLow", { list: low })}</p> : null}
+      {fit.state === "clash" ? (
+        <p className="health-clash">
+          {t("mt.clash", {
+            list: fit.clashes
+              .map(({ key, status, level }) =>
+                t(`mt.clashItem.${status}`, {
+                  name: t(`health.n.${key}`),
+                  level: t(`body.level.${level}`),
+                }),
+              )
+              .join(t("common.listSeparator")),
+          })}
+        </p>
+      ) : fit.state === "unmarked" ? null : (
+        <p>{t(fit.state === "fits" ? "mt.fits" : "mt.unknown")}</p>
+      )}
+    </>
+  );
+}
+
+/** One nutrient: name, amount against its goal, a thin line and its status in words. */
+function NutrientRow({ reading }: { reading: Reading }) {
+  const t = useT();
+  const { key, amount, partial, level, goal, status } = reading;
+  const shown = figure(amount, amount < 10 ? 1 : 0);
+  const value = partial && amount ? t("meals.atLeast", { amount: shown }) : shown;
+
+  return (
+    <li className="nutrient">
+      <span className="nutrient-name">
+        {t(`health.n.${key}`)}
+        {level ? (
+          <small>{t(level === "low" ? "meals.markedLow" : "meals.markedHigh")}</small>
+        ) : null}
+      </span>
+      <span className="nutrient-value">
+        {goal
+          ? t("meals.ofGoal", { amount: value, goal: figure(goal, 1), unit: UNIT[key]! })
+          : `${value} ${UNIT[key]}`}
+        {status === "high" || status === "low" ? (
+          <strong className={status}>{t(`meals.${status}`)}</strong>
+        ) : level && status === "unknown" ? (
+          <small>{t("meals.unknown")}</small>
+        ) : null}
+      </span>
+      {goal ? (
+        <span className="nutrient-line" aria-hidden="true">
+          <i style={{ width: `${Math.min(100, (amount / goal) * 100)}%` }} />
+        </span>
+      ) : null}
+    </li>
+  );
+}
+
+/** Add foods to a meal, or edit what a meal already holds. */
+function MealDialog({
+  health,
+  day,
+  meals,
+  slot: firstSlot,
+  edit,
+  onClose,
+}: {
+  health: HealthState;
+  day: string;
+  meals: RecordOf<"meal">[];
+  slot: MealSlot;
+  edit: boolean;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const [slot, setSlot] = useState(firstSlot);
+  const [items, setItems] = useState<ItemDraft[]>(() =>
+    edit ? itemDrafts(itemsIn(meals, firstSlot)) : [],
+  );
+  const slotName = t(`health.slot.${slot}`);
+
+  /** Replace the meal when editing, otherwise add to whatever it already has. */
+  const submit = async () => {
+    const typed = readItems(items);
+    if (!typed.length) throw new Error(t("meals.needFood"));
+    const all = edit ? typed : [...itemsIn(meals, slot), ...typed];
+    if (all.length > MAX_ITEMS) throw new Error(t("meals.tooMany", { max: MAX_ITEMS }));
+    await health.change(mealChange(meals, day, slot, all));
+    toast(t("health.logged"));
+  };
+
+  return (
+    <HealthDialog
+      title={edit ? slotName : t("meals.log")}
+      value={[slot, items.map(({ food, qty }) => [food.name, qty])]}
+      onClose={onClose}
+      onSubmit={submit}
+      aside={
+        edit ? (
+          <DeleteButton
+            health={health}
+            ids={meals.filter((r) => r.data.slot === slot).map((r) => r.id)}
+            name={slotName}
+            onDeleted={onClose}
+          />
+        ) : undefined
+      }
+    >
+      <p className="fld-hint">{dayLabel(day, true)}</p>
+      {edit ? null : (
+        <div className="editor-field">
+          <span className="fld-label">{t("meals.which")}</span>
+          <Segmented<MealSlot>
+            label={t("meals.which")}
+            value={slot}
+            onChange={setSlot}
+            options={MEAL_SLOTS.map((v) => ({ v, label: t(`health.slot.${v}`) }))}
+          />
+        </div>
+      )}
+      <ItemsEditor
+        health={health}
+        items={items}
+        onChange={setItems}
+        addLabel={t("meals.addTo", { slot: slotName })}
+        startOpen={!edit}
+      />
+      {items.length ? (
+        <p className="health-total">
+          {t("meals.total", { n: figure(sumFoods(liveItems(items)).kcal) })}
+        </p>
+      ) : null}
+    </HealthDialog>
+  );
+}
+
+/** Build a day of eating from two or more meals, checked against targets while it is typed. */
+function TemplateDialog({
+  health,
+  template,
+  meals,
+  read,
+  onClose,
+}: {
+  health: HealthState;
+  template?: RecordOf<"mealTemplate">;
+  /** Meals to start from, for "Save Day as Template". */
+  meals?: TemplateMeal[];
+  read: (items: FoodItem[]) => Reading[];
+  onClose: () => void;
+}) {
+  const t = useT();
+  const first = template?.data.meals ?? meals ?? [];
+  const [name, setName] = useState(template?.data.name ?? "");
+  const [slots, setSlots] = useState(
+    () =>
+      Object.fromEntries(
+        MEAL_SLOTS.map((slot) => [slot, itemDrafts(first.find((m) => m.slot === slot)?.items)]),
+      ) as Record<MealSlot, ItemDraft[]>,
+  );
+  /* A saved template keeps its cleared times; a new one starts with a time for every meal. */
+  const [times, setTimes] = useState<Record<MealSlot, string>>(() =>
+    template?.data.reminder
+      ? (Object.fromEntries(
+          MEAL_SLOTS.map((slot) => [slot, first.find((m) => m.slot === slot)?.time ?? ""]),
+        ) as Record<MealSlot, string>)
+      : REMINDER_TIMES,
+  );
+  const [reminder, setReminder] = useState(() => reminderDraft(template?.data.reminder));
+  const filled = MEAL_SLOTS.filter((slot) => slots[slot].length);
+  const items = filled.flatMap((slot) => liveItems(slots[slot]));
+
+  /** Check the form and save it under the same id when editing. */
+  const submit = async () => {
+    const title = name.trim();
+    if (!title) throw new Error(t("health.required", { label: t("health.name") }));
+    const rule = reminderRule(
+      reminder,
+      filled.flatMap((slot) => times[slot] || []),
+      health.today!,
+    );
+    await health.change({
+      save: [
+        {
+          id: template?.id ?? clientObjectId(),
+          at: template?.at ?? new Date().toISOString(),
+          data: {
+            k: "mealTemplate",
+            name: title,
+            meals: filled.map((slot) => ({
+              slot,
+              items: readItems(slots[slot]),
+              ...(rule && times[slot] ? { time: times[slot] } : {}),
+            })),
+            ...(rule ? { reminder: rule } : {}),
+          },
+        },
+      ],
+    });
+    toast(t("health.saved"));
+  };
+
+  return (
+    <HealthDialog
+      title={t(template ? "health.editTemplate" : "health.addTemplate")}
+      value={[
+        name,
+        MEAL_SLOTS.map((slot) => slots[slot].map(({ food, qty }) => [food.name, qty])),
+        times,
+        reminder,
+      ]}
+      blocked={
+        filled.length < TEMPLATE_MIN_MEALS ? t("mt.need", { min: TEMPLATE_MIN_MEALS }) : undefined
+      }
+      onClose={onClose}
+      onSubmit={submit}
+      aside={
+        template ? (
+          <DeleteButton
+            health={health}
+            ids={[template.id]}
+            name={template.data.name}
+            onDeleted={onClose}
+          />
+        ) : undefined
+      }
+    >
+      <div className="editor-field">
+        <label className="fld-label" htmlFor="meal-template-name">
+          {t("health.name")}
+        </label>
+        <input
+          id="meal-template-name"
+          className="text-in"
+          maxLength={60}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </div>
+      {MEAL_SLOTS.map((slot) => (
+        <div key={slot} className="editor-field">
+          <h4 className="editor-section-title">{t(`health.slot.${slot}`)}</h4>
+          <ItemsEditor
+            health={health}
+            items={slots[slot]}
+            onChange={(next) => setSlots((prev) => ({ ...prev, [slot]: next }))}
+            addLabel={t("meals.addTo", { slot: t(`health.slot.${slot}`) })}
+          />
+        </div>
+      ))}
+      {items.length ? (
+        <div className="health-verdict" role="status">
+          <p className="health-total">{t("meals.total", { n: figure(sumFoods(items).kcal) })}</p>
+          <Verdict readings={read(items)} />
+        </div>
+      ) : null}
+      <ReminderFields
+        value={reminder}
+        onChange={setReminder}
+        onTime={(slot, time) => setTimes((prev) => ({ ...prev, [slot]: time }))}
+        times={filled.map((slot) => ({
+          id: slot,
+          label: t("hr.timeFor", { slot: t(`health.slot.${slot}`) }),
+          clearLabel: t("hr.clear", { slot: t(`health.slot.${slot}`) }),
+          time: times[slot],
+        }))}
+        note={t("hr.noteMeal")}
+      />
+    </HealthDialog>
+  );
+}
+
+/** Log a template: every meal that is still empty is ticked, any other can be added. */
+function LogTemplateDialog({
+  health,
+  template,
+  day,
+  meals,
+  onClose,
+}: {
+  health: HealthState;
+  template: RecordOf<"mealTemplate">;
+  day: string;
+  meals: RecordOf<"meal">[];
+  onClose: () => void;
+}) {
+  const t = useT();
+  const { name, meals: planned } = template.data;
+  const [picked, setPicked] = useState<MealSlot[]>(() =>
+    planned.map((m) => m.slot).filter((slot) => !itemsIn(meals, slot).length),
+  );
+
+  /** Add the ticked meals to the day in one go. */
+  const submit = async () => {
+    const changes = planned
+      .filter((m) => picked.includes(m.slot))
+      .map((m) => {
+        const all = [...itemsIn(meals, m.slot), ...m.items];
+        if (all.length > MAX_ITEMS) throw new Error(t("meals.tooMany", { max: MAX_ITEMS }));
+
+        return mealChange(meals, day, m.slot, all);
+      });
+    await health.change({
+      save: changes.flatMap((c) => c.save),
+      remove: changes.flatMap((c) => c.remove),
+    });
+    toast(t("health.logged"));
+  };
+
+  return (
+    <HealthDialog
+      title={t("mt.logTitle", { name })}
+      value={picked}
+      submitLabel={t("health.log")}
+      blocked={picked.length ? undefined : t("mt.pick")}
+      onClose={onClose}
+      onSubmit={submit}
+    >
+      <p className="fld-hint">{t("mt.logWhich", { day: dayLabel(day, true) })}</p>
+      <div>
+        {planned.map(({ slot, items }) => (
+          <label key={slot} className="health-check">
+            <input
+              type="checkbox"
+              checked={picked.includes(slot)}
+              onChange={(event) =>
+                setPicked((prev) =>
+                  event.target.checked ? [...prev, slot] : prev.filter((s) => s !== slot),
+                )
+              }
+            />
+            <span>
+              {t(`health.slot.${slot}`)}
+              <small>
+                {t("health.kcal", { n: figure(sumFoods(items).kcal) })}
+                {itemsIn(meals, slot).length ? ` · ${t("mt.already")}` : ""}
+              </small>
+            </span>
+          </label>
+        ))}
+      </div>
+    </HealthDialog>
+  );
+}
+
+/** Meals: a day of food against its targets, meal templates and the body profile behind them. */
+export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function Meals(
+  { health },
+  ref,
+) {
+  const t = useT();
+  const { records } = health;
+  const today = health.today!;
+  /* Null follows the calendar, so a page left open overnight moves to the new day. */
+  const [picked, setPicked] = useState<string | null>(null);
+  const [open, setOpen] = useState<Open>(null);
+  const [more, setMore] = useState(false);
+  const day = picked ?? today;
+  const close = () => setOpen(null);
+
+  const profile = profileOf(records)?.data;
+  const kg = weightFor(records, day);
+  const targets = targetsFor(profile, kg, Number(day.slice(0, 4)));
+  /** High, low and fit for a full day of foods. */
+  const read = (items: FoodItem[], unfinished = false) =>
+    readNutrients(sumFoods(items), targets, profile?.levels, unfinished);
+
+  const meals = recordsOf(records, "meal").filter((r) => r.day === day);
+  const eaten = meals.flatMap((r) => r.data.items);
+  const { kcal } = sumFoods(eaten);
+  const burned = recordsOf(records, "session")
+    .filter((r) => r.day === day)
+    .reduce((sum, r) => sum + (r.data.kcal ?? 0), 0);
+  const target = targets.kcal?.target;
+  const left = target === undefined ? undefined : target - kcal;
+  const readings = read(eaten, day === today);
+  const first = readings.filter((r) => MACROS.has(r.key) || r.level);
+  const rest = readings.filter((r) => !MACROS.has(r.key) && !r.level);
+  const templates = recordsOf(records, "mealTemplate");
+  const foods = recordsOf(records, "food").sort((a, b) => a.data.name.localeCompare(b.data.name));
+  const loggedSlots = MEAL_SLOTS.filter((slot) => itemsIn(meals, slot).length);
+
+  /** Open the form for adding food to a meal. */
+  const addMeal = (slot: MealSlot = slotNow()) => setOpen({ kind: "meal", slot, edit: false });
+  useImperativeHandle(ref, () => ({ openAdd: () => addMeal() }));
+
+  useSearchReveal(SEARCH_KINDS, (target) => {
+    const row = [...templates, ...foods].find((r) => r.id === target.id);
+    if (!row) return false;
+    if (row.data.k === "food") setOpen({ kind: "food", food: row as RecordOf<"food"> });
+    else focusSearchRecord(row.id);
+
+    return true;
+  });
+
+  return (
+    <div className="view health-view">
+      <section className="health-day" data-tour="tour-meals-day">
+        <div className="health-stepper" role="group" aria-label={t("meals.day")}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t("meals.prevDay")}
+            onClick={() => setPicked(shiftIso(day, -1))}
+          >
+            <Icon name="chevL" size={18} />
+          </button>
+          <DatePicker value={day} onChange={(next) => setPicked(next < today ? next : null)} />
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t("meals.nextDay")}
+            disabled={day >= today}
+            onClick={() => {
+              const next = shiftIso(day, 1);
+              setPicked(next < today ? next : null);
+            }}
+          >
+            <Icon name="chevR" size={18} />
+          </button>
+          {day === today ? null : (
+            <button type="button" className="link-btn" onClick={() => setPicked(null)}>
+              {t("state.today")}
+            </button>
+          )}
+        </div>
+        <p className="health-figure">
+          <strong>{figure(Math.abs(left ?? kcal))}</strong>
+          <span>
+            {t(
+              left === undefined
+                ? "meals.eatenBig"
+                : left < 0
+                  ? "meals.over"
+                  : day === today
+                    ? "meals.leftToday"
+                    : "meals.left",
+            )}
+          </span>
+        </p>
+        {target === undefined ? (
+          <p className="dm-lead">
+            {t("meals.noTarget")}{" "}
+            <button type="button" className="link-btn" onClick={() => setOpen({ kind: "profile" })}>
+              {t(profile ? "body.profile" : "body.setUp")}
+            </button>
+          </p>
+        ) : null}
+        <dl className="health-facts">
+          {target === undefined ? null : (
+            <>
+              <div>
+                <dt>{t("meals.eaten")}</dt>
+                <dd>{t("health.kcal", { n: figure(kcal) })}</dd>
+              </div>
+              <div>
+                <dt>{t("meals.target")}</dt>
+                <dd>{t("health.kcal", { n: figure(target) })}</dd>
+              </div>
+            </>
+          )}
+          {burned ? (
+            <div>
+              <dt>{t("meals.burned")}</dt>
+              <dd>{t("health.kcal", { n: figure(burned) })}</dd>
+            </div>
+          ) : null}
+        </dl>
+        {burned ? <p className="fld-hint">{t("meals.burnedNote")}</p> : null}
+      </section>
+
+      <section className="panel" data-tour="tour-meals-list">
+        <ul className="health-rows">
+          {MEAL_SLOTS.map((slot) => {
+            const items = itemsIn(meals, slot);
+            const name = t(`health.slot.${slot}`);
+
+            return (
+              <li key={slot}>
+                <button
+                  type="button"
+                  className="health-row"
+                  aria-label={items.length ? undefined : t("meals.addTo", { slot: name })}
+                  onClick={() =>
+                    items.length ? setOpen({ kind: "meal", slot, edit: true }) : addMeal(slot)
+                  }
+                >
+                  <span className="health-row-name">
+                    {name}
+                    <small>
+                      {items.length
+                        ? items.map((item) => item.name).join(t("common.listSeparator"))
+                        : t("meals.empty")}
+                    </small>
+                  </span>
+                  {items.length ? (
+                    <span className="health-row-value">
+                      {t("health.kcal", { n: figure(sumFoods(items).kcal) })}
+                    </span>
+                  ) : (
+                    <Icon name="plus" size={16} />
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section className="panel" data-tour="tour-meals-nutrients">
+        <div className="panel-head">
+          <h2>{t("meals.nutrients")}</h2>
+        </div>
+        <ul className="nutrients">
+          {first.map((reading) => (
+            <NutrientRow key={reading.key} reading={reading} />
+          ))}
+          {more ? rest.map((reading) => <NutrientRow key={reading.key} reading={reading} />) : null}
+        </ul>
+        <button
+          type="button"
+          className="disclosure-btn"
+          aria-expanded={more}
+          onClick={() => setMore((prev) => !prev)}
+        >
+          <span>
+            {t(more ? "meals.fewerNutrients" : "meals.moreNutrients")}
+            {more ? null : (
+              <small>
+                {[
+                  names(rest, "high") && t("meals.listHigh", { list: names(rest, "high") }),
+                  names(rest, "low") && t("meals.listLow", { list: names(rest, "low") }),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </small>
+            )}
+          </span>
+          <Icon name={more ? "chevU" : "chevD"} size={15} />
+        </button>
+        {readings.some((r) => r.partial) ? (
+          <p className="fld-hint">{t("meals.partialNote")}</p>
+        ) : null}
+      </section>
+
+      <section className="panel" data-tour="tour-meals-templates">
+        <div className="panel-head">
+          <h2>{t("health.templates")}</h2>
+          <button type="button" className="link-btn" onClick={() => setOpen({ kind: "template" })}>
+            <Icon name="plus" size={15} /> {t("health.addTemplate")}
+          </button>
+        </div>
+        {templates.length ? (
+          <ul className="health-rows">
+            {templates.map((template) => {
+              const { data, id } = template;
+              const items = data.meals.flatMap((m) => m.items);
+              const times = data.reminder?.enabled ? data.meals.flatMap((m) => m.time ?? []) : [];
+
+              return (
+                <li key={id} className="health-template" data-search-id={id}>
+                  <button
+                    type="button"
+                    className="health-row"
+                    onClick={() => setOpen({ kind: "template", template })}
+                  >
+                    <span className="health-row-name">
+                      {data.name}
+                      <small>
+                        {t("mt.meals", {
+                          n: data.meals.length,
+                          kcal: figure(sumFoods(items).kcal),
+                        })}
+                      </small>
+                      {times.length ? (
+                        <small>
+                          <Icon name="bell" size={13} />{" "}
+                          {times.map(fmtTime).join(t("common.listSeparator"))}
+                        </small>
+                      ) : null}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost-btn"
+                    aria-label={t("health.logNamed", { name: data.name })}
+                    onClick={() => setOpen({ kind: "logTemplate", template })}
+                  >
+                    {t("health.log")}
+                  </button>
+                  {profile ? (
+                    <div className="health-verdict">
+                      <Verdict readings={read(items)} />
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <EmptyState title={t("mt.none")} sub={t("mt.noneHint")} />
+        )}
+        {templates.length && !profile ? <p className="fld-hint">{t("mt.noProfile")}</p> : null}
+        {loggedSlots.length >= TEMPLATE_MIN_MEALS ? (
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() =>
+              setOpen({
+                kind: "template",
+                meals: loggedSlots.map((slot) => ({ slot, items: itemsIn(meals, slot) })),
+              })
+            }
+          >
+            {t("meals.saveAsTemplate")}
+          </button>
+        ) : null}
+      </section>
+
+      <BodyPanel
+        health={health}
+        day={day}
+        onWeight={() => setOpen({ kind: "weight" })}
+        onProfile={() => setOpen({ kind: "profile" })}
+      />
+
+      {foods.length ? (
+        <details className="health-more">
+          <summary>{t("food.saved", { count: foods.length })}</summary>
+          <ul className="health-rows">
+            {foods.map((food) => (
+              <li key={food.id}>
+                <button
+                  type="button"
+                  className="health-row"
+                  onClick={() => setOpen({ kind: "food", food })}
+                >
+                  <span className="health-row-name">
+                    {food.data.name}
+                    {food.data.serving ? <small>{food.data.serving}</small> : null}
+                  </span>
+                  <span className="health-row-value">
+                    {t("health.kcal", { n: figure(food.data.kcal) })}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+
+      <p className="health-disclaimer">{t("health.note")}</p>
+
+      {open?.kind === "meal" ? (
+        <MealDialog {...open} health={health} day={day} meals={meals} onClose={close} />
+      ) : open?.kind === "template" ? (
+        <TemplateDialog
+          health={health}
+          template={open.template}
+          meals={open.meals}
+          read={read}
+          onClose={close}
+        />
+      ) : open?.kind === "logTemplate" ? (
+        <LogTemplateDialog
+          health={health}
+          template={open.template}
+          day={day}
+          meals={meals}
+          onClose={close}
+        />
+      ) : open?.kind === "food" ? (
+        <FoodDialog health={health} food={open.food} onClose={close} />
+      ) : open?.kind === "weight" ? (
+        <WeightDialog health={health} day={day} dayLabel={dayLabel(day, true)} onClose={close} />
+      ) : open?.kind === "profile" ? (
+        <ProfileDialog health={health} onClose={close} />
+      ) : null}
+    </div>
+  );
+});

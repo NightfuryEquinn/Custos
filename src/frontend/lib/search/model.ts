@@ -14,7 +14,11 @@ export type SearchKind =
   | "capital"
   | "vehicle"
   | "fill"
-  | "service";
+  | "service"
+  | "food"
+  | "mealTemplate"
+  | "workoutTemplate"
+  | "session";
 export type SearchTarget = {
   kind: SearchKind;
   view: ViewId;

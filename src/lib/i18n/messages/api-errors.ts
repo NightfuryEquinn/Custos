@@ -62,4 +62,7 @@ export const API_ERRORS_ZH: Record<string, string> = {
   "User not found": "找不到这个账户。",
   "Vehicle not found": "找不到这辆车。",
   "Wallet not found": "找不到这个记账钱包。",
+  "Health data is off for this account": "这个账户没有启用健康数据。",
+  "Health record not found": "找不到这条健康记录。",
+  "Reminder times must be at least 15 minutes apart": "各提醒时间至少要相隔 15 分钟。",
 };

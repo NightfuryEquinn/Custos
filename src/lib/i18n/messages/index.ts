@@ -2,6 +2,7 @@ import { account } from "./account";
 import { common } from "./common";
 import { data } from "./data";
 import { everyday } from "./everyday";
+import { health } from "./health";
 import { money } from "./money";
 import { plans } from "./plans";
 import { shell } from "./shell";
@@ -18,6 +19,7 @@ export const messages = {
   ...money,
   ...plans,
   ...everyday,
+  ...health,
   ...vehicles,
   ...support,
   ...tour,

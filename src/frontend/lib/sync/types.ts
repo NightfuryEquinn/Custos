@@ -18,6 +18,8 @@ export type EntityKind =
   | "dailyCompletion"
   | "nudgeCheckIn"
   | "nudge"
+  | "health"
+  | "healthDone"
   | "profile";
 
 export type OutboxOp = "create" | "update" | "delete";

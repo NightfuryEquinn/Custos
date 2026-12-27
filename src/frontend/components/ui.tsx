@@ -24,6 +24,7 @@ import type { Insight } from "@/frontend/lib/insights/types";
 import {
   Archive,
   ArrowsClockwise,
+  Barbell,
   Bell,
   Calculator as CalculatorIcon,
   CalendarBlank,
@@ -43,6 +44,7 @@ import {
   DotsThree,
   DownloadSimple,
   File,
+  ForkKnife,
   Info,
   Key,
   ListBullets,
@@ -403,6 +405,8 @@ const ICON_MAP: Record<string, PhosphorIcon> = {
   piggy: PiggyBank,
   capital: Target,
   car: Car,
+  meals: ForkKnife,
+  exercise: Barbell,
   "wifi-on": WifiHigh,
   "wifi-off": WifiSlash,
 };

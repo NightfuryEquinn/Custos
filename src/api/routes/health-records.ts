@@ -7,7 +7,12 @@ import type { SessionVariables } from "@/api/middleware/session";
 import { sessionAuth } from "@/api/middleware/session";
 import { getCollections, getDb } from "@/db";
 import { zonedTodayIso } from "@/lib/recurring";
-import { healthReminderDoneSchema, putHealthRecordSchema } from "@/schemas/health";
+import {
+  healthReminderDoneSchema,
+  putHealthRecordSchema,
+  putHealthRecordsSchema,
+  type PutHealthRecord,
+} from "@/schemas/health";
 import { objectIdSchema } from "@/schemas/ids";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
@@ -67,41 +72,51 @@ healthRecordsRoutes.get("/", async (c) => {
   });
 });
 
-/** Create or replace a record. Idempotent, so a replayed offline write lands once. */
-healthRecordsRoutes.put("/:id", zValidator("json", putHealthRecordSchema), async (c) => {
-  const accountId = c.get("accountId");
-  const _id = pathId(c.req.param("id"));
-  const { day, enc, payload, reminder, reminderDone } = c.req.valid("json");
+/**
+ * Create or replace records. Idempotent, so a replayed offline write or a repeated restore
+ * lands once.
+ */
+async function putRecords(accountId: string, rows: ({ id: string } & PutHealthRecord)[]) {
   if (!(await hasHealthConsent(accountId))) consentRequired();
 
   const { healthRecords } = getCollections(getDb());
+  const now = new Date();
   /* The server sees when a row is written; the day is all it needs to keep. */
-  const today = new Date(new Date().toISOString().slice(0, 10));
-  const zone = reminder ? await accountTimezone(accountId) : "";
-  const done = reminder && reminderDone?.day === zonedTodayIso(zone) ? reminderDone : null;
+  const written = new Date(now.toISOString().slice(0, 10));
+  const zone = rows.some((row) => row.reminder) ? await accountTimezone(accountId) : "UTC";
+  const ids = rows.map((row) => pathId(row.id));
 
   try {
-    await healthRecords.updateOne(
-      { _id, accountId },
-      {
-        $set: {
-          enc,
-          payload,
-          updatedAt: today,
-          ...(day ? { day } : {}),
-          ...(reminder
-            ? { reminder, nextReminderAt: nextHealthReminder(reminder, zone, new Date()) }
-            : {}),
-          ...(done ? { reminderDone: done } : {}),
-        },
-        $unset: {
-          ...(day ? {} : { day: "" }),
-          ...(reminder ? {} : { reminder: "", nextReminderAt: "" }),
-          ...(done ? {} : { reminderDone: "" }),
-        },
-        $setOnInsert: { createdAt: today },
-      },
-      { upsert: true },
+    await healthRecords.bulkWrite(
+      rows.map(({ day, enc, payload, reminder, reminderDone }, i) => {
+        const done = reminder && reminderDone?.day === zonedTodayIso(zone) ? reminderDone : null;
+
+        return {
+          updateOne: {
+            filter: { _id: ids[i]!, accountId },
+            update: {
+              $set: {
+                enc,
+                payload,
+                updatedAt: written,
+                ...(day ? { day } : {}),
+                ...(reminder
+                  ? { reminder, nextReminderAt: nextHealthReminder(reminder, zone, now) }
+                  : {}),
+                ...(done ? { reminderDone: done } : {}),
+              },
+              $unset: {
+                ...(day ? {} : { day: "" }),
+                ...(reminder ? {} : { reminder: "", nextReminderAt: "" }),
+                ...(done ? {} : { reminderDone: "" }),
+              },
+              $setOnInsert: { createdAt: written },
+            },
+            upsert: true,
+          },
+        };
+      }),
+      { ordered: false },
     );
   } catch (err) {
     /* The id belongs to another account, or two first writes raced: the retry settles the race. */
@@ -112,9 +127,20 @@ healthRecordsRoutes.put("/:id", zValidator("json", putHealthRecordSchema), async
   /* Withdrawing clears consent first and then deletes every row. A write that passed the check
      above just before that must not leave a row behind. */
   if (!(await hasHealthConsent(accountId))) {
-    await healthRecords.deleteOne({ _id, accountId });
+    await healthRecords.deleteMany({ _id: { $in: ids }, accountId });
     consentRequired();
   }
+}
+
+/** Many records at once, for restoring a backup and changing the encryption key. */
+healthRecordsRoutes.put("/", zValidator("json", putHealthRecordsSchema), async (c) => {
+  await putRecords(c.get("accountId"), c.req.valid("json").records);
+
+  return c.json({ ok: true });
+});
+
+healthRecordsRoutes.put("/:id", zValidator("json", putHealthRecordSchema), async (c) => {
+  await putRecords(c.get("accountId"), [{ id: c.req.param("id"), ...c.req.valid("json") }]);
 
   return c.json({ ok: true });
 });

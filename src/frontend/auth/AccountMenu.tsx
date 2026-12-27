@@ -393,6 +393,10 @@ export function AccountMenu({
           account={account}
           onClose={() => setDataOpen(false)}
           onSignedOut={onSignOut}
+          onExport={() => {
+            setDataOpen(false);
+            setCsvOpen(true);
+          }}
         />
       ) : null}
       {csvOpen ? (

@@ -23,6 +23,7 @@ import {
   decodeDailyRoutine,
   decodeEvent,
   decodeExpense,
+  decodeHealthRecord,
   decodeTodoList,
   decodeVehicle,
   decodeVehicleFill,
@@ -32,6 +33,7 @@ import {
   type DailyRoutineWire,
   type EventWire,
   type ExpenseWire,
+  type HealthRecordWire,
   type TodoListWire,
   type VehicleFillWire,
   type VehicleWire,
@@ -47,6 +49,7 @@ import type {
   Vehicle,
 } from "@/frontend/lib/types";
 import type { DailyCompletion, DailyRoutine } from "@/lib/daily";
+import type { HealthRecord } from "@/lib/health";
 import type { EntityKind, OutboxEntry } from "./types";
 
 /** Merge a patch's *present* keys onto a base wire; absent keys are untouched. */
@@ -250,6 +253,15 @@ export const dailyCompletionOverlay: OverlaySpec<DailyCompletion, DailyCompletio
   decode: decodeDailyCompletion,
   emptyWire: (id) => ({ id, routineId: "", period: "" }),
   wireFrom: (id, existing) => ({ id, routineId: existing.routineId, period: existing.period }),
+};
+
+/** Every health write is a whole-record PUT, so nothing of the old row is carried over. */
+export const healthOverlay: OverlaySpec<HealthRecord, HealthRecordWire> = {
+  entity: "health",
+  upsert: true,
+  decode: decodeHealthRecord,
+  emptyWire: (id) => ({ id, enc: 1, payload: "" }),
+  wireFrom: (id) => ({ id, enc: 1, payload: "" }),
 };
 
 /**

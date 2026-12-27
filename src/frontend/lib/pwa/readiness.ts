@@ -24,6 +24,8 @@ export function hasDailyCache(paths: readonly string[], month: string): boolean 
     "/daily/routines",
     "/daily/completions",
     "/nudges",
+    "/consent",
+    "/health-records",
     "/users/me",
   ];
   return (

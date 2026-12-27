@@ -2,6 +2,7 @@ import { useT } from "@/frontend/lib/hooks/useT";
 import { loadEventsBackup } from "@/frontend/auth/lib/backup-history";
 import { loadNudgeBackup } from "@/frontend/auth/lib/nudge-backup";
 import type { DailyCompletion, DailyRoutine } from "@/lib/daily";
+import type { HealthRecord } from "@/lib/health";
 import { CsvImportPanel, type CsvImportPreview } from "@/frontend/auth/components/CsvImportPanel";
 import { Icon } from "@/frontend/components/ui";
 import { api } from "@/frontend/lib/api";
@@ -55,6 +56,8 @@ type ImportExportModalProps = {
   vehicleFills?: FuelFill[];
   dailyRoutines?: DailyRoutine[];
   dailyCompletions?: DailyCompletion[];
+  /** Undefined until loaded; a backup made before that would leave health records out. */
+  health?: HealthRecord[];
   onImportExpenses?: (
     rows: ExpenseImportRow[],
     categories?: Category[],
@@ -87,6 +90,7 @@ export function ImportExportModal({
   vehicleFills = [],
   dailyRoutines = [],
   dailyCompletions = [],
+  health,
   onImportExpenses,
   onImportEvents,
   onImportTodos,
@@ -208,6 +212,7 @@ export function ImportExportModal({
     try {
       const key = ledgerKeyStore.get(accountAddress);
       if (!key) throw new Error(t("backup.unlockExport"));
+      if (!health) throw new Error(t("backup.healthLoading"));
       const [{ user }, { profile }, { consent }] = await Promise.all([
         api.users.me(),
         api.profile.get(),
@@ -230,6 +235,7 @@ export function ImportExportModal({
         vehicleFills,
         dailyRoutines,
         dailyCompletions,
+        health,
         settings: {
           codename: user.codename,
           notifyEmail: user.notifyEmail,
@@ -557,6 +563,7 @@ export function ImportExportModal({
                       "nudges",
                       "nudgeCheckIns",
                       "dailyRoutines",
+                      "health",
                       "wallets",
                     ] as const
                   ).map((part) =>
@@ -567,6 +574,7 @@ export function ImportExportModal({
                 ]
                   .filter(Boolean)
                   .join(" · ")}
+                {backupResult.healthOff ? <> {t("backup.healthOff")}</> : null}
               </p>
             ) : null}
 

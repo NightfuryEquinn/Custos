@@ -564,3 +564,393 @@
     height: 44px;
   }
 }
+
+/* ── Meals and Exercise ───────────────────────────────────────────── */
+/* One open figure leads the page; everything under it is a ruled row. */
+.health-day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+}
+.health-day > :is(.dm-lead, .fld-hint) {
+  margin: 0;
+}
+.health-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.health-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+.health-figure strong {
+  color: var(--ink);
+  font: 400 clamp(44px, 6vw, 72px) / 1.1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.health-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4) var(--sp-7);
+  margin: 0;
+}
+.health-facts:empty {
+  display: none;
+}
+.health-facts dt {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.health-facts dd {
+  margin: var(--sp-1) 0 0;
+  font: 500 18px / 1.4 var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+:is(.health-facts, .health-row, .health-items, .health-found, .health-check, .nutrient) small {
+  color: var(--ink-soft);
+  font: 400 13px / 1.6 var(--font-body);
+}
+.health-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+}
+.health-view .health-facts + .link-btn {
+  margin-top: var(--sp-3);
+}
+.health-view .panel > .fld-hint {
+  margin: var(--sp-3) 0 0;
+}
+
+.health-rows,
+.nutrients,
+.health-items ul,
+.health-found,
+.health-levels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.health-rows > li {
+  border-top: 1px solid var(--hair);
+}
+.health-rows > li:last-child {
+  border-bottom: 1px solid var(--hair);
+}
+.health-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--sp-3) 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+.health-row-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.health-row-name small {
+  display: block;
+}
+.health-row-name small > svg {
+  vertical-align: -2px;
+}
+.health-row-value {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.health-row > svg {
+  color: var(--ink-soft);
+}
+.health-template {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--sp-4);
+}
+.health-verdict {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.health-verdict:empty {
+  display: none;
+}
+.health-verdict p {
+  margin: 0;
+}
+.health-template .health-verdict {
+  padding-bottom: var(--sp-4);
+}
+.health-verdict .health-clash {
+  color: var(--danger);
+}
+.health-log-day + .health-log-day {
+  margin-top: var(--sp-7);
+}
+.health-log-day h3 {
+  margin: 0 0 var(--sp-2);
+  color: var(--ink-soft);
+  font: 500 14px / 1.6 var(--font-body);
+}
+@media (hover: hover) and (pointer: fine) {
+  .health-row:hover,
+  .health-found button:hover {
+    color: var(--accent);
+  }
+}
+
+.nutrients {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4) var(--sp-7);
+}
+.nutrient {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: var(--sp-1) var(--sp-3);
+}
+.nutrient small,
+.nutrient strong {
+  margin-left: var(--sp-2);
+}
+.nutrient-name {
+  overflow-wrap: anywhere;
+}
+.nutrient-value {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.nutrient-value strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.nutrient-value strong.high {
+  color: var(--danger);
+}
+.nutrient-line {
+  grid-column: 1 / -1;
+  height: 2px;
+  background: var(--hair);
+}
+.nutrient-line i {
+  display: block;
+  height: 100%;
+  background: var(--ink-soft);
+}
+.health-view .disclosure-btn {
+  margin-top: var(--sp-3);
+}
+.health-view .disclosure-btn small {
+  display: block;
+  color: var(--ink-soft);
+  font: 400 13px / 1.6 var(--font-body);
+}
+.health-disclaimer {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* Forms */
+.health-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--sp-4);
+}
+.health-pair .fld-label small,
+.health-exercise .fld-label small {
+  display: inline;
+  font-weight: 400;
+}
+.health-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  min-height: 44px;
+  padding: var(--sp-2) 0;
+  font-size: 15px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+.health-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+.health-check small {
+  display: block;
+}
+.health-choice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+}
+.health-more > summary {
+  width: fit-content;
+  min-height: 44px;
+  align-content: center;
+  font-weight: 500;
+  cursor: pointer;
+}
+.modal .health-more > .fld-hint {
+  margin: 0 0 var(--sp-3);
+}
+.health-items li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px auto 44px;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--hair);
+}
+.health-item-name {
+  overflow-wrap: anywhere;
+}
+.health-item-name small {
+  display: block;
+}
+.health-qty {
+  text-align: right;
+}
+.health-unit {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.health-found button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--sp-3);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--sp-2) 0;
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.health-found button > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+:is(.health-new-food, .health-exercise) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+  margin: 0;
+  padding: var(--sp-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--hair);
+}
+:is(.health-new-food, .health-exercise) > legend {
+  float: left;
+  padding: 0;
+  font: 500 16px / 1.6 var(--font-display);
+}
+.health-exercise > .icon-btn {
+  position: absolute;
+  top: var(--sp-1);
+  right: 0;
+  width: 44px;
+}
+.health-total {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+.health-time {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.health-time .picker-wrap {
+  flex: 1;
+}
+.health-levels li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-1) 0;
+}
+.modal .health-levels .seg {
+  margin: 0;
+}
+
+/* The notice: one narrow column, a heading and a paragraph at a time. */
+.health-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  max-width: 68ch;
+}
+.health-notice h2 {
+  margin: var(--sp-4) 0 0;
+  font: 500 clamp(24px, 3vw, 32px) / 1.4 var(--font-display);
+}
+.health-notice p,
+.health-notice dl {
+  margin: 0;
+}
+.health-notice dt {
+  margin-top: var(--sp-4);
+  font: 500 17px / 1.6 var(--font-display);
+}
+.health-notice dd {
+  margin: var(--sp-1) 0 0;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.health-notice form {
+  width: 100%;
+  margin-top: var(--sp-4);
+}
+.modal .health-notice {
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-4);
+}
+
+@media (max-width: 639px) {
+  .nutrients {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .health-levels li {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--sp-2) 0;
+  }
+}

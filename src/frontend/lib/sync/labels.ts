@@ -23,6 +23,8 @@ const ENTITY_LABEL: Record<EntityKind, string> = {
   dailyCompletion: "Routine check-in",
   nudge: "Nudge",
   nudgeCheckIn: "Nudge check-in",
+  health: "Health record",
+  healthDone: "Meal or workout reminder",
   profile: "Profile",
 };
 
@@ -34,6 +36,7 @@ const DELETE_ENTITY: Record<string, EntityKind> = {
   "Delete fill": "vehicleFill",
   "Delete routine": "dailyRoutine",
   "Delete nudge": "nudge",
+  "Delete health record": "health",
 };
 
 /** Show a fixed label in the active language. The stored word stays English. */

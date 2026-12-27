@@ -10,6 +10,7 @@ export type RefreshResource =
   | "capitalPlans"
   | "daily"
   | "nudges"
+  | "health"
   | "events"
   | "todoLists"
   | "vehicles"
@@ -29,6 +30,8 @@ export const PAGE_REFRESH_RESOURCES: Record<ViewId, readonly RefreshResource[]> 
   ],
   daily: ["daily"],
   nudge: ["daily", "nudges"],
+  meals: ["daily", "health"],
+  exercise: ["daily", "health"],
   transactions: ["wallets", "categories", "expenses", "capitalPlans"],
   recurring: ["wallets", "categories", "expenses", "capitalPlans"],
   budgets: ["wallets", "categories", "expenses", "capitalPlans", "events"],

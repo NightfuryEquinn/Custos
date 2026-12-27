@@ -43,6 +43,7 @@ import { clientObjectId } from "@/frontend/lib/sync/object-id";
 import { discardOutbox, enqueueOutbox, listOutbox } from "@/frontend/lib/sync/outbox";
 import { drainOutbox } from "@/frontend/lib/sync/engine";
 import { useDaily } from "@/frontend/lib/hooks/useDaily";
+import { useHealth } from "@/frontend/lib/hooks/useHealth";
 import { useNudges } from "@/frontend/lib/hooks/useNudges";
 import {
   capitalPlanOverlay,
@@ -294,6 +295,7 @@ export function useLedger(walletAddress: string) {
   const cryptoReady = ledgerKeyStore.isUnlocked(wallet);
   const daily = useDaily(wallet, cryptoReady);
   const nudges = useNudges(wallet, cryptoReady, daily.timeZone, daily.today);
+  const health = useHealth(wallet, cryptoReady, daily.today);
   const [refreshingView, setRefreshingView] = useState<ViewId | null>(null);
   const [refreshError, setRefreshError] = useState<unknown>(null);
   const [refreshMessage, setRefreshMessage] = useState("");
@@ -1956,6 +1958,8 @@ export function useLedger(walletAddress: string) {
     daily.query,
     daily.timezoneQuery,
     nudges.query,
+    health.query,
+    health.consentQuery,
   ];
   const shellQueries = [profileQuery, walletsQuery, categoriesQuery, expensesQuery];
   const isAuthError = (error: unknown) =>
@@ -1979,6 +1983,7 @@ export function useLedger(walletAddress: string) {
       todoLists: { queryKey: keys.todoLists(wallet), queryFn: () => loadTodoLists(true) },
       daily: daily.refreshTask,
       nudges: nudges.refreshTask,
+      health: health.refreshTask,
       vehicles: { queryKey: keys.vehicles(wallet), queryFn: () => loadVehicles(true) },
       vehicleFills: { queryKey: keys.vehicleFills(wallet), queryFn: () => loadVehicleFills(true) },
       fx: {
@@ -2138,6 +2143,7 @@ export function useLedger(walletAddress: string) {
         ["nav.todos", todoListsQuery],
         ["nav.daily", daily.query],
         ["nav.nudge", nudges.query],
+        ["nav.group.health", health.query],
         ["nav.piggies", allExpensesQuery],
         ["nav.capitals", capitalPlansQuery],
         ["nav.vehicles", vehiclesQuery],
@@ -2172,6 +2178,7 @@ export function useLedger(walletAddress: string) {
     todoListsLoading: todoListsQuery.isLoading,
     daily,
     nudges,
+    health,
     capitalPlans: overlaidCapitalPlanData,
     capitalPlansLoading: capitalPlansQuery.isLoading,
     vehicles: overlaidVehicleData,
@@ -2226,6 +2233,7 @@ export function useLedger(walletAddress: string) {
       saveTodoListMutation.isPending ||
       daily.isSaving ||
       nudges.isSaving ||
+      health.isSaving ||
       deleteTodoListMutation.isPending ||
       saveCapitalPlanMutation.isPending ||
       deleteCapitalPlanMutation.isPending ||

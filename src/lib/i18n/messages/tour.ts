@@ -85,6 +85,56 @@ export const tour = {
     "Set the goal and when it reminds you: at an interval within your hours, or at times you choose. Notifications arrive on the devices where you turned them on.",
     "设定目标和提醒方式：在选定时段内按间隔提醒，或在指定时间提醒。通知会发送到已开启通知的设备。",
   ],
+  "tour.meals-nav": ["Meals", "饮食记录"],
+  "tour.meals-nav.text": [
+    "Log what you eat and see calories and nutrients for the day. It stays off until you agree to the health data notice.",
+    "记录每天吃了什么，并查看当天的热量和营养素。同意健康数据说明后才会启用。",
+  ],
+  "tour.meals-day": ["The Day at a Glance", "当天概览"],
+  "tour.meals-day.text": [
+    "Calories left, or logged if you have no target yet. Use the arrows or the date to look at another day.",
+    "显示剩余热量；尚未设定目标时，则显示已记录的热量。用箭头或日期可查看其他日子。",
+  ],
+  "tour.meals-nutrients": ["Nutrients", "营养素"],
+  "tour.meals-nutrients.text": [
+    "Totals against your targets, with High and Low in words. Open More nutrients for vitamins and minerals.",
+    "对照目标显示合计，并以文字标明偏高或偏低。展开“更多营养素”可查看维生素和矿物质。",
+  ],
+  "tour.meals-templates": ["Meal Templates", "饮食模板"],
+  "tour.meals-templates.text": [
+    "Save a day of eating with 2 or more meals, see whether it fits what you marked, log it again and set reminders.",
+    "把包含 2 餐或以上的一天存为模板，查看是否符合标记的营养状况，之后可重复记录并设置提醒。",
+  ],
+  "tour.meals-body": ["Your Body", "身体资料"],
+  "tour.meals-body.text": [
+    "Your height and weight give BMI and daily targets. Mark any nutrient you already have too little or too much of.",
+    "身高和体重用于计算 BMI 和每日目标。也可以标记身体已经偏低或偏高的营养素。",
+  ],
+  "tour.meals-add": ["Log a Meal", "记录饮食"],
+  "tour.meals-add.text": [
+    "Type a food once and it is saved for next time.",
+    "食物只需输入一次，下次即可直接选用。",
+  ],
+  "tour.exercise-nav": ["Exercise", "运动记录"],
+  "tour.exercise-nav.text": [
+    "Log gym, dynamic and aerobic workouts.",
+    "记录力量、动态和有氧训练。",
+  ],
+  "tour.exercise-day": ["Today", "今天"],
+  "tour.exercise-day.text": [
+    "Estimated calories burned, from the activity, its minutes and your weight.",
+    "根据活动类型、时长和体重估算的热量消耗。",
+  ],
+  "tour.exercise-templates": ["Workout Templates", "训练模板"],
+  "tour.exercise-templates.text": [
+    "Save a workout you repeat, log it in one tap and set a reminder for it.",
+    "保存常做的训练，一键记录，并可设置提醒。",
+  ],
+  "tour.exercise-add": ["Log a Workout", "记录训练"],
+  "tour.exercise-add.text": [
+    "Add each exercise with its sets, weight or minutes.",
+    "逐项添加动作，并填写组数、重量或时长。",
+  ],
   "tour.todos-nav": ["To-Do", "待办事项"],
   "tour.todos-nav.text": [
     "Organize tasks into separate lists, groceries, work, travel, and more.",

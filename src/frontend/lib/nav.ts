@@ -11,6 +11,8 @@ export const NAV_ITEMS = [
   ["nudge", "bell"],
   ["todos", "checklist"],
   ["schedule", "calendar"],
+  ["meals", "meals"],
+  ["exercise", "exercise"],
   ["transactions", "list"],
   ["budgets", "budget"],
   ["recurring", "recurring"],
@@ -58,6 +60,7 @@ export const VIEW_CONTROLS: Partial<Record<ViewId, "w" | "m" | "wm">> = {
   capitals: "w",
   vehicles: "wm",
   nudge: "m",
+  exercise: "m",
   calculator: "w",
 };
 
@@ -67,9 +70,10 @@ export const VIEW_CONTROLS: Partial<Record<ViewId, "w" | "m" | "wm">> = {
  * can name a view before it ships.
  */
 export const NAV_GROUPS: ReadonlyArray<
-  readonly [id: "everyday" | "money" | "tools", ids: readonly string[]]
+  readonly [id: "everyday" | "health" | "money" | "tools", ids: readonly string[]]
 > = [
   ["everyday", ["overview", "daily", "nudge", "todos", "schedule"]],
+  ["health", ["meals", "exercise"]],
   ["money", ["transactions", "budgets", "recurring", "piggies", "capitals", "insights"]],
   ["tools", ["vehicles", "calculator", "categories", "transparency"]],
 ];

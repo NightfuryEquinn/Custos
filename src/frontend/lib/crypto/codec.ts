@@ -7,6 +7,7 @@ import {
   type DailyCompletionSecrets,
   type DailyRoutineSecrets,
   type EventSecrets,
+  type HealthSecrets,
   type ExpenseSecrets,
   type NudgeSecrets,
   type TodoListSecrets,
@@ -27,6 +28,7 @@ import type {
 } from "@/frontend/lib/types";
 import { normalizeRecurring } from "@/frontend/lib/stats";
 import { recoverSchedule, type DailyCompletion, type DailyRoutine } from "@/lib/daily";
+import { reminderColumn, type HealthRecord, type HealthReminder } from "@/lib/health";
 import { goalMet, nudgeBody, type Nudge, type NudgeCheckIn } from "@/lib/nudge";
 import type { RecurringField } from "@/lib/recurring";
 import type { ReminderDetails } from "@/schemas/event";
@@ -846,6 +848,38 @@ export async function encodeDailyCompletion(
     period: data.period,
     enc: 1 as const,
     payload: await encryptJson(key, secrets),
+  };
+}
+
+export type HealthRecordWire = {
+  id: string;
+  /** Local day of a log; absent on foods, templates and the profile. */
+  day?: string;
+  enc: 1;
+  payload: string;
+  reminder?: HealthReminder | null;
+  reminderDone?: { day: string; times: string[] } | null;
+};
+
+/** Decrypt a health record. What it is and when it was written are both inside the ciphertext. */
+export async function decodeHealthRecord(
+  wire: HealthRecordWire,
+  key: CryptoKey,
+): Promise<HealthRecord> {
+  const { at, data } = await decryptJson<HealthSecrets>(key, wire.payload);
+
+  return { id: wire.id, ...(wire.day ? { day: wire.day } : {}), at, data };
+}
+
+/** Encrypt a record, padded so its size does not say what was eaten or how much was done. */
+export async function encodeHealthRecord({ day, at, data }: HealthRecord, key: CryptoKey) {
+  const secrets: HealthSecrets = { at, data };
+
+  return {
+    ...(day ? { day } : {}),
+    enc: 1 as const,
+    payload: await encryptJson(key, padded(secrets)),
+    reminder: reminderColumn(data),
   };
 }
 

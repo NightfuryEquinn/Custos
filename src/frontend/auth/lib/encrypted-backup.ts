@@ -1,6 +1,7 @@
 import { t } from "@/lib/i18n";
 import type { Nudge, NudgeCheckIn } from "@/lib/nudge";
 import type { DailyCompletion, DailyRoutine } from "@/lib/daily";
+import type { HealthRecord } from "@/lib/health";
 /**
  * Client-only encrypted ledger backup — download / restore a portable blob.
  * Outer layer uses the unlocked ledger AES key (same as E2EE).
@@ -72,6 +73,8 @@ export type LedgerBackupPlain = {
   dailyCompletions?: DailyCompletion[];
   nudges?: Nudge[];
   nudgeCheckIns?: NudgeCheckIn[];
+  /** Present on backups from 10.0.0 onward. Consent itself is never restored from a file. */
+  health?: HealthRecord[];
   /** Present on backups from 6.0.0 onward; omitted on older exports. */
   settings?: BackupSettings;
 };
@@ -105,6 +108,7 @@ export function buildBackupPlain(input: {
   dailyCompletions?: DailyCompletion[];
   nudges?: Nudge[];
   nudgeCheckIns?: NudgeCheckIn[];
+  health?: HealthRecord[];
   settings?: BackupSettings;
 }): LedgerBackupPlain {
   return {
@@ -124,6 +128,7 @@ export function buildBackupPlain(input: {
     dailyCompletions: input.dailyCompletions,
     nudges: input.nudges,
     nudgeCheckIns: input.nudgeCheckIns,
+    health: input.health,
     settings: input.settings,
   };
 }
