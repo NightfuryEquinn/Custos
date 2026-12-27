@@ -186,7 +186,7 @@ function ExercisesEditor({
             </div>
             <div className="editor-field">
               <label className="fld-label" htmlFor={id}>
-                {t("ex.ownName")} <small>{t("state.optional")}</small>
+                {`${t("ex.ownName")} · ${t("state.optional")}`}
               </label>
               <input
                 id={id}
@@ -319,7 +319,7 @@ function SessionDialog({
       <div className="health-pair">
         <div className="editor-field">
           <label className="fld-label" htmlFor="session-name">
-            {t("health.name")} <small>{t("state.optional")}</small>
+            {`${t("health.name")} · ${t("state.optional")}`}
           </label>
           <input
             id="session-name"

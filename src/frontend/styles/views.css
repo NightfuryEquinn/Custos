@@ -582,6 +582,9 @@
   align-items: center;
   gap: var(--sp-1);
 }
+.health-stepper .picker-wrap {
+  width: auto;
+}
 .health-figure {
   display: flex;
   flex-wrap: wrap;
@@ -668,6 +671,7 @@
   display: block;
 }
 .health-row-name small > svg {
+  display: inline-block;
   vertical-align: -2px;
 }
 .health-row-value {
@@ -779,10 +783,8 @@
   align-items: end;
   gap: var(--sp-4);
 }
-.health-pair .fld-label small,
-.health-exercise .fld-label small {
-  display: inline;
-  font-weight: 400;
+.modal :is(.editor-fields, .health-exercise, .health-items) > .link-btn {
+  align-self: flex-start;
 }
 .health-check {
   display: flex;
@@ -940,6 +942,15 @@
   width: 100%;
   margin-top: var(--sp-4);
 }
+.health-notice .health-choice {
+  justify-content: flex-start;
+  margin-top: var(--sp-4);
+}
+/* Heading and its one short link share a line at every width. */
+.health-view .panel-head {
+  flex-direction: row;
+  align-items: center;
+}
 .modal .health-notice {
   gap: var(--sp-3);
   padding-bottom: var(--sp-4);
@@ -950,7 +961,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .health-levels li {
-    grid-template-columns: minmax(0, 1fr);
-    padding: var(--sp-2) 0;
+    grid-template-columns: minmax(0, 1fr) 208px;
+  }
+  .health-levels .seg-btn {
+    padding-inline: var(--sp-1);
   }
 }

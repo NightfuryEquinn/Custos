@@ -113,8 +113,8 @@ export const health = {
   "meals.markedLow": ["Marked Low", "已标记：偏低"],
   "meals.markedHigh": ["Marked High", "已标记：偏高"],
   "meals.partialNote": [
-    "“At least” means a food you logged has that nutrient left blank.",
-    "“至少”表示所记录的食物中，有的未填写该营养素。",
+    "“At least” and “—” mean a food you logged has that nutrient left blank.",
+    "“至少”和“—”表示所记录的食物中，有的未填写该营养素。",
   ],
   "meals.listHigh": ["High: {list}", "偏高：{list}"],
   "meals.listLow": ["Low: {list}", "偏低：{list}"],
@@ -166,10 +166,10 @@ export const health = {
   "mt.fits": ["Fits what you marked", "符合标记的营养状况"],
   "mt.unknown": ["Not enough data on what you marked", "标记的营养素数据不足"],
   "mt.clash": ["Doesn't fit: {list}", "不符合：{list}"],
-  "mt.clashItem.low": ["low in {name}, which you marked {level}", "{name}偏低，而已标记为{level}"],
+  "mt.clashItem.low": ["{name} is low and you marked it {level}", "{name}偏低（已标记：{level}）"],
   "mt.clashItem.high": [
-    "high in {name}, which you marked {level}",
-    "{name}偏高，而已标记为{level}",
+    "{name} is high and you marked it {level}",
+    "{name}偏高（已标记：{level}）",
   ],
   "mt.noProfile": [
     "Set up your body profile to see what a template is high or low in.",

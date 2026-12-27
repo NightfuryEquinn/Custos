@@ -381,9 +381,12 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     [setTourState],
   );
 
+  /** Meals and Exercise show only the notice until it is agreed to: no tour, no add button. */
+  const healthOpen = ledger.health.ready && ledger.health.allowed;
   const { startViewTour } = useLedgerTour({
     view,
-    ready: tourReady && setup === "done",
+    ready:
+      tourReady && setup === "done" && (healthOpen || (view !== "meals" && view !== "exercise")),
     preference: tourPreference,
     seen: toursSeen,
     onSeen: markTourSeen,
@@ -950,7 +953,6 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
   };
 
   const tools = VIEW_CONTROLS[view] ?? "";
-  const healthOpen = ledger.health.ready && ledger.health.allowed;
   const addTxn = { label: t("transaction.add"), run: () => setModal({ add: true }) };
   const PAGE_ACTIONS: Partial<
     Record<ViewId, { label: string; run: () => void; disabled?: boolean }>

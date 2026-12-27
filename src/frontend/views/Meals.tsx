@@ -146,7 +146,8 @@ function NutrientRow({ reading }: { reading: Reading }) {
   const t = useT();
   const { key, amount, partial, level, goal, status } = reading;
   const shown = figure(amount, amount < 10 ? 1 : 0);
-  const value = partial && amount ? t("meals.atLeast", { amount: shown }) : shown;
+  /* Blank on every food is not zero, so no figure is shown at all. */
+  const value = !partial ? shown : amount ? t("meals.atLeast", { amount: shown }) : "—";
 
   return (
     <li className="nutrient">
@@ -657,7 +658,7 @@ export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function M
           </span>
           <Icon name={more ? "chevU" : "chevD"} size={15} />
         </button>
-        {readings.some((r) => r.partial) ? (
+        {(more ? readings : first).some((r) => r.partial) ? (
           <p className="fld-hint">{t("meals.partialNote")}</p>
         ) : null}
       </section>
