@@ -400,6 +400,8 @@ Set these in **Vercel → Project → Settings → Environment Variables** for P
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Optional — enable Web Push reminders alongside email                                               |
 | `EXCHANGE_RATE_API_KEY`                                    | Optional — enable FX conversion in Insights                                                        |
 
+**Region:** the API runs in Singapore (`"regions": ["sin1"]` in [`vercel.json`](vercel.json)), beside the MongoDB cluster. If the cluster moves, change both together, along with the location named in the health notice, Terms, Transparency page and website.
+
 **Atlas network access:** allow `0.0.0.0/0` so Vercel's dynamic egress IPs can reach your cluster.
 
 ### Deploy

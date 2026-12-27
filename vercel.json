@@ -3,6 +3,7 @@
   "installCommand": "bun install",
   "buildCommand": "bun run build && bun run db:indexes",
   "outputDirectory": "dist",
+  "regions": ["sin1"],
   "headers": [
     {
       "source": "/(.*)",
