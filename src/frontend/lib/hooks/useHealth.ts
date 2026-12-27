@@ -14,9 +14,10 @@ import { useEffect, useRef } from "react";
 
 export type HealthState = ReturnType<typeof useHealth>;
 
+/* The account menu may hold the address in checksum case, the pages in lower case. */
 const keys = {
-  data: (address: string) => ["health", address] as const,
-  consent: (address: string) => ["health-consent", address] as const,
+  data: (address: string) => ["health", address.toLowerCase()] as const,
+  consent: (address: string) => ["health-consent", address.toLowerCase()] as const,
 };
 
 /** The health half of the account's consent record: the notice version agreed to, or null. */
@@ -163,7 +164,11 @@ export function useHealth(address: string, cryptoReady: boolean, today: string |
         rows.map(async (row) => ({ id: row.id, ...(await encodeHealthRecord(row, key)) })),
       ),
     );
-    await queryClient.fetchQuery({ queryKey: keys.data(address), queryFn: () => load(true) });
+    await queryClient.fetchQuery({
+      queryKey: keys.data(address),
+      queryFn: () => load(true),
+      staleTime: 0,
+    });
   };
 
   /** Agree to the current notice. Needs a connection: nothing may be stored before it lands. */
