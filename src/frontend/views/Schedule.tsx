@@ -27,6 +27,7 @@ import {
   eventTimeLabel,
   fmtCommentTime,
   fmtMoney,
+  roundMoney,
   fmtTime,
   getCurrency,
   leadLabel,
@@ -122,7 +123,7 @@ function AgendaEventRow({
           {holdActive ? (
             <span className="ag-hold" title={t("budget.holdActive")}>
               <Icon name="lock" size={11} />
-              {fmtMoney(ev.budgetHoldAmount ?? 0, { cents: false, currency })}
+              {fmtMoney(ev.budgetHoldAmount ?? 0, { currency })}
             </span>
           ) : null}
           {ev.comments && ev.comments.length > 0 && (
@@ -629,7 +630,7 @@ export function EventModal({
   const customOk = catId !== "custom" || (customLabel.trim() && customGlyph);
   const holdAmountEvaluated = evaluateExpression(holdAmount);
   const holdAmountIsExpression = holdAmountEvaluated !== null && !isPlainNumber(holdAmount);
-  const holdAmountNum = Math.max(0, Math.round(holdAmountEvaluated ?? 0));
+  const holdAmountNum = Math.max(0, roundMoney(holdAmountEvaluated ?? 0));
   const resolvedHoldCategoryId = holdCategoryId || categoryIndex?.expenseCategories[0]?.id || "";
   const holdValid = !holdEnabled || (holdAmountNum > 0 && resolvedHoldCategoryId);
   const valid =
@@ -969,7 +970,7 @@ export function EventModal({
                   <label className="fld-label">{t("calc.amount")}</label>
                   {holdAmountIsExpression ? (
                     <FadeIn className="amount-live-total">
-                      = {fmtMoney(holdAmountEvaluated, { cents: false, currency })}
+                      = {fmtMoney(holdAmountEvaluated, { currency })}
                     </FadeIn>
                   ) : null}
                   <div className="hold-amt-row">

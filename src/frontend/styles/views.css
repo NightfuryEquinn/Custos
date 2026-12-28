@@ -565,6 +565,45 @@
   }
 }
 
+/* ── Quick entrances ──────────────────────────────────────────────── */
+/* Exits for the same elements are in lib/exit-motion.ts. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    .fld-hint,
+    .editor-field,
+    .health-new-food,
+    .health-exercise,
+    .health-items li,
+    .health-found li,
+    .health-camera,
+    .journal-data-notice
+  ) {
+    transition: opacity 180ms var(--motion-ease);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  details {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    overflow-clip-margin: 8px;
+    opacity: 0;
+    transition:
+      block-size 200ms var(--motion-ease),
+      opacity 200ms var(--motion-ease),
+      content-visibility 200ms allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
 /* ── Meals and Exercise ───────────────────────────────────────────── */
 /* One open figure leads the page; everything under it is a ruled row. */
 .health-day {
@@ -720,6 +759,23 @@
   }
 }
 
+.health-chart {
+  margin-top: var(--sp-6);
+}
+.health-chart h3 {
+  margin: 0 0 var(--sp-2);
+  color: var(--ink-soft);
+  font: 500 14px / 1.6 var(--font-body);
+}
+.health-camera {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  margin-top: var(--sp-3);
+  background: var(--hair);
+  object-fit: cover;
+}
+
 .nutrients {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -821,7 +877,7 @@
 .modal .health-more > .fld-hint {
   margin: 0 0 var(--sp-3);
 }
-.health-items li {
+.health-items li:not(.health-found > li) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 64px auto 44px;
   align-items: center;

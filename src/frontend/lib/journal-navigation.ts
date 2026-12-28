@@ -1,3 +1,4 @@
+import { scrollToTop } from "@/frontend/lib/smooth-scroll";
 import { VIEW_IDS, type ViewId } from "@/lib/views";
 import { REDUCED_MOTION } from "@/lib/motion";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -92,7 +93,7 @@ export function useJournalNavigation() {
         const transition = document.startViewTransition(() => {
           if (window.location.hash !== hash) return;
           flushSync(() => updateView(id));
-          document.querySelector(".scroll")?.scrollTo(0, 0);
+          scrollToTop();
         });
         activeTransition.current = transition;
         const finish = () => {
@@ -113,7 +114,7 @@ export function useJournalNavigation() {
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       document.querySelector<HTMLElement>(".page-title")?.focus({ preventScroll: true });
-      document.querySelector(".scroll")?.scrollTo(0, 0);
+      scrollToTop();
     });
 
     return () => cancelAnimationFrame(frame);

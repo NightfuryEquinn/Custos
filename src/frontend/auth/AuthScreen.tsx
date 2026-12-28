@@ -1,5 +1,6 @@
 import { rich, useT } from "@/frontend/lib/hooks/useT";
 import { t } from "@/lib/i18n";
+import { TERMS_VERSION } from "@/lib/legal";
 import { useEnter, useRevealMotion } from "@/frontend/lib/animate";
 import { Brand } from "@/frontend/components/Brand";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
@@ -120,6 +121,8 @@ async function finishAuth(
     await api.consent.update(sharingOptIn);
     setConsent(idn.address, sharingOptIn);
     markSharingChoiceMade(idn.address);
+    /* The same screen has the Terms box; unsaved, the Terms gate would ask straight away again. */
+    await api.profile.update({ termsVersion: TERMS_VERSION });
   }
 
   const stored: IdentityRecord = {

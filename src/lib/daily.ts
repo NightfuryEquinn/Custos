@@ -21,6 +21,8 @@ export type DailyRoutine = {
   title: string;
   notes: string;
   reminder?: { enabled: boolean; time: string };
+  /** The Exercise template this routine stands for. With `twoWay`, ticking it logs the workout. */
+  workout?: { templateId: string; twoWay: boolean };
   /** Sorted by `from`; earlier entries stay in force for the periods they covered. */
   schedule: DailySchedule[];
   /** Last day the routine was active; set when archived. */

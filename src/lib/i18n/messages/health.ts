@@ -36,6 +36,69 @@ export const health = {
   "health.log": ["Log", "记录"],
   "health.logNamed": ["Log {name}", "记录“{name}”"],
   "health.logged": ["Logged", "已记录"],
+  "health.week": ["Last 7 Days", "最近 7 天"],
+
+  /* Daily routine linked to a workout template */
+  "link.workout": ["Linked workout", "关联的训练"],
+  "link.none": ["None", "无"],
+  "link.needTemplate": [
+    "Save a workout template in Exercise to link it here.",
+    "先在“运动记录”中保存训练模板，即可在此关联。",
+  ],
+  "link.twoWay": ["Ticking this also logs the workout", "打卡时同时记录训练"],
+  "link.onNote": [
+    "Logging the workout ticks this routine. Ticking it logs the workout and its calories, and unticking removes them again.",
+    "记录训练后，此习惯会自动打卡。打卡时会记录训练和热量消耗，取消打卡则会一并移除。",
+  ],
+  "link.offNote": [
+    "Logging the workout ticks this routine. Ticking it does not log a workout.",
+    "记录训练后，此习惯会自动打卡。打卡时不会记录训练。",
+  ],
+  "link.linkedTo": ["Linked to {list}", "已关联：{list}"],
+  "link.kept": [
+    "Unticked. The workout you logged is still in Exercise.",
+    "已取消打卡。你记录的训练仍保留在“运动记录”中。",
+  ],
+  "link.failed": ["Checked in, but the workout could not be updated.", "已打卡，但无法更新训练。"],
+
+  /* Open Food Facts lookups */
+  "off.search": ["Search Open Food Facts", "在 Open Food Facts 搜索"],
+  "off.lookUp": ["Look up this barcode", "查询此条码"],
+  "off.looking": ["Looking up…", "正在查询…"],
+  "off.scan": ["Scan a barcode", "扫描条码"],
+  "off.stopScan": ["Stop scanning", "停止扫描"],
+  "off.scanHint": [
+    "Hold the barcode in front of the camera. You can also type its number above.",
+    "将条码对准摄像头，也可以在上方输入条码数字。",
+  ],
+  "off.openingCamera": ["Opening the camera…", "正在打开摄像头…"],
+  "off.cameraBlocked": [
+    "The camera is blocked. Allow it in your browser, or type the barcode number above.",
+    "无法使用摄像头。请在浏览器中允许使用，或在上方输入条码数字。",
+  ],
+  "off.cameraNone": [
+    "No camera could be opened. Type the barcode number above.",
+    "无法打开摄像头，请在上方输入条码数字。",
+  ],
+  "off.none": ["Nothing found. Try fewer words.", "没有找到结果，请减少关键词再试。"],
+  "off.notFound": [
+    "Open Food Facts does not have this product. Add it as a new food.",
+    "Open Food Facts 没有此产品，请以新食物添加。",
+  ],
+  "off.offline": ["You are offline. Lookups need a connection.", "目前离线，查询需要连接网络。"],
+  "off.busy": [
+    "Too many lookups. Wait a minute and try again.",
+    "查询次数过多，请稍等一分钟再试。",
+  ],
+  "off.failed": [
+    "Could not reach Open Food Facts. Try again.",
+    "无法连接 Open Food Facts，请重试。",
+  ],
+  "off.credit": ["Data from", "数据来源："],
+  "off.check": [
+    "Check these numbers against the label. Boxes left empty were not on it. Data from",
+    "请对照包装核对数值，留空的项目表示没有标明。数据来源：",
+  ],
 
   "health.slot.breakfast": ["Breakfast", "早餐"],
   "health.slot.brunch": ["Brunch", "早午餐"],
@@ -119,6 +182,11 @@ export const health = {
     "“At least” and “—” mean a food you logged has that nutrient left blank.",
     "“至少”和“—”表示所记录的食物中，有的未填写该营养素。",
   ],
+  "meals.sugarNote": [
+    "The sugar limit is meant for added sugar. Labels count all sugar, so fruit and milk raise this figure too.",
+    "糖的上限针对添加糖。包装标示的是总糖量，因此水果和乳制品也会使数值增加。",
+  ],
+  "meals.weekNote": ["The dashed line is your target.", "图中的横线为目标。"],
   "meals.listHigh": ["High: {list}", "偏高：{list}"],
   "meals.listLow": ["Low: {list}", "偏低：{list}"],
 
@@ -133,7 +201,7 @@ export const health = {
   "meals.tooMany": ["A meal can hold up to {max} foods.", "每餐最多可添加 {max} 种食物。"],
   "meals.total": ["Total: {n} kcal", "合计：{n} 千卡"],
   "food.add": ["Add food", "添加食物"],
-  "food.find": ["Find a saved food, or type a new name", "查找已保存的食物，或输入新名称"],
+  "food.find": ["Type a food name or barcode number", "输入食物名称或条码数字"],
   "food.new": ["New food: {name}", "新食物：{name}"],
   "food.newBlank": ["New food", "新食物"],
   "food.edit": ["Edit Food", "编辑食物"],
@@ -215,6 +283,7 @@ export const health = {
   "body.kg": ["{n} kg", "{n} 公斤"],
   "body.updateWeight": ["Update Weight", "更新体重"],
   "body.addWeight": ["Add your weight", "填写体重"],
+  "body.trend": ["Weight Over Time", "体重变化"],
   "body.weightFor": ["For {day}", "日期：{day}"],
   "body.band.under": ["Below healthy range", "低于健康范围"],
   "body.band.healthy": ["Healthy range", "健康范围"],
@@ -297,8 +366,8 @@ export const health = {
   "ex.group.dynamic": ["Dynamic", "动态训练"],
   "ex.group.aerobic": ["Aerobic", "有氧运动"],
   "ex.burnNote": [
-    "Calories burned come from typical values for each activity and your weight. Your own burn will differ.",
-    "热量消耗根据各项活动的一般数值和体重估算，实际消耗会有所不同。",
+    "Calories burned are the extra energy on top of resting, worked out from typical values for each activity and your weight. Your own burn will differ.",
+    "热量消耗是指静息消耗以外的额外热量，根据各项活动的一般数值和体重估算，实际消耗会有所不同。",
   ],
 
   "act.weights": [

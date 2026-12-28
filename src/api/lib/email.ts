@@ -171,7 +171,7 @@ export function budgetAlertEmailHtml(opts: {
   level: "warning" | "exceeded";
   spentLabel: string;
   budgetLabel: string;
-  percent: number;
+  percent: string;
   monthLabel: string;
   walletName?: string;
 }): { html: string; text: string; subject: string } {

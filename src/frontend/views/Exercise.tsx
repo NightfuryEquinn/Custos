@@ -1,12 +1,13 @@
 import { DatePicker } from "@/frontend/components/DateTimePicker";
-import { WeightDialog, weightFor } from "@/frontend/components/health/Body";
+import { MoMBars, TipLine } from "@/frontend/charts";
+import { WeightDialog } from "@/frontend/components/health/Body";
 import {
   asText,
   DeleteButton,
-  figure,
   HealthDialog,
   needNumber,
   NumberField,
+  parseNumber,
   readNumber,
 } from "@/frontend/components/health/HealthDialog";
 import {
@@ -16,7 +17,7 @@ import {
 } from "@/frontend/components/health/ReminderFields";
 import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { EmptyState, Icon, Segmented } from "@/frontend/components/ui";
-import { dayLabel, fmtTime } from "@/frontend/lib/data";
+import { dayLabel, fmtNumber, fmtTime } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
 import { useT } from "@/frontend/lib/hooks/useT";
@@ -27,16 +28,22 @@ import {
   ACTIVITIES,
   activityOf,
   burnOf,
+  byDay,
   minutesForSets,
   minutesOf,
   recordsOf,
+  sessionBurn,
+  weightFor,
   type ActivityId,
   type Exercise as ExerciseEntry,
   type ExerciseGroup,
   type RecordOf,
 } from "@/lib/health";
+import type { DailyRoutine } from "@/lib/daily";
 import { t } from "@/lib/i18n";
-import { forwardRef, useId, useImperativeHandle, useState } from "react";
+import { shiftIso } from "@/lib/schedule";
+import { sessionFrom } from "@/lib/workout-link";
+import { forwardRef, useId, useImperativeHandle, useMemo, useState } from "react";
 
 const GROUPS = ["strength", "dynamic", "aerobic"] as const;
 const MAX_EXERCISES = 30;
@@ -81,7 +88,7 @@ const groupOf = (id: ActivityId): ExerciseGroup => activityOf(id)?.group ?? "str
 const liveExercises = (drafts: ExerciseDraft[]): ExerciseEntry[] =>
   drafts.map(({ activity, minutes }) => ({
     activity,
-    minutes: Math.max(0, Number(minutes)) || 0,
+    minutes: parseNumber(minutes) || 0,
   }));
 
 /** Exercises to save, or an error naming the box that is wrong. */
@@ -113,8 +120,8 @@ function exerciseLine(e: ExerciseEntry): string {
   return [
     e.name ?? (known ? t(`act.${e.activity}`) : e.activity),
     e.sets && e.reps ? t("ex.setsReps", { sets: e.sets, reps: e.reps }) : null,
-    e.kg ? t("body.kg", { n: figure(e.kg, 1) }) : null,
-    t("health.minutes", { n: figure(e.minutes) }),
+    e.kg ? t("body.kg", { n: fmtNumber(e.kg) }) : null,
+    t("health.minutes", { n: fmtNumber(e.minutes) }),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -137,7 +144,7 @@ function ExercisesEditor({
       drafts.map((row) => {
         if (row.key !== key) return row;
         const next = { ...row, ...patch };
-        const sets = Math.round(Number(next.sets));
+        const sets = Math.round(parseNumber(next.sets));
         if (patch.sets !== undefined && !next.timed)
           next.minutes = sets > 0 && sets <= 100 ? String(minutesForSets(sets)) : "";
 
@@ -244,19 +251,19 @@ function ExercisesEditor({
 /** Total minutes and estimated burn, or a prompt for the weight the estimate needs. */
 function Estimate({ exercises, kg }: { exercises: ExerciseEntry[]; kg?: number }) {
   const t = useT();
-  const minutes = figure(minutesOf(exercises));
+  const minutes = fmtNumber(minutesOf(exercises));
   const kcal = burnOf(exercises, kg);
 
   return (
     <p className="health-total" role="status">
       {kcal === undefined
         ? `${t("health.minutes", { n: minutes })} · ${t("ex.noWeight")}`
-        : t("ex.estimate", { minutes, kcal: figure(kcal) })}
+        : t("ex.estimate", { minutes, kcal: fmtNumber(kcal) })}
     </p>
   );
 }
 
-/** Log or edit a workout. The burn is stored, so a later weight never rewrites a past day. */
+/** Log or edit a workout. The weight is stored, so a later one never rewrites a past day. */
 function SessionDialog({
   health,
   session,
@@ -275,11 +282,10 @@ function SessionDialog({
   );
   const kg = weightFor(health.records, day);
 
-  /** Check the form, work out the burn at that day's weight and save. */
+  /** Check the form and save it with that day's weight. */
   const submit = async () => {
     if (day > today) throw new Error(t("ex.dateFuture"));
     const exercises = readExercises(drafts);
-    const kcal = burnOf(exercises, kg);
     await health.change({
       save: [
         {
@@ -290,7 +296,7 @@ function SessionDialog({
             k: "session",
             name: name.trim(),
             exercises,
-            ...(kcal === undefined ? {} : { kcal }),
+            ...(kg ? { kg } : {}),
             ...(session?.data.templateId ? { templateId: session.data.templateId } : {}),
           },
         },
@@ -438,201 +444,243 @@ function titleOf({ data }: RecordOf<"session">): string {
 }
 
 /** Exercise: today's estimated burn, workout templates and the month's log. */
-export const Exercise = forwardRef<ExerciseHandle, { health: HealthState; month: string }>(
-  function Exercise({ health, month }, ref) {
-    const t = useT();
-    const { records } = health;
-    const today = health.today!;
-    const [open, setOpen] = useState<Open>(null);
-    const close = () => setOpen(null);
-    useImperativeHandle(ref, () => ({ openAdd: () => setOpen({ kind: "session" }) }));
+export const Exercise = forwardRef<
+  ExerciseHandle,
+  { health: HealthState; routines: DailyRoutine[]; month: string }
+>(function Exercise({ health, routines, month }, ref) {
+  const t = useT();
+  const { records } = health;
+  const today = health.today!;
+  const [open, setOpen] = useState<Open>(null);
+  const close = () => setOpen(null);
+  useImperativeHandle(ref, () => ({ openAdd: () => setOpen({ kind: "session" }) }));
 
-    const kg = weightFor(records, today);
-    const sessions = recordsOf(records, "session");
-    const templates = recordsOf(records, "workoutTemplate");
-    const todays = sessions.filter((r) => r.day === today);
-    const burned = todays.reduce((sum, r) => sum + (r.data.kcal ?? 0), 0);
-    const minutes = todays.reduce((sum, r) => sum + minutesOf(r.data.exercises), 0);
-    const byDay = new Map<string, RecordOf<"session">[]>();
-    for (const row of sessions.filter((r) => r.day!.startsWith(month)).reverse())
-      byDay.set(row.day!, [...(byDay.get(row.day!) ?? []), row]);
-    const days = [...byDay].sort(([a], [b]) => b.localeCompare(a));
+  const kg = weightFor(records, today);
+  const templates = recordsOf(records, "workoutTemplate");
+  const sessions = useMemo(() => recordsOf(records, "session"), [records]);
+  const sessionsByDay = useMemo(() => byDay(sessions), [sessions]);
+  /** Calories, minutes and number of workouts in one day. */
+  const totals = (day: string) => {
+    const rows = sessionsByDay.get(day) ?? [];
 
-    /** One tap logs the template as it is; the entry can be opened to change the numbers. */
-    const logTemplate = async ({ id, data }: RecordOf<"workoutTemplate">) => {
-      try {
-        const kcal = burnOf(data.exercises, kg);
-        await health.change({
-          save: [
-            {
-              id: clientObjectId(),
-              day: today,
-              at: new Date().toISOString(),
-              data: {
-                k: "session",
-                name: data.name,
-                exercises: data.exercises,
-                templateId: id,
-                ...(kcal === undefined ? {} : { kcal }),
-              },
-            },
-          ],
-        });
-        toast(t("health.logged"));
-      } catch (err) {
-        toast(err instanceof Error ? err.message : t("health.saveFailed"));
-      }
+    return {
+      count: rows.length,
+      burned: rows.reduce((sum, r) => sum + (burnFor(r) ?? 0), 0),
+      minutes: rows.reduce((sum, r) => sum + minutesOf(r.data.exercises), 0),
     };
+  };
+  /** Burn of a workout, at the nearest weight when it was logged without one. */
+  const burnFor = (r: RecordOf<"session">) => sessionBurn(r.data, weightFor(records, r.day!));
+  const { count, burned, minutes } = totals(today);
+  const week = Array.from({ length: 7 }, (_, i) => shiftIso(today, i - 6)).map((day) => ({
+    day,
+    ...totals(day),
+  }));
+  const days = [...sessionsByDay]
+    .filter(([day]) => day.startsWith(month))
+    .sort(([a], [b]) => b.localeCompare(a));
+  /** Titles of the Daily routines a template stands for. */
+  const linkedTo = (id: string) =>
+    routines.filter((r) => !r.archivedOn && r.workout?.templateId === id).map((r) => r.title);
 
-    useSearchReveal(SEARCH_KINDS, ({ id }) => {
-      if (!sessions.some((r) => r.id === id) && !templates.some((r) => r.id === id)) return false;
-      focusSearchRecord(id);
+  /** One tap logs the template as it is; the entry can be opened to change the numbers. */
+  const logTemplate = async (template: RecordOf<"workoutTemplate">) => {
+    try {
+      const log = { id: clientObjectId(), at: new Date().toISOString(), day: today };
+      await health.change({ save: [sessionFrom(template, records, log)] });
+      toast(t("health.logged"));
+    } catch (err) {
+      toast(err instanceof Error ? err.message : t("health.saveFailed"));
+    }
+  };
 
-      return true;
-    });
+  useSearchReveal(SEARCH_KINDS, ({ id }) => {
+    if (!sessions.some((r) => r.id === id) && !templates.some((r) => r.id === id)) return false;
+    focusSearchRecord(id);
 
-    return (
-      <div className="view health-view">
-        <section className="health-day" data-tour="tour-exercise-day">
-          <p className="health-figure">
-            <strong>{kg || burned ? figure(burned) : "—"}</strong>
-            <span>{t("ex.burnedToday")}</span>
-          </p>
-          {kg ? null : (
-            <p className="dm-lead">
-              {t("ex.noWeight")}{" "}
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => setOpen({ kind: "weight" })}
-              >
-                {t("body.addWeight")}
-              </button>
-            </p>
-          )}
-          <dl className="health-facts">
-            <div>
-              <dt>{t("ex.minutesLabel")}</dt>
-              <dd>{figure(minutes)}</dd>
-            </div>
-            <div>
-              <dt>{t("ex.sessions")}</dt>
-              <dd>{figure(todays.length)}</dd>
-            </div>
-            {kg ? (
-              <div>
-                <dt>{t("body.weight")}</dt>
-                <dd>{t("body.kg", { n: figure(kg, 1) })}</dd>
-              </div>
-            ) : null}
-          </dl>
-          <p className="fld-hint">{t("ex.burnNote")}</p>
-        </section>
+    return true;
+  });
 
-        <section className="panel" data-tour="tour-exercise-templates">
-          <div className="panel-head">
-            <h2>{t("health.templates")}</h2>
-            <button
-              type="button"
-              className="link-btn"
-              onClick={() => setOpen({ kind: "template" })}
-            >
-              <Icon name="plus" size={15} /> {t("health.addTemplate")}
-            </button>
-          </div>
-          {templates.length ? (
-            <ul className="health-rows">
-              {templates.map((template) => (
-                <li key={template.id} className="health-template" data-search-id={template.id}>
-                  <button
-                    type="button"
-                    className="health-row"
-                    onClick={() => setOpen({ kind: "template", template })}
-                  >
-                    <span className="health-row-name">
-                      {template.data.name}
-                      {template.data.exercises.map((e, i) => (
-                        <small key={i}>{exerciseLine(e)}</small>
-                      ))}
-                      {template.data.reminder?.enabled && template.data.time ? (
-                        <small>
-                          <Icon name="bell" size={13} /> {fmtTime(template.data.time)}
-                        </small>
-                      ) : null}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="ghost-btn"
-                    aria-label={t("health.logNamed", { name: template.data.name })}
-                    disabled={health.isSaving}
-                    onClick={() => void logTemplate(template)}
-                  >
-                    {t("health.log")}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState title={t("ex.noTemplates")} sub={t("ex.noTemplatesHint")} />
-          )}
-        </section>
-
-        <section className="panel" data-tour="tour-exercise-log">
-          <div className="panel-head">
-            <h2>{t("ex.history")}</h2>
-          </div>
-          {days.length ? (
-            days.map(([day, rows]) => (
-              <div key={day} className="health-log-day">
-                <h3>{day === today ? t("state.today") : dayLabel(day)}</h3>
-                <ul className="health-rows">
-                  {rows.map((session) => (
-                    <li key={session.id} data-search-id={session.id}>
-                      <button
-                        type="button"
-                        className="health-row"
-                        onClick={() => setOpen({ kind: "session", session })}
-                      >
-                        <span className="health-row-name">
-                          {titleOf(session)}
-                          {session.data.exercises.map((e, i) => (
-                            <small key={i}>{exerciseLine(e)}</small>
-                          ))}
-                        </span>
-                        {session.data.kcal === undefined ? null : (
-                          <span className="health-row-value">
-                            {t("health.kcal", { n: figure(session.data.kcal) })}
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))
-          ) : (
-            <EmptyState title={t("ex.none")} />
-          )}
-        </section>
-
-        <p className="health-disclaimer">
-          {t("health.note")} {t("health.stopNote")}
+  return (
+    <div className="view health-view">
+      <section className="health-day" data-tour="tour-exercise-day">
+        <p className="health-figure">
+          <strong>{kg || burned ? fmtNumber(burned) : "—"}</strong>
+          <span>{t("ex.burnedToday")}</span>
         </p>
+        {kg ? null : (
+          <p className="dm-lead">
+            {t("ex.noWeight")}{" "}
+            <button type="button" className="link-btn" onClick={() => setOpen({ kind: "weight" })}>
+              {t("body.addWeight")}
+            </button>
+          </p>
+        )}
+        <dl className="health-facts">
+          <div>
+            <dt>{t("ex.minutesLabel")}</dt>
+            <dd>{fmtNumber(minutes)}</dd>
+          </div>
+          <div>
+            <dt>{t("ex.sessions")}</dt>
+            <dd>{count}</dd>
+          </div>
+          {kg ? (
+            <div>
+              <dt>{t("body.weight")}</dt>
+              <dd>{t("body.kg", { n: fmtNumber(kg) })}</dd>
+            </div>
+          ) : null}
+        </dl>
+        <p className="fld-hint">{t("ex.burnNote")}</p>
+      </section>
 
-        {open?.kind === "session" ? (
-          <SessionDialog health={health} session={open.session} onClose={close} />
-        ) : open?.kind === "template" ? (
-          <TemplateDialog health={health} template={open.template} onClose={close} />
-        ) : open?.kind === "weight" ? (
-          <WeightDialog
-            health={health}
-            day={today}
-            dayLabel={dayLabel(today, true)}
-            onClose={close}
+      {kg && week.some((d) => d.count) ? (
+        <section className="panel">
+          <div className="panel-head">
+            <h2>{t("health.week")}</h2>
+          </div>
+          <MoMBars
+            months={week.map((d) => ({ key: d.day, label: dayLabel(d.day), spent: d.burned }))}
+            accent="var(--accent)"
+            activeKey={today}
+            tip={(key) => {
+              const d = week.find((row) => row.day === key)!;
+
+              return (
+                <>
+                  <TipLine
+                    name={t("meals.burned")}
+                    value={t("health.kcal", { n: fmtNumber(d.burned) })}
+                  />
+                  <TipLine
+                    name={t("ex.minutesLabel")}
+                    value={t("health.minutes", { n: fmtNumber(d.minutes) })}
+                  />
+                </>
+              );
+            }}
+            label={week
+              .map(
+                (d) =>
+                  `${dayLabel(d.day)} ${t("ex.estimate", { minutes: fmtNumber(d.minutes), kcal: fmtNumber(d.burned) })}`,
+              )
+              .join(", ")}
           />
-        ) : null}
-      </div>
-    );
-  },
-);
+        </section>
+      ) : null}
+
+      <section className="panel" data-tour="tour-exercise-templates">
+        <div className="panel-head">
+          <h2>{t("health.templates")}</h2>
+          <button type="button" className="link-btn" onClick={() => setOpen({ kind: "template" })}>
+            <Icon name="plus" size={15} /> {t("health.addTemplate")}
+          </button>
+        </div>
+        {templates.length ? (
+          <ul className="health-rows">
+            {templates.map((template) => (
+              <li
+                data-animate="fade-up"
+                key={template.id}
+                className="health-template"
+                data-search-id={template.id}
+              >
+                <button
+                  type="button"
+                  className="health-row"
+                  onClick={() => setOpen({ kind: "template", template })}
+                >
+                  <span className="health-row-name">
+                    {template.data.name}
+                    {template.data.exercises.map((e, i) => (
+                      <small key={i}>{exerciseLine(e)}</small>
+                    ))}
+                    {template.data.reminder?.enabled && template.data.time ? (
+                      <small>
+                        <Icon name="bell" size={13} /> {fmtTime(template.data.time)}
+                      </small>
+                    ) : null}
+                    {linkedTo(template.id).length ? (
+                      <small>
+                        {t("link.linkedTo", {
+                          list: linkedTo(template.id).join(t("common.listSeparator")),
+                        })}
+                      </small>
+                    ) : null}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="ghost-btn"
+                  aria-label={t("health.logNamed", { name: template.data.name })}
+                  disabled={health.isSaving}
+                  onClick={() => void logTemplate(template)}
+                >
+                  {t("health.log")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState title={t("ex.noTemplates")} sub={t("ex.noTemplatesHint")} />
+        )}
+      </section>
+
+      <section className="panel" data-tour="tour-exercise-log">
+        <div className="panel-head">
+          <h2>{t("ex.history")}</h2>
+        </div>
+        {days.length ? (
+          days.map(([day, rows]) => (
+            <div key={day} className="health-log-day">
+              <h3>{day === today ? t("state.today") : dayLabel(day)}</h3>
+              <ul className="health-rows">
+                {[...rows].reverse().map((session) => (
+                  <li data-animate="fade-up" key={session.id} data-search-id={session.id}>
+                    <button
+                      type="button"
+                      className="health-row"
+                      onClick={() => setOpen({ kind: "session", session })}
+                    >
+                      <span className="health-row-name">
+                        {titleOf(session)}
+                        {session.data.exercises.map((e, i) => (
+                          <small key={i}>{exerciseLine(e)}</small>
+                        ))}
+                      </span>
+                      {burnFor(session) === undefined ? null : (
+                        <span className="health-row-value">
+                          {t("health.kcal", { n: fmtNumber(burnFor(session)!) })}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        ) : (
+          <EmptyState title={t("ex.none")} />
+        )}
+      </section>
+
+      <p className="health-disclaimer">
+        {t("health.note")} {t("health.stopNote")}
+      </p>
+
+      {open?.kind === "session" ? (
+        <SessionDialog health={health} session={open.session} onClose={close} />
+      ) : open?.kind === "template" ? (
+        <TemplateDialog health={health} template={open.template} onClose={close} />
+      ) : open?.kind === "weight" ? (
+        <WeightDialog
+          health={health}
+          day={today}
+          dayLabel={dayLabel(today, true)}
+          onClose={close}
+        />
+      ) : null}
+    </div>
+  );
+});

@@ -5,6 +5,7 @@ import {
   monthLabel,
   monthsBetween,
   monthsWindow,
+  fmtNumber,
   roundMoney,
   shiftMonthKey,
 } from "./data";
@@ -317,7 +318,7 @@ function buildHeadlines(
   if (bestMonth && bestMonth.amount > 0) {
     headlines.push({
       id: "best-month",
-      text: t("savings.best", { label: bestMonth.label, amount: bestMonth.amount.toFixed(2) }),
+      text: t("savings.best", { label: bestMonth.label, amount: fmtNumber(bestMonth.amount) }),
       tone: "positive",
     });
   }
@@ -374,12 +375,12 @@ function capitalHeadlines(perPlan: CapitalPace[]): SavingsHeadline[] {
         behind.requiredMonthly !== null
           ? t("savings.needs", {
               name: behind.name,
-              requiredMonthly: behind.requiredMonthly.toFixed(2),
-              monthlyPace: behind.monthlyPace.toFixed(2),
+              requiredMonthly: fmtNumber(behind.requiredMonthly),
+              monthlyPace: fmtNumber(behind.monthlyPace),
             })
           : t("savings.dueHasPassed", {
               name: behind.name,
-              remainingNeed: behind.remainingNeed.toFixed(2),
+              remainingNeed: fmtNumber(behind.remainingNeed),
             }),
       tone: "warning",
     });

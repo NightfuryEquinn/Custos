@@ -608,8 +608,10 @@ const SYSTEM_CHART = `flowchart TB
   Cron["cron-job.org<br/>HTTP poll every ~15 min"]
   Resend["Resend<br/>reminder / alert email"]
   PushSvc["FCM · APNs · Mozilla<br/>Web Push delivery"]
+  Food["Open Food Facts<br/>food lookups you ask for"]
 
   Browser -->|"HTTPS session"| Vercel
+  Browser -->|"search text or barcode only"| Food
   Vercel -->|"read/write docs"| Atlas
   Cron -->|"GET /api/cron/reminders"| Vercel
   Vercel -->|"send email"| Resend
@@ -658,7 +660,8 @@ function MermaidDiagram({ chart, label }: { chart: string; label: string }) {
           flowchart: { curve: "basis", htmlLabels: true, padding: 12 },
         });
         const id = `mmd-${reactId}-${Math.random().toString(36).slice(2, 8)}`;
-        const { svg } = await mermaid.render(id, chart);
+        /* Measured inside the host: text styles differ elsewhere, and labels would be cut off. */
+        const { svg } = await mermaid.render(id, chart, host);
         if (cancelled || !hostRef.current) return;
         hostRef.current.innerHTML = svg;
         setError(null);
@@ -782,6 +785,7 @@ export function Transparency() {
                     chart={localizeChart(SYSTEM_CHART)}
                     label={t("transparency.hostingLabel")}
                   />
+                  <p className="panel-sub">{t("transparency.foodLookups")}</p>
                 </div>
                 <div>
                   <h3 className="transparency-diagram-title" data-animate="fade-up">

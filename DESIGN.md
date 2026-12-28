@@ -30,7 +30,7 @@ Read the repository instructions, README and package scripts. Follow the Pane wo
 - Use a spacing scale of 4, 8, 12, 16, 24, 32, 48, 64, 96, 128 and 192px. On the promotional site, aim for 72–128px between sections on phones and 128–240px on large screens. In the app, use 24–64px between groups and tighter spacing within data rows.
 - Use flat surfaces, fine dividers and 4–10px radii. Reserve shadows for floating layers. Show no focus styling. Align comparable figures using tabular numerals. Pair color with labels, signs or icons for status and financial meaning. Write English headers and headings in title case; sentences stay in sentence case.
 - Create a discreet original Custos seal and wordmark treatment. Use original or licensed imagery such as ink washes, paper textures or landscapes. Prepare matching app icons, favicons and social previews. Use meaningful alt text for informational images and empty alt text for decorative images.
-- Use short feedback transitions around 150–220ms and editorial reveals around 600–1000ms. Keep motion restrained. With reduced motion enabled, show content and settle transitions immediately. Ensure content is visible if JavaScript fails.
+- In the app, every entrance and exit takes 150–220ms, page reveals included. On the promotional site, reveals take about 400ms. Pages, dialogs, menus, messages, expanding sections and list rows animate both ways; icons and labels do not. The page area scrolls smoothly with the mouse wheel; touch and dialogs scroll natively. Keep motion restrained. With reduced motion enabled, show content and settle transitions immediately. Ensure content is visible if JavaScript fails.
 
 ## 3. Promotional website
 

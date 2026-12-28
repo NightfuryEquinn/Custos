@@ -11,11 +11,22 @@ Activity energy values (MET), unchanged and one entry per Compendium code:
   The "light", "moderate" and "vigorous" choices for unlisted exercise are Custos's own
   round figures, not Compendium entries.
 
+  Calories burned are shown net of resting energy: (MET - 1) x body weight in kg x hours.
+
 Resting energy:
   Mifflin MD, St Jeor ST, et al. American Journal of Clinical Nutrition 1990;51:241-247.
 
 Nutrient reference intakes and upper limits for adults:
   Dietary Reference Intakes, US National Academies of Sciences, Engineering, and Medicine.
+
+Healthy ranges for protein, carbohydrate and fat, and protein per kg of body weight:
+  The same Dietary Reference Intakes (Acceptable Macronutrient Distribution Ranges).
+
+Food lookups:
+  Product data comes from Open Food Facts (https://world.openfoodfacts.org), made available
+  under the Open Database License (ODbL) 1.0. Individual contents are under the Database
+  Contents License. Custos reads one product or search at a time and keeps no copy of the
+  database.
 
 Limits for sodium, sugar and saturated fat:
   World Health Organization guidelines.

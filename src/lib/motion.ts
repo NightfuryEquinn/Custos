@@ -3,9 +3,9 @@ import { cubicBezier } from "animejs";
 const entranceCurve = [0.16, 1, 0.3, 1] as const;
 
 export const MOTION = {
-  /* Feedback stays within 150–220ms; only editorial reveals run longer. */
-  app: { duration: 600, stagger: 45, travel: 8 },
-  public: { duration: 900, stagger: 100, travel: 18, hero: 1000 },
+  /* The app stays within 150–220ms; reveals on the website run a little longer. */
+  app: { duration: 200, stagger: 25, travel: 6 },
+  public: { duration: 400, stagger: 60, travel: 12 },
   staggerLimit: 5,
   page: 220,
   hover: 180,

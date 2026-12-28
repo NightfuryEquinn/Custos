@@ -1,5 +1,7 @@
 import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { Icon, Segmented } from "@/frontend/components/ui";
+import { AreaTrend, TipLine } from "@/frontend/charts";
+import { dayLabel, fmtNumber } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
 import { useT } from "@/frontend/lib/hooks/useT";
@@ -12,7 +14,7 @@ import {
   NUTRIENTS,
   recordsOf,
   targetsFor,
-  weightOn,
+  weightFor,
   type Activity,
   type BodyLevel,
   type BodyLevels,
@@ -24,7 +26,14 @@ import {
   type TargetKey,
 } from "@/lib/health";
 import { useState } from "react";
-import { asText, figure, HealthDialog, needNumber, NumberField, readNumber } from "./HealthDialog";
+import {
+  asText,
+  HealthDialog,
+  needNumber,
+  NumberField,
+  parseNumber,
+  readNumber,
+} from "./HealthDialog";
 
 const ACTIVITY_LEVELS = ["low", "light", "moderate", "high"] as const;
 const TARGETS: readonly TargetKey[] = ["kcal", ...NUTRIENTS.map(({ key }) => key)];
@@ -32,13 +41,11 @@ const UNIT_OF = new Map<TargetKey, string>(NUTRIENTS.map(({ key, unit }) => [key
 const MIN_KG = 25;
 const MAX_KG = 350;
 
+/** Weights drawn in the trend. */
+const TREND_WEIGHTS = 30;
+
 /** The body profile in use. Two devices can each make one offline; the newest wins. */
 export const profileOf = (records: HealthRecord[]) => recordsOf(records, "profile").at(-1);
-
-/** Weight for a day: the latest logged by then, or the first one after it. */
-export const weightFor = (records: HealthRecord[], day: string) =>
-  weightOn(records, day) ??
-  recordsOf(records, "weight").sort((a, b) => a.day!.localeCompare(b.day!))[0]?.data.kg;
 
 /** One weight per day: replace what that day already has. */
 function weightChange(records: HealthRecord[], day: string, kg: number) {
@@ -112,8 +119,8 @@ export function ProfileDialog({ health, onClose }: { health: HealthState; onClos
     ),
   );
 
-  const kg = Number(weight);
-  const cm = Number(height);
+  const kg = parseNumber(weight);
+  const cm = parseNumber(height);
   const bodyKnown = kg >= MIN_KG && kg <= MAX_KG && cm >= 100 && cm <= 250;
   const under = bodyKnown && !canLose(kg, cm);
   /* What the empty target boxes would use, updated as the form changes. Typed calories count,
@@ -129,7 +136,7 @@ export function ProfileDialog({ health, onClose }: { health: HealthState; onClos
           goal,
           expecting,
           levels,
-          overrides: Number(typed.kcal) > 0 ? { kcal: Number(typed.kcal) } : {},
+          overrides: parseNumber(typed.kcal ?? "") > 0 ? { kcal: parseNumber(typed.kcal!) } : {},
         }
       : undefined,
     kg,
@@ -305,6 +312,11 @@ export function BodyPanel({
   const kg = weightFor(health.records, day);
   const bmi = profile && kg && !profile.expecting ? bmiOf(kg, profile.heightCm) : undefined;
   const marked = profile ? NUTRIENTS.filter(({ key }) => profile.levels[key]) : [];
+  const weights = recordsOf(health.records, "weight")
+    .sort((a, b) => a.day!.localeCompare(b.day!))
+    .slice(-TREND_WEIGHTS);
+  /** One weight in words. */
+  const weightText = (i: number) => t("body.kg", { n: fmtNumber(weights[i]!.data.kg) });
 
   return (
     <section className="panel" data-tour="tour-meals-body">
@@ -321,13 +333,13 @@ export function BodyPanel({
               <div>
                 <dt>BMI</dt>
                 <dd>
-                  {figure(bmi, 1)} <small>{t(`body.band.${bmiBand(bmi)}`)}</small>
+                  {fmtNumber(bmi)} <small>{t(`body.band.${bmiBand(bmi)}`)}</small>
                 </dd>
               </div>
             ) : null}
             <div>
               <dt>{t("body.weight")}</dt>
-              <dd>{kg ? t("body.kg", { n: figure(kg, 1) }) : "—"}</dd>
+              <dd>{kg ? t("body.kg", { n: fmtNumber(kg) }) : "—"}</dd>
             </div>
             {marked.length ? (
               <div>
@@ -347,6 +359,24 @@ export function BodyPanel({
             <Icon name="edit" size={15} /> {t("body.updateWeight")}
           </button>
           <p className="fld-hint">{t(profile.expecting ? "body.bmiExpecting" : "body.bmiNote")}</p>
+          {weights.length > 1 ? (
+            <div className="health-chart">
+              <h3>{t("body.trend")}</h3>
+              <AreaTrend
+                points={weights.map((r) => ({ x: dayLabel(r.day!), v: r.data.kg }))}
+                accent="var(--accent)"
+                min={Math.max(0, Math.floor(Math.min(...weights.map((r) => r.data.kg))) - 1)}
+                showDots
+                tip={(i) => (
+                  <>
+                    <div className="ctip-day">{dayLabel(weights[i]!.day!, true)}</div>
+                    <TipLine name={t("body.weight")} value={weightText(i)} />
+                  </>
+                )}
+                label={weights.map((r, i) => `${dayLabel(r.day!)} ${weightText(i)}`).join(", ")}
+              />
+            </div>
+          ) : null}
         </>
       ) : (
         <p className="dm-lead">{t("body.empty")}</p>

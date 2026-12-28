@@ -42,14 +42,13 @@ Built with **Bun**, **Hono**, **MongoDB**, and **React**.
 
 Off until the user turns it on. General wellness only, not medical advice, and for adults aged 18 and over.
 
-- **Meals** — foods are typed in by hand with a serving size and saved for reuse. A day has seven meals: breakfast, brunch, lunch, tea time, dinner, supper and snack. The day shows calories left, macros, and 14 more nutrients on demand, each marked High or Low in words. A nutrient left blank counts as unknown, never as zero. Past days can be edited, and logged meals keep their own copy of the numbers.
+- **Meals** — foods are typed in by hand, or looked up by name, barcode or camera scan in [Open Food Facts](https://world.openfoodfacts.org), then checked and saved for reuse. Lookups go from the browser straight to Open Food Facts, with no key, cookies or referrer, and only on a button press or scan. A day has seven meals: breakfast, brunch, lunch, tea time, dinner, supper and snack. The day shows calories left, macros, and 14 more nutrients on demand, each marked High or Low in words. A nutrient left blank counts as unknown, never as zero. Past days can be edited, and logged meals keep their own copy of the numbers.
 - **Body profile** — birth year, sex used for the formula, height, weight, activity and goal give BMI (Asian adult cut-offs: 18.5, 23, 27.5) and daily targets. Every target can be overridden. **Body levels** mark nutrients the user already has too little or too much of. While pregnant or breastfeeding is ticked, the BMI range and automatic targets are off.
 - **Meal templates** — a day of eating with at least 2 meals, built from foods or saved from a logged day. Each shows what is high, what is low, and whether it fits the body levels.
-- **Exercise** — sessions of strength, dynamic and aerobic exercises, with workout templates. Burn is MET × weight × hours, saved with the session. It is shown beside the food target and never changes it.
+- **Exercise** — sessions of strength, dynamic and aerobic exercises, with workout templates. Burn is (MET − 1) × weight × hours, the energy above resting, worked out from the weight saved with the session. It is shown beside the food target and never changes it.
+- **Linked to Daily** — a Daily routine can name a workout template. Logging the workout ticks the routine; with two-way on, ticking the routine logs the workout, and unticking removes only the workout that tick created. The link and what made each tick are inside the encrypted payloads.
 - **Reminders** — optional times per meal or workout, by Web Push only, on the same 15-minute poll. The text is generic ("Time to log a meal"). The server is told when that meal or workout is already logged, so it stays quiet. A log made offline is unknown to the server until the device syncs.
 - **Consent** — a separate notice in English and Simplified Chinese, following the app language, kept on the `consent` record. The server refuses health writes without it. Withdrawing under **Account → Data & privacy** deletes every health record, reminder and queued write.
-
-Planned for 10.1: food lookup through [Open Food Facts](https://world.openfoodfacts.org). It needs their database licence credit before release.
 
 ### Identity & privacy
 
@@ -502,7 +501,7 @@ Custos is proprietary ([LICENSE](LICENSE)). The repository is public for **trans
 - **Free to use** on the Licensor's official hosted app (full features), under the in-app Terms. Custos does not share your data with anyone — the "data sharing" toggle under Data & privacy only records a preference for a possible future opt-in programme that does not exist yet.
 - **Not free to self-host, rebrand, claim as your product, or offer as a competing service.** Those uses need a written commercial agreement (monthly fee, collaboration, or copyright buyout) — see [Commercial and self-hosting](https://intro-custos.nightfuryequinn.app/services.html) for fixed-price options.
 - Contact: [xianzyip8@gmail.com](mailto:xianzyip8@gmail.com)
-- Published figures used for Health (2024 Adult Compendium of Physical Activities and others) are credited in [NOTICE](NOTICE).
+- Published figures used for Health (2024 Adult Compendium of Physical Activities and others) and food data from Open Food Facts (ODbL) are credited in [NOTICE](NOTICE).
 
 ### 7.0.2
 

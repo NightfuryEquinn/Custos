@@ -25,7 +25,7 @@ export const STATIC_SECURITY_HEADERS: Record<string, string> = {
   [SECURITY_HEADER_NAMES.contentTypeOptions]: "nosniff",
   [SECURITY_HEADER_NAMES.frameOptions]: "DENY",
   [SECURITY_HEADER_NAMES.referrerPolicy]: "strict-origin-when-cross-origin",
-  [SECURITY_HEADER_NAMES.permissionsPolicy]: "camera=(), microphone=(), geolocation=()",
+  [SECURITY_HEADER_NAMES.permissionsPolicy]: "camera=(self), microphone=(), geolocation=()",
 };
 
 /** Whether HSTS should be set for this request. */

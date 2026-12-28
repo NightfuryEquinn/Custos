@@ -790,6 +790,7 @@ export async function encodeDailyRoutine(data: Omit<DailyRoutine, "id">, key: Cr
     notes: data.notes,
     schedule: data.schedule,
     reminder: data.reminder,
+    workout: data.workout,
     archivedOn: data.archivedOn,
     createdAt: data.createdAt,
   };

@@ -6,6 +6,7 @@ import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { DatePicker } from "@/frontend/components/DateTimePicker";
 import { FadeIn } from "@/frontend/components/FadeIn";
 import { useFadeIn, useModalMotion } from "@/frontend/lib/animate";
+import { settleScroll } from "@/frontend/lib/smooth-scroll";
 import { evaluateExpression, isPlainNumber } from "@/frontend/lib/arithmetic";
 import { isSavingsCategory, pickerSubs } from "@/frontend/lib/categories";
 import {
@@ -25,6 +26,7 @@ import {
   Archive,
   ArrowsClockwise,
   Barbell,
+  Barcode,
   Bell,
   Calculator as CalculatorIcon,
   CalendarBlank,
@@ -390,6 +392,7 @@ const ICON_MAP: Record<string, PhosphorIcon> = {
   trash: Trash,
   archive: Archive,
   search: MagnifyingGlass,
+  barcode: Barcode,
   repeat: Repeat,
   shield: ShieldCheck,
   key: Key,
@@ -462,6 +465,8 @@ function useAnchoredMenu(
 ) {
   useEffect(() => {
     if (!open) return;
+    /* A page still easing from the wheel would close the menu as a scroll. */
+    settleScroll();
     placeMenu();
     const onScroll = (e: Event) => {
       if (scrollIsInsideMenu(menuRef.current, e.target)) return;

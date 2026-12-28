@@ -16,7 +16,7 @@ import {
   planSavedTotal,
 } from "@/frontend/lib/capitals";
 import { CAPITAL_TEMPLATES, type CapitalTemplate } from "@/frontend/lib/capitalTemplates";
-import { fmtMoney } from "@/frontend/lib/data";
+import { fmtMoney, fmtNumber } from "@/frontend/lib/data";
 import { useModalMotion } from "@/frontend/lib/animate";
 import type {
   CapitalItem,
@@ -581,9 +581,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
           const segTotal = segments.reduce((s, x) => s + x.value, 0);
           const tag = [
             plan.targetDate ? t("piggy.due", { deadline: dueDateLabel(plan.targetDate) }) : null,
-            progress !== null
-              ? t("plan.paidShare", { progress: Math.round(progress * 100) })
-              : null,
+            progress !== null ? t("plan.paidShare", { progress: fmtNumber(progress * 100) }) : null,
           ]
             .filter(Boolean)
             .join(" · ");

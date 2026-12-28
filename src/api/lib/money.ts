@@ -1,4 +1,4 @@
-/** Format an amount for email copy, falling back to `CODE 123` for unknown codes. */
+/** Format an amount for email copy, always two decimals, falling back to `CODE 123.00` for unknown codes. */
 export function formatMoneyLabel(amount: number, currency?: string): string {
   const code = (currency || "MYR").toUpperCase();
 
@@ -6,9 +6,10 @@ export function formatMoneyLabel(amount: number, currency?: string): string {
     return new Intl.NumberFormat("en", {
       style: "currency",
       currency: code,
-      maximumFractionDigits: 0,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
     }).format(amount);
   } catch {
-    return `${code} ${Math.round(amount)}`;
+    return `${code} ${amount.toFixed(2)}`;
   }
 }

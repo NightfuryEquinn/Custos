@@ -1,3 +1,5 @@
+import { fmtNumber } from "@/frontend/lib/data";
+
 /**
  * Numeric helpers shared by the spending-habit and income-profile engines.
  *
@@ -115,4 +117,4 @@ export function confidenceLevel(value: number): ConfidenceLevel {
  */
 export type Formatters = { money: (n: number) => string };
 
-export const DEFAULT_FORMATTERS: Formatters = { money: (n: number) => String(Math.round(n)) };
+export const DEFAULT_FORMATTERS: Formatters = { money: fmtNumber };

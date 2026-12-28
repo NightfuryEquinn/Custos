@@ -21,11 +21,15 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
     sections: [
       [
         "What Is Kept",
-        "Only what you type: birth year, sex, height, weight, activity level, goal, whether you are pregnant or breastfeeding, nutrients you mark low or high, foods, meals, workouts, templates and reminders.",
+        "Only what you type or look up: birth year, sex, height, weight, activity level, goal, whether you are pregnant or breastfeeding, nutrients you mark low or high, foods, meals, workouts, templates and reminders.",
       ],
       [
         "Why",
         "To show you totals, targets, BMI, estimated calories burned and reminders. It is never sold, shared, used for advertising or sent to analytics.",
+      ],
+      [
+        "Food Lookups",
+        "If you search for a food or scan a barcode, your browser sends that search or barcode number straight to Open Food Facts, a public food database run by a non-profit in France. Like any website, it also sees your IP address. Nothing else is sent, and nothing is looked up until you press the button or scan. The camera picture never leaves your device. You can type every food yourself instead.",
       ],
       [
         "What the Server Can Read",
@@ -63,11 +67,15 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
     sections: [
       [
         "保存哪些信息",
-        "只保存你输入的内容：出生年份、性别、身高、体重、活动量、目标、是否怀孕或哺乳、你标记为偏低或偏高的营养素、食物、餐食、训练、模板和提醒。",
+        "只保存你输入或查询的内容：出生年份、性别、身高、体重、活动量、目标、是否怀孕或哺乳、你标记为偏低或偏高的营养素、食物、餐食、训练、模板和提醒。",
       ],
       [
         "用途",
         "用于向你显示合计、目标、BMI、估计热量消耗和提醒。这些信息绝不会出售、共享、用于广告或发送给分析服务。",
+      ],
+      [
+        "食物查询",
+        "搜索食物或扫描条码时，你的浏览器会将搜索内容或条码数字直接发送给 Open Food Facts。这是由法国一家非营利组织运营的公开食物数据库。与任何网站一样，它也会看到你的 IP 地址。除此之外不会发送其他信息，而且只有在你按下按钮或扫描后才会查询。摄像头画面不会离开你的设备。你也可以自行输入所有食物。",
       ],
       [
         "服务器能读取什么",
