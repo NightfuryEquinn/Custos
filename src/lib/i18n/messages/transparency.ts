@@ -147,6 +147,8 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
   "which of that day's reminders are already logged, so they are not sent; cleared after two UTC calendar days":
     "当天哪些提醒已有记录，因此不再发送；超过两个 UTC 日后清除",
   "cut to the day, no clock time": "只保留日期，不含具体时间",
+  "food lookups you ask for": "你主动进行的食物查询",
+  "search text or barcode only": "仅搜索内容或条码",
   "the health data notice you agreed to, and when": "你同意的健康数据说明版本和时间",
   "when you withdrew; kept as proof of your choice": "撤回同意的时间；保留作为你的选择的凭证",
 

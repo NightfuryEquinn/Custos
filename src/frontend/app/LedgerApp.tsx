@@ -14,6 +14,7 @@ import type { EventImportRow } from "@/frontend/auth/lib/import-events";
 import type { TodoImportList } from "@/frontend/auth/lib/import-todos";
 import { restoreBackupToLedger } from "@/frontend/auth/lib/restore-backup";
 import { useEnter, useRevealMotion, useStagger } from "@/frontend/lib/animate";
+import { smoothScroll } from "@/frontend/lib/smooth-scroll";
 import { playEntrance } from "@/lib/animation";
 import { MOTION } from "@/lib/motion";
 import { armSyncTriggers, drainOutbox } from "@/frontend/lib/sync/engine";
@@ -1143,7 +1144,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
             </div>
           </header>
 
-          <div className="scroll">
+          <div className="scroll" ref={smoothScroll}>
             {compactHeader && <div className="journal-page-heading">{titleRow}</div>}
             <div className="journal-status">
               {activeWallet && tools.includes("w") && (
@@ -1185,7 +1186,9 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
               }
             >
               <JournalViewContent view={view} noteLoaded={noteLoaded}>
-                {landed && view === "daily" && <DailyView ref={dailyRef} daily={ledger.daily} />}
+                {landed && view === "daily" && (
+                  <DailyView ref={dailyRef} daily={ledger.daily} health={ledger.health} />
+                )}
                 {landed && view === "nudge" && (
                   <NudgeView ref={nudgeRef} nudge={ledger.nudges} month={month} />
                 )}
@@ -1194,7 +1197,12 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                     {view === "meals" ? (
                       <MealsView ref={mealsRef} health={ledger.health} />
                     ) : (
-                      <ExerciseView ref={exerciseRef} health={ledger.health} month={month} />
+                      <ExerciseView
+                        ref={exerciseRef}
+                        health={ledger.health}
+                        routines={ledger.daily.routines}
+                        month={month}
+                      />
                     )}
                   </HealthGate>
                 )}

@@ -41,7 +41,7 @@ export function buildPiggiesCsv(
       p.withdrawn.toFixed(2),
       p.target != null ? p.target.toFixed(2) : "",
       p.deadline ?? "",
-      p.progress != null ? `${Math.round(p.progress * 100)}%` : "",
+      p.progress != null ? `${(p.progress * 100).toFixed(2)}%` : "",
       currency,
     ],
     ...p.piglets.map((s) => [
@@ -54,7 +54,7 @@ export function buildPiggiesCsv(
       s.withdrawn.toFixed(2),
       s.target != null ? s.target.toFixed(2) : "",
       s.deadline ?? "",
-      s.progress != null ? `${Math.round(s.progress * 100)}%` : "",
+      s.progress != null ? `${(s.progress * 100).toFixed(2)}%` : "",
       currency,
     ]),
   ]);

@@ -3,7 +3,7 @@ import { useT } from "@/frontend/lib/hooks/useT";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { DatePicker } from "@/frontend/components/DateTimePicker";
 import { ConfirmDialog, EmptyState, Icon, InsightFeed } from "@/frontend/components/ui";
-import { dayLabel, fmtMoney, monthLabel, TODAY_ISO } from "@/frontend/lib/data";
+import { dayLabel, fmtMoney, fmtNumber, monthLabel, TODAY_ISO } from "@/frontend/lib/data";
 import { useSearchReveal } from "@/frontend/lib/search/reveal";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
@@ -1215,7 +1215,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
                   <>
                     <ReadableValue as="div" className="capital-total">
                       {vAssessment.metrics.consumptionPer100 != null
-                        ? `${vAssessment.metrics.consumptionPer100.toFixed(1)} ${meta.efficiencyLabel}`
+                        ? `${fmtNumber(vAssessment.metrics.consumptionPer100)} ${meta.efficiencyLabel}`
                         : t("vehicle.addAnother", { fillNoun: meta.fillNoun })}
                     </ReadableValue>
                     <div className="capital-paid">
@@ -1249,7 +1249,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
             </h2>
             {monthFills.length ? (
               <span className="panel-sub num">
-                {money(monthSpent)} · {monthQty.toFixed(1)} {selectedMeta.unit}
+                {money(monthSpent)} · {fmtNumber(monthQty)} {selectedMeta.unit}
               </span>
             ) : null}
           </div>
@@ -1258,10 +1258,10 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
               {monthFills.map((fill) => (
                 <div key={fill.id} className="capital-item-row" data-animate="fade-up">
                   <span className="capital-item-name">
-                    {dayLabel(fill.date)} — {fill.quantity.toFixed(1)} {selectedMeta.unit}
+                    {dayLabel(fill.date)} — {fmtNumber(fill.quantity)} {selectedMeta.unit}
                     {fill.partial ? t("vehicle.partialTag") : ""}
                     {fill.odometer != null
-                      ? t("vehicle.km", { odometer: fill.odometer.toLocaleString() })
+                      ? t("vehicle.km", { odometer: fmtNumber(fill.odometer) })
                       : ""}
                     {fill.station ? ` · ${fill.station}` : ""}
                   </span>
@@ -1350,7 +1350,7 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
                         ? ""
                         : ` · ${t("vehicle.serviceName", { km: service.serviceKm.toLocaleString() })}`}
                       {service.odometer != null
-                        ? t("vehicle.km", { odometer: service.odometer.toLocaleString() })
+                        ? t("vehicle.km", { odometer: fmtNumber(service.odometer) })
                         : ""}
                       {service.fee != null ? ` · ${money(service.fee)}` : ""}
                     </span>

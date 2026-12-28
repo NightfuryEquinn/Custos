@@ -40,6 +40,7 @@ import {
   eventDaysForDay,
   fmtBudgetLimit,
   fmtMoney,
+  fmtNumber,
   getCurrency,
   isBudgetSet,
   monthLabel,
@@ -1228,7 +1229,7 @@ function MonthBreakdown({
                   : t("chart.total", { currency })}
               </div>
               <ReadableValue as="div" className="dc-value">
-                {activeCat ? (catByCat[activeCat]?.toFixed(2) ?? "0.00") : totalAll.toFixed(2)}
+                {activeCat ? fmtNumber(catByCat[activeCat] ?? 0) : fmtNumber(totalAll)}
               </ReadableValue>
             </div>
           </div>
@@ -1667,7 +1668,7 @@ export function Insights({
   const maxIncomeSub = topIncomeSubs.length ? (topIncomeSubs[0]?.v ?? 1) : 1;
 
   const netKept = cur.earned - cur.spent;
-  const keptPct = cur.earned ? Math.round((netKept / cur.earned) * 100) : 0;
+  const keptPct = fmtNumber(cur.earned ? (netKept / cur.earned) * 100 : 0);
 
   const habit = useMemo(
     () => assessSpendingHabit(expenses, habitPeriod, month, categoryIndex),
@@ -1705,7 +1706,7 @@ export function Insights({
         </ReadableValue>{" "}
         (
         {t(delta >= 0 ? "insights.higher" : "insights.lower", {
-          pct: Math.round((Math.abs(delta) / (before || 1)) * 100),
+          pct: fmtNumber((Math.abs(delta) / (before || 1)) * 100),
         })}
         )
       </>
@@ -1761,7 +1762,7 @@ export function Insights({
                     }
                   >
                     {delta > 0.001 ? "▲" : delta < -0.001 ? "▼" : "—"}{" "}
-                    {Math.abs(Math.round(delta * 100))}%
+                    {fmtNumber(Math.abs(delta * 100))}%
                   </div>
                 </div>
               ))
@@ -1983,7 +1984,7 @@ export function Insights({
                     }
                   >
                     {delta > 0.001 ? "▲" : delta < -0.001 ? "▼" : "—"}{" "}
-                    {Math.abs(Math.round(delta * 100))}%
+                    {fmtNumber(Math.abs(delta * 100))}%
                   </div>
                 </div>
               ))}
@@ -2109,7 +2110,7 @@ export function Insights({
                   </ReadableValue>
                   <p className="psig-hint">
                     {t("insights.shareOf", {
-                      topDowShare: Math.round(habit.metrics.topDowShare * 100),
+                      topDowShare: fmtNumber(habit.metrics.topDowShare * 100),
                     })}
                   </p>
                 </div>

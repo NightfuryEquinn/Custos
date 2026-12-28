@@ -5,6 +5,8 @@
  * Sources (figures only, checked December 2026):
  * - Reference intakes and upper limits: US National Academies Dietary Reference Intakes,
  *   adults. Upper limits that apply only to supplements (magnesium, folate) are left out.
+ * - Healthy ranges for protein, carbs and fat, and protein per kg: the same Dietary Reference
+ *   Intakes (Acceptable Macronutrient Distribution Ranges; 0.8 g/kg).
  * - Sodium cap and the 10% caps on sugar and saturated fat: World Health Organization.
  * - Resting energy: Mifflin MD, St Jeor ST et al., Am J Clin Nutr 1990;51:241-247.
  * - BMI cut-offs for Asian adults: WHO Expert Consultation, Lancet 2004;363:157-163.
@@ -13,6 +15,9 @@
  *   are not changed and activities are not merged, so each entry keeps its own code.
  */
 import type { DailySchedule } from "@/lib/daily";
+
+/** Two decimals: every stored and shown health figure uses the same rounding. */
+export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 /* ---------- nutrients ---------- */
 
@@ -120,9 +125,15 @@ export type HealthData =
       k: "session";
       name: string;
       exercises: Exercise[];
-      /** Burn at the weight of that day; absent when no weight was known. */
+      /** Body weight on that day, so a later one never rewrites it; absent when none was known. */
+      kg?: number;
+      /** Before 10.1.0: the burn itself, resting energy included. Read through `sessionBurn`. */
       kcal?: number;
       templateId?: string;
+      /** Daily check-ins (`routineId:period`) this workout ticked, undone if it is deleted. */
+      ticked?: string[];
+      /** The Daily check-in that created this workout. Dropped once the workout is edited. */
+      fromTick?: string;
     }
   | { k: "mealTemplate"; name: string; meals: TemplateMeal[]; reminder?: ReminderRule }
   | {
@@ -145,6 +156,18 @@ export const recordsOf = <K extends HealthKind>(records: HealthRecord[], kind: K
   (records.filter((r) => r.data.k === kind) as RecordOf<K>[]).sort((a, b) =>
     a.at.localeCompare(b.at),
   );
+
+/** Records of one kind by the day they are for, so a page scans them once. */
+export function byDay<T extends HealthRecord>(rows: T[]): Map<string, T[]> {
+  const days = new Map<string, T[]>();
+  for (const row of rows) {
+    const day = days.get(row.day!);
+    if (day) day.push(row);
+    else days.set(row.day!, [row]);
+  }
+
+  return days;
+}
 
 /* ---------- totals ---------- */
 
@@ -178,9 +201,8 @@ export function sumFoods(items: FoodItem[]): Totals {
 
 export type BmiBand = "under" | "healthy" | "over" | "high";
 
-/** Body mass index to one decimal. */
-export const bmiOf = (kg: number, heightCm: number) =>
-  Math.round((kg / (heightCm / 100) ** 2) * 10) / 10;
+/** Body mass index to two decimals. */
+export const bmiOf = (kg: number, heightCm: number) => round2(kg / (heightCm / 100) ** 2);
 
 /** Band for the rounded figure, so the label always matches the number beside it. */
 export function bmiBand(bmi: number): BmiBand {
@@ -190,12 +212,13 @@ export function bmiBand(bmi: number): BmiBand {
   return bmi < 27.5 ? "over" : "high";
 }
 
-/** The latest weight logged on or before `day`. */
-export function weightOn(records: HealthRecord[], day: string): number | undefined {
-  return recordsOf(records, "weight")
-    .filter((r) => r.day! <= day)
-    .sort((a, b) => a.day!.localeCompare(b.day!) || a.at.localeCompare(b.at))
-    .at(-1)?.data.kg;
+/** Weight for a day: the latest logged by then, or the first one after it. */
+export function weightFor(records: HealthRecord[], day: string): number | undefined {
+  const weights = recordsOf(records, "weight").sort(
+    (a, b) => a.day!.localeCompare(b.day!) || a.at.localeCompare(b.at),
+  );
+
+  return (weights.findLast((r) => r.day! <= day) ?? weights[0])?.data.kg;
 }
 
 const ACTIVITY_FACTOR: Record<Activity, number> = {
@@ -207,7 +230,8 @@ const ACTIVITY_FACTOR: Record<Activity, number> = {
 const GOAL_KCAL: Record<Goal, number> = { lose: -500, keep: 0, gain: 300 };
 const KCAL_FLOOR: Record<Sex, number> = { female: 1200, male: 1500 };
 
-export type Target = { target?: number; upper?: number };
+/** `lower` is where "low" starts when it is not a share of the target. */
+export type Target = { target?: number; upper?: number; lower?: number };
 export type Targets = Partial<Record<TargetKey, Target>>;
 
 /** Micronutrient reference intakes for an adult. */
@@ -241,8 +265,17 @@ export function dailyKcal(profile: HealthProfile, kg: number, year: number): num
   const goal = profile.goal === "lose" && !canLose(kg, profile.heightCm) ? "keep" : profile.goal;
   const kcal = resting * ACTIVITY_FACTOR[profile.activity] + GOAL_KCAL[goal];
 
-  return Math.max(KCAL_FLOOR[profile.sex], Math.round(kcal / 10) * 10);
+  return Math.max(KCAL_FLOOR[profile.sex], round2(kcal));
 }
+
+/** Energy per gram, the target share of energy, and the healthy range around it. */
+const MACROS = [
+  { key: "protein", perGram: 4, share: 0.2, low: 0.1, high: 0.35 },
+  { key: "carbs", perGram: 4, share: 0.5, low: 0.45, high: 0.65 },
+  { key: "fat", perGram: 9, share: 0.3, low: 0.2, high: 0.35 },
+] as const;
+/** The least protein an adult needs, in grams per kg of body weight. */
+const PROTEIN_PER_KG = 0.8;
 
 /**
  * Daily targets. A typed target always wins. With the expecting switch on only typed targets
@@ -261,11 +294,17 @@ export function targetsFor(
   if (kcal) {
     out.kcal = { target: kcal, upper: kcal * 1.1 };
     if (!expecting) {
-      const share = (part: number, kcalPerGram: number) => Math.round((kcal * part) / kcalPerGram);
-      out.protein = { target: share(0.2, 4) };
-      out.carbs = { target: share(0.5, 4) };
-      out.fat = { target: share(0.3, 9) };
-      out.fibre = { target: Math.round((kcal * 14) / 1000) };
+      const share = (part: number, perGram: number) => round2((kcal * part) / perGram);
+      for (const macro of MACROS) {
+        /* A share of a small energy target can be less protein than the body weight needs. */
+        const least = macro.key === "protein" ? round2(PROTEIN_PER_KG * (kg ?? 0)) : 0;
+        out[macro.key] = {
+          target: Math.max(share(macro.share, macro.perGram), least),
+          lower: Math.max(share(macro.low, macro.perGram), least),
+          upper: Math.max(share(macro.high, macro.perGram), least),
+        };
+      }
+      out.fibre = { target: round2((kcal * 14) / 1000) };
       out.sugar = { upper: share(0.1, 4) };
       out.satFat = { upper: share(0.1, 9) };
     }
@@ -276,18 +315,18 @@ export function targetsFor(
     Object.assign(out, microTargets(profile.sex, year - profile.birthYear));
   }
 
-  for (const { key, kind } of NUTRIENTS) {
+  for (const nutrient of NUTRIENTS) {
+    const { key, kind } = nutrient;
     const typed = overrides[key];
     if (typed === undefined) continue;
     const upper = out[key]?.upper;
     out[key] =
       kind === "limit"
         ? { target: typed, upper: typed }
-        : { target: typed, ...(upper ? { upper: Math.max(upper, typed) } : {}) };
-  }
-  for (const nutrient of NUTRIENTS) {
-    const row = out[nutrient.key];
-    if ("macro" in nutrient && row?.target) row.upper = row.target * 1.1;
+        : "macro" in nutrient
+          ? /* A typed macro is a plan to follow: held to 10%, not to the healthy range. */
+            { target: typed, upper: round2(typed * 1.1) }
+          : { target: typed, ...(upper ? { upper: Math.max(upper, typed) } : {}) };
   }
 
   return out;
@@ -323,7 +362,7 @@ export function readNutrients(
     const amount = totals.n[key];
     const partial = totals.partial.has(key);
     const level = levels[key];
-    const { target, upper } = targets[key] ?? {};
+    const { target, upper, lower } = targets[key] ?? {};
     const cap = level === "high" ? (target ?? upper) : upper;
     const least =
       level === "high"
@@ -331,7 +370,7 @@ export function readNutrients(
         : level === "low"
           ? target
           : kind === "reach" && target
-            ? target * LOW_SHARE
+            ? (lower ?? target * LOW_SHARE)
             : undefined;
     const goal = level === "high" ? cap : kind === "limit" && level !== "low" ? upper : target;
 
@@ -433,16 +472,39 @@ export const minutesForSets = (sets: number) => sets * 2;
 export const minutesOf = (exercises: Exercise[]) =>
   exercises.reduce((sum, e) => sum + e.minutes, 0);
 
-/** Estimated energy used, MET × kg × hours, or undefined without a weight. */
+/**
+ * Estimated extra energy used, (MET − 1) × kg × hours, or undefined without a weight. One MET is
+ * what the body uses at rest, which the daily target already covers.
+ */
 export function burnOf(exercises: Exercise[], kg: number | undefined): number | undefined {
   if (!kg) return undefined;
 
-  return Math.round(
+  return round2(
     exercises.reduce(
-      (sum, e) => sum + ((activityOf(e.activity)?.met ?? 0) * kg * e.minutes) / 60,
+      (sum, e) => sum + (Math.max(0, (activityOf(e.activity)?.met ?? 0) - 1) * kg * e.minutes) / 60,
       0,
     ),
   );
+}
+
+export type Session = Extract<HealthData, { k: "session" }>;
+
+/**
+ * Burn of a logged workout at the weight kept with it. A workout from before 10.1.0 kept the
+ * burn with resting energy included, which gives that day's weight back. One logged with no
+ * weight at all uses `fallbackKg`.
+ */
+export function sessionBurn(
+  { exercises, kg, kcal }: Session,
+  fallbackKg: number | undefined,
+): number | undefined {
+  if (kg || kcal === undefined) return burnOf(exercises, kg ?? fallbackKg);
+  const metHours = exercises.reduce(
+    (sum, e) => sum + ((activityOf(e.activity)?.met ?? 0) * e.minutes) / 60,
+    0,
+  );
+
+  return metHours ? burnOf(exercises, kcal / metHours) : kcal;
 }
 
 /* ---------- reminders ---------- */

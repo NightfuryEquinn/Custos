@@ -84,7 +84,7 @@ export async function sendBudgetAlerts(opts: {
       continue;
     }
 
-    const percent = Math.round((alert.spent / alert.budget) * 100);
+    const percent = ((alert.spent / alert.budget) * 100).toFixed(2);
     const spentLabel = formatMoneyLabel(alert.spent, alert.currency);
     const budgetLabel = formatMoneyLabel(alert.budget, alert.currency);
 

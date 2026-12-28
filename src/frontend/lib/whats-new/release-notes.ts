@@ -40,6 +40,43 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "10.1.0",
+    date: "December 2026",
+    lead: "Look up foods, link workouts to Daily, and see fairer Health figures. The health data notice has changed, so Custos asks you to agree again.",
+    highlights: [
+      {
+        icon: "meals",
+        title: "Look Up Foods",
+        body: "Search Open Food Facts by name, type a barcode or scan it with your camera. The numbers fill the form for you to check before saving. Your browser asks Open Food Facts directly, and only when you press the button or scan.",
+      },
+      {
+        icon: "daily",
+        title: "Workouts in Daily",
+        body: "Link a routine to a workout template when you edit it. Logging the workout ticks the routine, and ticking the routine logs the workout. Untick it and both are undone. A switch turns the second part off.",
+      },
+      {
+        icon: "exercise",
+        title: "Fairer Figures",
+        body: "Calories burned now count only the extra energy above resting, so past workouts show lower numbers. Protein, carbs and fat are marked High or Low by the published healthy ranges instead of 10% over a target.",
+      },
+      {
+        icon: "insights",
+        title: "Seven Days at a Glance",
+        body: "Meals and Exercise show the last 7 days as a chart, and Body shows your weight over time.",
+      },
+      {
+        icon: "calculator",
+        title: "Two Decimals Everywhere",
+        body: "Amounts, weights, distances and percentages always show two decimals. Wallet income, starting balances and event holds also keep their cents now.",
+      },
+      {
+        icon: "sparkle",
+        title: "Smoother Movement",
+        body: "Dialogs, menus, messages and rows leave as gently as they arrive, and pages scroll smoothly with a mouse wheel. Nothing moves if your device asks for reduced motion.",
+      },
+    ],
+  },
+  {
     version: "10.0.0",
     date: "December 2026",
     lead: "Two new pages, Meals and Exercise, under Health in the Menu. They stay off until you turn them on.",

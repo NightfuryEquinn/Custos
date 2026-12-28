@@ -3,7 +3,8 @@ import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
 import { useT } from "@/frontend/lib/hooks/useT";
-import { formatLocale, t } from "@/lib/i18n";
+import { round2 } from "@/lib/health";
+import { t } from "@/lib/i18n";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
@@ -191,6 +192,19 @@ export function NumberField({
   );
 }
 
+/**
+ * A typed number to two decimals, or NaN. Takes a decimal comma ("1,5") and grouped thousands
+ * ("1,500"); signs and exponents such as "1e3" are mistakes, not amounts.
+ */
+export function parseNumber(typed: string): number {
+  const text = typed.trim();
+  const plain = /^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(text)
+    ? text.replaceAll(",", "")
+    : text.replace(",", ".");
+
+  return /^(\d+\.?\d*|\.\d+)$/.test(plain) ? round2(Number(plain)) : NaN;
+}
+
 /** Read an optional number box, or throw a message naming the field and its range. */
 export function readNumber(
   label: string,
@@ -199,9 +213,8 @@ export function readNumber(
   max: number,
 ): number | undefined {
   if (!text.trim()) return undefined;
-  const value = Number(text);
-  if (!Number.isFinite(value) || value < min || value > max)
-    throw new Error(t("health.outOfRange", { label, min, max }));
+  const value = parseNumber(text);
+  if (!(value >= min && value <= max)) throw new Error(t("health.outOfRange", { label, min, max }));
 
   return value;
 }
@@ -214,9 +227,5 @@ export function needNumber(label: string, text: string, min: number, max: number
   return value;
 }
 
-/** A figure without needless decimals, in the active language's grouping. */
-export const figure = (n: number, digits = 0) =>
-  n.toLocaleString(formatLocale(), { maximumFractionDigits: digits });
-
 /** A stored number as text for its box. */
-export const asText = (n: number | undefined) => (n === undefined ? "" : String(n));
+export const asText = (n: number | undefined) => (n === undefined ? "" : String(round2(n)));

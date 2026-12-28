@@ -1,7 +1,8 @@
 import { useT } from "@/frontend/lib/hooks/useT";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useFadeIn } from "@/frontend/lib/animate";
+import { fmtNumber, roundMoney } from "@/frontend/lib/data";
 
 type DonutDatum = { id: string; value: number; color: string; label?: string };
 
@@ -12,6 +13,22 @@ type DonutProps = {
   onHover?: (id: string | null) => void;
   activeId?: string | null;
 };
+
+/** Drawing width: the real one on a narrow screen, so labels keep their size instead of shrinking. */
+function useChartWidth() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(720);
+  useLayoutEffect(() => {
+    const host = ref.current!;
+    const measure = () => setWidth(Math.min(720, host.clientWidth || 720));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, []);
+
+  return [ref, width] as const;
+}
 
 /** Fade-in wrapper for chart hover tooltips. */
 function ChartTip({
@@ -96,6 +113,8 @@ function axisCeil(v: number) {
 }
 
 type AxisProps = {
+  /** Value at the bottom of the axis. */
+  min?: number;
   padL: number;
   padR: number;
   padT: number;
@@ -105,7 +124,7 @@ type AxisProps = {
 };
 
 /** Horizontal gridlines with left-hand value labels — the shared chart y-axis. */
-function AxisGrid({ padL, padR, padT, innerH, width, max }: AxisProps) {
+function AxisGrid({ padL, padR, padT, innerH, width, max, min = 0 }: AxisProps) {
   return (
     <>
       {[0, 0.25, 0.5, 0.75, 1].map((g) => {
@@ -132,7 +151,7 @@ function AxisGrid({ padL, padR, padT, innerH, width, max }: AxisProps) {
               textAnchor="end"
               fontFamily="var(--font-mono)"
             >
-              {axisShort(Math.round(max * g))}
+              {axisShort(roundMoney(min + (max - min) * g))}
             </text>
           </g>
         );
@@ -233,7 +252,6 @@ type TrendPoint = { x: string; v: number };
 
 type AreaTrendProps = {
   points: TrendPoint[];
-  width?: number;
   height?: number;
   accent: string;
   budgetLine?: number;
@@ -245,11 +263,16 @@ type AreaTrendProps = {
   details?: TrendDetail[] | null;
   /** Money formatter for tooltip amounts. */
   format?: (n: number) => string;
+  /** Tooltip for a point that is not money; replaces `details`. */
+  tip?: (index: number) => ReactNode;
+  /** Bottom of the axis, for a figure such as weight that never comes near zero. */
+  min?: number;
+  /** The figures in words, for a screen reader. */
+  label?: string;
 };
 
 function AreaTrend({
   points,
-  width = 720,
   height = 200,
   accent,
   budgetLine,
@@ -257,16 +280,19 @@ function AreaTrend({
   compare = null,
   compareAccent = "var(--ok)",
   details = null,
-  format = (n: number) => String(Math.round(n)),
+  format = fmtNumber,
+  tip,
+  min = 0,
+  label,
 }: AreaTrendProps) {
   const t = useT();
   const [hover, setHover] = useState<number | null>(null);
+  const [ref, W] = useChartWidth();
   const padL = 34,
     padR = 8,
     padT = 14,
     padB = 22;
-  const W = width,
-    H = height;
+  const H = height;
   const innerW = W - padL - padR;
   const innerH = H - padT - padB;
   const cmp = compare && compare.length ? compare : null;
@@ -276,11 +302,11 @@ function AreaTrend({
     ...(cmp ? cmp.map((p) => p.v) : []),
     1,
   );
-  const nice = axisCeil(maxV);
+  const nice = min + axisCeil(maxV - min);
   const xAt = (i: number, len: number) =>
     padL + (len === 1 ? innerW / 2 : (i / (len - 1)) * innerW);
   const x = (i: number) => xAt(i, points.length);
-  const y = (v: number) => padT + innerH - (v / nice) * innerH;
+  const y = (v: number) => padT + innerH - ((v - min) / (nice - min)) * innerH;
   const pathOf = (pts: TrendPoint[]) =>
     pts
       .map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i, pts.length).toFixed(1)},${y(p.v).toFixed(1)}`)
@@ -288,22 +314,36 @@ function AreaTrend({
   const line = pathOf(points);
   const cmpLine = cmp ? pathOf(cmp) : null;
   const area = `${line} L${x(points.length - 1).toFixed(1)},${(padT + innerH).toFixed(1)} L${x(0).toFixed(1)},${(padT + innerH).toFixed(1)} Z`;
-  const gid = "ag" + Math.round((accent || "").length + width);
-  const hoverIdx = details && hover !== null && hover < points.length ? hover : null;
-  const detail = hoverIdx === null ? null : details![hoverIdx];
+  const gid = "ag" + Math.round((accent || "").length + W);
+  const hoverIdx = (details || tip) && hover !== null && hover < points.length ? hover : null;
+  const detail = hoverIdx === null ? null : details?.[hoverIdx];
   const hoverPoint = hoverIdx === null ? null : points[hoverIdx];
   const hoverCmp = hoverIdx === null || !cmp ? null : cmp[hoverIdx];
   const bandW = points.length > 1 ? innerW / (points.length - 1) : innerW;
 
   const chart = (
-    <svg width="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+    <svg
+      width="100%"
+      viewBox={`0 0 ${W} ${H}`}
+      preserveAspectRatio="none"
+      role={label ? "img" : undefined}
+      aria-label={label}
+    >
       <defs>
         <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={accent} stopOpacity="0.26" />
           <stop offset="100%" stopColor={accent} stopOpacity="0" />
         </linearGradient>
       </defs>
-      <AxisGrid padL={padL} padR={padR} padT={padT} innerH={innerH} width={W} max={nice} />
+      <AxisGrid
+        padL={padL}
+        padR={padR}
+        padT={padT}
+        innerH={innerH}
+        width={W}
+        max={nice}
+        min={min}
+      />
       {budgetLine ? (
         <line
           x1={padL}
@@ -396,8 +436,9 @@ function AreaTrend({
       ) : null}
       {/* x labels (sparse) */}
       {points.map((p, i) => {
-        const step = Math.ceil(points.length / 8);
-        if (i % step !== 0 && i !== points.length - 1) return null;
+        const last = points.length - 1;
+        const step = Math.ceil(points.length / Math.min(8, Math.max(2, Math.floor(innerW / 56))));
+        if (i !== last && (i % step !== 0 || x(last) - x(i) < 48)) return null;
         return (
           <text
             key={i}
@@ -413,7 +454,7 @@ function AreaTrend({
         );
       })}
       {/* invisible hit bands, one per day */}
-      {details
+      {details || tip
         ? points.map((_, i) => {
             const bx = Math.max(padL, x(i) - bandW / 2);
             return (
@@ -433,11 +474,14 @@ function AreaTrend({
     </svg>
   );
 
-  if (!details) return chart;
-
   return (
-    <div className="chart-hoverable" onMouseLeave={() => setHover(null)}>
+    <div ref={ref} className="chart-hoverable" onMouseLeave={() => setHover(null)}>
       {chart}
+      {tip && hoverIdx !== null ? (
+        <ChartTip className="chart-tip" style={tipAnchor(x(hoverIdx) / W)}>
+          {tip(hoverIdx)}
+        </ChartTip>
+      ) : null}
       {detail ? (
         <ChartTip className="chart-tip" style={tipAnchor(x(hoverIdx!) / W)}>
           <div className="ctip-day">{detail.label}</div>
@@ -474,7 +518,21 @@ type MoMBarsProps = {
   budget?: number;
   /** Money formatter for the hover tooltip. */
   format?: (n: number) => string;
+  /** Tooltip for bars that are not money; replaces the spend and income one. */
+  tip?: (key: string) => ReactNode;
+  /** The figures in words, for a screen reader. */
+  label?: string;
 };
+
+/** One line of a plain tooltip: what it is, then its figure. */
+export function TipLine({ name, value }: { name: string; value: string }) {
+  return (
+    <div className="ctip-line">
+      <span className="ctip-key">{name}</span>
+      <span className="ctip-total">{value}</span>
+    </div>
+  );
+}
 
 function MoMBars({
   months,
@@ -483,12 +541,14 @@ function MoMBars({
   activeKey,
   onSelect,
   budget,
-  format = (n: number) => String(Math.round(n)),
+  format = fmtNumber,
+  tip,
+  label,
 }: MoMBarsProps) {
   const t = useT();
   const [hover, setHover] = useState<string | null>(null);
-  const W = 720,
-    H = height;
+  const [ref, W] = useChartWidth();
+  const H = height;
   // padL matches AreaTrend so both charts carry the same y-axis gutter.
   const padL = 34,
     padR = 8,
@@ -505,8 +565,13 @@ function MoMBars({
   const hoveredX = hovered ? cxOf(months.indexOf(hovered)) : 0;
 
   return (
-    <div className="chart-hoverable" onMouseLeave={() => setHover(null)}>
-      <svg width="100%" viewBox={`0 0 ${W} ${H}`}>
+    <div ref={ref} className="chart-hoverable" onMouseLeave={() => setHover(null)}>
+      <svg
+        width="100%"
+        viewBox={`0 0 ${W} ${H}`}
+        role={label ? "img" : undefined}
+        aria-label={label}
+      >
         <AxisGrid padL={padL} padR={padR} padT={padT} innerH={innerH} width={W} max={nice} />
         {budget ? (
           <line
@@ -525,13 +590,15 @@ function MoMBars({
           const active = m.key === activeKey;
           const hot = m.key === hover;
           const h = innerH - (y(m.spent) - padT);
-          const labelEvery =
-            months.length > 24 ? 5 : months.length > 14 ? 3 : months.length > 8 ? 2 : 1;
+          const labelEvery = Math.max(
+            months.length > 24 ? 5 : months.length > 14 ? 3 : months.length > 8 ? 2 : 1,
+            Math.ceil(44 / slot),
+          );
           const showLabel = i % labelEvery === 0 || i === months.length - 1;
           return (
             <g
               key={m.key}
-              style={{ cursor: "pointer" }}
+              style={onSelect ? { cursor: "pointer" } : undefined}
               onClick={() => onSelect && onSelect(m.key)}
               onMouseEnter={() => setHover(m.key)}
               onTouchStart={() => setHover(m.key)}
@@ -565,7 +632,12 @@ function MoMBars({
           );
         })}
       </svg>
-      {hovered ? (
+      {hovered && tip ? (
+        <ChartTip className="chart-tip" style={tipAnchor(hoveredX / W)}>
+          <div className="ctip-day">{hovered.label}</div>
+          {tip(hovered.key)}
+        </ChartTip>
+      ) : hovered ? (
         <ChartTip className="chart-tip chart-tip--brief" style={tipAnchor(hoveredX / W)}>
           <div className="ctip-day">{hovered.label}</div>
           <div className="ctip-line">

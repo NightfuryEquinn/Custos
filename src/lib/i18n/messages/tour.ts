@@ -67,8 +67,8 @@ export const tour = {
   ],
   "tour.daily-add": ["Add a Routine", "添加日常习惯"],
   "tour.daily-add.text": [
-    "Choose a title and recurrence. New routines default to the selected Today or This week period.",
-    "填写名称并选择重复方式。新习惯会默认使用所选的“今天”或“本周”时段。",
+    "Choose a title and recurrence. New routines default to the selected Today or This week period. With Exercise on, link a workout template so logging it ticks the routine.",
+    "填写名称并选择重复方式。新习惯会默认使用所选的“今天”或“本周”时段。启用“运动记录”后，可关联训练模板，记录训练时习惯会自动打卡。",
   ],
   "tour.nudge-nav": ["Nudge", "习惯提醒"],
   "tour.nudge-nav.text": [
@@ -112,8 +112,8 @@ export const tour = {
   ],
   "tour.meals-add": ["Log a Meal", "记录饮食"],
   "tour.meals-add.text": [
-    "Type a food once and it is saved for next time.",
-    "食物只需输入一次，下次即可直接选用。",
+    "Type a food, search Open Food Facts or scan a barcode. It is saved for next time.",
+    "输入食物、在 Open Food Facts 搜索，或扫描条码。食物会保存下来，下次即可直接选用。",
   ],
   "tour.exercise-nav": ["Exercise", "运动记录"],
   "tour.exercise-nav.text": [
@@ -127,8 +127,8 @@ export const tour = {
   ],
   "tour.exercise-templates": ["Workout Templates", "训练模板"],
   "tour.exercise-templates.text": [
-    "Save a workout you repeat, log it in one tap and set a reminder for it.",
-    "保存常做的训练，一键记录，并可设置提醒。",
+    "Save a workout you repeat, log it in one tap and set a reminder for it. Link it to a routine in Daily to tick both at once.",
+    "保存常做的训练，一键记录，并可设置提醒。在“日常打卡”中关联后，两边会一起更新。",
   ],
   "tour.exercise-add": ["Log a Workout", "记录训练"],
   "tour.exercise-add.text": [

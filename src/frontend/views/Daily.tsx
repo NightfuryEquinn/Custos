@@ -5,11 +5,14 @@ import { t } from "@/lib/i18n";
 import { pushStatus } from "@/frontend/lib/push/subscribe";
 import { DailyActivity } from "@/frontend/components/DailyActivity";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
+import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { ConfirmDialog, EmptyState, Icon, Segmented } from "@/frontend/components/ui";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
 import type { DailyState } from "@/frontend/lib/hooks/useDaily";
+import type { HealthState } from "@/frontend/lib/hooks/useHealth";
+import { recordsOf } from "@/lib/health";
 import {
   DAILY_POINTS,
   computeStreak,
@@ -66,666 +69,740 @@ type Editor = { routineId: string | null } | null;
 /** "3 days" / "1 week" — the unit follows the routine's current recurrence. */
 const streakLabel = (n: number, unit: "day" | "week") => t(`daily.streak.${unit}`, { n });
 
-export const Daily = forwardRef<DailyHandle, { daily: DailyState }>(function Daily({ daily }, ref) {
-  const t = useT();
-  const { routines, completions, today, pending } = daily;
-  const [activitySearch, setActivitySearch] = useState<{
-    day: string;
-    routineId: string;
-    sequence: number;
-  }>();
-  const [tab, setTab] = useState<Tab>("today");
-  const [editor, setEditor] = useState<Editor>(null);
-  const [title, setTitle] = useState("");
-  const [reminderEnabled, setReminderEnabled] = useState(true);
-  const [reminderTime, setReminderTime] = useState("19:00");
-  const [subscribed, setSubscribed] = useState(true);
-  const [notes, setNotes] = useState("");
-  const [kind, setKind] = useState<DailyKind>("daily");
-  const [weekdays, setWeekdays] = useState<number[]>([]);
-  const [error, setError] = useState<{ id: string; message: string } | null>(null);
-  const [restoringError, setRestoringError] = useState<{ id: string; message: string } | null>(
-    null,
-  );
-  const [editorError, setEditorError] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [archiving, setArchiving] = useState(false);
-  const [deleting, setDeleting] = useState<DailyRoutine | null>(null);
-  /* Which archived row's Restore is running, so only that button says Restoring…. */
-  const [restoring, setRestoring] = useState<string | null>(null);
-  const [showArchived, setShowArchived] = useState(false);
-  const [earned, setEarned] = useState<string | null>(null);
-  const scrimRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLFormElement>(null);
-  const savingRef = useRef(false);
-
-  const fields = JSON.stringify([title, notes, kind, weekdays, reminderEnabled, reminderTime]);
-  const [baseline, setBaseline] = useState(fields);
-  const { dismiss } = useModalMotion(scrimRef, panelRef, {
-    variant: "center",
-    active: !!editor,
-    onDismiss: saving || archiving ? false : () => setEditor(null),
-    dirty: fields !== baseline,
-  });
-
-  /* The +10 flash is brief and goes away on its own. */
-  useEffect(() => {
-    if (!earned) return;
-    const timer = setTimeout(() => setEarned(null), 1400);
-    return () => clearTimeout(timer);
-  }, [earned]);
-
-  const editing = editor?.routineId ? routines.find((r) => r.id === editor.routineId) : undefined;
-
-  const rows = useMemo(
-    () => (today ? dueRows(routines, completions, today, tab) : []),
-    [routines, completions, today, tab],
-  );
-  const { done, total } = progressOf(rows);
-  const lifetime = useMemo(() => points(completions), [completions]);
-  const idle = useMemo(() => (today ? idleRoutines(routines, today) : []), [routines, today]);
-  const archived = routines.filter((r) => r.archivedOn);
-
-  /** Per-row save state, from the queued writes for this routine and period. */
-  const syncOf = (row: DailyRow): "syncing" | "failed" | null => {
-    /* The routine's own queued write counts too: a tick can't sync while its routine hasn't. */
-    const entries = pending.filter(
-      (e) =>
-        (e.entity === "dailyCompletion" && e.targetId === `${row.routine.id}:${row.period}`) ||
-        (e.entity === "dailyRoutine" && e.targetId === row.routine.id),
+export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: HealthState }>(
+  function Daily({ daily, health }, ref) {
+    const t = useT();
+    const { routines, completions, today, pending } = daily;
+    const [activitySearch, setActivitySearch] = useState<{
+      day: string;
+      routineId: string;
+      sequence: number;
+    }>();
+    const [tab, setTab] = useState<Tab>("today");
+    const [editor, setEditor] = useState<Editor>(null);
+    const [title, setTitle] = useState("");
+    const [reminderEnabled, setReminderEnabled] = useState(true);
+    const [reminderTime, setReminderTime] = useState("19:00");
+    const [subscribed, setSubscribed] = useState(true);
+    const [notes, setNotes] = useState("");
+    const [kind, setKind] = useState<DailyKind>("daily");
+    const [weekdays, setWeekdays] = useState<number[]>([]);
+    /* The workout template this routine stands for; empty means none. */
+    const [templateId, setTemplateId] = useState("");
+    const [twoWay, setTwoWay] = useState(true);
+    const [error, setError] = useState<{ id: string; message: string } | null>(null);
+    const [restoringError, setRestoringError] = useState<{ id: string; message: string } | null>(
+      null,
     );
-    if (entries.some((e) => e.status === "failed" || e.status === "blocked")) return "failed";
-    return entries.length ? "syncing" : null;
-  };
+    const [editorError, setEditorError] = useState("");
+    const [saving, setSaving] = useState(false);
+    const [archiving, setArchiving] = useState(false);
+    const [deleting, setDeleting] = useState<DailyRoutine | null>(null);
+    /* Which archived row's Restore is running, so only that button says Restoring…. */
+    const [restoring, setRestoring] = useState<string | null>(null);
+    const [showArchived, setShowArchived] = useState(false);
+    const [earned, setEarned] = useState<string | null>(null);
+    const scrimRef = useRef<HTMLDivElement>(null);
+    const panelRef = useRef<HTMLFormElement>(null);
+    const savingRef = useRef(false);
 
-  useEffect(() => {
-    if (!editor) return;
-    let active = true;
-    const refresh = () => {
-      void pushStatus()
-        .then((state) => {
-          if (active) setSubscribed(state.subscribed);
-        })
-        .catch(() => {
-          if (active) setSubscribed(false);
-        });
+    /* Only while Health can be read; otherwise a saved link is left as it is. */
+    const linkable = health.allowed && health.ready;
+    const templates = useMemo(() => recordsOf(health.records, "workoutTemplate"), [health.records]);
+    const fields = JSON.stringify([
+      title,
+      notes,
+      kind,
+      weekdays,
+      reminderEnabled,
+      reminderTime,
+      templateId,
+      twoWay,
+    ]);
+    const [baseline, setBaseline] = useState(fields);
+    const { dismiss } = useModalMotion(scrimRef, panelRef, {
+      variant: "center",
+      active: !!editor,
+      onDismiss: saving || archiving ? false : () => setEditor(null),
+      dirty: fields !== baseline,
+    });
+
+    /* The +10 flash is brief and goes away on its own. */
+    useEffect(() => {
+      if (!earned) return;
+      const timer = setTimeout(() => setEarned(null), 1400);
+      return () => clearTimeout(timer);
+    }, [earned]);
+
+    const editing = editor?.routineId ? routines.find((r) => r.id === editor.routineId) : undefined;
+
+    const rows = useMemo(
+      () => (today ? dueRows(routines, completions, today, tab) : []),
+      [routines, completions, today, tab],
+    );
+    const { done, total } = progressOf(rows);
+    const lifetime = useMemo(() => points(completions), [completions]);
+    const idle = useMemo(() => (today ? idleRoutines(routines, today) : []), [routines, today]);
+    const archived = routines.filter((r) => r.archivedOn);
+
+    /** Per-row save state, from the queued writes for this routine and period. */
+    const syncOf = (row: DailyRow): "syncing" | "failed" | null => {
+      /* The routine's own queued write counts too: a tick can't sync while its routine hasn't. */
+      const entries = pending.filter(
+        (e) =>
+          (e.entity === "dailyCompletion" && e.targetId === `${row.routine.id}:${row.period}`) ||
+          (e.entity === "dailyRoutine" && e.targetId === row.routine.id),
+      );
+      if (entries.some((e) => e.status === "failed" || e.status === "blocked")) return "failed";
+      return entries.length ? "syncing" : null;
     };
-    refresh();
-    window.addEventListener("custos:preferences-closed", refresh);
-    return () => {
-      active = false;
-      window.removeEventListener("custos:preferences-closed", refresh);
-    };
-  }, [editor]);
 
-  const openEditor = (routine?: DailyRoutine) => {
-    const rule = routine?.schedule.at(-1);
-    const next = {
-      title: routine?.title ?? "",
-      notes: routine?.notes ?? "",
-      kind: rule?.kind ?? (tab === "week" ? "weekly" : "daily"),
-      weekdays: rule?.weekdays ?? [],
-    };
-    const enabled = routine?.reminder?.enabled ?? true;
-    const time = routine?.reminder?.time ?? "19:00";
-    setReminderEnabled(enabled);
-    setReminderTime(time);
-    setEditor({ routineId: routine?.id ?? null });
-    setTitle(next.title);
-    setNotes(next.notes);
-    setKind(next.kind);
-    setWeekdays(next.weekdays);
-    setBaseline(JSON.stringify([next.title, next.notes, next.kind, next.weekdays, enabled, time]));
-    setEditorError("");
-  };
-
-  useImperativeHandle(ref, () => ({ openAdd: () => openEditor() }));
-
-  const toggle = async (row: DailyRow) => {
-    setError(null);
-    try {
-      await daily.setDone(row.routine, !row.done, row.period);
-      if (!row.done) setEarned(row.routine.id);
-    } catch (err) {
-      setError({
-        id: row.routine.id,
-        message: err instanceof Error ? err.message : t("daily.updateFailed"),
-      });
-    }
-  };
-
-  const submitEditor = async () => {
-    if (!editor || !today || savingRef.current) return;
-    if (!title.trim()) return setEditorError(t("form.titleRequired"));
-    if (kind === "weekdays" && !weekdays.length) return setEditorError(t("daily.pickWeekday"));
-
-    savingRef.current = true;
-    setSaving(true);
-    setEditorError("");
-    try {
-      const rule = {
-        kind,
-        ...(kind === "weekdays" ? { weekdays: [...weekdays].sort() } : {}),
+    useEffect(() => {
+      if (!editor) return;
+      let active = true;
+      const refresh = () => {
+        void pushStatus()
+          .then((state) => {
+            if (active) setSubscribed(state.subscribed);
+          })
+          .catch(() => {
+            if (active) setSubscribed(false);
+          });
       };
-      const now = new Date().toISOString();
-      const reminder = { enabled: reminderEnabled, time: reminderTime || "19:00" };
-      if (editing) {
-        const started = completions.some((c) => c.routineId === editing.id && c.done);
-        const same = JSON.stringify(rule) === JSON.stringify(stripFrom(editing.schedule.at(-1)));
-        await daily.saveRoutine({
-          ...editing,
-          reminder,
-          title: title.trim(),
-          notes: notes.trim(),
-          schedule: same ? editing.schedule : editSchedule(editing.schedule, rule, today, started),
+      refresh();
+      window.addEventListener("custos:preferences-closed", refresh);
+      return () => {
+        active = false;
+        window.removeEventListener("custos:preferences-closed", refresh);
+      };
+    }, [editor]);
+
+    const openEditor = (routine?: DailyRoutine) => {
+      const rule = routine?.schedule.at(-1);
+      const next = {
+        title: routine?.title ?? "",
+        notes: routine?.notes ?? "",
+        kind: rule?.kind ?? (tab === "week" ? "weekly" : "daily"),
+        weekdays: rule?.weekdays ?? [],
+      };
+      const enabled = routine?.reminder?.enabled ?? true;
+      const time = routine?.reminder?.time ?? "19:00";
+      const linked = templates.some((r) => r.id === routine?.workout?.templateId)
+        ? routine!.workout!.templateId
+        : "";
+      const both = routine?.workout?.twoWay ?? true;
+      setTemplateId(linked);
+      setTwoWay(both);
+      setReminderEnabled(enabled);
+      setReminderTime(time);
+      setEditor({ routineId: routine?.id ?? null });
+      setTitle(next.title);
+      setNotes(next.notes);
+      setKind(next.kind);
+      setWeekdays(next.weekdays);
+      setBaseline(
+        JSON.stringify([
+          next.title,
+          next.notes,
+          next.kind,
+          next.weekdays,
+          enabled,
+          time,
+          linked,
+          both,
+        ]),
+      );
+      setEditorError("");
+    };
+
+    useImperativeHandle(ref, () => ({ openAdd: () => openEditor() }));
+
+    const toggle = async (row: DailyRow) => {
+      setError(null);
+      try {
+        await daily.setDone(row.routine, !row.done, row.period);
+        if (!row.done) setEarned(row.routine.id);
+      } catch (err) {
+        setError({
+          id: row.routine.id,
+          message: err instanceof Error ? err.message : t("daily.updateFailed"),
         });
-      } else {
-        const created = newRoutine(
-          { title: title.trim(), notes: notes.trim(), kind, weekdays },
-          today,
-          now,
-        );
-        await daily.saveRoutine({ ...created, reminder });
-        setTab(kind === "weekly" ? "week" : "today");
       }
-      toast(editing ? t("daily.updated") : t("daily.added"));
-      setEditor(null);
-    } catch (err) {
-      setEditorError(err instanceof Error ? err.message : t("daily.saveFailed"));
-    } finally {
-      savingRef.current = false;
-      setSaving(false);
+    };
+
+    const submitEditor = async () => {
+      if (!editor || !today || savingRef.current) return;
+      if (!title.trim()) return setEditorError(t("form.titleRequired"));
+      if (kind === "weekdays" && !weekdays.length) return setEditorError(t("daily.pickWeekday"));
+
+      savingRef.current = true;
+      setSaving(true);
+      setEditorError("");
+      try {
+        const rule = {
+          kind,
+          ...(kind === "weekdays" ? { weekdays: [...weekdays].sort() } : {}),
+        };
+        const now = new Date().toISOString();
+        const reminder = { enabled: reminderEnabled, time: reminderTime || "19:00" };
+        const link = linkable ? { workout: templateId ? { templateId, twoWay } : undefined } : {};
+        if (editing) {
+          const started = completions.some((c) => c.routineId === editing.id && c.done);
+          const same = JSON.stringify(rule) === JSON.stringify(stripFrom(editing.schedule.at(-1)));
+          await daily.saveRoutine({
+            ...editing,
+            ...link,
+            reminder,
+            title: title.trim(),
+            notes: notes.trim(),
+            schedule: same
+              ? editing.schedule
+              : editSchedule(editing.schedule, rule, today, started),
+          });
+        } else {
+          const created = newRoutine(
+            { title: title.trim(), notes: notes.trim(), kind, weekdays },
+            today,
+            now,
+          );
+          await daily.saveRoutine({ ...created, ...link, reminder });
+          setTab(kind === "weekly" ? "week" : "today");
+        }
+        toast(editing ? t("daily.updated") : t("daily.added"));
+        setEditor(null);
+      } catch (err) {
+        setEditorError(err instanceof Error ? err.message : t("daily.saveFailed"));
+      } finally {
+        savingRef.current = false;
+        setSaving(false);
+      }
+    };
+
+    const archive = async (routine: DailyRoutine) => {
+      if (!today) return;
+      setArchiving(true);
+      try {
+        await daily.saveRoutine({ ...routine, archivedOn: today });
+        toast(t("daily.archived"));
+        setEditor(null);
+      } finally {
+        setArchiving(false);
+      }
+    };
+
+    /** Bring an archived routine back with its history, points and streak. */
+    const restore = async (routine: DailyRoutine, doneSet: Set<string>) => {
+      if (!today || restoring) return;
+      setRestoring(routine.id);
+      setRestoringError(null);
+      try {
+        await daily.saveRoutine(restoreRoutine(routine, doneSet, today));
+        toast(t("daily.restored"));
+      } catch (err) {
+        setRestoringError({
+          id: routine.id,
+          message: err instanceof Error ? err.message : t("daily.restoreFailed"),
+        });
+      } finally {
+        setRestoring(null);
+      }
+    };
+
+    useSearchReveal(["daily"], (target) => {
+      const routine = routines.find((row) => row.id === target.id);
+      if (!routine) return false;
+      if (target.date) {
+        const rule = routine.schedule.filter((row) => row.from <= target.date!).at(-1);
+        setTab(rule?.kind === "weekly" ? "week" : "today");
+        const day = target.date;
+        setActivitySearch((last) => ({
+          day,
+          routineId: routine.id,
+          sequence: (last?.sequence ?? 0) + 1,
+        }));
+        focusSearchRecord(`daily:${routine.id}:${target.date}`);
+      } else {
+        setShowArchived(!!routine.archivedOn);
+        openEditor(routine);
+      }
+      return true;
+    });
+
+    if (daily.loading) {
+      return (
+        <div className="view view-loading">
+          <LoadingBloom />
+        </div>
+      );
     }
-  };
 
-  const archive = async (routine: DailyRoutine) => {
-    if (!today) return;
-    setArchiving(true);
-    try {
-      await daily.saveRoutine({ ...routine, archivedOn: today });
-      toast(t("daily.archived"));
-      setEditor(null);
-    } finally {
-      setArchiving(false);
+    if (!daily.ready || !today) {
+      return (
+        <div className="view">
+          <EmptyState title={t("daily.offline")} sub={t("daily.offlineHint")} />
+        </div>
+      );
     }
-  };
 
-  /** Bring an archived routine back with its history, points and streak. */
-  const restore = async (routine: DailyRoutine, doneSet: Set<string>) => {
-    if (!today || restoring) return;
-    setRestoring(routine.id);
-    setRestoringError(null);
-    try {
-      await daily.saveRoutine(restoreRoutine(routine, doneSet, today));
-      toast(t("daily.restored"));
-    } catch (err) {
-      setRestoringError({
-        id: routine.id,
-        message: err instanceof Error ? err.message : t("daily.restoreFailed"),
-      });
-    } finally {
-      setRestoring(null);
-    }
-  };
+    const scheduleFrom = editing
+      ? editSchedule(
+          editing.schedule,
+          { kind, ...(kind === "weekdays" ? { weekdays } : {}) },
+          today,
+          completions.some((completion) => completion.routineId === editing.id && completion.done),
+        ).at(-1)?.from
+      : undefined;
 
-  useSearchReveal(["daily"], (target) => {
-    const routine = routines.find((row) => row.id === target.id);
-    if (!routine) return false;
-    if (target.date) {
-      const rule = routine.schedule.filter((row) => row.from <= target.date!).at(-1);
-      setTab(rule?.kind === "weekly" ? "week" : "today");
-      const day = target.date;
-      setActivitySearch((last) => ({
-        day,
-        routineId: routine.id,
-        sequence: (last?.sequence ?? 0) + 1,
-      }));
-      focusSearchRecord(`daily:${routine.id}:${target.date}`);
-    } else {
-      setShowArchived(!!routine.archivedOn);
-      openEditor(routine);
-    }
-    return true;
-  });
-
-  if (daily.loading) {
-    return (
-      <div className="view view-loading">
-        <LoadingBloom />
-      </div>
-    );
-  }
-
-  if (!daily.ready || !today) {
     return (
       <div className="view">
-        <EmptyState title={t("daily.offline")} sub={t("daily.offlineHint")} />
-      </div>
-    );
-  }
-
-  const scheduleFrom = editing
-    ? editSchedule(
-        editing.schedule,
-        { kind, ...(kind === "weekdays" ? { weekdays } : {}) },
-        today,
-        completions.some((completion) => completion.routineId === editing.id && completion.done),
-      ).at(-1)?.from
-    : undefined;
-
-  return (
-    <div className="view">
-      {routines.length ? (
-        <>
-          <div className="daily-top">
-            <Segmented
-              label={t("daily.period")}
-              options={[
-                { v: "today", label: t("state.today") },
-                { v: "week", label: t("daily.thisWeek") },
-              ]}
-              value={tab}
-              onChange={(next) => {
-                setTab(next);
-                setActivitySearch(undefined);
-              }}
-            />
-            <div className="daily-progress" data-tour="tour-daily-progress">
-              <span className="daily-count">
-                {rich(t("daily.doneCount", { done, total }), {
-                  strong: (text) => <strong>{text}</strong>,
-                })}
-              </span>
-              <progress
-                value={done}
-                max={Math.max(total, 1)}
-                aria-label={t("daily.progressShort")}
+        {routines.length ? (
+          <>
+            <div className="daily-top">
+              <Segmented
+                label={t("daily.period")}
+                options={[
+                  { v: "today", label: t("state.today") },
+                  { v: "week", label: t("daily.thisWeek") },
+                ]}
+                value={tab}
+                onChange={(next) => {
+                  setTab(next);
+                  setActivitySearch(undefined);
+                }}
               />
-              <span className="daily-points">{t("daily.points", { lifetime })}</span>
+              <div className="daily-progress" data-tour="tour-daily-progress">
+                <span className="daily-count">
+                  {rich(t("daily.doneCount", { done, total }), {
+                    strong: (text) => <strong>{text}</strong>,
+                  })}
+                </span>
+                <progress
+                  value={done}
+                  max={Math.max(total, 1)}
+                  aria-label={t("daily.progressShort")}
+                />
+                <span className="daily-points">{t("daily.points", { lifetime })}</span>
+              </div>
             </div>
-          </div>
 
-          <section className="panel" data-tour="tour-daily-list">
-            <div className="todo-task-list">
-              {rows.length ? (
-                rows.map((row) => {
-                  const sync = syncOf(row);
-                  return (
-                    <div
-                      key={row.routine.id}
-                      data-animate="fade-up"
-                      className={"todo-task daily-task-row" + (row.done ? " done" : "")}
-                    >
-                      <button
-                        type="button"
-                        className={"todo-check" + (row.done ? " checked" : "")}
-                        onClick={() => void toggle(row)}
-                        aria-pressed={row.done}
-                        aria-label={`${row.routine.title}: ${row.done ? t("daily.toggleUndone") : t("daily.toggleDone")}`}
+            <section className="panel" data-tour="tour-daily-list">
+              <div className="todo-task-list">
+                {rows.length ? (
+                  rows.map((row) => {
+                    const sync = syncOf(row);
+                    return (
+                      <div
+                        key={row.routine.id}
+                        data-animate="fade-up"
+                        className={"todo-task daily-task-row" + (row.done ? " done" : "")}
                       >
-                        {row.done ? <Icon name="check" size={14} /> : null}
-                      </button>
-                      <div className="daily-task-name todo-task-title">
-                        <span>
-                          <RoutineName routine={row.routine} />
-                        </span>
-                      </div>
-                      <div className="daily-task-meta">
-                        {earned === row.routine.id ? (
-                          <span className="daily-plus" aria-hidden="true">
-                            +{DAILY_POINTS}
-                          </span>
-                        ) : null}
-                        {sync ? (
-                          <span className={"daily-sync" + (sync === "failed" ? " failed" : "")}>
-                            {sync === "failed" ? t("sync.cantSave") : t("sync.inProgress")}
-                          </span>
-                        ) : null}
-                        <span
-                          className="daily-streak"
-                          aria-label={t("daily.streakLabel", {
-                            current: streakLabel(row.streak.current, row.unit),
-                            best: streakLabel(row.streak.best, row.unit),
-                          })}
-                        >
-                          {streakLabel(row.streak.current, row.unit)}
-                        </span>
                         <button
                           type="button"
-                          className="icon-btn"
-                          aria-label={t("common.editNamed", { title: row.routine.title })}
-                          onClick={() => openEditor(row.routine)}
+                          className={"todo-check" + (row.done ? " checked" : "")}
+                          onClick={() => void toggle(row)}
+                          aria-pressed={row.done}
+                          aria-label={`${row.routine.title}: ${row.done ? t("daily.toggleUndone") : t("daily.toggleDone")}`}
                         >
-                          <Icon name="edit" size={14} />
+                          {row.done ? <Icon name="check" size={14} /> : null}
                         </button>
+                        <div className="daily-task-name todo-task-title">
+                          <span>
+                            <RoutineName routine={row.routine} />
+                          </span>
+                        </div>
+                        <div className="daily-task-meta">
+                          {earned === row.routine.id ? (
+                            <span className="daily-plus" aria-hidden="true">
+                              +{DAILY_POINTS}
+                            </span>
+                          ) : null}
+                          {sync ? (
+                            <span className={"daily-sync" + (sync === "failed" ? " failed" : "")}>
+                              {sync === "failed" ? t("sync.cantSave") : t("sync.inProgress")}
+                            </span>
+                          ) : null}
+                          <span
+                            className="daily-streak"
+                            aria-label={t("daily.streakLabel", {
+                              current: streakLabel(row.streak.current, row.unit),
+                              best: streakLabel(row.streak.best, row.unit),
+                            })}
+                          >
+                            {streakLabel(row.streak.current, row.unit)}
+                          </span>
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            aria-label={t("common.editNamed", { title: row.routine.title })}
+                            onClick={() => openEditor(row.routine)}
+                          >
+                            <Icon name="edit" size={14} />
+                          </button>
+                        </div>
+                        {error && error.id === row.routine.id ? (
+                          <p className="auth-error daily-task-error" role="alert">
+                            {error.message}
+                          </p>
+                        ) : null}
                       </div>
-                      {error && error.id === row.routine.id ? (
-                        <p className="auth-error daily-task-error" role="alert">
-                          {error.message}
-                        </p>
-                      ) : null}
-                    </div>
-                  );
-                })
-              ) : (
-                <EmptyState title={tab === "today" ? t("daily.nothingDue") : t("daily.noWeekly")} />
-              )}
-            </div>
-            {tab === "today" && idle.length ? (
-              <details className="daily-idle">
-                <summary>{t("daily.notDue", { count: idle.length })}</summary>
-                {idle.map((routine) => (
-                  <button
-                    key={routine.id}
-                    type="button"
-                    className="daily-title daily-idle-row"
-                    aria-label={t("common.editNamed", { title: routine.title })}
-                    onClick={() => openEditor(routine)}
-                  >
-                    <span>
-                      <RoutineName routine={routine} />
-                    </span>
-                    <Icon name="edit" size={14} />
-                  </button>
-                ))}
-              </details>
-            ) : null}
-            {total > 0 && done === total ? (
-              <p className="daily-all-done" role="status">
-                {tab === "today" ? t("daily.allDone") : t("daily.weekDone")}
-              </p>
-            ) : null}
-          </section>
-        </>
-      ) : (
-        <section className="panel" data-tour="tour-daily-list">
-          <div data-tour="tour-daily-progress">
-            <EmptyState title={t("daily.none")} />
-          </div>
-        </section>
-      )}
-
-      {routines.length ? (
-        <section className="panel daily-history-section">
-          <div className="panel-head">
-            <h2>{t("daily.activity")}</h2>
-          </div>
-          <DailyActivity
-            key={`${tab}:${activitySearch?.sequence ?? 0}`}
-            daily={daily}
-            tab={tab}
-            initialDay={activitySearch?.day}
-            initialRoutineId={activitySearch?.routineId}
-          />
-        </section>
-      ) : null}
-
-      {archived.length ? (
-        <section className="panel daily-archived">
-          <button
-            type="button"
-            className="disclosure-btn"
-            aria-expanded={showArchived}
-            aria-controls="daily-archived"
-            onClick={() => setShowArchived((open) => !open)}
-          >
-            {t("daily.archivedCount", { count: archived.length })}
-            <Icon name={showArchived ? "chevU" : "chevD"} size={15} />
-          </button>
-          <div id="daily-archived" hidden={!showArchived}>
-            {showArchived ? (
-              <ul className="daily-archive-list">
-                {archived.map((routine) => {
-                  const doneSet = new Set(
-                    completions
-                      .filter((c) => c.routineId === routine.id && c.done)
-                      .map((c) => c.period),
-                  );
-                  return (
-                    <li key={routine.id}>
-                      <span className="todo-task-title">
+                    );
+                  })
+                ) : (
+                  <EmptyState
+                    title={tab === "today" ? t("daily.nothingDue") : t("daily.noWeekly")}
+                  />
+                )}
+              </div>
+              {tab === "today" && idle.length ? (
+                <details className="daily-idle">
+                  <summary>{t("daily.notDue", { count: idle.length })}</summary>
+                  {idle.map((routine) => (
+                    <button
+                      key={routine.id}
+                      type="button"
+                      className="daily-title daily-idle-row"
+                      aria-label={t("common.editNamed", { title: routine.title })}
+                      onClick={() => openEditor(routine)}
+                    >
+                      <span>
                         <RoutineName routine={routine} />
                       </span>
-                      <span className="daily-streak">
-                        {t("daily.bestPoints", {
-                          best: computeStreak(routine, doneSet, today).best,
-                          count: doneSet.size * DAILY_POINTS,
-                        })}
-                      </span>
-                      <div className="daily-archive-actions">
-                        <button
-                          type="button"
-                          className="ghost-btn"
-                          disabled={restoring !== null}
-                          aria-label={t("common.restoreNamed", { title: routine.title })}
-                          onClick={() => void restore(routine, doneSet)}
-                        >
-                          {restoring === routine.id ? t("state.restoring") : t("action.restore")}
-                        </button>
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          aria-label={t("common.deleteNamed", { title: routine.title })}
-                          onClick={() => setDeleting(routine)}
-                        >
-                          <Icon name="trash" size={16} />
-                        </button>
-                      </div>
-                      {restoringError && restoringError.id === routine.id ? (
-                        <p className="auth-error" role="alert">
-                          {restoringError.message}
-                        </p>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : null}
-          </div>
-        </section>
-      ) : null}
+                      <Icon name="edit" size={14} />
+                    </button>
+                  ))}
+                </details>
+              ) : null}
+              {total > 0 && done === total ? (
+                <p className="daily-all-done" role="status">
+                  {tab === "today" ? t("daily.allDone") : t("daily.weekDone")}
+                </p>
+              ) : null}
+            </section>
+          </>
+        ) : (
+          <section className="panel" data-tour="tour-daily-list">
+            <div data-tour="tour-daily-progress">
+              <EmptyState title={t("daily.none")} />
+            </div>
+          </section>
+        )}
 
-      {deleting ? (
-        <ConfirmDialog
-          title={t("daily.delete")}
-          message={t("daily.deleteConfirm", {
-            title: deleting.title,
-            count:
-              completions.filter((c) => c.routineId === deleting.id && c.done).length *
-              DAILY_POINTS,
-          })}
-          onCancel={() => setDeleting(null)}
-          onConfirm={async () => {
-            await daily.deleteRoutine(deleting.id);
-            setDeleting(null);
-            toast(t("daily.deleted"));
-          }}
-        />
-      ) : null}
+        {routines.length ? (
+          <section className="panel daily-history-section">
+            <div className="panel-head">
+              <h2>{t("daily.activity")}</h2>
+            </div>
+            <DailyActivity
+              key={`${tab}:${activitySearch?.sequence ?? 0}`}
+              daily={daily}
+              tab={tab}
+              initialDay={activitySearch?.day}
+              initialRoutineId={activitySearch?.routineId}
+            />
+          </section>
+        ) : null}
 
-      {editor
-        ? createPortal(
-            <div
-              ref={scrimRef}
-              className="modal-scrim center"
-              onMouseDown={(e) => {
-                if (e.target === e.currentTarget) dismiss();
-              }}
+        {archived.length ? (
+          <section className="panel daily-archived">
+            <button
+              type="button"
+              className="disclosure-btn"
+              aria-expanded={showArchived}
+              aria-controls="daily-archived"
+              onClick={() => setShowArchived((open) => !open)}
             >
-              <form
-                ref={panelRef}
-                className="modal sm routine-editor"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="daily-editor-title"
-                noValidate
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void submitEditor();
+              {t("daily.archivedCount", { count: archived.length })}
+              <Icon name={showArchived ? "chevU" : "chevD"} size={15} />
+            </button>
+            <div id="daily-archived" hidden={!showArchived}>
+              {showArchived ? (
+                <ul className="daily-archive-list">
+                  {archived.map((routine) => {
+                    const doneSet = new Set(
+                      completions
+                        .filter((c) => c.routineId === routine.id && c.done)
+                        .map((c) => c.period),
+                    );
+                    return (
+                      <li key={routine.id}>
+                        <span className="todo-task-title">
+                          <RoutineName routine={routine} />
+                        </span>
+                        <span className="daily-streak">
+                          {t("daily.bestPoints", {
+                            best: computeStreak(routine, doneSet, today).best,
+                            count: doneSet.size * DAILY_POINTS,
+                          })}
+                        </span>
+                        <div className="daily-archive-actions">
+                          <button
+                            type="button"
+                            className="ghost-btn"
+                            disabled={restoring !== null}
+                            aria-label={t("common.restoreNamed", { title: routine.title })}
+                            onClick={() => void restore(routine, doneSet)}
+                          >
+                            {restoring === routine.id ? t("state.restoring") : t("action.restore")}
+                          </button>
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            aria-label={t("common.deleteNamed", { title: routine.title })}
+                            onClick={() => setDeleting(routine)}
+                          >
+                            <Icon name="trash" size={16} />
+                          </button>
+                        </div>
+                        {restoringError && restoringError.id === routine.id ? (
+                          <p className="auth-error" role="alert">
+                            {restoringError.message}
+                          </p>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+
+        {deleting ? (
+          <ConfirmDialog
+            title={t("daily.delete")}
+            message={t("daily.deleteConfirm", {
+              title: deleting.title,
+              count:
+                completions.filter((c) => c.routineId === deleting.id && c.done).length *
+                DAILY_POINTS,
+            })}
+            onCancel={() => setDeleting(null)}
+            onConfirm={async () => {
+              await daily.deleteRoutine(deleting.id);
+              setDeleting(null);
+              toast(t("daily.deleted"));
+            }}
+          />
+        ) : null}
+
+        {editor
+          ? createPortal(
+              <div
+                ref={scrimRef}
+                className="modal-scrim center"
+                onMouseDown={(e) => {
+                  if (e.target === e.currentTarget) dismiss();
                 }}
               >
-                <div className="modal-head">
-                  <h3 id="daily-editor-title">{editing ? t("daily.edit") : t("routine.add")}</h3>
-                  <button
-                    className="icon-btn"
-                    type="button"
-                    onClick={dismiss}
-                    aria-label={t("action.close")}
-                    disabled={saving || archiving}
-                  >
-                    <Icon name="close" size={18} />
-                  </button>
-                </div>
-                <div className="modal-body modal-scroll">
-                  <div className="editor-fields">
-                    <div className="editor-field">
-                      <label className="fld-label" htmlFor="daily-title">
-                        {t("form.title")}
-                      </label>
-                      <input
-                        id="daily-title"
-                        className="text-in wallet-field"
-                        value={title}
-                        maxLength={120}
-                        autoFocus
-                        onChange={(e) => setTitle(e.target.value)}
-                      />
-                    </div>
+                <form
+                  ref={panelRef}
+                  className="modal sm routine-editor"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="daily-editor-title"
+                  noValidate
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void submitEditor();
+                  }}
+                >
+                  <div className="modal-head">
+                    <h3 id="daily-editor-title">{editing ? t("daily.edit") : t("routine.add")}</h3>
+                    <button
+                      className="icon-btn"
+                      type="button"
+                      onClick={dismiss}
+                      aria-label={t("action.close")}
+                      disabled={saving || archiving}
+                    >
+                      <Icon name="close" size={18} />
+                    </button>
+                  </div>
+                  <div className="modal-body modal-scroll">
+                    <div className="editor-fields">
+                      <div className="editor-field">
+                        <label className="fld-label" htmlFor="daily-title">
+                          {t("form.title")}
+                        </label>
+                        <input
+                          id="daily-title"
+                          className="text-in wallet-field"
+                          value={title}
+                          maxLength={120}
+                          autoFocus
+                          onChange={(e) => setTitle(e.target.value)}
+                        />
+                      </div>
 
-                    <div className="editor-field">
-                      <span className="fld-label">{t("event.repeats")}</span>
-                      <Segmented
-                        label={t("daily.recurrence")}
-                        options={KIND_OPTIONS}
-                        value={kind}
-                        onChange={setKind}
-                      />
-                      {kind === "weekdays" ? (
-                        <div className="sub-row" role="group" aria-label={t("daily.weekdays")}>
-                          {weekdayLabels().map((label, i) => (
-                            <button
-                              key={label}
-                              type="button"
-                              role="checkbox"
-                              aria-checked={weekdays.includes(i)}
-                              className={"sub-chip" + (weekdays.includes(i) ? " active" : "")}
-                              onClick={() =>
-                                setWeekdays((prev) =>
-                                  prev.includes(i) ? prev.filter((d) => d !== i) : [...prev, i],
-                                )
-                              }
-                            >
-                              {label}
-                            </button>
-                          ))}
+                      <div className="editor-field">
+                        <span className="fld-label">{t("event.repeats")}</span>
+                        <Segmented
+                          label={t("daily.recurrence")}
+                          options={KIND_OPTIONS}
+                          value={kind}
+                          onChange={setKind}
+                        />
+                        {kind === "weekdays" ? (
+                          <div className="sub-row" role="group" aria-label={t("daily.weekdays")}>
+                            {weekdayLabels().map((label, i) => (
+                              <button
+                                key={label}
+                                type="button"
+                                role="checkbox"
+                                aria-checked={weekdays.includes(i)}
+                                className={"sub-chip" + (weekdays.includes(i) ? " active" : "")}
+                                onClick={() =>
+                                  setWeekdays((prev) =>
+                                    prev.includes(i) ? prev.filter((d) => d !== i) : [...prev, i],
+                                  )
+                                }
+                              >
+                                {label}
+                              </button>
+                            ))}
+                          </div>
+                        ) : null}
+                        {editing ? (
+                          <p className="fld-hint">
+                            {scheduleFrom && scheduleFrom > today
+                              ? t("daily.newSchedule", { scheduleFrom })
+                              : t("daily.appliesNow")}
+                          </p>
+                        ) : null}
+                      </div>
+
+                      <div className="editor-field">
+                        <label className="fld-label" htmlFor="daily-notes">
+                          {t("daily.notes")}
+                        </label>
+                        <textarea
+                          id="daily-notes"
+                          className="text-in daily-notes-in"
+                          rows={3}
+                          maxLength={1000}
+                          value={notes}
+                          onChange={(e) => setNotes(e.target.value)}
+                        />
+                      </div>
+                      {linkable ? (
+                        <div className="editor-field">
+                          <span className="fld-label">{t("link.workout")}</span>
+                          {templates.length ? (
+                            <OptionPicker
+                              label={t("link.workout")}
+                              value={templateId}
+                              onChange={setTemplateId}
+                              options={[
+                                { id: "", label: t("link.none") },
+                                ...templates.map((r) => ({ id: r.id, label: r.data.name })),
+                              ]}
+                            />
+                          ) : (
+                            <p className="fld-hint">{t("link.needTemplate")}</p>
+                          )}
+                          {templateId ? (
+                            <>
+                              <label className="toggle-line tight">
+                                <input
+                                  type="checkbox"
+                                  checked={twoWay}
+                                  onChange={(event) => setTwoWay(event.target.checked)}
+                                />
+                                <span className="toggle-ui" />
+                                <span>{t("link.twoWay")}</span>
+                              </label>
+                              <p className="fld-hint">
+                                {t(twoWay ? "link.onNote" : "link.offNote")}
+                              </p>
+                            </>
+                          ) : null}
                         </div>
                       ) : null}
-                      {editing ? (
-                        <p className="fld-hint">
-                          {scheduleFrom && scheduleFrom > today
-                            ? t("daily.newSchedule", { scheduleFrom })
-                            : t("daily.appliesNow")}
+                      <div className="editor-field">
+                        <div className="notify-head">
+                          <label className="toggle-line tight">
+                            <input
+                              type="checkbox"
+                              checked={reminderEnabled}
+                              onChange={(event) => setReminderEnabled(event.target.checked)}
+                            />
+                            <span className="toggle-ui" />
+                            <span>
+                              <Icon name="bell" size={15} /> {t("daily.reminder")}
+                            </span>
+                          </label>
+                        </div>
+                        {reminderEnabled && (
+                          <>
+                            <span className="fld-label" id="daily-reminder-time">
+                              {t("daily.reminderTime", { timeZone: daily.timeZone ?? "" })}
+                            </span>
+                            <div role="group" aria-labelledby="daily-reminder-time">
+                              <TimePicker value={reminderTime} onChange={setReminderTime} />
+                            </div>
+                            <p className="fld-hint">{t("daily.reminderNote")}</p>
+                            {!subscribed && (
+                              <button
+                                type="button"
+                                className="text-btn"
+                                onClick={() =>
+                                  window.dispatchEvent(new Event("custos:open-push-preferences"))
+                                }
+                              >
+                                {t("daily.setUpPush")}
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                      {editorError ? (
+                        <p className="auth-error auth-error--gap" role="alert">
+                          {editorError}
                         </p>
                       ) : null}
                     </div>
-
-                    <div className="editor-field">
-                      <label className="fld-label" htmlFor="daily-notes">
-                        {t("daily.notes")}
-                      </label>
-                      <textarea
-                        id="daily-notes"
-                        className="text-in daily-notes-in"
-                        rows={3}
-                        maxLength={1000}
-                        value={notes}
-                        onChange={(e) => setNotes(e.target.value)}
+                  </div>
+                  <div className="modal-foot">
+                    {editing ? (
+                      <ArchiveButton
+                        disabled={saving || archiving}
+                        onConfirm={() => archive(editing)}
+                        title={editing.title}
                       />
+                    ) : (
+                      <span />
+                    )}
+                    <div className="mf-right">
+                      <button
+                        className="ghost-btn"
+                        type="button"
+                        onClick={dismiss}
+                        disabled={saving || archiving}
+                      >
+                        {t("action.cancel")}
+                      </button>
+                      <button
+                        className="primary-btn"
+                        type="submit"
+                        disabled={saving || archiving || !title.trim()}
+                      >
+                        {saving
+                          ? t("state.saving")
+                          : editing
+                            ? t("action.saveChanges")
+                            : t("routine.add")}
+                      </button>
                     </div>
-                    <div className="editor-field">
-                      <div className="notify-head">
-                        <label className="toggle-line tight">
-                          <input
-                            type="checkbox"
-                            checked={reminderEnabled}
-                            onChange={(event) => setReminderEnabled(event.target.checked)}
-                          />
-                          <span className="toggle-ui" />
-                          <span>
-                            <Icon name="bell" size={15} /> {t("daily.reminder")}
-                          </span>
-                        </label>
-                      </div>
-                      {reminderEnabled && (
-                        <>
-                          <span className="fld-label" id="daily-reminder-time">
-                            {t("daily.reminderTime", { timeZone: daily.timeZone ?? "" })}
-                          </span>
-                          <div role="group" aria-labelledby="daily-reminder-time">
-                            <TimePicker value={reminderTime} onChange={setReminderTime} />
-                          </div>
-                          <p className="fld-hint">{t("daily.reminderNote")}</p>
-                          {!subscribed && (
-                            <button
-                              type="button"
-                              className="text-btn"
-                              onClick={() =>
-                                window.dispatchEvent(new Event("custos:open-push-preferences"))
-                              }
-                            >
-                              {t("daily.setUpPush")}
-                            </button>
-                          )}
-                        </>
-                      )}
-                    </div>
-                    {editorError ? (
-                      <p className="auth-error auth-error--gap" role="alert">
-                        {editorError}
-                      </p>
-                    ) : null}
                   </div>
-                </div>
-                <div className="modal-foot">
-                  {editing ? (
-                    <ArchiveButton
-                      disabled={saving || archiving}
-                      onConfirm={() => archive(editing)}
-                      title={editing.title}
-                    />
-                  ) : (
-                    <span />
-                  )}
-                  <div className="mf-right">
-                    <button
-                      className="ghost-btn"
-                      type="button"
-                      onClick={dismiss}
-                      disabled={saving || archiving}
-                    >
-                      {t("action.cancel")}
-                    </button>
-                    <button
-                      className="primary-btn"
-                      type="submit"
-                      disabled={saving || archiving || !title.trim()}
-                    >
-                      {saving
-                        ? t("state.saving")
-                        : editing
-                          ? t("action.saveChanges")
-                          : t("routine.add")}
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>,
-            document.body,
-          )
-        : null}
-    </div>
-  );
-});
+                </form>
+              </div>,
+              document.body,
+            )
+          : null}
+      </div>
+    );
+  },
+);
 
 /** A routine's title with its full note beneath it. */
 function RoutineName({ routine }: { routine: DailyRoutine }) {

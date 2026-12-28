@@ -3,7 +3,7 @@ import { useT } from "@/frontend/lib/hooks/useT";
 import { evaluateExpression, isPlainNumber } from "@/frontend/lib/arithmetic";
 import { useSearchReveal } from "@/frontend/lib/search/reveal";
 import { useModalMotion } from "@/frontend/lib/animate";
-import { fmtMoney, getCurrency } from "@/frontend/lib/data";
+import { fmtMoney, fmtNumber, getCurrency, roundMoney } from "@/frontend/lib/data";
 import type { FinancialWallet } from "@/frontend/lib/types";
 import { toast } from "@/frontend/lib/feedback";
 import { useMemo, useRef, useState } from "react";
@@ -154,8 +154,8 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
         name: name.trim(),
         currency,
         fundingMode,
-        income: fundingMode === "monthly" ? Math.round(amountValue) : 0,
-        startingBalance: fundingMode === "starting" ? Math.round(amountValue) : 0,
+        income: fundingMode === "monthly" ? roundMoney(amountValue) : 0,
+        startingBalance: fundingMode === "starting" ? roundMoney(amountValue) : 0,
       });
       toast(mode === "add" ? t("wallet.added") : t("wallet.updated"));
       setMode("list");
@@ -240,11 +240,11 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
                           {w.fundingMode === "starting"
                             ? t("wallet.starting", {
                                 symbol: cur.symbol,
-                                startingBalance: w.startingBalance.toLocaleString(),
+                                startingBalance: fmtNumber(w.startingBalance),
                               })
                             : t("wallet.monthly", {
                                 symbol: cur.symbol,
-                                income: w.income.toLocaleString(),
+                                income: fmtNumber(w.income),
                               })}
                         </div>
                       </div>

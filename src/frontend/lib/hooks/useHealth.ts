@@ -190,6 +190,8 @@ export function useHealth(address: string, cryptoReady: boolean, today: string |
     ready: query.data !== undefined && consentQuery.data !== undefined && today !== null,
     loading: cryptoReady && (query.isLoading || consentQuery.isLoading),
     records,
+    /** Records including a write that has started but is not on screen yet. */
+    current: () => latest.current,
     today,
     refreshTask: {
       queryKey: keys.data(address),

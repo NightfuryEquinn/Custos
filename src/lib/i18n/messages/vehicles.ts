@@ -186,6 +186,10 @@ export const vehicles = {
     "Nudges keep a readable copy of the push notification text while reminders are on. Turning them off removes that copy.",
     "习惯提醒开启时，会保留推送通知文字的可读副本。关闭后，副本会被删除。",
   ],
+  "transparency.foodLookups": [
+    "A food search or barcode goes from your browser straight to Open Food Facts, which also sees your IP address, as any website does. Custos never receives it, and nothing is sent until you press the button or scan.",
+    "食物搜索内容或条码会由你的浏览器直接发送给 Open Food Facts。与任何网站一样，它也会看到你的 IP 地址。Custos 不会收到这些内容，而且只有在你按下按钮或扫描后才会发送。",
+  ],
   "transparency.remindersHealth": [
     "Meal and workout reminders say nothing about your template. While one is on, Custos can read its days and times, whether it is for a meal or a workout, and which of that day’s reminders are already logged. Turning it off removes them.",
     "饮食和训练提醒不会提及模板内容。提醒开启时，Custos 可读取提醒的日期和时间、属于饮食还是训练，以及当天哪些提醒已有记录。关闭后，这些信息会被删除。",

@@ -10,6 +10,7 @@ import {
   getStoredTheme,
   resolveDark,
 } from "@/frontend/lib/theme";
+import { bindExitMotion } from "@/frontend/lib/exit-motion";
 import { registerServiceWorker } from "@/frontend/lib/pwa/register";
 import "@/frontend/styles/fonts.css";
 import "@/frontend/styles/fonts-zh.css";
@@ -25,6 +26,7 @@ applyTheme(resolveDark(getStoredTheme()));
 applyAccent(getStoredAccent());
 applySurface(getStoredSurface());
 registerServiceWorker();
+bindExitMotion(document.body);
 
 /** Attach the web app manifest without involving the HTML bundler. */
 const manifestLink =

@@ -16,7 +16,7 @@ import {
   replaceBudgetAllocations,
   type TaxPreset,
 } from "@/frontend/lib/calculator";
-import { fmtMoney, getCurrency, roundMoney } from "@/frontend/lib/data";
+import { fmtMoney, fmtNumber, getCurrency, roundMoney } from "@/frontend/lib/data";
 import {
   preventNegativeKeys,
   preventWheelChange,
@@ -706,14 +706,8 @@ export function Calculator({
   );
 }
 
-/** Format a percentage for status text (trim trailing zeros). */
-function formatPct(n: number): string {
-  if (!Number.isFinite(n)) return "0%";
-
-  const rounded = Math.round(n * 100) / 100;
-
-  return `${rounded}%`;
-}
+/** Format a percentage for status text. */
+const formatPct = (n: number) => `${fmtNumber(Number.isFinite(n) ? n : 0)}%`;
 
 /** Keep a draft map keyed to the given category ids. */
 function alignDraftMap(prev: Record<string, string>, ids: string[]): Record<string, string> {

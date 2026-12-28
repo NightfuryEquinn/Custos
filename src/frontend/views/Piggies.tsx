@@ -2,7 +2,7 @@ import { useT } from "@/frontend/lib/hooks/useT";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { Donut, MiniSpark } from "@/frontend/charts";
 import { CatGlyph, EmptyState, Icon, glyphTint } from "@/frontend/components/ui";
-import { dayLabel, fmtMoney, monthsWindow } from "@/frontend/lib/data";
+import { dayLabel, fmtMoney, fmtNumber, monthsWindow } from "@/frontend/lib/data";
 import { buildPiggies, type Piggy, type Piglet } from "@/frontend/lib/piggies";
 import { computeSavingsInsights, monthlyNetForCat } from "@/frontend/lib/savingsInsights";
 import type { CategoryIndex, Expense } from "@/frontend/lib/types";
@@ -77,7 +77,7 @@ export function Piggies({
           const ring =
             piggy.target !== undefined && piggy.progress !== null
               ? {
-                  pct: Math.round(Math.min(1, Math.max(0, piggy.progress)) * 100),
+                  pct: fmtNumber(Math.min(1, Math.max(0, piggy.progress)) * 100),
                   data: [
                     { id: "filled", value: Math.max(piggy.balance, 0), color: piggy.color },
                     {
@@ -168,7 +168,7 @@ export function Piggies({
                         {p.target && p.progress !== null ? (
                           <span className="piglet-goal">
                             {t("piggy.goal", { amount: money(p.target) })} ·{" "}
-                            {Math.round(Math.max(0, p.progress) * 100)}%
+                            {fmtNumber(Math.max(0, p.progress) * 100)}%
                           </span>
                         ) : null}
                       </span>

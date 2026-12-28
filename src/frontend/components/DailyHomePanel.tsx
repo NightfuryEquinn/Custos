@@ -6,6 +6,7 @@ import type { DailyState } from "@/frontend/lib/hooks/useDaily";
 import type { ViewId } from "@/frontend/lib/types";
 import { dueRows, progressOf } from "@/lib/daily";
 import { ArrowRight } from "@phosphor-icons/react";
+import { useMemo } from "react";
 
 /** Rows Home previews, matching its other lists. */
 const HOME_ROWS = 5;
@@ -19,10 +20,12 @@ export function DailyHomePanel({
   setView: (view: ViewId) => void;
 }) {
   const t = useT();
-  const rows =
-    daily.ready && daily.today
-      ? dueRows(daily.routines, daily.completions, daily.today, "today")
-      : [];
+  const { routines, completions, ready, today } = daily;
+  /* Every row walks its whole history for the streak, so only do it when Daily changes. */
+  const rows = useMemo(
+    () => (ready && today ? dueRows(routines, completions, today, "today") : []),
+    [routines, completions, ready, today],
+  );
   const { done, total } = progressOf(rows);
   const left = rows.filter((row) => !row.done).slice(0, HOME_ROWS);
 

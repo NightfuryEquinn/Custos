@@ -536,6 +536,11 @@ export function roundMoney(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+/** A measured figure: always two decimals, in the active language's grouping. Counts stay whole. */
+export function fmtNumber(n: number) {
+  return n.toLocaleString(formatLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 /** Format a number as currency with optional cents. */
 export function fmtMoney(n: number, opts: { cents?: boolean; currency?: string } = {}) {
   const cur = getCurrency(opts.currency);

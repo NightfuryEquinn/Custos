@@ -44,6 +44,7 @@ import { discardOutbox, enqueueOutbox, listOutbox } from "@/frontend/lib/sync/ou
 import { drainOutbox } from "@/frontend/lib/sync/engine";
 import { useDaily } from "@/frontend/lib/hooks/useDaily";
 import { useHealth } from "@/frontend/lib/hooks/useHealth";
+import { useWorkoutLink } from "@/frontend/lib/hooks/useWorkoutLink";
 import { useNudges } from "@/frontend/lib/hooks/useNudges";
 import {
   capitalPlanOverlay,
@@ -293,9 +294,10 @@ export function useLedger(walletAddress: string) {
   const queryClient = useQueryClient();
   const wallet = walletAddress.toLowerCase();
   const cryptoReady = ledgerKeyStore.isUnlocked(wallet);
-  const daily = useDaily(wallet, cryptoReady);
-  const nudges = useNudges(wallet, cryptoReady, daily.timeZone, daily.today);
-  const health = useHealth(wallet, cryptoReady, daily.today);
+  const rawDaily = useDaily(wallet, cryptoReady);
+  const nudges = useNudges(wallet, cryptoReady, rawDaily.timeZone, rawDaily.today);
+  const rawHealth = useHealth(wallet, cryptoReady, rawDaily.today);
+  const { daily, health } = useWorkoutLink(rawDaily, rawHealth);
   const [refreshingView, setRefreshingView] = useState<ViewId | null>(null);
   const [refreshError, setRefreshError] = useState<unknown>(null);
   const [refreshMessage, setRefreshMessage] = useState("");

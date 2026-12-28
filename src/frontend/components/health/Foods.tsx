@@ -1,7 +1,15 @@
 import { Icon } from "@/frontend/components/ui";
+import { fmtNumber } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
 import { useT } from "@/frontend/lib/hooks/useT";
+import {
+  barcodeOf,
+  foodByBarcode,
+  searchFoods,
+  type FoodMatch,
+  type LookedUpFood,
+} from "@/frontend/lib/open-food-facts";
 import { normalizeSearch } from "@/frontend/lib/search/model";
 import { clientObjectId } from "@/frontend/lib/sync/object-id";
 import {
@@ -13,16 +21,18 @@ import {
   type RecordOf,
 } from "@/lib/health";
 import { t } from "@/lib/i18n";
-import { useId, useState } from "react";
+import { lazy, Suspense, useId, useMemo, useRef, useState } from "react";
 import {
   asText,
   DeleteButton,
-  figure,
   HealthDialog,
   needNumber,
   NumberField,
+  parseNumber,
   readNumber,
 } from "./HealthDialog";
+
+const BarcodeScanner = lazy(() => import("./BarcodeScanner"));
 
 /** Keeps the encrypted record of a full meal template well under the server's size limit. */
 export const MAX_ITEMS = 20;
@@ -36,6 +46,8 @@ type FoodDraft = {
   serving: string;
   kcal: string;
   n: Partial<Record<NutrientKey, string>>;
+  /** Barcode of the Open Food Facts product it was filled from. */
+  code?: string;
 };
 /** A food in a meal being edited. The servings box is text for the same reason. */
 export type ItemDraft = { key: string; food: FoodFacts; qty: string };
@@ -45,7 +57,7 @@ export const itemDrafts = (items: FoodItem[] = []): ItemDraft[] =>
 
 /** Items as typed so far, for live totals; an unreadable servings box counts as none. */
 export const liveItems = (drafts: ItemDraft[]): FoodItem[] =>
-  drafts.map(({ food, qty }) => ({ ...food, qty: Math.max(0, Number(qty)) || 0 }));
+  drafts.map(({ food, qty }) => ({ ...food, qty: parseNumber(qty) || 0 }));
 
 /** Items to save, or an error naming the food whose servings are wrong. */
 export const readItems = (drafts: ItemDraft[]): FoodItem[] =>
@@ -54,7 +66,7 @@ export const readItems = (drafts: ItemDraft[]): FoodItem[] =>
     qty: needNumber(t("food.servings", { name: food.name }), qty, 0.05, 100),
   }));
 
-const foodDraft = (food?: FoodFacts, name = ""): FoodDraft => ({
+const foodDraft = (food?: LookedUpFood, name = ""): FoodDraft => ({
   name: food?.name ?? name,
   serving: food?.serving ?? "",
   kcal: asText(food?.kcal),
@@ -145,6 +157,42 @@ function FoodFields({
   );
 }
 
+/** Saved foods, the ones eaten most recently first, then the newest. */
+function useSavedFoods(health: HealthState) {
+  const { records } = health;
+
+  return useMemo(() => {
+    /* Meals keep a copy of a food, not its id, so the name is what ties them together. */
+    const eaten = new Map<string, string>();
+    for (const meal of recordsOf(records, "meal"))
+      for (const { name } of meal.data.items)
+        if ((eaten.get(name) ?? "") < meal.day!) eaten.set(name, meal.day!);
+    const last = (r: RecordOf<"food">) => eaten.get(r.data.name) ?? "";
+
+    return recordsOf(records, "food")
+      .reverse()
+      .sort((a, b) => last(b).localeCompare(last(a)));
+  }, [records]);
+}
+
+/** Credit and link that the Open Food Facts licence asks for. */
+function Credit({ code }: { code?: string }) {
+  const t = useT();
+
+  return (
+    <p className="fld-hint">
+      {t(code ? "off.check" : "off.credit")}{" "}
+      <a
+        href={`https://world.openfoodfacts.org${code ? `/product/${code}` : ""}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Open Food Facts
+      </a>
+    </p>
+  );
+}
+
 /** Foods in one meal: servings, removal, and a box that finds a saved food or starts a new one. */
 export function ItemsEditor({
   health,
@@ -167,11 +215,51 @@ export function ItemsEditor({
   const [draft, setDraft] = useState<FoodDraft | null>(null);
   const [error, setError] = useState("");
 
+  const [scanning, setScanning] = useState(false);
+  const [looking, setLooking] = useState(false);
+  const [matches, setMatches] = useState<FoodMatch[] | null>(null);
+  /* Counts lookups, so an answer that arrives after the person moved on is dropped. */
+  const lookup = useRef(0);
+
   const wanted = normalizeSearch(query);
-  const foods = recordsOf(health.records, "food")
+  const code = barcodeOf(query);
+  const saved = useSavedFoods(health);
+  const foods = saved
     .filter((r) => normalizeSearch(r.data.name).includes(wanted))
-    .reverse()
     .slice(0, SUGGESTIONS);
+
+  /** Forget the last lookup and whatever it is still waiting for. */
+  const resetLookup = () => {
+    lookup.current += 1;
+    setLooking(false);
+    setMatches(null);
+    setError("");
+  };
+
+  /** Run one lookup, showing its error unless the person has moved on. */
+  const look = async <T,>(run: () => Promise<T>, done: (value: T) => void) => {
+    const mine = ++lookup.current;
+    setError("");
+    setLooking(true);
+    try {
+      const value = await run();
+      if (mine === lookup.current) done(value);
+    } catch (err) {
+      if (mine === lookup.current) setError(err instanceof Error ? err.message : t("off.failed"));
+    } finally {
+      if (mine === lookup.current) setLooking(false);
+    }
+  };
+
+  /** Fill the food form from a product, to check before saving. */
+  const openProduct = (barcode: string) =>
+    look(
+      () => foodByBarcode(barcode),
+      (food) => setDraft({ ...foodDraft(food), code: barcode }),
+    );
+
+  /** Look up whatever was typed: a barcode reads one product, a name searches. */
+  const lookUp = () => (code ? openProduct(code) : look(() => searchFoods(query), setMatches));
 
   /** Put a food in the meal as one serving and close the finder. */
   const add = ({ name, serving, kcal, n }: FoodFacts) => {
@@ -179,7 +267,8 @@ export function ItemsEditor({
     setFinding(false);
     setQuery("");
     setDraft(null);
-    setError("");
+    setScanning(false);
+    resetLookup();
   };
 
   /** Save a typed food for next time, then use it here. */
@@ -208,7 +297,7 @@ export function ItemsEditor({
                 {food.name}
                 <small>
                   {food.serving ? `${food.serving} · ` : ""}
-                  {t("health.kcal", { n: figure(food.kcal * (Number(qty) || 0)) })}
+                  {t("health.kcal", { n: fmtNumber(food.kcal * (parseNumber(qty) || 0)) })}
                 </small>
               </span>
               <input
@@ -245,6 +334,7 @@ export function ItemsEditor({
       {draft ? (
         <fieldset className="health-new-food">
           <legend>{t("food.newBlank")}</legend>
+          {draft.code ? <Credit code={draft.code} /> : null}
           <FoodFields draft={draft} onChange={setDraft} />
           {error ? (
             <p className="auth-error" role="alert">
@@ -252,7 +342,14 @@ export function ItemsEditor({
             </p>
           ) : null}
           <div className="health-choice">
-            <button className="ghost-btn" type="button" onClick={() => setDraft(null)}>
+            <button
+              className="ghost-btn"
+              type="button"
+              onClick={() => {
+                setDraft(null);
+                setError("");
+              }}
+            >
               {t("action.back")}
             </button>
             <button className="primary-btn" type="button" onClick={() => void saveNew()}>
@@ -273,12 +370,16 @@ export function ItemsEditor({
             maxLength={80}
             autoFocus
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              resetLookup();
+            }}
             onKeyDown={(event) => {
               /* Enter here means "this food", not "save the meal". */
               if (event.key !== "Enter") return;
               event.preventDefault();
-              if (wanted && foods[0]) add(foods[0].data);
+              if (code) void openProduct(code);
+              else if (wanted && foods[0]) add(foods[0].data);
               else if (wanted) setDraft(foodDraft(undefined, query.trim()));
             }}
           />
@@ -289,7 +390,7 @@ export function ItemsEditor({
                   <span>{r.data.name}</span>
                   <small>
                     {r.data.serving ? `${r.data.serving} · ` : ""}
-                    {t("health.kcal", { n: figure(r.data.kcal) })}
+                    {t("health.kcal", { n: fmtNumber(r.data.kcal) })}
                   </small>
                 </button>
               </li>
@@ -302,7 +403,68 @@ export function ItemsEditor({
                 </span>
               </button>
             </li>
+            {wanted ? (
+              <li>
+                <button type="button" disabled={looking} onClick={() => void lookUp()}>
+                  <span>
+                    <Icon name="search" size={15} />{" "}
+                    {looking ? t("off.looking") : t(code ? "off.lookUp" : "off.search")}
+                  </span>
+                </button>
+              </li>
+            ) : null}
+            <li>
+              <button
+                type="button"
+                aria-expanded={scanning}
+                onClick={() => {
+                  resetLookup();
+                  setScanning((open) => !open);
+                }}
+              >
+                <span>
+                  <Icon name={scanning ? "close" : "barcode"} size={15} />{" "}
+                  {t(scanning ? "off.stopScan" : "off.scan")}
+                </span>
+              </button>
+            </li>
           </ul>
+          {scanning ? (
+            <Suspense fallback={<p className="fld-hint">{t("off.openingCamera")}</p>}>
+              <BarcodeScanner
+                onFound={(found) => {
+                  setScanning(false);
+                  setQuery(found);
+                  void openProduct(found);
+                }}
+              />
+            </Suspense>
+          ) : null}
+          {error ? (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          ) : null}
+          {matches ? (
+            <div role="status">
+              {matches.length ? null : <p className="fld-hint">{t("off.none")}</p>}
+              <ul className="health-found">
+                {matches.map((match) => (
+                  <li key={match.code}>
+                    <button
+                      type="button"
+                      disabled={looking}
+                      onClick={() => void openProduct(match.code)}
+                    >
+                      <span>{match.name}</span>
+                      <small>{match.brand}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {matches.length ? <Credit /> : null}
+            </div>
+          ) : null}
         </div>
       ) : items.length < MAX_ITEMS ? (
         <button

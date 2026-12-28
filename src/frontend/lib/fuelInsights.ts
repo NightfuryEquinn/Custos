@@ -1,5 +1,5 @@
 import { t } from "@/lib/i18n";
-import { roundMoney } from "@/frontend/lib/data";
+import { fmtNumber, roundMoney } from "@/frontend/lib/data";
 import { pushInsight } from "@/frontend/lib/insights/build";
 import { rankInsights } from "@/frontend/lib/insights/rank";
 import type { Confidence, Insight } from "@/frontend/lib/insights/types";
@@ -360,18 +360,18 @@ export function computeFuelInsights(
                 fillNoun: meta.fillNoun,
               }),
           body: t("fuel.trendBody", {
-            lastPer100: lastPer100.toFixed(1),
+            lastPer100: fmtNumber(lastPer100),
             efficiencyLabel: meta.efficiencyLabel,
-            baselinePer100: baselinePer100.toFixed(1),
+            baselinePer100: fmtNumber(baselinePer100),
             value: worse ? "+" : "",
-            deltaPct: Math.round(deltaPct * 100),
+            deltaPct: fmtNumber(deltaPct * 100),
           }),
           tone: worse ? "warning" : "positive",
           impact: clamp01(Math.abs(deltaPct)),
           confidence,
           metric: {
             label: meta.efficiencyLabel,
-            value: `${lastPer100.toFixed(1)} ${meta.efficiencyLabel}`,
+            value: `${fmtNumber(lastPer100)} ${meta.efficiencyLabel}`,
           },
         });
       }
@@ -391,7 +391,7 @@ export function computeFuelInsights(
         unitPriceLabel: meta.unitPriceLabel,
         unitPriceBaseline: money(metrics.unitPriceBaseline),
         value: above ? "+" : "",
-        priceVsBaselinePct: Math.round(metrics.priceVsBaselinePct * 100),
+        priceVsBaselinePct: fmtNumber(metrics.priceVsBaselinePct * 100),
       }),
       tone: above ? "warning" : "positive",
       impact: clamp01(Math.abs(metrics.priceVsBaselinePct)),

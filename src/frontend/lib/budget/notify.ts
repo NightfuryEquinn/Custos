@@ -1,6 +1,6 @@
 import { t } from "@/lib/i18n";
 import { api } from "@/frontend/lib/api";
-import { fmtMoney, monthLabel } from "@/frontend/lib/data";
+import { fmtMoney, fmtNumber, monthLabel } from "@/frontend/lib/data";
 import type { CategoryIndex } from "@/frontend/lib/categories";
 import type { Budgets, Expense, FinancialWallet, LedgerEvent } from "@/frontend/lib/types";
 import { budgetAlertDedupeKey, evaluateBudgetAlerts, type BudgetAlert } from "@/lib/budget-alerts";
@@ -39,9 +39,9 @@ function markSent(keys: string[]): void {
 
 /** Build the notification body for a budget alert. */
 function notificationBody(alert: BudgetAlert, currency: string): string {
-  const pct = Math.round(alert.ratio * 100);
-  const spent = fmtMoney(alert.spent, { cents: false, currency });
-  const budget = fmtMoney(alert.budget, { cents: false, currency });
+  const pct = fmtNumber(alert.ratio * 100);
+  const spent = fmtMoney(alert.spent, { currency });
+  const budget = fmtMoney(alert.budget, { currency });
   if (alert.level === "exceeded") {
     return t("alert.overBody", { spent, budget, month: monthLabel(alert.month, true) });
   }

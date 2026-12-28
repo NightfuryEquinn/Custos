@@ -2,7 +2,9 @@ import { t } from "@/lib/i18n";
 import { animate, type JSAnimation } from "animejs";
 import { bindRevealMotion, playEntrance, staggerChildren } from "@/lib/animation";
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { fadeOnRemove } from "@/frontend/lib/exit-motion";
 import { openConfirm } from "@/frontend/lib/feedback";
+import { holdScroll } from "@/frontend/lib/smooth-scroll";
 import { MOTION, REDUCED_MOTION } from "@/lib/motion";
 
 type ModalVariant = "sheet" | "center" | "picker";
@@ -71,6 +73,7 @@ function lockPageScroll() {
   document.documentElement.classList.add("modal-open");
 
   if (openModalCount === 1) {
+    const releaseScroll = holdScroll();
     const scroller = document.querySelector<HTMLElement>(".scroll");
     const lockedTop = scroller?.scrollTop ?? 0;
     const lockedWindowY = window.scrollY;
@@ -95,6 +98,7 @@ function lockPageScroll() {
       scroller?.removeEventListener("scroll", pinScroll);
       window.removeEventListener("scroll", pinWindow);
       window.visualViewport?.removeEventListener("scroll", pinWindow);
+      releaseScroll();
       releaseScrollPin = null;
     };
   }
@@ -130,23 +134,33 @@ function cancelAnim(anim: JSAnimation | null | undefined) {
   anim?.cancel();
 }
 
-/** Run an entrance once per committed element. */
+/** Run an entrance once per committed element, and a short fade when it is removed. */
 export function useEnter(ref: RefObject<HTMLElement | null>, opts?: EnterOpts) {
   const { disabled, duration, delay, preset, y } = opts ?? {};
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element || disabled) return;
-    return playEntrance(element, { preset, duration, delay, travel: y, opacity: 0.72 });
+    const parent = element.parentNode;
+    const stop = playEntrance(element, { preset, duration, delay, travel: y, opacity: 0.72 });
+    return () => {
+      stop?.();
+      fadeOnRemove(element, parent);
+    };
   }, [ref, disabled, duration, delay, preset, y]);
 }
 
-/** Opacity-only entrance for live text and related feedback. */
+/** Opacity-only entrance and exit for live text, menus and related feedback. */
 export function useFadeIn(ref: RefObject<HTMLElement | null>, opts?: FadeOpts) {
   const { active, disabled, duration = MOTION.fade } = opts ?? {};
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element || disabled || active === false) return;
-    return playEntrance(element, { preset: "fade-in", duration, opacity: 0.72 });
+    const parent = element.parentNode;
+    const stop = playEntrance(element, { preset: "fade-in", duration, opacity: 0.72 });
+    return () => {
+      stop?.();
+      fadeOnRemove(element, parent);
+    };
   }, [ref, active, disabled, duration]);
 }
 
@@ -191,6 +205,8 @@ export function useModalMotion(
   const enterAnims = useRef<JSAnimation[]>([]);
   const exitAnims = useRef<JSAnimation[]>([]);
   const closingRef = useRef(false);
+  /* The exit already played through requestClose, so removal must not play another. */
+  const closed = useRef(false);
   const finishClose = useRef<(() => void) | null>(null);
   const settleFields = useRef<(() => void) | null>(null);
   const variant = opts?.variant ?? "center";
@@ -349,6 +365,16 @@ export function useModalMotion(
     };
   }, [active]);
 
+  /* Save, Delete, Escape in a picker and view changes remove a dialog without requestClose. */
+  useLayoutEffect(() => {
+    const scrim = scrimRef.current;
+    if (!active || !scrim) return;
+    closed.current = false;
+    return () => {
+      if (!closed.current) fadeOnRemove(scrim, scrim.parentNode, timing.close);
+    };
+  }, [active, scrimRef, timing]);
+
   useLayoutEffect(() => {
     const scrim = scrimRef.current;
     const panel = panelRef.current;
@@ -440,6 +466,7 @@ export function useModalMotion(
       finishClose.current = () => {
         finishClose.current = null;
         closingRef.current = false;
+        closed.current = true;
         onDone();
       };
 

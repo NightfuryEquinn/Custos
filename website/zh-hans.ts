@@ -33,7 +33,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "menu.services": "商业服务与自托管",
     "menu.source": "源代码与许可",
     "footer.label": "页脚",
-    "footer.legal": `&copy; 2026 Yip Zi Xian。Custos v10.0.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Custos Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
+    "footer.legal": `&copy; 2026 Yip Zi Xian。Custos v10.1.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Custos Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
     "footer.disclaimer":
       "本网站免费向公众开放。背景音乐使用 Suno 制作，仅供非商业欣赏，不出售、不授权，也不属于任何付费服务。",
     "og.alt": "静水之上的水墨山景，旁边写着：少一点纷扰，多一点生活。",
@@ -100,8 +100,9 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "health.note":
       "此功能由你自愿启用，启用前保持关闭，仅供年满 18 岁的成年人使用。所有数字均为估算，仅供日常健康参考，不构成医疗建议。",
     "health.alt.meals":
-      "饮食记录页面，使用示例数据：今天还可摄入 640 千卡，已记录早餐、午餐和下午茶。",
-    "health.alt.exercise": "运动记录页面，使用示例数据：今天估计消耗 271 千卡，并有两个训练模板。",
+      "饮食记录页面，使用示例数据：今天还可摄入 640.00 千卡，已记录早餐、午餐和下午茶。",
+    "health.alt.exercise":
+      "运动记录页面，使用示例数据：今天估计消耗 224.10 千卡，并以图表显示最近 7 天。",
     "privacy.heading": "你的生活，由你掌握。",
     "privacy.text": "你用自己保管的密钥登录。Custos 没有密钥副本，也无法重设。",
     "privacy.encrypted": "哪些内容会加密",

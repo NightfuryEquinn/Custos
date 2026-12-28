@@ -1,10 +1,10 @@
+import { MoMBars, TipLine } from "@/frontend/charts";
 import { DatePicker } from "@/frontend/components/DateTimePicker";
 import {
   BodyPanel,
   ProfileDialog,
   profileOf,
   WeightDialog,
-  weightFor,
 } from "@/frontend/components/health/Body";
 import {
   FoodDialog,
@@ -15,14 +15,14 @@ import {
   readItems,
   type ItemDraft,
 } from "@/frontend/components/health/Foods";
-import { DeleteButton, figure, HealthDialog } from "@/frontend/components/health/HealthDialog";
+import { DeleteButton, HealthDialog } from "@/frontend/components/health/HealthDialog";
 import {
   reminderDraft,
   ReminderFields,
   reminderRule,
 } from "@/frontend/components/health/ReminderFields";
 import { EmptyState, Icon, Segmented } from "@/frontend/components/ui";
-import { dayLabel, fmtTime } from "@/frontend/lib/data";
+import { dayLabel, fmtNumber, fmtTime } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
 import { useT } from "@/frontend/lib/hooks/useT";
@@ -30,14 +30,17 @@ import type { SearchKind } from "@/frontend/lib/search/model";
 import { focusSearchRecord, useSearchReveal } from "@/frontend/lib/search/reveal";
 import { clientObjectId } from "@/frontend/lib/sync/object-id";
 import {
+  byDay,
   fitOf,
   MEAL_SLOTS,
   NUTRIENTS,
   readNutrients,
   recordsOf,
+  sessionBurn,
   sumFoods,
   targetsFor,
   TEMPLATE_MIN_MEALS,
+  weightFor,
   type FoodItem,
   type HealthRecord,
   type MealSlot,
@@ -47,7 +50,7 @@ import {
 } from "@/lib/health";
 import { t } from "@/lib/i18n";
 import { shiftIso } from "@/lib/schedule";
-import { forwardRef, useImperativeHandle, useState } from "react";
+import { forwardRef, useImperativeHandle, useMemo, useState } from "react";
 
 const UNIT = Object.fromEntries(NUTRIENTS.map(({ key, unit }) => [key, unit]));
 const MACROS = new Set<string>(NUTRIENTS.filter((n) => "macro" in n).map(({ key }) => key));
@@ -150,12 +153,12 @@ function Verdict({ readings }: { readings: Reading[] }) {
 function NutrientRow({ reading }: { reading: Reading }) {
   const t = useT();
   const { key, amount, partial, level, goal, status } = reading;
-  const shown = figure(amount, amount < 10 ? 1 : 0);
+  const shown = fmtNumber(amount);
   /* Blank on every food is not zero, so no figure is shown at all. */
   const value = !partial ? shown : amount ? t("meals.atLeast", { amount: shown }) : "—";
 
   return (
-    <li className="nutrient">
+    <li className="nutrient" data-animate="fade-in">
       <span className="nutrient-name">
         {t(`health.n.${key}`)}
         {level ? (
@@ -164,7 +167,7 @@ function NutrientRow({ reading }: { reading: Reading }) {
       </span>
       <span className="nutrient-value">
         {goal
-          ? t("meals.ofGoal", { amount: value, goal: figure(goal, 1), unit: UNIT[key]! })
+          ? t("meals.ofGoal", { amount: value, goal: fmtNumber(goal), unit: UNIT[key]! })
           : `${value} ${UNIT[key]}`}
         {status === "high" || status === "low" ? (
           <strong className={status}>{t(`meals.${status}`)}</strong>
@@ -252,7 +255,7 @@ function MealDialog({
       />
       {items.length ? (
         <p className="health-total">
-          {t("meals.total", { n: figure(sumFoods(liveItems(items)).kcal) })}
+          {t("meals.total", { n: fmtNumber(sumFoods(liveItems(items)).kcal) })}
         </p>
       ) : null}
     </HealthDialog>
@@ -375,7 +378,7 @@ function TemplateDialog({
       ))}
       {items.length ? (
         <div className="health-verdict" role="status">
-          <p className="health-total">{t("meals.total", { n: figure(sumFoods(items).kcal) })}</p>
+          <p className="health-total">{t("meals.total", { n: fmtNumber(sumFoods(items).kcal) })}</p>
           <Verdict readings={read(items)} />
         </div>
       ) : null}
@@ -457,7 +460,7 @@ function LogTemplateDialog({
             <span>
               {t(`health.slot.${slot}`)}
               <small>
-                {t("health.kcal", { n: figure(sumFoods(items).kcal) })}
+                {t("health.kcal", { n: fmtNumber(sumFoods(items).kcal) })}
                 {itemsIn(meals, slot).length ? ` · ${t("mt.already")}` : ""}
               </small>
             </span>
@@ -490,12 +493,19 @@ export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function M
   const read = (items: FoodItem[], unfinished = false) =>
     readNutrients(sumFoods(items), targets, profile?.levels, unfinished);
 
-  const meals = recordsOf(records, "meal").filter((r) => r.day === day);
+  const mealsByDay = useMemo(() => byDay(recordsOf(records, "meal")), [records]);
+  const sessionsByDay = useMemo(() => byDay(recordsOf(records, "session")), [records]);
+  const meals = mealsByDay.get(day) ?? [];
   const eaten = meals.flatMap((r) => r.data.items);
   const { kcal } = sumFoods(eaten);
-  const burned = recordsOf(records, "session")
-    .filter((r) => r.day === day)
-    .reduce((sum, r) => sum + (r.data.kcal ?? 0), 0);
+  const burned = (sessionsByDay.get(day) ?? []).reduce(
+    (sum, r) => sum + (sessionBurn(r.data, kg) ?? 0),
+    0,
+  );
+  const week = Array.from({ length: 7 }, (_, i) => shiftIso(day, i - 6)).map((d) => ({
+    day: d,
+    kcal: sumFoods((mealsByDay.get(d) ?? []).flatMap((r) => r.data.items)).kcal,
+  }));
   const target = targets.kcal?.target;
   const left = target === undefined ? undefined : target - kcal;
   const readings = read(eaten, day === today);
@@ -550,7 +560,7 @@ export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function M
           )}
         </div>
         <p className="health-figure">
-          <strong>{figure(Math.abs(left ?? kcal))}</strong>
+          <strong>{fmtNumber(Math.abs(left ?? kcal))}</strong>
           <span>
             {t(
               left === undefined
@@ -576,18 +586,18 @@ export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function M
             <>
               <div>
                 <dt>{t("meals.eaten")}</dt>
-                <dd>{t("health.kcal", { n: figure(kcal) })}</dd>
+                <dd>{t("health.kcal", { n: fmtNumber(kcal) })}</dd>
               </div>
               <div>
                 <dt>{t("meals.target")}</dt>
-                <dd>{t("health.kcal", { n: figure(target) })}</dd>
+                <dd>{t("health.kcal", { n: fmtNumber(target) })}</dd>
               </div>
             </>
           )}
           {burned ? (
             <div>
               <dt>{t("meals.burned")}</dt>
-              <dd>{t("health.kcal", { n: figure(burned) })}</dd>
+              <dd>{t("health.kcal", { n: fmtNumber(burned) })}</dd>
             </div>
           ) : null}
         </dl>
@@ -601,7 +611,7 @@ export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function M
             const name = t(`health.slot.${slot}`);
 
             return (
-              <li key={slot}>
+              <li data-animate="fade-up" key={slot}>
                 <button
                   type="button"
                   className="health-row"
@@ -620,7 +630,7 @@ export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function M
                   </span>
                   {items.length ? (
                     <span className="health-row-value">
-                      {t("health.kcal", { n: figure(sumFoods(items).kcal) })}
+                      {t("health.kcal", { n: fmtNumber(sumFoods(items).kcal) })}
                     </span>
                   ) : (
                     <Icon name="plus" size={16} />
@@ -663,10 +673,48 @@ export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function M
           </span>
           <Icon name={more ? "chevU" : "chevD"} size={15} />
         </button>
+        {targets.sugar && (more || first.some((r) => r.key === "sugar")) ? (
+          <p className="fld-hint">{t("meals.sugarNote")}</p>
+        ) : null}
         {(more ? readings : first).some((r) => r.partial) ? (
           <p className="fld-hint">{t("meals.partialNote")}</p>
         ) : null}
       </section>
+
+      {week.some((d) => d.kcal) ? (
+        <section className="panel">
+          <div className="panel-head">
+            <h2>{t("health.week")}</h2>
+          </div>
+          <MoMBars
+            months={week.map((d) => ({ key: d.day, label: dayLabel(d.day), spent: d.kcal }))}
+            accent="var(--accent)"
+            activeKey={day}
+            budget={target}
+            onSelect={(next) => setPicked(next < today ? next : null)}
+            tip={(key) => (
+              <>
+                <TipLine
+                  name={t("meals.eaten")}
+                  value={t("health.kcal", {
+                    n: fmtNumber(week.find((d) => d.day === key)!.kcal),
+                  })}
+                />
+                {target ? (
+                  <TipLine
+                    name={t("meals.target")}
+                    value={t("health.kcal", { n: fmtNumber(target) })}
+                  />
+                ) : null}
+              </>
+            )}
+            label={week
+              .map((d) => `${dayLabel(d.day)} ${t("health.kcal", { n: fmtNumber(d.kcal) })}`)
+              .join(", ")}
+          />
+          {target ? <p className="fld-hint">{t("meals.weekNote")}</p> : null}
+        </section>
+      ) : null}
 
       <section className="panel" data-tour="tour-meals-templates">
         <div className="panel-head">
@@ -683,7 +731,7 @@ export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function M
               const times = data.reminder?.enabled ? data.meals.flatMap((m) => m.time ?? []) : [];
 
               return (
-                <li key={id} className="health-template" data-search-id={id}>
+                <li data-animate="fade-up" key={id} className="health-template" data-search-id={id}>
                   <button
                     type="button"
                     className="health-row"
@@ -694,7 +742,7 @@ export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function M
                       <small>
                         {t("mt.meals", {
                           n: data.meals.length,
-                          kcal: figure(sumFoods(items).kcal),
+                          kcal: fmtNumber(sumFoods(items).kcal),
                         })}
                       </small>
                       {times.length ? (
@@ -754,7 +802,7 @@ export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function M
           <summary>{t("food.saved", { count: foods.length })}</summary>
           <ul className="health-rows">
             {foods.map((food) => (
-              <li key={food.id}>
+              <li data-animate="fade-up" key={food.id}>
                 <button
                   type="button"
                   className="health-row"
@@ -765,7 +813,7 @@ export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function M
                     {food.data.serving ? <small>{food.data.serving}</small> : null}
                   </span>
                   <span className="health-row-value">
-                    {t("health.kcal", { n: figure(food.data.kcal) })}
+                    {t("health.kcal", { n: fmtNumber(food.data.kcal) })}
                   </span>
                 </button>
               </li>
