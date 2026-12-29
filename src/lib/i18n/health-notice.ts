@@ -25,7 +25,7 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
       ],
       [
         "Why",
-        "To show you totals, targets, BMI, estimated calories burned and reminders. It is never sold, shared, used for advertising or sent to analytics.",
+        "To show you totals, targets, BMI, estimated calories burned and reminders, and to give points toward your level for each day with a meal or workout. The points are worked out on your device and are not sent to the server. Your health data is never sold, shared, used for advertising or sent to analytics.",
       ],
       [
         "Food Lookups",
@@ -71,7 +71,7 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
       ],
       [
         "用途",
-        "用于向你显示合计、目标、BMI、估计热量消耗和提醒。这些信息绝不会出售、共享、用于广告或发送给分析服务。",
+        "用于向你显示合计、目标、BMI、估计热量消耗和提醒，并为每个记录了饮食或训练的日子增加等级积分。积分只在你的设备上计算，不会发送到服务器。这些信息绝不会出售、共享、用于广告或发送给分析服务。",
       ],
       [
         "食物查询",

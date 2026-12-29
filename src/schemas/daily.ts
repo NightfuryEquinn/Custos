@@ -1,3 +1,4 @@
+import { QUEST_SLOTS, QUEST_TEXT_MAX } from "@/lib/daily";
 import { z } from "zod";
 import { isoDateSchema } from "./common";
 import { e2eeVersionSchema, encryptedPayloadSchema } from "./encryption";
@@ -30,6 +31,20 @@ const reminderSchema = z
   })
   .nullable();
 
+/**
+ * Server-readable copy of a Reflections quest, sent only while the quest has a push on. The
+ * notification body is plaintext, so picking Morning or Night is the consent point.
+ */
+const questSchema = z
+  .object({
+    slots: z
+      .array(z.enum(QUEST_SLOTS))
+      .min(1)
+      .refine((slots) => new Set(slots).size === slots.length, "Slots must be different"),
+    text: z.string().trim().min(1).max(QUEST_TEXT_MAX),
+  })
+  .nullable();
+
 export const initDailyReminderSchema = z.object({
   reminder: reminderSchema,
   payload: encryptedPayloadSchema,
@@ -40,12 +55,14 @@ export const createDailyRoutineSchema = z.object({
   /** Optional client-minted id (offline write queue) — see expense.ts's `id`. */
   id: objectIdSchema.optional(),
   reminder: reminderSchema.optional(),
+  quest: questSchema.optional(),
   enc: e2eeVersionSchema,
   payload: encryptedPayloadSchema,
 });
 
 export const updateDailyRoutineSchema = z.object({
   reminder: reminderSchema.optional(),
+  quest: questSchema.optional(),
   enc: e2eeVersionSchema,
   payload: encryptedPayloadSchema,
 });

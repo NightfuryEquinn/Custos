@@ -76,6 +76,8 @@ export function useNudges(
     [entries],
   );
   const [nudges, setNudges] = useState<Nudge[]>([]);
+  /* The list is filled a moment after the read lands; until then it is empty, not zero. */
+  const [settled, setSettled] = useState(false);
   const [pendingEvents, setPendingEvents] = useState<NudgeCheckIn[]>([]);
   const confirmed = useRef(new Set<string>());
   const previousPending = useRef<string[]>([]);
@@ -125,6 +127,7 @@ export function useNudges(
       if (!cancelled) {
         setNudges([...rows.values()]);
         setPendingEvents(events);
+        setSettled(true);
       }
     })().catch(() => {
       /* Failed ciphertext stays represented by the sync error. */
@@ -322,6 +325,7 @@ export function useNudges(
     restoreCheckIn,
     query,
     nudges,
+    settled,
     today,
     timeZone,
     /** Queued nudge writes, for per-card "syncing" and "couldn't save" states. */

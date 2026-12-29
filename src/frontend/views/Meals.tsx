@@ -845,7 +845,7 @@ export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function M
       ) : open?.kind === "food" ? (
         <FoodDialog health={health} food={open.food} onClose={close} />
       ) : open?.kind === "weight" ? (
-        <WeightDialog health={health} day={day} dayLabel={dayLabel(day, true)} onClose={close} />
+        <WeightDialog health={health} day={day} onClose={close} />
       ) : open?.kind === "profile" ? (
         <ProfileDialog health={health} onClose={close} />
       ) : null}

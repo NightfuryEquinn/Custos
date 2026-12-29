@@ -49,6 +49,7 @@ export const common = {
   "nav.overview": ["Home", "首页"],
   "nav.daily": ["Daily", "日常打卡"],
   "nav.nudge": ["Nudge", "习惯提醒"],
+  "nav.reflections": ["Reflections", "自省"],
   "nav.todos": ["To-Do", "待办事项"],
   "nav.schedule": ["Schedule", "日程"],
   "nav.transactions": ["Transactions", "收支记录"],

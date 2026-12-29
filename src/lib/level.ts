@@ -1,0 +1,135 @@
+/**
+ * Life level: points from Reflections, Daily, Nudge, Exercise and Meals added into one score.
+ * Always worked out from the records on this device; nothing here is stored or sent.
+ */
+import {
+  DAILY_POINTS,
+  scheduleAt,
+  weekStart,
+  type DailyCompletion,
+  type DailyRoutine,
+} from "@/lib/daily";
+import type { HealthRecord } from "@/lib/health";
+import type { Nudge } from "@/lib/nudge";
+import { zonedTodayIso } from "@/lib/recurring";
+import { shiftIso } from "@/lib/schedule";
+
+/** Every daily act is worth the same as a Daily tick; achieving a quest is worth ten of them. */
+export const ACHIEVED_POINTS = 100;
+
+/** Each source is the page its points come from. */
+export const LEVEL_SOURCES = ["reflections", "daily", "nudge", "exercise", "meals"] as const;
+export type LevelSource = (typeof LEVEL_SOURCES)[number];
+
+export type LifeInput = {
+  routines: DailyRoutine[];
+  completions: DailyCompletion[];
+  quests: DailyRoutine[];
+  questCompletions: DailyCompletion[];
+  nudges: Pick<Nudge, "target" | "progress" | "history">[];
+  /** Empty until health data is turned on. */
+  health: HealthRecord[];
+};
+
+export type LifeScore = {
+  level: number;
+  points: number;
+  today: number;
+  /** Points where this level starts and the next one begins. */
+  from: number;
+  next: number;
+  streak: number;
+  best: number;
+  sources: Record<LevelSource, { points: number; today: number }>;
+};
+
+/** Points a level starts at: 0, 100, 300, 600, 1000… each level takes 100 more than the last. */
+export const levelStart = (level: number) => 50 * level * (level - 1);
+
+/** The level that many points has reached, starting at 1. */
+export const levelOf = (points: number) => Math.floor((1 + Math.sqrt(1 + points / 12.5)) / 2);
+
+/** Current and longest run of days in a row. Today still being empty does not end a run. */
+export function dayStreak(days: Iterable<string>, today: string) {
+  let last = "";
+  let run = 0;
+  let best = 0;
+  for (const day of [...new Set(days)].filter((d) => d <= today).sort()) {
+    run = last && shiftIso(last, 1) === day ? run + 1 : 1;
+    best = Math.max(best, run);
+    last = day;
+  }
+
+  return { streak: last >= shiftIso(today, -1) ? run : 0, best };
+}
+
+/**
+ * The day a check-in was made for. A weekly routine is filed under its Monday, so the tick's own
+ * time decides which day of that week it counts on.
+ */
+function tickDay(completion: DailyCompletion, routine: DailyRoutine | undefined, zone: string) {
+  const { period, at } = completion;
+  if (!routine || scheduleAt(routine.schedule, period)?.kind !== "weekly") return period;
+  const day = zonedTodayIso(zone, new Date(at));
+
+  return weekStart(day) === period ? day : period;
+}
+
+/**
+ * Add everything up. Meals and workouts count once a day however many are logged, so eating or
+ * training more never pays more.
+ */
+export function lifeScore(input: LifeInput, today: string, zone: string): LifeScore {
+  const earned: { source: LevelSource; day: string; points: number }[] = [];
+  /** Record one award. */
+  const add = (source: LevelSource, day: string, points = DAILY_POINTS) =>
+    earned.push({ source, day, points });
+
+  const byId = new Map(input.routines.map((r) => [r.id, r]));
+  for (const c of input.completions)
+    if (c.done) add("daily", tickDay(c, byId.get(c.routineId), zone));
+
+  for (const c of input.questCompletions) if (c.done) add("reflections", c.period);
+  for (const q of input.quests) if (q.archivedOn) add("reflections", q.archivedOn, ACHIEVED_POINTS);
+
+  /* ponytail: past days are held to the nudge's goal of today, because its history keeps counts
+     only; read each check-in's own target if changing a goal must never move old points. */
+  for (const { history, progress, target } of input.nudges)
+    for (const [day, count] of Object.entries({ ...history, [progress.day]: progress.count }))
+      if (count >= target) add("nudge", day);
+
+  for (const [kind, source] of [
+    ["session", "exercise"],
+    ["meal", "meals"],
+  ] as const) {
+    const days = new Set(input.health.flatMap((r) => (r.data.k === kind && r.day ? r.day : [])));
+    for (const day of days) add(source, day);
+  }
+
+  const sources = Object.fromEntries(
+    LEVEL_SOURCES.map((id) => [id, { points: 0, today: 0 }]),
+  ) as LifeScore["sources"];
+  let points = 0;
+  let onDay = 0;
+  for (const award of earned) {
+    points += award.points;
+    sources[award.source].points += award.points;
+    if (award.day !== today) continue;
+    onDay += award.points;
+    sources[award.source].today += award.points;
+  }
+  const level = levelOf(points);
+
+  return {
+    level,
+    points,
+    today: onDay,
+    from: levelStart(level),
+    next: levelStart(level + 1),
+    ...dayStreak(
+      earned.map((award) => award.day),
+      today,
+    ),
+    sources,
+  };
+}

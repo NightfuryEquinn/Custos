@@ -15,6 +15,7 @@ type HighlightIcon =
   | "car"
   | "list"
   | "daily"
+  | "quest"
   | "tags"
   | "meals"
   | "exercise"
@@ -39,6 +40,33 @@ export type ReleaseNotes = {
  * re-announces the popup to every device that has not seen that version.
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
+  {
+    version: "10.2.0",
+    date: "December 2026",
+    lead: "Meet Reflections: your own life quests, brought back to you morning and night, with a level that grows as you live them. The Terms and the health data notice have changed, so Custos asks you to accept them again.",
+    highlights: [
+      {
+        icon: "quest",
+        title: "Reflections",
+        body: "Write down what you want to live by or reach one day. Tick a quest on the days you reflect on it, and mark it achieved when you get there. Changed your mind? Bring it back.",
+      },
+      {
+        icon: "bell",
+        title: "Morning and Night",
+        body: "One quest arrives as a notification in the morning and one at night, at the times you set. Several quests take turns. While a quest’s notification is on, the server keeps a readable copy of its words; turn it off to remove the copy.",
+      },
+      {
+        icon: "sparkle",
+        title: "Your Level on Home",
+        body: "Reflections, Daily, Nudge, Exercise and Meals now add up to one level, with a streak for every day you do any of them. Your past records count too. Everything is worked out on your device.",
+      },
+      {
+        icon: "exercise",
+        title: "Weight History",
+        body: "Open Weight History under Body to change, move or delete any past weight. Past workouts keep the weight they were logged with.",
+      },
+    ],
+  },
   {
     version: "10.1.0",
     date: "December 2026",

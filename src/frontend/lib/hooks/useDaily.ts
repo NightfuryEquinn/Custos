@@ -24,7 +24,7 @@ import {
 import { zonedTodayIso } from "@/lib/recurring";
 import { DEFAULT_TIMEZONE } from "@/lib/timezone";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export type DailyState = ReturnType<typeof useDaily>;
 
@@ -130,6 +130,20 @@ export function useDaily(address: string, cryptoReady: boolean) {
     dailyCompletionOverlay,
   );
   const pending = useOutboxEntries(address).filter((e) => e.entity.startsWith("daily"));
+
+  /* Reflections quests are stored as routines but belong to their own page, so they part here
+     and nothing that reads Daily has to know about them. */
+  const own = useMemo(() => {
+    const quests = routines.filter((r) => r.quest);
+    const ids = new Set(quests.map((r) => r.id));
+
+    return {
+      routines: routines.filter((r) => !r.quest),
+      completions: completions.filter((c) => !ids.has(c.routineId)),
+      quests,
+      questCompletions: completions.filter((c) => ids.has(c.routineId)),
+    };
+  }, [routines, completions]);
 
   /** Insert or replace one row in the cached list, so the UI answers before the queue drains. */
   const patchCache = (patch: (data: DailyData) => DailyData) =>
@@ -324,8 +338,9 @@ export function useDaily(address: string, cryptoReady: boolean) {
         (query.data !== undefined && !!timeZone && today === null)),
     /** Everything Daily needs has loaded (from the network or the offline cache). */
     ready: query.data !== undefined && !!timeZone && today !== null,
-    routines,
-    completions,
+    ...own,
+    /** Routines and quests together, as stored; for backup and restore. */
+    stored: { routines, completions },
     today,
     timeZone,
     /** Queued Daily writes, for per-row "syncing" and "couldn't save" states. */

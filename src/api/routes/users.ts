@@ -1,6 +1,7 @@
 import { refreshDailyTimezone } from "@/api/lib/daily-reminders";
 import { refreshHealthTimezone } from "@/api/lib/health-reminders";
 import { refreshNudgeTimezone } from "@/api/lib/nudges";
+import { scheduleReflections } from "@/api/lib/reflections";
 import { forbidden, notFound } from "@/api/lib/errors";
 import { serializeDoc } from "@/api/lib/serialize";
 import type { SessionVariables } from "@/api/middleware/session";
@@ -67,5 +68,7 @@ usersRoutes.patch("/me", sessionAuth, zValidator("json", updateUserSchema), asyn
       refreshNudgeTimezone(accountId),
       refreshHealthTimezone(accountId),
     ]);
+  if (body.timezone !== undefined || body.reflectTimes !== undefined)
+    await scheduleReflections(accountId, true);
   return c.json({ user: serializeDoc(updated, { keepAddress: true }) });
 });

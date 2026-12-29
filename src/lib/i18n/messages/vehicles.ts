@@ -186,6 +186,10 @@ export const vehicles = {
     "Nudges keep a readable copy of the push notification text while reminders are on. Turning them off removes that copy.",
     "习惯提醒开启时，会保留推送通知文字的可读副本。关闭后，副本会被删除。",
   ],
+  "transparency.remindersQuest": [
+    "Reflections pushes carry your own words. While Morning or Night is on for a quest, Custos keeps a readable copy of its text. Turning both off, achieving the quest or deleting it removes that copy. The two times you choose are also readable. Points, streaks and your level are worked out on your device and never sent.",
+    "“自省”的推送会显示你自己写的文字。人生目标开启“早晨”或“夜晚”时，Custos 会保留其文字的可读副本。两者都关闭、达成目标或删除目标后，副本会被删除。你选择的两个时间同样可读取。积分、连续天数和等级只在你的设备上计算，绝不会发送。",
+  ],
   "transparency.foodLookups": [
     "A food search or barcode goes from your browser straight to Open Food Facts, which also sees your IP address, as any website does. Custos never receives it, and nothing is sent until you press the button or scan.",
     "食物搜索内容或条码会由你的浏览器直接发送给 Open Food Facts。与任何网站一样，它也会看到你的 IP 地址。Custos 不会收到这些内容，而且只有在你按下按钮或扫描后才会发送。",

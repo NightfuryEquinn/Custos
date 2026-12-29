@@ -27,7 +27,12 @@ import type {
   Vehicle,
 } from "@/frontend/lib/types";
 import { normalizeRecurring } from "@/frontend/lib/stats";
-import { recoverSchedule, type DailyCompletion, type DailyRoutine } from "@/lib/daily";
+import {
+  recoverSchedule,
+  type DailyCompletion,
+  type DailyRoutine,
+  type QuestSlot,
+} from "@/lib/daily";
 import { reminderColumn, type HealthRecord, type HealthReminder } from "@/lib/health";
 import { goalMet, nudgeBody, type Nudge, type NudgeCheckIn } from "@/lib/nudge";
 import type { RecurringField } from "@/lib/recurring";
@@ -760,6 +765,8 @@ export async function encodeVehicleFillUpdate(data: Omit<FuelFill, "id">, key: C
 export type DailyRoutineWire = {
   reminderInitialized?: boolean;
   reminder?: import("@/lib/daily-reminder").DailyReminder | null;
+  /** A Reflections quest's readable push copy, while a push is on. */
+  quest?: { slots: QuestSlot[]; text: string } | null;
   id: string;
   enc?: 1;
   payload?: string;
@@ -791,6 +798,7 @@ export async function encodeDailyRoutine(data: Omit<DailyRoutine, "id">, key: Cr
     schedule: data.schedule,
     reminder: data.reminder,
     workout: data.workout,
+    quest: data.quest,
     archivedOn: data.archivedOn,
     createdAt: data.createdAt,
   };

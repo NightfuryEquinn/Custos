@@ -36,7 +36,10 @@ export const support = {
   "backup.part.vehicleFills": ["{n} {n#fill-up|fill-ups}", "{n} 次加油或充电记录"],
   "backup.part.nudges": ["{n} {n#nudge|nudges}", "{n} 个习惯提醒"],
   "backup.part.nudgeCheckIns": ["{n} {n#check-in|check-ins}", "{n} 次打卡"],
-  "backup.part.dailyRoutines": ["{n} {n#routine|routines}", "{n} 个日常习惯"],
+  "backup.part.dailyRoutines": [
+    "{n} {n#routine or quest|routines and quests}",
+    "{n} 个日常习惯和人生目标",
+  ],
   "backup.part.health": ["{n} health {n#record|records}", "{n} 条健康记录"],
   "backup.healthOff": [
     "Health records were left out because health data is off. Turn it on in Meals or Exercise, then restore again.",
@@ -244,8 +247,8 @@ export const support = {
   ],
   "legal.reminders": ["Reminders", "提醒"],
   "legal.remindersBody": [
-    "Email and push reminders are optional. To send one while Custos is closed, the server keeps a readable copy of its text: an event’s title with any included comments or reserved budget amount, or a Nudge’s title, goal, and description. Turning that reminder off removes the copy. Daily routine reminders use general wording without your routine titles. Meal and workout reminders do too: while one is on, the server can read its days and times, whether it is for a meal or a workout, and which of that day’s reminders are already logged. A budget alert email contains the category name, budget and spending totals, and the wallet name if included. Email and push reminders are delivered through outside email and browser notification services.",
-    "邮件提醒和推送提醒都由你自愿开启。为了在 Custos 关闭时发送提醒，服务器会保存一份可读取的提醒内容：日程标题，以及其中包含的评论或预留预算金额；或习惯提醒的名称、目标和说明。关闭该提醒后，这份内容会被删除。日常习惯提醒只使用通用文字，不包含习惯名称。饮食和训练提醒也是如此：提醒开启时，服务器可读取提醒的日期和时间、属于饮食还是训练，以及当天哪些提醒已有记录。预算提醒邮件包含分类名称、预算和支出总额，以及钱包名称（如有）。邮件和推送提醒会通过外部的邮件服务和浏览器通知服务送达。",
+    "Email and push reminders are optional. To send one while Custos is closed, the server keeps a readable copy of its text: an event’s title with any included comments or reserved budget amount, a Nudge’s title, goal, and description, or the words of a quest in Reflections and whether it is sent in the morning, at night or both. Turning that reminder off, or achieving the quest, removes the copy. The two times you choose for Reflections are readable too, and stay until your account is deleted. Daily routine reminders use general wording without your routine titles. Meal and workout reminders do too: while one is on, the server can read its days and times, whether it is for a meal or a workout, and which of that day’s reminders are already logged. A budget alert email contains the category name, budget and spending totals, and the wallet name if included. Email and push reminders are delivered through outside email and browser notification services.",
+    "邮件提醒和推送提醒都由你自愿开启。为了在 Custos 关闭时发送提醒，服务器会保存一份可读取的提醒内容：日程标题，以及其中包含的评论或预留预算金额；习惯提醒的名称、目标和说明；或“自省”中人生目标的文字，以及在早晨、夜晚还是两个时段发送。关闭该提醒或达成人生目标后，这份内容会被删除。你为“自省”选择的两个时间同样可读取，并会保留至账户删除。日常习惯提醒只使用通用文字，不包含习惯名称。饮食和训练提醒也是如此：提醒开启时，服务器可读取提醒的日期和时间、属于饮食还是训练，以及当天哪些提醒已有记录。预算提醒邮件包含分类名称、预算和支出总额，以及钱包名称（如有）。邮件和推送提醒会通过外部的邮件服务和浏览器通知服务送达。",
   ],
   "legal.sharing": ["Free Use & Data Sharing", "免费使用与数据共享"],
   "legal.use": ["Acceptable Use", "使用规范"],

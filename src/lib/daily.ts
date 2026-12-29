@@ -13,6 +13,15 @@ export const DAILY_POINTS = 10;
 
 export type DailyKind = "daily" | "weekdays" | "weekly";
 
+/** When a Reflections quest is pushed. */
+export const QUEST_SLOTS = ["morning", "night"] as const;
+export type QuestSlot = (typeof QUEST_SLOTS)[number];
+/** The account's two Reflections times, local `HH:mm`. */
+export type ReflectTimes = Record<QuestSlot, string>;
+export const DEFAULT_REFLECT_TIMES: ReflectTimes = { morning: "08:00", night: "21:00" };
+/** Longest quest text the server keeps for a push. */
+export const QUEST_TEXT_MAX = 300;
+
 /** One recurrence rule, in force from `from` until the next entry. Weekdays are 0 = Monday … 6 = Sunday. */
 export type DailySchedule = { from: string; kind: DailyKind; weekdays?: number[] };
 
@@ -23,6 +32,11 @@ export type DailyRoutine = {
   reminder?: { enabled: boolean; time: string };
   /** The Exercise template this routine stands for. With `twoWay`, ticking it logs the workout. */
   workout?: { templateId: string; twoWay: boolean };
+  /**
+   * Set on a Reflections quest: an every-day routine that is reminded by its own words and lives
+   * on Reflections instead of Daily. `archivedOn` is the day it was achieved.
+   */
+  quest?: { slots: QuestSlot[] };
   /** Sorted by `from`; earlier entries stay in force for the periods they covered. */
   schedule: DailySchedule[];
   /** Last day the routine was active; set when archived. */

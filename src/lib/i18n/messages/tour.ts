@@ -40,6 +40,11 @@ export const tour = {
     "Today’s events appear in time order. The calendar icon opens Schedule.",
     "今天的日程按时间排列。点按日历图标可打开日程。",
   ],
+  "tour.overview-level": ["Your Level", "你的等级"],
+  "tour.overview-level.text": [
+    "Points from Reflections, Daily, Nudge, Exercise and Meals add up to one level. Select a row to open its page.",
+    "自省、日常打卡、习惯提醒、运动记录和饮食记录的积分合成一个等级。点按任意一行可打开对应页面。",
+  ],
   "tour.overview-oldest-todo": ["To-Do", "待办事项"],
   "tour.overview-oldest-todo.text": [
     "Every unfinished task appears here with its list’s icon. The checklist icon opens all your to-do lists.",
@@ -84,6 +89,26 @@ export const tour = {
   "tour.nudge-add.text": [
     "Set the goal and when it reminds you: at an interval within your hours, or at times you choose. Notifications arrive on the devices where you turned them on.",
     "设定目标和提醒方式：在选定时段内按间隔提醒，或在指定时间提醒。通知会发送到已开启通知的设备。",
+  ],
+  "tour.reflections-nav": ["Reflections", "自省"],
+  "tour.reflections-nav.text": [
+    "Your own quests in life, in your own words. They come back to you as a reminder and stay until you achieve them.",
+    "用自己的话写下人生目标。它们会以提醒的方式回到你眼前，直到你达成为止。",
+  ],
+  "tour.reflections-times": ["Morning and Night", "早晨与夜晚"],
+  "tour.reflections-times.text": [
+    "Custos sends one quest at each time. With several quests, they take turns.",
+    "Custos 会在每个时间发送一个目标。有多个目标时会轮流发送。",
+  ],
+  "tour.reflections-list": ["Your Quests", "你的人生目标"],
+  "tour.reflections-list.text": [
+    "Tick a quest on a day you reflected on it for 10 points. Choose Achieved when life gets there for 100.",
+    "当天自省过就勾选，可得 10 积分。真正做到时点按“已达成”，可得 100 积分。",
+  ],
+  "tour.reflections-add": ["Add a Quest", "添加人生目标"],
+  "tour.reflections-add.text": [
+    "Write it as you would say it to yourself, then choose Morning, Night or both.",
+    "像对自己说话那样写下来，再选择早晨、夜晚或两者。",
   ],
   "tour.meals-nav": ["Meals", "饮食记录"],
   "tour.meals-nav.text": [

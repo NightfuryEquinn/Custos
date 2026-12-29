@@ -19,6 +19,7 @@ import type {
 } from "@/frontend/lib/crypto/codec";
 import { getCipherCache, putCipherCache } from "@/frontend/lib/pwa/cipher-cache";
 import { identityStorage } from "@/frontend/auth/lib/identity-storage";
+import type { ReflectTimes } from "@/lib/daily";
 import type { NotifyChannel } from "@/lib/notify-channel";
 import type { TourPreference } from "@/schemas/profile";
 import { ApiError } from "@/frontend/lib/net/api-error";
@@ -68,6 +69,8 @@ type ApiUser = {
   budgetAlertsEnabled?: boolean;
   /* Reminder and alert delivery; undefined = never asked. */
   notifyChannel?: NotifyChannel;
+  /* When Reflections pushes a quest; undefined = the default times. */
+  reflectTimes?: ReflectTimes;
   /* ISO timestamp set only by the manual grant script; undefined = not a supporter. */
   supporterSince?: string;
 };
@@ -268,6 +271,7 @@ export const api = {
       emailRemindersEnabled?: boolean;
       budgetAlertsEnabled?: boolean;
       notifyChannel?: NotifyChannel;
+      reflectTimes?: ReflectTimes;
     }) {
       return request<{ user: ApiUser }>("/users/me", { method: "PATCH", body });
     },
@@ -508,6 +512,7 @@ export const api = {
           enc: 1;
           payload: string;
           reminder?: import("@/lib/daily-reminder").DailyReminder | null;
+          quest?: DailyRoutineWire["quest"];
         },
       ) {
         return request<{ routine: DailyRoutineWire }>(`/daily/routines/${id}`, {

@@ -33,7 +33,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "menu.services": "商业服务与自托管",
     "menu.source": "源代码与许可",
     "footer.label": "页脚",
-    "footer.legal": `&copy; 2026 Yip Zi Xian。Custos v10.1.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Custos Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
+    "footer.legal": `&copy; 2026 Yip Zi Xian。Custos v10.2.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Custos Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
     "footer.disclaimer":
       "本网站免费向公众开放。背景音乐使用 Suno 制作，仅供非商业欣赏，不出售、不授权，也不属于任何付费服务。",
     "og.alt": "静水之上的水墨山景，旁边写着：少一点纷扰，多一点生活。",
@@ -113,7 +113,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
       "你的登录地址，以及你填写的通知邮箱；记录日期、收支类型，以及日程何时重复。如果你启用“饮食记录”和“运动记录”，还包括这些记录的数量、大小和日期。数据库托管在新加坡。你可以随时在应用中删除账户及其中所有内容。超过 90 天未使用的账户及其数据可能会被删除。",
     "privacy.reminders": "提醒会提供哪些内容",
     "privacy.reminders.text":
-      "提醒需要可读文字才能送达，例如日程标题，或习惯提醒的标题、目标和说明。关闭提醒后，这份副本会被删除。饮食和训练提醒不会提及任何内容，但会提供提醒时间和是否已记录。预算提醒邮件会包含分类名称和总额。",
+      "提醒需要可读文字才能送达，例如日程标题，习惯提醒的标题、目标和说明，或“自省”中人生目标的文字。关闭提醒后，这份副本会被删除。饮食和训练提醒不会提及任何内容，但会提供提醒时间和是否已记录。预算提醒邮件会包含分类名称和总额。",
     "privacy.offline": "离线时能做什么",
     "privacy.offline.text":
       "记录下载完成后，可以继续添加收支、待办事项和日程。重新联网并打开 Custos 后，更改会自动同步。提醒、记账钱包管理和编辑整组周期记录需要联网。",
@@ -205,6 +205,8 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
       "日常打卡，附连续打卡和可展开的打卡记录",
     "Nudges with habit blooms, daily totals and optional push reminders":
       "习惯提醒，附习惯之花、每日合计和可选的推送提醒",
+    "Reflections: personal quests with morning and night push reminders, and a life level built from daily activity":
+      "自省：写下自己的人生目标，早晨和夜晚推送提醒，并根据日常活动累积等级",
     "Meal log with calories, macros, micronutrients, BMI and reusable templates":
       "饮食记录，包括热量、三大营养素、微量营养素、BMI 和可重复使用的模板",
     "Exercise log for strength, dynamic and aerobic sessions with estimated calories burned":

@@ -9,6 +9,7 @@ export const VIEW_IDS = [
   "overview",
   "daily",
   "nudge",
+  "reflections",
   "todos",
   "schedule",
   "meals",
