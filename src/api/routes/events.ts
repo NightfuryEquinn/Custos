@@ -12,6 +12,7 @@ import { dateIdCursorClause, pageCursorFromDocs } from "@/api/lib/pagination";
 import type { SessionVariables } from "@/api/middleware/session";
 import { sessionAuth } from "@/api/middleware/session";
 import { getCollections, getDb } from "@/db";
+import type { EventDocument } from "@/db/collections";
 import { resolveEventDeleteAction } from "@/lib/delete-scope";
 import { shiftIso } from "@/lib/schedule";
 import {
@@ -112,6 +113,21 @@ eventsRoutes.get("/", zValidator("query", listEventsQuerySchema), async (c) => {
   });
 });
 
+/**
+ * Send what an event save calls for: a confirmation when reminders were just turned on, and
+ * the reminder itself when it falls in the current poll window. Awaited, because the server
+ * can freeze as soon as the response leaves. A failed send never fails the save.
+ */
+async function notifyNow(doc: EventDocument, justEnabled: boolean): Promise<void> {
+  const sends = await Promise.allSettled([
+    justEnabled ? sendEventConfirmation(doc) : undefined,
+    sendImmediateReminderIfDue(doc),
+  ]);
+  for (const send of sends) {
+    if (send.status === "rejected") console.error("[reminders] send failed:", send.reason);
+  }
+}
+
 eventsRoutes.post("/", zValidator("json", createEventSchema), async (c) => {
   const accountId = c.get("accountId");
   const body = c.req.valid("json");
@@ -136,13 +152,7 @@ eventsRoutes.post("/", zValidator("json", createEventSchema), async (c) => {
   /* Only on a genuine new insert — a replayed create (offline write queue
      retry) must not re-send the confirmation/immediate reminder email. */
   if (created) {
-    void sendEventConfirmation(doc).catch((err) =>
-      console.error("[reminders] confirmation email failed:", err),
-    );
-    /* If the remind-at time is in the current poll window, send now instead of waiting for cron. */
-    void sendImmediateReminderIfDue(doc).catch((err) =>
-      console.error("[reminders] immediate reminder failed:", err),
-    );
+    await notifyNow(doc, true);
   }
 
   return c.json({ event: serializeDoc(doc) }, created ? 201 : 200);
@@ -221,16 +231,7 @@ eventsRoutes.patch("/:id", zValidator("json", updateEventSchema), async (c) => {
      already-notifying event's `notify: true` (e.g. editing its title, or an
      offline write-queue replay of the same patch) must not re-send the
      confirmation email every time. */
-  if (body.notify === true && !existing.notify) {
-    void sendEventConfirmation(updated).catch((err) =>
-      console.error("[reminders] confirmation email failed:", err),
-    );
-  }
-  if (updated.notify) {
-    void sendImmediateReminderIfDue(updated).catch((err) =>
-      console.error("[reminders] immediate reminder failed:", err),
-    );
-  }
+  await notifyNow(updated, body.notify === true && !existing.notify);
   return c.json({ event: serializeDoc(updated) });
 });
 

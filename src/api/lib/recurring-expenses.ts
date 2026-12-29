@@ -156,6 +156,7 @@ async function materializeDueRecurringExpenses(now: Date): Promise<RecurringMate
 
   const { expenses } = getCollections(getDb());
   const started = Date.now();
+  const runStart = new Date(started);
 
   const tzCache = new Map<string, string>();
 
@@ -166,6 +167,8 @@ async function materializeDueRecurringExpenses(now: Date): Promise<RecurringMate
         recurring: { $in: [true, "monthly", "quarterly", "yearly"] },
         walletId: { $exists: true },
         skipped: { $ne: true },
+        /* Not the rows an earlier batch of this run already stamped. */
+        lastScannedAt: { $not: { $gte: runStart } },
       } as Record<string, unknown>)
       .sort({ lastScannedAt: 1, _id: 1 })
       .limit(ANCHOR_BATCH_LIMIT)
@@ -195,7 +198,9 @@ async function materializeDueRecurringExpenses(now: Date): Promise<RecurringMate
     result.series += bySeries.size;
     const processedKeys = new Set<string>();
 
-    for (const [key, { latest: template, anchorIso }] of bySeries) {
+    for (const [key, { latest, anchorIso: batchAnchor }] of bySeries) {
+      let template = latest;
+      let anchorIso = batchAnchor;
       if (Date.now() - started > CRON_TIME_BUDGET_MS) {
         result.truncated = true;
         break;
@@ -215,16 +220,15 @@ async function materializeDueRecurringExpenses(now: Date): Promise<RecurringMate
         const tz = await userTimezone(template.accountId, tzCache);
         const today = zonedTodayIso(tz, now);
         const minDue = addDaysIso(today, -LOOKBACK_DAYS);
-        const dues = collectDueDates(anchorIso, freq, template.date, today, minDue);
+        let dues = collectDueDates(anchorIso, freq, template.date, today, minDue);
         if (!dues.length) continue;
 
         const encrypted = template.enc === 1;
-        const existingFilter = encrypted
+        const seriesFilter = encrypted
           ? {
               accountId: template.accountId,
               walletId: template.walletId,
               seriesKey: template.seriesKey,
-              date: { $in: dues },
               recurring: freq === "monthly" ? ({ $in: ["monthly", true] } as const) : freq,
             }
           : {
@@ -232,11 +236,26 @@ async function materializeDueRecurringExpenses(now: Date): Promise<RecurringMate
               walletId: template.walletId,
               sub: template.sub,
               note: template.note,
-              date: { $in: dues },
               recurring: freq === "monthly" ? ({ $in: ["monthly", true] } as const) : freq,
             };
 
-        const existing = await expenses.find(existingFilter as Record<string, unknown>).toArray();
+        /* A batch may hold only some of the series, and its earliest row may be a clamped one:
+           a series on the 31st would restart from 28 February. Ask for the real ends. */
+        const live = { ...seriesFilter, skipped: { $ne: true } } as Record<string, unknown>;
+        const [first, last] = await Promise.all([
+          expenses.findOne(live, { sort: { date: 1 } }),
+          expenses.findOne(live, { sort: { date: -1 } }),
+        ]);
+        if (first && last) {
+          template = last;
+          anchorIso = first.date;
+          dues = collectDueDates(anchorIso, freq, template.date, today, minDue);
+          if (!dues.length) continue;
+        }
+
+        const existing = await expenses
+          .find({ ...seriesFilter, date: { $in: dues } } as Record<string, unknown>)
+          .toArray();
         const existingDates = new Set(existing.map((row) => row.date));
 
         const stamp = new Date();
