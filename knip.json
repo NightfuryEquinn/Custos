@@ -11,6 +11,5 @@
   ],
   "project": ["src/**", "scripts/**", "website/*.ts"],
   "exclude": ["duplicates"],
-  "ignoreExportsUsedInFile": true,
-  "ignoreDependencies": ["lint-staged"]
+  "ignoreExportsUsedInFile": true
 }

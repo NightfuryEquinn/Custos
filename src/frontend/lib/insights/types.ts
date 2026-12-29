@@ -3,7 +3,7 @@ import type { Confidence } from "@/frontend/lib/stat-helpers";
 export type { Confidence };
 
 /** How urgently a card should read, mapped straight to a CSS accent. */
-export type InsightTone = "positive" | "neutral" | "warning" | "critical";
+export type InsightTone = "positive" | "neutral" | "warning";
 
 /**
  * One generated finding, shared by Transaction Insights and Fuel Insights.

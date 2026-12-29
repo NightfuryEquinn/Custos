@@ -37,7 +37,7 @@ import { ThemeToggle } from "@/frontend/components/ThemeToggle";
 import { WalletManageModal, WalletSwitcher } from "@/frontend/components/Wallets";
 import { AddExpenseModal, Icon, MonthSwitcher } from "@/frontend/components/ui";
 import { CURRENT_MONTH_KEY, MONTHS, TODAY_ISO } from "@/frontend/lib/data";
-import { NAV_ITEM_BY_ID, VIEW_CONTROLS, navLabel, resolveNav } from "@/frontend/lib/nav";
+import { VIEW_CONTROLS, navLabel, resolveNav } from "@/frontend/lib/nav";
 import { releaseHoldForOccurrence, restoreHoldForOccurrence } from "@/frontend/lib/envelope-holds";
 import { api, ApiError } from "@/frontend/lib/api";
 import { useLedger } from "@/frontend/lib/hooks/useLedger";
@@ -161,9 +161,6 @@ function PageTitle({ view }: { view: ViewId }) {
 
   return (
     <h1 ref={titleRef} className="page-title" tabIndex={-1} data-tour={`tour-nav-${view}`}>
-      <span className="page-title-icon" aria-hidden="true">
-        <Icon name={NAV_ITEM_BY_ID.get(view)?.[1] ?? "overview"} size={23} />
-      </span>
       {navLabel(view)}
     </h1>
   );

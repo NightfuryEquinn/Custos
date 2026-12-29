@@ -27,7 +27,6 @@ export const shell = {
   "routine.add": ["Add Routine", "添加日常习惯"],
   "nudge.add": ["Add Nudge", "添加习惯提醒"],
   "todo.addList": ["Add list", "添加清单"],
-  "plan.add": ["Add plan", "添加计划"],
   "category.add": ["Add Category", "添加分类"],
   "shell.tour": ["Tour of {view}", "{view}使用导览"],
   "search.walletGone": ["This wallet is no longer available.", "这个记账钱包已经不存在。"],

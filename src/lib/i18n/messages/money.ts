@@ -109,7 +109,6 @@ export const money = {
   "insights.categoryTrends": ["Category Trends", "各分类趋势"],
   "insights.vsPrevious": ["vs previous month", "与上个月相比"],
   "insights.topSubs": ["Top Subcategories", "支出最多的子分类"],
-  "insights.habits": ["Spending habits", "消费习惯"],
   "insights.expenseProfile": ["Expense Profile", "消费风格"],
   "insights.basedOnExpense": ["Based on expense in {periodLabel}", "根据{periodLabel}的支出分析"],
   "insights.expensePeriod": ["Expense profile period", "消费风格的统计期间"],

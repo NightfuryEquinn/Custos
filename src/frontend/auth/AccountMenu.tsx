@@ -214,8 +214,6 @@ export function AccountMenu({
         onClick={() => setOpen((o) => !o)}
       >
         <Identicon address={account.address} size={28} radius={9} />
-        <span className="acct-name">{account.codename}</span>
-        <Icon name="chevD" size={15} />
       </button>
       {open ? (
         <div ref={menuRef} className="acct-menu">

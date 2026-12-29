@@ -82,16 +82,13 @@ async function migrateLegacyData(accountId: string) {
 }
 
 async function getUserWallets(accountId: string) {
-  const wallets = await migrateLegacyData(accountId);
+  await migrateLegacyData(accountId);
   const { financialWallets, expenses } = getCollections(getDb());
   await financialWallets.updateMany(
     { accountId, fundingMode: { $exists: false } },
     { $set: { fundingMode: "monthly" } },
   );
   await expenses.updateMany({ accountId, kind: { $exists: false } }, { $set: { kind: "expense" } });
-  if (wallets.length > 0) {
-    return financialWallets.find({ accountId }).sort({ createdAt: 1 }).toArray();
-  }
 
   return financialWallets.find({ accountId }).sort({ createdAt: 1 }).toArray();
 }

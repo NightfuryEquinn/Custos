@@ -65,7 +65,6 @@ export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGa
   return (
     <>
       <div className="auth-wrap">
-        <div className="auth-ambient" aria-hidden="true" />
         <div ref={cardRef} className="auth-card">
           <Brand />
           <h1 className="auth-h1">{t("terms.changed")}</h1>

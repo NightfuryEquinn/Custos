@@ -87,7 +87,6 @@ function AuthShell({
 }) {
   return (
     <div className="auth-wrap">
-      <div className="auth-ambient" aria-hidden="true" />
       <div ref={cardRef} className={`auth-card${tight ? " auth-card--tight" : ""}`}>
         {children}
       </div>

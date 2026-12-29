@@ -548,13 +548,8 @@
     padding-inline: var(--sp-2);
     font-size: 13px;
   }
-  .tabbar > :is(a, button) {
-    flex: 1 1 auto;
-    padding-inline: 2px;
-  }
   .tabbar span {
     font-size: 11px;
-    white-space: nowrap;
   }
 }
 
