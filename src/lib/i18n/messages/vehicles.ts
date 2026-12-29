@@ -169,13 +169,13 @@ export const vehicles = {
   "transparency.e2ee": ["E2EE payload", "端到端加密内容"],
   "transparency.private": ["What Stays Private?", "哪些内容保持私密？"],
   "transparency.privateBody": [
-    "Your browser encrypts transaction amounts and notes, wallet names, to-do text, meals, workouts, and body details before sending them to Custos. Your ledger key stays on your device. Older records may still contain readable fields from before encryption was added.",
-    "你的浏览器会先加密收支金额和备注、记账钱包名称、待办事项、饮食、训练和身体资料，再发送给 Custos。账本密钥只留在你的设备上。加密功能推出前的旧记录可能仍有可读字段。",
+    "Your browser encrypts transaction amounts and notes, wallet names, to-do text, meals, workouts, and body details before sending them to Hushkeibo. Your ledger key stays on your device. Older records may still contain readable fields from before encryption was added.",
+    "你的浏览器会先加密收支金额和备注、记账钱包名称、待办事项、饮食、训练和身体资料，再发送给 Hushkeibo。账本密钥只留在你的设备上。加密功能推出前的旧记录可能仍有可读字段。",
   ],
-  "transparency.visible": ["What Can Custos See?", "Custos 能看到什么？"],
+  "transparency.visible": ["What Can Hushkeibo See?", "Hushkeibo 能看到什么？"],
   "transparency.visibleBody": [
-    "Custos can see your sign-in address and any notification email you add. It can also see record dates, whether a transaction is income or an expense, and when a calendar event repeats. If you turn on Meals and Exercise, it can see how many health records you have, their approximate size, and the date of each meal, workout, or weight, but not which is which. The database is hosted in Singapore. You can delete your account and everything in it under Account → Data & privacy. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their data.",
-    "Custos 能看到你的登录地址，以及你填写的通知邮箱；也能看到记录日期、收支类型，以及日程何时重复。如果你启用“饮食记录”和“运动记录”，Custos 还能看到健康记录的数量、大致大小，以及每次饮食、训练或体重记录的日期，但无法分辨是哪一种。数据库托管在新加坡。你可以在“账户 → 隐私设置”删除账户及其中所有内容。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其数据可能会被删除。",
+    "Hushkeibo can see your sign-in address and any notification email you add. It can also see record dates, whether a transaction is income or an expense, and when a calendar event repeats. If you turn on Meals and Exercise, it can see how many health records you have, their approximate size, and the date of each meal, workout, or weight, but not which is which. The database is hosted in Singapore. You can delete your account and everything in it under Account → Data & privacy. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their data.",
+    "Hushkeibo 能看到你的登录地址，以及你填写的通知邮箱；也能看到记录日期、收支类型，以及日程何时重复。如果你启用“饮食记录”和“运动记录”，Hushkeibo 还能看到健康记录的数量、大致大小，以及每次饮食、训练或体重记录的日期，但无法分辨是哪一种。数据库托管在新加坡。你可以在“账户 → 隐私设置”删除账户及其中所有内容。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其数据可能会被删除。",
   ],
   "transparency.reminders": ["What Changes When I Enable Reminders?", "开启提醒后会有什么变化？"],
   "transparency.remindersCalendar": [
@@ -187,16 +187,16 @@ export const vehicles = {
     "习惯提醒开启时，会保留推送通知文字的可读副本。关闭后，副本会被删除。",
   ],
   "transparency.remindersQuest": [
-    "Reflections pushes carry your own words. While Morning or Night is on for a quest, Custos keeps a readable copy of its text. Turning both off, achieving the quest or deleting it removes that copy. The two times you choose are also readable. Points, streaks and your level are worked out on your device and never sent.",
-    "“自省”的推送会显示你自己写的文字。人生目标开启“早晨”或“夜晚”时，Custos 会保留其文字的可读副本。两者都关闭、达成目标或删除目标后，副本会被删除。你选择的两个时间同样可读取。积分、连续天数和等级只在你的设备上计算，绝不会发送。",
+    "Reflections pushes carry your own words. While Morning or Night is on for a quest, Hushkeibo keeps a readable copy of its text. Turning both off, achieving the quest or deleting it removes that copy. The two times you choose are also readable. Points, streaks and your level are worked out on your device and never sent.",
+    "“自省”的推送会显示你自己写的文字。人生目标开启“早晨”或“夜晚”时，Hushkeibo 会保留其文字的可读副本。两者都关闭、达成目标或删除目标后，副本会被删除。你选择的两个时间同样可读取。积分、连续天数和等级只在你的设备上计算，绝不会发送。",
   ],
   "transparency.foodLookups": [
-    "A food search or barcode goes from your browser straight to Open Food Facts, which also sees your IP address, as any website does. Custos never receives it, and nothing is sent until you press the button or scan.",
-    "食物搜索内容或条码会由你的浏览器直接发送给 Open Food Facts。与任何网站一样，它也会看到你的 IP 地址。Custos 不会收到这些内容，而且只有在你按下按钮或扫描后才会发送。",
+    "A food search or barcode goes from your browser straight to Open Food Facts, which also sees your IP address, as any website does. Hushkeibo never receives it, and nothing is sent until you press the button or scan.",
+    "食物搜索内容或条码会由你的浏览器直接发送给 Open Food Facts。与任何网站一样，它也会看到你的 IP 地址。Hushkeibo 不会收到这些内容，而且只有在你按下按钮或扫描后才会发送。",
   ],
   "transparency.remindersHealth": [
-    "Meal and workout reminders say nothing about your template. While one is on, Custos can read its days and times, whether it is for a meal or a workout, and which of that day’s reminders are already logged. Turning it off removes them.",
-    "饮食和训练提醒不会提及模板内容。提醒开启时，Custos 可读取提醒的日期和时间、属于饮食还是训练，以及当天哪些提醒已有记录。关闭后，这些信息会被删除。",
+    "Meal and workout reminders say nothing about your template. While one is on, Hushkeibo can read its days and times, whether it is for a meal or a workout, and which of that day’s reminders are already logged. Turning it off removes them.",
+    "饮食和训练提醒不会提及模板内容。提醒开启时，Hushkeibo 可读取提醒的日期和时间、属于饮食还是训练，以及当天哪些提醒已有记录。关闭后，这些信息会被删除。",
   ],
   "transparency.remindersBudget": [
     "To request a budget alert email, your browser shares the category name, budget and spending totals, and the wallet name if included.",
@@ -205,8 +205,8 @@ export const vehicles = {
   "transparency.technical": ["Technical Details", "技术细节"],
   "transparency.fields": ["Data Fields", "数据字段"],
   "transparency.fieldsHint": [
-    "Examples of the fields Custos stores for each record type.",
-    "Custos 为每种记录保存的字段示例。",
+    "Examples of the fields Hushkeibo stores for each record type.",
+    "Hushkeibo 为每种记录保存的字段示例。",
   ],
   "transparency.diagrams": ["Diagrams", "图表"],
   "transparency.hosting": ["Hosting and Jobs", "托管与定时任务"],

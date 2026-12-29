@@ -38,8 +38,8 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
     "日常打卡页面的日常习惯，以及“自省”中的人生目标",
   "One row per routine and period, so a checkbox can be set again without creating a second row; points and streaks are worked out on your device from these rows":
     "每个习惯在每个周期只有一行，重复勾选不会产生第二行；积分和连续打卡由你的设备根据这些记录计算",
-  "Repeating push reminders with a daily goal; the schedule and the notification text sit in the clear so the server can send one while Custos is closed":
-    "带有每日目标的重复推送提醒；时间安排和通知文字未加密，这样 Custos 关闭时服务器仍能发送提醒",
+  "Repeating push reminders with a daily goal; the schedule and the notification text sit in the clear so the server can send one while Hushkeibo is closed":
+    "带有每日目标的重复推送提醒；时间安排和通知文字未加密，这样 Hushkeibo 关闭时服务器仍能发送提醒",
   "Permanent Nudge check-in journal; removed with the Nudge or account":
     "永久保留的习惯提醒打卡记录；删除习惯提醒或账户时一并删除",
   "Future-expense planners (marriage, trips, loans, custom) with total budget, monthly save, and a pot of savings assigned via linked transactions; paying line items draws down that pot":
@@ -79,8 +79,8 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
     "常用页面（菜单顶部）的顺序；undefined 表示从未自定义",
   "Page order within each Menu group; undefined means never customized":
     "菜单各组内的页面顺序；undefined 表示从未自定义",
-  "Page Custos opens on; undefined means first favorite on phones, Home elsewhere":
-    "Custos 打开时显示的页面；undefined 表示手机上打开第一个常用页面，其他设备打开首页",
+  "Page Hushkeibo opens on; undefined means first favorite on phones, Home elsewhere":
+    "Hushkeibo 打开时显示的页面；undefined 表示手机上打开第一个常用页面，其他设备打开首页",
   "E2EE version": "端到端加密版本",
   "name, income, startingBalance, budgets, subcategoryBudgets":
     "名称、收入、期初余额、预算、子分类预算",

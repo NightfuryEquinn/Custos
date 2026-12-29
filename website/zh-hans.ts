@@ -3,12 +3,12 @@
  * pages and may hold inline HTML; `structured` covers search-engine data that never appears on the
  * page, keyed by its English sentence. scripts/build-website.ts fails when anything is missing.
  */
-const LICENSE = "https://github.com/NightfuryEquinn/Custos/blob/develop/LICENSE";
+const LICENSE = "https://github.com/NightfuryEquinn/Hushkeibo/blob/develop/LICENSE";
 
 export const ZH: { text: Record<string, string>; structured: Record<string, string> } = {
   text: {
     // Every page
-    open: "打开 Custos",
+    open: "打开 Hushkeibo",
     skip: "跳到主要内容",
     language: "语言",
     "theme.dark": "切换到深色模式",
@@ -18,7 +18,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "music.pause": "暂停音乐",
     "music.volume": "音乐音量",
     menu: "菜单",
-    "menu.title": "了解 Custos",
+    "menu.title": "了解 Hushkeibo",
     "menu.close": "关闭",
     "menu.home": "首页",
     "menu.money": "财务",
@@ -33,14 +33,14 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "menu.services": "商业服务与自托管",
     "menu.source": "源代码与许可",
     "footer.label": "页脚",
-    "footer.legal": `&copy; 2026 Yip Zi Xian。Custos v10.2.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Custos Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
+    "footer.legal": `&copy; 2026 Yip Zi Xian。Hushkeibo（原名 Custos）v11.0.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Hushkeibo Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
     "footer.disclaimer":
       "本网站免费向公众开放。背景音乐使用 Suno 制作，仅供非商业欣赏，不出售、不授权，也不属于任何付费服务。",
     "og.alt": "静水之上的水墨山景，旁边写着：少一点纷扰，多一点生活。",
     sample: "图中为示例数据。",
 
     // Homepage
-    "home.title": "Custos | 私密的记账、日程与日常习惯手账",
+    "home.title": "Hushkeibo | 私密的记账、日程与日常习惯手账",
     "home.description":
       "在一个私密的应用里记录收支、安排日程、养成习惯。可搜索所有记账钱包和历史记录，内容在设备上加密，完成设置后可离线使用。",
     "home.social":
@@ -50,16 +50,16 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "hero.lead": "一本私人手账，记下你的收支、日程和日常习惯。",
     "philosophy.heading": "给生活留一点空间，也给在意的事留一点余地。",
     "philosophy.text":
-      "Custos 把收支、日程和日常习惯放在同一个安静的地方。打开时先看今天，其余的等你需要时再看。",
+      "Hushkeibo 把收支、日程和日常习惯放在同一个安静的地方。打开时先看今天，其余的等你需要时再看。",
     "philosophy.free": "在官方托管站点，所有功能都免费。打赏完全自愿，也不会解锁任何功能。",
     "money.heading": "看清每一笔钱花在哪里。",
     "money.text": "记下每一笔支出和收入，看看这个月还剩多少可用。",
     "money.alt.home":
-      "Custos 首页，使用示例数据：本月还剩 RM 5,063.71，并显示今日日程和最近的收支记录。",
+      "Hushkeibo 首页，使用示例数据：本月还剩 RM 5,063.71，并显示今日日程和最近的收支记录。",
     "money.alt.budgets":
       "预算页面，使用示例数据：先列出总预算、支出、存入和预留金额，再列出各分类。",
     "money.wallets": "记账钱包",
-    "money.wallets.text": "分开管理多个记账钱包，每个都有自己的货币。Custos 支持 29 种货币。",
+    "money.wallets.text": "分开管理多个记账钱包，每个都有自己的货币。Hushkeibo 支持 29 种货币。",
     "money.budgets": "预算",
     "money.budgets.text": "为分类设定上限，随时看到已支出、已预留和还可用的金额。",
     "money.insights": "财务分析",
@@ -77,7 +77,8 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "time.reminders.text": "日程提醒可以用邮件或推送发送，日常习惯和习惯提醒可以用推送发送。",
     "savings.heading": "一点点积累，离目标更近。",
     "savings.text": "设定储蓄目标，有余力时就存入一点，看看进度是否跟得上。",
-    "savings.plans": "准备旅行、买车或婚礼时，把每项费用列进计划，Custos 会算出每个月需要存多少。",
+    "savings.plans":
+      "准备旅行、买车或婚礼时，把每项费用列进计划，Hushkeibo 会算出每个月需要存多少。",
     "savings.alt.goal": "储蓄页面，使用示例数据：目标 RM 12,000.00，已存 RM 3,500.00。",
     "savings.alt.plan":
       "大额支出页面，使用示例数据：一趟预算 RM 9,500.00 的旅行，每月需存入 RM 1,290.00。",
@@ -104,11 +105,11 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "health.alt.exercise":
       "运动记录页面，使用示例数据：今天估计消耗 224.10 千卡，并以图表显示最近 7 天。",
     "privacy.heading": "你的生活，由你掌握。",
-    "privacy.text": "你用自己保管的密钥登录。Custos 没有密钥副本，也无法重设。",
+    "privacy.text": "你用自己保管的密钥登录。Hushkeibo 没有密钥副本，也无法重设。",
     "privacy.encrypted": "哪些内容会加密",
     "privacy.encrypted.text":
       "你的设备会先加密收支金额和备注、记账钱包名称、待办事项、饮食、训练和身体资料，再发送出去。加密功能推出前的旧记录可能仍有可读字段。",
-    "privacy.visible": "Custos 能看到什么",
+    "privacy.visible": "Hushkeibo 能看到什么",
     "privacy.visible.text":
       "你的登录地址，以及你填写的通知邮箱；记录日期、收支类型，以及日程何时重复。如果你启用“饮食记录”和“运动记录”，还包括这些记录的数量、大小和日期。数据库托管在新加坡。你可以随时在应用中删除账户及其中所有内容。超过 90 天未使用的账户及其数据可能会被删除。",
     "privacy.reminders": "提醒会提供哪些内容",
@@ -116,32 +117,32 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
       "提醒需要可读文字才能送达，例如日程标题，习惯提醒的标题、目标和说明，或“自省”中人生目标的文字。关闭提醒后，这份副本会被删除。饮食和训练提醒不会提及任何内容，但会提供提醒时间和是否已记录。预算提醒邮件会包含分类名称和总额。",
     "privacy.offline": "离线时能做什么",
     "privacy.offline.text":
-      "记录下载完成后，可以继续添加收支、待办事项和日程。重新联网并打开 Custos 后，更改会自动同步。提醒、记账钱包管理和编辑整组周期记录需要联网。",
+      "记录下载完成后，可以继续添加收支、待办事项和日程。重新联网并打开 Hushkeibo 后，更改会自动同步。提醒、记账钱包管理和编辑整组周期记录需要联网。",
     "privacy.more": "应用内的“数据与隐私”页面列出了每一个存储字段。",
     "faq.heading": "常见问题",
     "faq.start": "怎样开始使用？",
     "faq.start.text":
-      "打开 Custos，创建新身份或用助记词恢复。请妥善保管助记词，为这台设备设定加密口令，然后设置记账钱包。登录不需要邮箱地址。",
+      "打开 Hushkeibo，创建新身份或用助记词恢复。请妥善保管助记词，为这台设备设定加密口令，然后设置记账钱包。登录不需要邮箱地址。",
     "faq.offline": "离线时可以使用哪些功能？",
     "faq.offline.text":
       "应用和记录下载完成后，可以离线记录日常支出、待办事项和日程，编辑预算，以及使用支持离线的储蓄和车辆功能。断网前，请确认显示“可离线使用”。未下载的历史记录和依赖服务器的操作需要联网。",
     "faq.free": "是免费的吗？",
     "faq.free.text":
-      "在官方托管站点，所有功能都免费。打赏完全自愿，不会限制任何功能。源代码依据 Custos Proprietary License 公开，以示透明；自托管或更换品牌需要签订书面商业协议。",
+      "在官方托管站点，所有功能都免费。打赏完全自愿，不会限制任何功能。源代码依据 Hushkeibo Proprietary License 公开，以示透明；自托管或更换品牌需要签订书面商业协议。",
     "faq.key": "你们能找回我的密钥吗？",
     "faq.key.text":
-      "不能。要在另一台设备上恢复身份，只能使用助记词，Custos 无法重设。请把助记词和加密备份存放在安全的地方。",
+      "不能。要在另一台设备上恢复身份，只能使用助记词，Hushkeibo 无法重设。请把助记词和加密备份存放在安全的地方。",
     "closing.heading": "给重要的事多留一点空间。",
 
     // Support & offers
-    "offers.title": "Custos | 支持与优惠",
+    "offers.title": "Hushkeibo | 支持与优惠",
     "offers.description":
-      "自愿支持 Custos 的方式：打赏，以及几项已披露的联盟推荐。免费功能不会因此受到任何影响。",
+      "自愿支持 Hushkeibo 的方式：打赏，以及几项已披露的联盟推荐。免费功能不会因此受到任何影响。",
     "offers.heading": "支持与优惠",
     "offers.lead":
-      "Custos 在官方托管站点提供全部功能，现在免费，以后也免费。本页内容全属自愿，不会限制任何功能。打赏用来维持运作，下面的联盟推荐则用来支持免费网站的开支。",
+      "Hushkeibo 在官方托管站点提供全部功能，现在免费，以后也免费。本页内容全属自愿，不会限制任何功能。打赏用来维持运作，下面的联盟推荐则用来支持免费网站的开支。",
     "offers.disclosure":
-      "<strong>披露：</strong>本页的推荐均为联盟链接。如果你通过链接购买，Custos 可能获得佣金，你无需额外付费。这些推荐不针对个人，也不是根据你的账本挑选的；账本采用端到端加密，本来就无法这样做。",
+      "<strong>披露：</strong>本页的推荐均为联盟链接。如果你通过链接购买，Hushkeibo 可能获得佣金，你无需额外付费。这些推荐不针对个人，也不是根据你的账本挑选的；账本采用端到端加密，本来就无法这样做。",
     "offers.tips": "打赏支持",
     "offers.tips.text": "一次性或定期打赏都可以，随你心意。",
     "offers.kofi": "Ko-fi",
@@ -156,15 +157,15 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "offers.wallet.text":
       "适合持有加密货币，又想要一个只用于登录账本、从不接触热钱包的签名设备的人。",
     "offers.passwords": "密码管理器",
-    "offers.passwords.text": "用来保管与助记词相关、而 Custos 刻意不存储的资料。",
+    "offers.passwords.text": "用来保管与助记词相关、而 Hushkeibo 刻意不存储的资料。",
     "offers.recommend": "查看推荐",
     "offers.services":
       '需要付费的自托管、私有部署或定制隐私服务？请看<a href="services.html">商业服务与自托管</a>。',
 
     // Commercial & self-hosting
-    "services.title": "Custos | 商业服务与自托管",
+    "services.title": "Hushkeibo | 商业服务与自托管",
     "services.description":
-      "为需要商业使用 Custos 的团队提供付费自托管设置、私有部署、端到端加密与钱包登录工作坊，以及定制隐私服务。",
+      "为需要商业使用 Hushkeibo 的团队提供付费自托管设置、私有部署、端到端加密与钱包登录工作坊，以及定制隐私服务。",
     "services.heading": "商业服务与自托管",
     "services.lead":
       "在官方托管站点，所有功能都免费。自托管、更换品牌和提供竞争服务，都需要签订书面商业协议。以下价格为起步费用，不是按小时计费；开始工作前，会先通过邮件确认范围和价格。",
@@ -172,7 +173,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "services.list": "服务项目",
     "services.setup": "自托管设置",
     "services.setup.text":
-      "协助你搭建自己的 Custos：使用 Vercel 或自行管理的主机、MongoDB Atlas、通知与提醒的定时任务、环境变量，并向你的团队交付可用的部署清单。",
+      "协助你搭建自己的 Hushkeibo：使用 Vercel 或自行管理的主机、MongoDB Atlas、通知与提醒的定时任务、环境变量，并向你的团队交付可用的部署清单。",
     "services.setup.price": "$800 起",
     "services.private": "私有部署",
     "services.private.text":
@@ -190,8 +191,8 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "services.contact.text": "欢迎来信咨询自托管、私有部署或定制项目。",
   },
   structured: {
-    "Custos brings spending, budgets, savings, schedules, tasks and routines together. Search across wallets and saved history, with financial content encrypted on your device.":
-      "Custos 把收支、预算、储蓄、日程、待办事项和日常习惯放在一起。可搜索所有记账钱包和已保存的历史记录，财务内容在你的设备上加密。",
+    "Hushkeibo brings spending, budgets, savings, schedules, tasks and routines together. Search across wallets and saved history, with financial content encrypted on your device.":
+      "Hushkeibo 把收支、预算、储蓄、日程、待办事项和日常习惯放在一起。可搜索所有记账钱包和已保存的历史记录，财务内容在你的设备上加密。",
     "Personal budgeting and expense tracking": "个人预算与记账",
     "Web browser, Android, iOS": "网页浏览器、Android、iOS",
     "Requires a modern browser with WebCrypto support": "需要支持 WebCrypto 的现代浏览器",

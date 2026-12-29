@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════════
-   Custos — global stylesheet
+   Hushkeibo — global stylesheet
    ────────────────────────────────────────────────────────────────────
    Contents
      1.  Design tokens (accent, type, radius, spacing, themes)
@@ -6451,7 +6451,7 @@ ul.allocation-confirm-subs {
   padding: var(--sp-6) var(--modal-pad);
 }
 
-/* Support Custos opens with its lead paragraph flush under the header. */
+/* Support Hushkeibo opens with its lead paragraph flush under the header. */
 .modal.sm .modal-body.support-body {
   padding-top: 0;
 }

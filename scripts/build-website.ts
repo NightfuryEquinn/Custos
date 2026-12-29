@@ -37,7 +37,7 @@ const squash = (text: string) => text.replace(/\s+/g, " ").trim();
 
 /** Text that reads the same in both languages: names, addresses and numbers. */
 const NAMES =
-  /Custos|NightfuryEquinn|English|简体中文|Ko-fi|GitHub Sponsors|\S+@\S+|https?:\S+|[\d.]+/g;
+  /Hushkeibo|Custos|NightfuryEquinn|English|简体中文|Ko-fi|GitHub Sponsors|\S+@\S+|https?:\S+|[\d.]+/g;
 
 /**
  * Translate one English page. Every visible string must carry a `data-i18n` key (or

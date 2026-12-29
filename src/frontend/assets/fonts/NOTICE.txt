@@ -12,5 +12,5 @@ Noto Sans SC — Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserve
 Noto Serif SC — Copyright 2012 Google Inc. All Rights Reserved.
 https://github.com/notofonts/noto-cjk
 
-Google Fonts distributions, subset by scripts/subset-fonts.ts to the characters Custos uses.
+Google Fonts distributions, subset by scripts/subset-fonts.ts to the characters Hushkeibo uses.
 All are licensed under the SIL Open Font License, Version 1.1. See OFL.txt.

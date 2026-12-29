@@ -106,7 +106,7 @@ self.addEventListener("fetch", (event) => {
 
 /* ── Web Push ─────────────────────────────────────────────────────── */
 
-const PUSH_FALLBACK = { title: "Custos", body: "You have an upcoming event.", url: "/" };
+const PUSH_FALLBACK = { title: "Hushkeibo", body: "You have an upcoming event.", url: "/" };
 
 self.addEventListener("push", (event) => {
   let data = PUSH_FALLBACK;

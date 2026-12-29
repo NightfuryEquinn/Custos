@@ -7,6 +7,7 @@
  * stores as a single operation rather than two connections that could race.
  */
 
+/** Keeps the old app name: a new name would leave unsynced changes behind in the old database. */
 export const DB_NAME = "custos-cache";
 /* v2 added the api-gets `updatedAt` index; v3 added the `outbox` store; v4 added `unlock`;
    v5 added `personalization` (7.0.0 Suggestions); v6 deletes it. Never lower this. */

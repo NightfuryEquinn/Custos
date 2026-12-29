@@ -43,7 +43,7 @@ import { CATEGORY_GLYPH_OPTIONS, DEFAULT_GLYPH, displayGlyph } from "@/lib/glyph
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-/** Marks a name Custos supplied. Only these names are translated. */
+/** Marks a name Hushkeibo supplied. Only these names are translated. */
 function BuiltinChip() {
   const t = useT();
 

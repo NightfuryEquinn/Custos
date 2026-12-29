@@ -524,8 +524,13 @@
   }
 }
 
-/* ── Very small phones: one header row, whole words in the tab bar ─── */
-@media (max-width: 379px) {
+/* ── Small phones: the name and four actions share one header row ──── */
+@media (max-width: 429px) {
+  .journal-app .journal-brand {
+    font-size: 20px;
+  }
+}
+@media (max-width: 389px) {
   .journal-app .journal-masthead .journal-brand {
     width: 44px;
     overflow: hidden;
@@ -534,6 +539,8 @@
   .journal-app .journal-masthead .tb-actions {
     flex-wrap: nowrap;
   }
+}
+@media (max-width: 379px) {
   .journal-app .tb-row--context .tb-context-tools {
     gap: var(--sp-2);
   }

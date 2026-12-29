@@ -17,7 +17,7 @@ type Notice = {
 export const HEALTH_NOTICE: Record<Locale, Notice> = {
   en: {
     title: "Your Health Data",
-    lead: "Meals and Exercise keep information about your health. Please read this before you turn them on. They are optional, and everything else in Custos works without them.",
+    lead: "Meals and Exercise keep information about your health. Please read this before you turn them on. They are optional, and everything else in Hushkeibo works without them.",
     sections: [
       [
         "What Is Kept",
@@ -37,7 +37,7 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
       ],
       [
         "Where It Is Kept",
-        "On your device and in the Custos database, which MongoDB hosts in Singapore. Vercel (hosting) and your browser’s notification service also handle it for Custos, and may do so in other countries. Reminders use general wording with no food, weight or workout details.",
+        "On your device and in the Hushkeibo database, which MongoDB hosts in Singapore. Vercel (hosting) and your browser’s notification service also handle it for Hushkeibo, and may do so in other countries. Reminders use general wording with no food, weight or workout details.",
       ],
       [
         "How Long",
@@ -53,17 +53,17 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
       ],
       [
         "Not Medical Advice",
-        "Custos is for general wellness. It does not diagnose, treat, prevent or monitor any condition. Figures are estimates. See a doctor or dietitian before changing your diet or training.",
+        "Hushkeibo is for general wellness. It does not diagnose, treat, prevent or monitor any condition. Figures are estimates. See a doctor or dietitian before changing your diet or training.",
       ],
     ],
     adult: "I am 18 or older",
-    agree: "I agree to Custos storing my health data as described above",
+    agree: "I agree to Hushkeibo storing my health data as described above",
     accept: "Turn On",
     decline: "Not Now",
   },
   "zh-Hans": {
     title: "你的健康数据",
-    lead: "“饮食记录”和“运动记录”会保存与你健康有关的信息。启用前请先阅读本说明。这两项功能均可自愿选择，不启用也不影响 Custos 的其他功能。",
+    lead: "“饮食记录”和“运动记录”会保存与你健康有关的信息。启用前请先阅读本说明。这两项功能均可自愿选择，不启用也不影响 Hushkeibo 的其他功能。",
     sections: [
       [
         "保存哪些信息",
@@ -83,7 +83,7 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
       ],
       [
         "保存在哪里",
-        "保存在你的设备和 Custos 数据库中，数据库由 MongoDB 托管在新加坡。Vercel（托管）和你的浏览器通知服务也会代 Custos 处理数据，处理地点可能在其他国家。提醒只使用通用文字，不含食物、体重或训练内容。",
+        "保存在你的设备和 Hushkeibo 数据库中，数据库由 MongoDB 托管在新加坡。Vercel（托管）和你的浏览器通知服务也会代 Hushkeibo 处理数据，处理地点可能在其他国家。提醒只使用通用文字，不含食物、体重或训练内容。",
       ],
       [
         "保存多久",
@@ -99,11 +99,11 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
       ],
       [
         "并非医疗建议",
-        "Custos 用于日常健康管理，不用于诊断、治疗、预防或监测任何疾病。所有数字均为估算。调整饮食或训练前，请先咨询医生或营养师。",
+        "Hushkeibo 用于日常健康管理，不用于诊断、治疗、预防或监测任何疾病。所有数字均为估算。调整饮食或训练前，请先咨询医生或营养师。",
       ],
     ],
     adult: "我已年满 18 岁",
-    agree: "我同意 Custos 按以上说明保存我的健康数据",
+    agree: "我同意 Hushkeibo 按以上说明保存我的健康数据",
     accept: "启用",
     decline: "暂不启用",
   },

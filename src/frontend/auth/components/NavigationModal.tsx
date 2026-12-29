@@ -52,7 +52,7 @@ export function NavigationModal({
   const t = useT();
   const [order, setOrder] = useState<ViewId[]>(() => sidebarItems.map(([id]) => id));
   const [tabs, setTabs] = useState<ViewId[]>(() => tabItems.map(([id]) => id));
-  /* Show where Custos really opens: accounts that never chose land on their first favorite on
+  /* Show where Hushkeibo really opens: accounts that never chose land on their first favorite on
      phones and on Home elsewhere, so that is what is selected until they pick something. */
   const [start, setStart] = useState<ViewId>(
     () =>

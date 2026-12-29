@@ -65,7 +65,7 @@ export function BrandLink({ size }: { size: number }) {
       data-hint={t("shell.website")}
     >
       <Seal size={size} />
-      <span>Custos</span>
+      <span>Hushkeibo</span>
     </a>
   );
 }

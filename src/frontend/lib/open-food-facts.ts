@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n";
 /**
  * Food lookups in Open Food Facts, a public database (ODbL). The browser asks it directly, with
  * no cookies and no referrer, and only when someone presses Search or scans a barcode, so the
- * Custos server never sees what was looked up. No key is needed.
+ * Hushkeibo server never sees what was looked up. No key is needed.
  */
 const PRODUCT = "https://world.openfoodfacts.org/api/v3.6/product/";
 /* v3.6 has no search by name; this is the project's own search service. */

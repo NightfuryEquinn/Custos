@@ -1,4 +1,4 @@
-/** The Custos seal: an open ring keeping one seed, stamped in the accent color. */
+/** The Hushkeibo seal: an open ring keeping one seed, stamped in the accent color. */
 export function Seal({ size = 32 }: { size?: number }) {
   return (
     <svg className="seal" viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">

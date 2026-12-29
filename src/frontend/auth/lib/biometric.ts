@@ -14,6 +14,7 @@ import { identityStorage } from "./identity-storage";
 
 const RECORDS_KEY = "ledger:biometric:v1";
 const ASKED_KEY = "ledger:biometric:asked:v1";
+/* Part of the key that wraps the passphrase. It keeps the old name: changing it breaks Face ID. */
 const PRF_INFO: Uint8Array<ArrayBuffer> = new TextEncoder().encode("custos-biometric-v1");
 const LEGACY_PRF_INFO: Uint8Array<ArrayBuffer> = new TextEncoder().encode(
   "sched-ledger-biometric-v1",
@@ -134,8 +135,8 @@ export async function enrollBiometric(
      the default (undefined `id`) is fine. */
   const rp =
     typeof location !== "undefined"
-      ? { id: location.hostname, name: "Custos" }
-      : { name: "Custos" };
+      ? { id: location.hostname, name: "Hushkeibo" }
+      : { name: "Hushkeibo" };
 
   const credential = (await navigator.credentials.create({
     publicKey: {

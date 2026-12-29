@@ -1,4 +1,4 @@
-# Custos — hosted app
+# Hushkeibo — hosted app
 User-agent: *
 Allow: /
 Disallow: /api/

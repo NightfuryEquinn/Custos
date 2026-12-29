@@ -35,8 +35,8 @@ export const shell = {
     "这笔收支记录已经不存在。",
   ],
   "search.eventGone": ["This event is no longer available.", "这项日程已经不存在。"],
-  "shell.search": ["Search Custos", "搜索 Custos"],
-  "shell.website": ["Custos website (opens in a new tab)", "Custos 官网（在新标签页打开）"],
+  "shell.search": ["Search Hushkeibo", "搜索 Hushkeibo"],
+  "shell.website": ["Hushkeibo website (opens in a new tab)", "Hushkeibo 官网（在新标签页打开）"],
   "shell.sidebarCollapse": ["Minimize", "最小化"],
   "shell.sidebarExpand": ["Expand sidebar", "展开侧边栏"],
   "shell.refresh": ["Refresh {view}", "刷新{view}"],
@@ -54,8 +54,8 @@ export const shell = {
     "本月记录和日常工具已可离线使用。",
   ],
   "sync.prepSaving": [
-    "Your records are saved on this device. Stay online until Custos finishes saving the app for offline use.",
-    "你的记录已保存在这台设备上。请保持联网，直到 Custos 准备好离线使用。",
+    "Your records are saved on this device. Stay online until Hushkeibo finishes saving the app for offline use.",
+    "你的记录已保存在这台设备上。请保持联网，直到 Hushkeibo 准备好离线使用。",
   ],
   "sync.prepIncomplete": [
     "Offline preparation is incomplete. Connect and wait for your records to finish loading.",
@@ -70,8 +70,8 @@ export const shell = {
   "sync.discarding": ["Discarding…", "正在放弃…"],
   "sync.yourChanges": ["Your Changes", "你的更改"],
   "sync.offlineNote": [
-    "Keep going. Changes sync when you reconnect and open Custos.",
-    "可以继续使用。网络恢复并打开 Custos 后，更改会自动同步。",
+    "Keep going. Changes sync when you reconnect and open Hushkeibo.",
+    "可以继续使用。网络恢复并打开 Hushkeibo 后，更改会自动同步。",
   ],
   "sync.pendingNote": [
     "Pending changes sync automatically. An expired session requires signing in again.",

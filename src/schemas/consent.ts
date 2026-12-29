@@ -25,7 +25,7 @@ export const healthConsentSchema = z.object({
     .string()
     .refine(
       (version) => version === HEALTH_NOTICE_VERSION,
-      "Custos has been updated. Close every Custos tab, reopen it, then accept again.",
+      "Hushkeibo has been updated. Close every Hushkeibo tab, reopen it, then accept again.",
     ),
   adult: z.literal(true),
 });

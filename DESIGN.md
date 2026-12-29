@@ -1,12 +1,12 @@
-# Custos redesign
+# Hushkeibo redesign
 
-Implementation specification for Claude Opus 5.6. Redesign the entire Custos promotional website and app in English and Simplified Chinese for Malaysian users.
+Implementation specification for Claude Opus 5.6. Redesign the entire Hushkeibo promotional website and app in English and Simplified Chinese for Malaysian users.
 
 ## 1. Direction
 
 Use negative space to make relationships clear. On the promotional site, give the headline, artwork and calls to action room to stand on their own. In the app, separate groups with whitespace and keep related inputs, figures and table rows close together.
 
-Study the reference in Codex in Chrome at desktop and mobile widths. Observe typography, composition, navigation, imagery, scroll pacing and motion. Translate those observations into original Custos compositions and artwork. The reference's page structure was inspected during planning. Its rendered appearance still needs verification in Chrome. [Izanami Official](https://izanami-official.com/)
+Study the reference in Codex in Chrome at desktop and mobile widths. Observe typography, composition, navigation, imagery, scroll pacing and motion. Translate those observations into original Hushkeibo compositions and artwork. The reference's page structure was inspected during planning. Its rendered appearance still needs verification in Chrome. [Izanami Official](https://izanami-official.com/)
 
 Read the repository instructions, README and package scripts. Follow the Pane workflow. Capture the existing public pages and representative app states using synthetic data. Inventory every visible surface before editing. Keep captures in the Pane scratch directory.
 
@@ -29,12 +29,12 @@ Read the repository instructions, README and package scripts. Follow the Pane wo
 - Use fluid hero typography at 42–60px on phones and 80–112px on large screens. Use 24–40px for app headings and 16px for body text. Give Simplified Chinese body text approximately 1.75–1.9 line height and normal tracking. Allow headings to reflow naturally in each language.
 - Use a spacing scale of 4, 8, 12, 16, 24, 32, 48, 64, 96, 128 and 192px. On the promotional site, aim for 72–128px between sections on phones and 128–240px on large screens. In the app, use 24–64px between groups and tighter spacing within data rows.
 - Use flat surfaces, fine dividers and 4–10px radii. Reserve shadows for floating layers. Show no focus styling; this is the owner’s decision and a stated exception to WCAG 2.2 AA (2.4.7 Focus Visible). Every control must still be reachable and usable by keyboard. Align comparable figures using tabular numerals. Pair color with labels, signs or icons for status and financial meaning. Write English headers and headings in title case; sentences stay in sentence case.
-- Create a discreet original Custos seal and wordmark treatment. Use original or licensed imagery such as ink washes, paper textures or landscapes. Prepare matching app icons, favicons and social previews. Use meaningful alt text for informational images and empty alt text for decorative images.
+- Create a discreet original Hushkeibo seal and wordmark treatment. Use original or licensed imagery such as ink washes, paper textures or landscapes. Prepare matching app icons, favicons and social previews. Use meaningful alt text for informational images and empty alt text for decorative images.
 - In the app, every entrance and exit takes 150–220ms, page reveals included. On the promotional site, reveals take about 400ms. Pages, dialogs, menus, messages, expanding sections and list rows animate both ways; icons and labels do not. The page area scrolls smoothly with the mouse wheel; touch and dialogs scroll natively. Keep motion restrained. With reduced motion enabled, show content and settle transitions immediately. Ensure content is visible if JavaScript fails.
 
 ## 3. Promotional website
 
-Redesign the homepage, Support & Offers, and Commercial & Self-Hosting. Use a minimal header with the Custos identity, language selector, theme control, menu and a visible way to open the app. Give the menu clear groups, keyboard navigation, Escape handling and focus restoration.
+Redesign the homepage, Support & Offers, and Commercial & Self-Hosting. Use a minimal header with the Hushkeibo identity, language selector, theme control, menu and a visible way to open the app. Give the menu clear groups, keyboard navigation, Escape handling and focus restoration.
 
 ### Homepage sequence
 
@@ -49,7 +49,7 @@ Redesign the homepage, Support & Offers, and Commercial & Self-Hosting. Use a mi
 | Privacy        | Your life is yours.                             | 你的生活，由你掌握。                       | Explain what is encrypted, what metadata the service can see and what optional reminder delivery shares. Describe offline capabilities accurately. |
 | Closing        | Give the things that matter a little more room. | 给重要的事多留一点空间。                   | Close with one clear action and a restrained footer.                                                                                               |
 
-Use **Open Custos / 打开 Custos** as the primary action. Alternate text and imagery across sections, preserving reading order on mobile. Use interface previews from the implemented product.
+Use **Open Hushkeibo / 打开 Hushkeibo** as the primary action. Alternate text and imagery across sections, preserving reading order on mobile. Use interface previews from the implemented product.
 
 ### Secondary pages
 
@@ -91,7 +91,7 @@ Align forms, labels, validation, notices, tooltips, menus, dialogs and confirmat
 
 ## 5. Simplified Chinese localization
 
-Use `en` and `zh-Hans` as language identifiers. Use `en-MY` and `zh-Hans-MY` for locale-aware formatting. Keep product name Custos. Use concise Malaysian Chinese terms and full sentences, including their context, punctuation, classifiers and interpolation.
+Use `en` and `zh-Hans` as language identifiers. Use `en-MY` and `zh-Hans-MY` for locale-aware formatting. Keep product name Hushkeibo. Use concise Malaysian Chinese terms and full sentences, including their context, punctuation, classifiers and interpolation.
 
 ### Glossary
 
@@ -149,7 +149,7 @@ Use **马来西亚令吉**, **雇员公积金（EPF）**, **社会保险（SOCSO
 - Define typed English and Chinese message catalogs with matching keys and interpolation parameters. Use semantic keys such as `nav.transactions`, `transaction.add` and `routine.streak`. Translate full messages with named placeholders and use locale-aware date, time and number formatters. Retain the existing money formatter's sign, currency and precision behavior. Use English fallback for a missing translation and test catalog completeness.
 - Resolve the app language in this order. Use a supported explicit `lang` query value, then the saved choice, then a supported browser language preference, then English. Normalize Simplified Chinese preferences to `zh-Hans`. Store the app choice locally, set document `lang`, and consume the query parameter without disturbing other parameters or the fragment. Preserve current routes, form values, editors, wallet, filters and focus during an in-app language switch.
 - Render complete static translations of the three public pages using `scripts/build-website.ts`. Keep English at the existing URLs and publish Chinese equivalents at `/zh-hans/`, `/zh-hans/offers.html` and `/zh-hans/services.html`. Make the switch link to the equivalent page and preserve equivalent anchors. Update localized metadata, canonicals, alternate language links and sitemap. Keep direct page loads and navigation usable without JavaScript.
-- Offer **English / 简体中文** on public pages, before sign-in and in app preferences. The site and app use separate origins. Pass `?lang=en` or `?lang=zh-Hans` on Open Custos links. Validate the value in the app and preserve other URL parameters.
+- Offer **English / 简体中文** on public pages, before sign-in and in app preferences. The site and app use separate origins. Pass `?lang=en` or `?lang=zh-Hans` on Open Hushkeibo links. Validate the value in the app and preserve other URL parameters.
 - Localize all first-party UI text, including accessibility labels, validation, error messages, tooltips, charts, empty states, terms and privacy explanations, release notes, search destinations and locally generated notifications. Map recognized API errors to translated messages. For server-generated reminders and emails, use the user's supported locale where the existing delivery path has it. Keep English as the default when it does not and document the resulting coverage.
 - Translate system labels at render time. Preserve user-entered notes, custom categories, encrypted content, identifiers, addresses and stored settings. Keep export and backup wire formats stable.
 - Bundle both catalogs with the app and include the fonts required for offline UI in the versioned shell. Verify that older open tabs and upgraded clients can still load their assets.

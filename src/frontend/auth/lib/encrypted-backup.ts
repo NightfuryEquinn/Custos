@@ -22,6 +22,7 @@ import type {
 import type { NotifyChannel } from "@/lib/notify-channel";
 import type { TourPreference } from "@/schemas/profile";
 
+/** Written inside every backup since the app was called Custos. Changing it makes them unreadable. */
 export const BACKUP_FORMAT = "custos-backup" as const;
 /** Pre-rename backup format — accepted on import only. */
 export const LEGACY_BACKUP_FORMAT = "sched-ledger-backup" as const;
@@ -202,7 +203,7 @@ export function downloadEncryptedBackup(file: EncryptedBackupFile, filename?: st
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = filename ?? `custos-backup-${stamp}.json`;
+  a.download = filename ?? `hushkeibo-backup-${stamp}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }

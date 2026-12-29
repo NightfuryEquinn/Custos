@@ -1,14 +1,14 @@
-Custos
+Hushkeibo
 Copyright (c) 2026 Yip Zi Xian. All rights reserved. See LICENSE.
 
-Health in Custos uses published figures from the sources below. Only figures are used, not
-text or tables. None of these sources endorses Custos.
+Health in Hushkeibo uses published figures from the sources below. Only figures are used, not
+text or tables. None of these sources endorses Hushkeibo.
 
 Activity energy values (MET), unchanged and one entry per Compendium code:
   Herrmann SD, Willis EA, Ainsworth BE, et al. 2024 Adult Compendium of Physical
   Activities: A third update of the energy costs of human activities. Journal of Sport
   and Health Science 2024;13(1):6-12. https://pacompendium.com
-  The "light", "moderate" and "vigorous" choices for unlisted exercise are Custos's own
+  The "light", "moderate" and "vigorous" choices for unlisted exercise are Hushkeibo's own
   round figures, not Compendium entries.
 
   Calories burned are shown net of resting energy: (MET - 1) x body weight in kg x hours.
@@ -25,7 +25,7 @@ Healthy ranges for protein, carbohydrate and fat, and protein per kg of body wei
 Food lookups:
   Product data comes from Open Food Facts (https://world.openfoodfacts.org), made available
   under the Open Database License (ODbL) 1.0. Individual contents are under the Database
-  Contents License. Custos reads one product or search at a time and keeps no copy of the
+  Contents License. Hushkeibo reads one product or search at a time and keeps no copy of the
   database.
 
 Limits for sodium, sugar and saturated fat:

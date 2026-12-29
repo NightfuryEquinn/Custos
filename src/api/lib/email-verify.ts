@@ -74,10 +74,10 @@ export async function sendEmailCode(accountId: string, ip: string): Promise<void
     },
   );
 
-  const intro = `Enter this code in Custos to receive reminders at this address. It works for ${CODE_TTL_MINUTES} minutes. If you did not ask for it, ignore this email and nothing more will be sent.`;
+  const intro = `Enter this code in Hushkeibo to receive reminders at this address. It works for ${CODE_TTL_MINUTES} minutes. If you did not ask for it, ignore this email and nothing more will be sent.`;
   const sent = await sendEmail({
     to: email,
-    subject: `${code} is your Custos code`,
+    subject: `${code} is your Hushkeibo code`,
     html: wrapEmailBody({
       heading: "Confirm your email",
       introHtml: intro,

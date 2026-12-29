@@ -7,7 +7,7 @@ import { TAB_SLOTS, VIEW_IDS } from "@/lib/views";
 
 /** Shown by an app too old to know the current Terms; it cannot accept them until it updates. */
 const TERMS_OUTDATED =
-  "Custos has been updated. Close every Custos tab, reopen it, then accept again.";
+  "Hushkeibo has been updated. Close every Hushkeibo tab, reopen it, then accept again.";
 
 const accentSchema = z.enum(ACCENT_NAMES as [string, ...string[]]);
 const surfaceSchema = z.enum(SURFACE_NAMES as [string, ...string[]]);
@@ -60,7 +60,7 @@ const ledgerProfileSchema = z.object({
      back to the built-in defaults, so there's nothing to seed here. */
   navTabs: navTabsSchema.optional(),
   navOrder: navOrderSchema.optional(),
-  /* Page Custos opens on. New accounts seed "overview" (Home); undefined means
+  /* Page Hushkeibo opens on. New accounts seed "overview" (Home); undefined means
      the account never chose, so the client keeps the older landing rule. */
   startView: viewIdSchema.optional(),
   createdAt: z.coerce.date(),

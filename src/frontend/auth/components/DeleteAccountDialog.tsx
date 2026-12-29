@@ -20,7 +20,7 @@ type DeleteAccountDialogProps = {
 
 /**
  * Delete the account in two steps: prove ownership, then confirm. An outside wallet such as
- * MetaMask has no passphrase here, and its phrase must never be typed into Custos, so it signs.
+ * MetaMask has no passphrase here, and its phrase must never be typed into Hushkeibo, so it signs.
  */
 export function DeleteAccountDialog({ address, onCancel, onDeleted }: DeleteAccountDialogProps) {
   const t = useT();

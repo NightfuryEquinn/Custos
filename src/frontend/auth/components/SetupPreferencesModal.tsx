@@ -17,7 +17,7 @@ type SetupPreferencesModalProps = {
 
 /**
  * Asks for the preferences this account or device has never set. "Not now" stores nothing,
- * so the question returns the next time Custos opens.
+ * so the question returns the next time Hushkeibo opens.
  */
 export function SetupPreferencesModal({ address, needs, onClosed }: SetupPreferencesModalProps) {
   const t = useT();

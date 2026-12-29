@@ -25,7 +25,7 @@ export const healthRecordsRoutes = new Hono<{ Variables: SessionVariables }>();
 
 healthRecordsRoutes.use("*", sessionAuth);
 
-/** Whether the account currently agrees to Custos storing its health data. */
+/** Whether the account currently agrees to Hushkeibo storing its health data. */
 async function hasHealthConsent(accountId: string): Promise<boolean> {
   const { consent } = getCollections(getDb());
 

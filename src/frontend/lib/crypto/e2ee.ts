@@ -8,7 +8,10 @@ import { AUTH_MESSAGE_PREAMBLE, AUTH_MESSAGE_VERIFY_LINE } from "@/lib/auth-mess
 import { base64ToBytes, bytesToBase64 } from "@/frontend/auth/lib/device-vault";
 import type { VehicleService } from "@/frontend/lib/types";
 
-/** Current ledger-key derivation message prefix (Custos). */
+/**
+ * Ledger-key derivation message prefix. The key comes from signing this exact text, so it keeps
+ * the app's old name forever: any change makes every existing ledger unreadable.
+ */
 export const DERIVATION_MESSAGE_PREFIX = "Custos data encryption key v1";
 
 /**

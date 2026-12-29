@@ -9,7 +9,7 @@ import { useEffect, useId, useRef, useState } from "react";
 /*
  * Transparency — read-only data map
  * ─────────────────────────────────
- * Shows how Custos persists data: collection relationships,
+ * Shows how Hushkeibo persists data: collection relationships,
  * E2EE write path, and each document's keys (with example values).
  */
 
@@ -106,7 +106,7 @@ export const COLLECTIONS: CollectionDoc[] = [
       {
         key: "startView?",
         value: '"schedule"',
-        note: "Page Custos opens on; undefined means first favorite on phones, Home elsewhere",
+        note: "Page Hushkeibo opens on; undefined means first favorite on phones, Home elsewhere",
       },
       { key: "createdAt / updatedAt", value: "ISO dates" },
     ],
@@ -283,7 +283,7 @@ export const COLLECTIONS: CollectionDoc[] = [
   {
     name: "nudges",
     purpose:
-      "Repeating push reminders with a daily goal; the schedule and the notification text sit in the clear so the server can send one while Custos is closed",
+      "Repeating push reminders with a daily goal; the schedule and the notification text sit in the clear so the server can send one while Hushkeibo is closed",
     encrypted: true,
     fields: [
       { key: "accountId", value: '"64b6…"', note: "users._id hex (opaque)" },
