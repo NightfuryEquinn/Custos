@@ -411,10 +411,14 @@ export const COLLECTIONS: CollectionDoc[] = [
   },
   {
     name: "consent",
-    purpose: "Your choices about data sharing and health data",
+    purpose: "Your choices about analytics and health data",
     fields: [
       { key: "accountId", value: '"64b6…"', note: "users._id hex (opaque)" },
-      { key: "optedIn", value: "false" },
+      {
+        key: "analyticsOptedIn?",
+        value: "false",
+        note: "visit and speed statistics; nothing is sent until you turn them on",
+      },
       {
         key: "healthVersion? / healthAt?",
         value: '"2026-12-27" / ISO date',
@@ -618,7 +622,7 @@ const E2EE_CHART = `flowchart TB
 /** Hosting and scheduler roles — free-tier stack (vertical for readability). */
 const SYSTEM_CHART = `flowchart TB
   Browser["Browser<br/>unlock · encrypt · PWA cache"]
-  Vercel["Vercel Hobby<br/>host SPA + API<br/>Analytics + Speed Insights"]
+  Vercel["Vercel Hobby<br/>host SPA + API<br/>Analytics if you opt in"]
   Atlas[("MongoDB Atlas M0<br/>ciphertext + metadata")]
   Cron["cron-job.org<br/>HTTP poll every ~15 min"]
   Resend["Resend<br/>reminder / alert email"]

@@ -42,7 +42,7 @@ import {
 } from "@/frontend/lib/hooks/useAccountNotifyEmail";
 import { writeCachedBudgetAlertsEnabled } from "@/frontend/lib/hooks/useBudgetAlertsEnabled";
 import { markSessionVerified } from "@/frontend/auth/lib/session-trust";
-import { hasSharingChoiceMade, markSharingChoiceMade, setConsent } from "./lib/consent";
+import { hasAnalyticsChoiceMade, markAnalyticsChoiceMade, setConsent } from "./lib/consent";
 import { walletClient } from "./lib/wallet";
 import { TermsModal } from "./components/LegalModals";
 import { PassphraseReset } from "./components/PassphraseReset";
@@ -72,7 +72,7 @@ type AuthMode =
   | "biometric-offer"
   | "consent-choice";
 
-type SharingChoice = "in" | "out";
+type AnalyticsChoice = "in" | "out";
 
 /** Full-bleed auth page chrome shared by every AuthMode screen. */
 function AuthShell({
@@ -98,7 +98,7 @@ function AuthShell({
 async function finishAuth(
   idn: AuthIdn,
   onAuth: (account: Account, termsVersion: string | undefined) => void,
-  sharingOptIn?: boolean,
+  analyticsOptIn?: boolean,
 ) {
   const { message } = await api.auth.challenge(idn.address);
   if (!isValidAuthChallenge(message, idn.address)) {
@@ -117,10 +117,10 @@ async function finishAuth(
   writeCachedBudgetAlertsEnabled(user.budgetAlertsEnabled !== false);
   writeCachedNotifyChannel(user.notifyChannel);
 
-  if (sharingOptIn !== undefined) {
-    await api.consent.update(sharingOptIn);
-    setConsent(idn.address, sharingOptIn);
-    markSharingChoiceMade(idn.address);
+  if (analyticsOptIn !== undefined) {
+    await api.consent.update(analyticsOptIn);
+    setConsent(idn.address, analyticsOptIn);
+    markAnalyticsChoiceMade(idn.address);
     /* The same screen has the Terms box; unsaved, the Terms gate would ask straight away again. */
     await api.profile.update({ termsVersion: TERMS_VERSION });
   }
@@ -180,7 +180,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
     privateKey: string;
   } | null>(null);
   const [pendingAuth, setPendingAuth] = useState<AuthIdn | null>(null);
-  const [sharingChoice, setSharingChoice] = useState<SharingChoice | null>(null);
+  const [analyticsChoice, setAnalyticsChoice] = useState<AnalyticsChoice | null>(null);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
   const identities = identityStorage.list();
@@ -215,17 +215,17 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
     setOfferError("");
     setPendingUnlockSecrets(null);
     setPendingAuth(null);
-    setSharingChoice(null);
+    setAnalyticsChoice(null);
     setTermsAccepted(false);
     setTermsOpen(false);
   };
 
   /**
-   * Enter the app, prompting for Terms + sharing choice when this browser
+   * Enter the app, prompting for Terms + analytics choice when this browser
    * has not completed that step for the address yet.
    */
   async function enterWithConsentGate(idn: AuthIdn) {
-    if (hasSharingChoiceMade(idn.address)) {
+    if (hasAnalyticsChoiceMade(idn.address)) {
       setBusy(true);
       try {
         await finishAuth(idn, onAuth);
@@ -237,20 +237,20 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
     }
 
     setPendingAuth(idn);
-    setSharingChoice(null);
+    setAnalyticsChoice(null);
     setTermsAccepted(false);
     setError("");
     setMode("consent-choice");
   }
 
-  /** Persist the signup sharing choice and finish authentication. */
+  /** Persist the signup analytics choice and finish authentication. */
   async function confirmConsentAndEnter() {
-    if (!pendingAuth || sharingChoice === null || !termsAccepted) return;
+    if (!pendingAuth || analyticsChoice === null || !termsAccepted) return;
 
     setBusy(true);
     setError("");
     try {
-      await finishAuth(pendingAuth, onAuth, sharingChoice === "in");
+      await finishAuth(pendingAuth, onAuth, analyticsChoice === "in");
     } catch (e) {
       setError(e instanceof Error ? e.message : t("error.signIn"));
       setBusy(false);
@@ -867,7 +867,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
   }
 
   if (mode === "consent-choice" && pendingAuth) {
-    const canContinue = termsAccepted && sharingChoice !== null && !busy;
+    const canContinue = termsAccepted && analyticsChoice !== null && !busy;
 
     return (
       <>
@@ -878,27 +878,23 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
           <div className="consent-card auth-share-card">
             <div className="consent-title">{t("legal.signupTitle")}</div>
             <p className="consent-desc">{t("legal.signupBody")}</p>
-            <div
-              className="auth-share-choices"
-              role="radiogroup"
-              aria-label={t("auth.sharingChoice")}
-            >
+            <div className="auth-share-choices" role="group" aria-label={t("auth.analyticsChoice")}>
               <button
                 type="button"
-                className={`auth-share-choice${sharingChoice === "in" ? " is-selected" : ""}`}
-                aria-pressed={sharingChoice === "in"}
+                className={`auth-share-choice${analyticsChoice === "in" ? " is-selected" : ""}`}
+                aria-pressed={analyticsChoice === "in"}
                 disabled={busy}
-                onClick={() => setSharingChoice("in")}
+                onClick={() => setAnalyticsChoice("in")}
               >
                 <span className="auth-share-choice-label">{t("auth.optIn")}</span>
                 <span className="auth-share-choice-hint">{t("auth.optInHint")}</span>
               </button>
               <button
                 type="button"
-                className={`auth-share-choice${sharingChoice === "out" ? " is-selected" : ""}`}
-                aria-pressed={sharingChoice === "out"}
+                className={`auth-share-choice${analyticsChoice === "out" ? " is-selected" : ""}`}
+                aria-pressed={analyticsChoice === "out"}
                 disabled={busy}
-                onClick={() => setSharingChoice("out")}
+                onClick={() => setAnalyticsChoice("out")}
               >
                 <span className="auth-share-choice-label">{t("auth.optOut")}</span>
                 <span className="auth-share-choice-hint">{t("auth.optOutHint")}</span>

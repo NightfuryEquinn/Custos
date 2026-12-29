@@ -28,7 +28,9 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
   "Fuel fills or charging sessions for a vehicle": "车辆的加油或充电记录",
   "Foods, meal and workout templates, meals, workouts, weights and the body profile; the type is encrypted, though a reminder shows if a template is for meals or workouts":
     "食物、饮食和训练模板、饮食、训练、体重和身体资料；类型已加密，但开启提醒的模板会显示属于饮食还是训练",
-  "Your choices about data sharing and health data": "你对数据共享和健康数据的选择",
+  "Your choices about analytics and health data": "你对使用统计和健康数据的选择",
+  "visit and speed statistics; nothing is sent until you turn them on":
+    "访问和速度统计；在你开启之前不会发送任何数据",
   "One-time SIWE / sign-in challenges": "一次性 SIWE 登录验证",
   "Authenticated browser sessions": "已登录的浏览器会话",
   "Web Push endpoints — one row per browser; the row is the opt-in":

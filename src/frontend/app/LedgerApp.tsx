@@ -1,6 +1,8 @@
 import { useT } from "@/frontend/lib/hooks/useT";
 import { AccountMenu } from "@/frontend/auth";
 import { allowsEmail, verifiedEmail } from "@/lib/notify-channel";
+import { AnalyticsGate } from "@/frontend/components/AnalyticsGate";
+import { setConsent } from "@/frontend/auth/lib/consent";
 import {
   SetupPreferencesModal,
   type SetupNeeds,
@@ -820,7 +822,10 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
           if (profile.accent) setAccentName(profile.accent as AccentName);
           if (profile.surface) setSurfaceName(profile.surface as SurfaceName);
         },
-        updateConsent: (optedIn) => api.consent.update(optedIn),
+        updateConsent: async (on) => {
+          await api.consent.update(on);
+          setConsent(account.address, on);
+        },
       },
     );
   };
@@ -1495,6 +1500,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
             onClosed={() => setWelcomeOpen(false)}
           />
         ) : null}
+        <AnalyticsGate address={account.address} />
         {typeof setup === "object" ? (
           <SetupPreferencesModal
             address={account.address}

@@ -60,7 +60,7 @@ Off until the user turns it on. General wellness only, not medical advice, and f
 - **Delete account** — **Account → Data & privacy → Delete Account** removes the account and everything it owns. It asks for the device passphrase and the recovery phrase, then confirms once more. The server also needs a fresh challenge signed by the account key, so a session cookie alone cannot delete anything. This device is wiped of that identity; other devices are signed out but keep their local copy until cleared.
 - **Theming** — system-aware dark mode meeting **WCAG 2.1 AA** contrast; eight accents and four surface palettes. New profiles start with vermilion on paper. Existing profiles keep their selected preset and receive its updated colors across devices.
 - **English and Simplified Chinese** — switch under **Account → Preferences**, or open the app with `?lang=en` or `?lang=zh-Hans`. The choice is stored on the device and works offline. Without a saved choice, the app follows the browser language and falls back to English. Names, notes and other text you enter are never translated. Reminder emails and pushes sent by the server stay in English; budget alerts shown by the open app use the selected language.
-- **Sessions & privacy** — HttpOnly cookies with sliding rotation, per-device revoke, local-data clear, and data-sharing consent under **Account → Data & privacy**.
+- **Sessions & privacy** — HttpOnly cookies with sliding rotation, per-device revoke, local-data clear, and opt-in statistics under **Account → Data & privacy**.
 - **Encrypted backup** — one pack covering ledger data (the full schedule, not only the viewed month) and account/profile settings (notify email, timezone, Reflections times, theme, accent and base color, nav layout), encrypted with your ledger key, download/restore via **Account → Exports & imports**. Restore keeps the original document ids so linked rows stay connected.
 - **CSV export & import** — transactions, schedule events, and to-do lists, covering your full history. Files use the same stored names and values in both languages. Schedule CSV leaves out skipped dates, repeat end dates and budget holds; use an encrypted backup for a complete copy.
 - **Encrypted ledger** — amounts, names, categories, notes, titles, holds, and to-dos encrypted client-side; unlocked with your wallet key each session.
@@ -85,20 +85,20 @@ Off until the user turns it on. General wellness only, not medical advice, and f
 
 ## Tech stack
 
-| Layer    | Stack                                                                                                               |
-| -------- | ------------------------------------------------------------------------------------------------------------------- |
-| Runtime  | [Bun](https://bun.sh)                                                                                               |
-| API      | [Hono](https://hono.dev) + Zod validation                                                                           |
-| Database | [MongoDB](https://www.mongodb.com)                                                                                  |
-| Frontend | React 19, TanStack Query, ethers v6                                                                                 |
-| Styling  | Custom theme CSS (`ledger.css`, WCAG AA) and self-hosted Zen Kaku Gothic Antique                                    |
-| Loading  | [ldrs](https://uiball.com/ldrs) trefoil spinner                                                                     |
-| Motion   | [anime.js](https://animejs.com) v4                                                                                  |
-| Tours    | [Shepherd.js](https://shepherdjs.dev)                                                                               |
-| Diagrams | [Mermaid](https://mermaid.js.org) 12 (Transparency view, dagre layout)                                              |
-| Deploy   | [Vercel](https://vercel.com) hosting + Analytics/Speed Insights only; cron via [cron-job.org](https://cron-job.org) |
-| PWA      | `public/manifest.webmanifest` + `public/sw.js` (copied into `dist/` on build)                                       |
-| Tooling  | TypeScript (`tsc --noEmit`) + [knip](https://knip.dev) (dead code detection)                                        |
+| Layer    | Stack                                                                                                                      |
+| -------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Runtime  | [Bun](https://bun.sh)                                                                                                      |
+| API      | [Hono](https://hono.dev) + Zod validation                                                                                  |
+| Database | [MongoDB](https://www.mongodb.com)                                                                                         |
+| Frontend | React 19, TanStack Query, ethers v6                                                                                        |
+| Styling  | Custom theme CSS (`ledger.css`, WCAG AA) and self-hosted Zen Kaku Gothic Antique                                           |
+| Loading  | [ldrs](https://uiball.com/ldrs) trefoil spinner                                                                            |
+| Motion   | [anime.js](https://animejs.com) v4                                                                                         |
+| Tours    | [Shepherd.js](https://shepherdjs.dev)                                                                                      |
+| Diagrams | [Mermaid](https://mermaid.js.org) 12 (Transparency view, dagre layout)                                                     |
+| Deploy   | [Vercel](https://vercel.com) hosting + opt-in Analytics/Speed Insights only; cron via [cron-job.org](https://cron-job.org) |
+| PWA      | `public/manifest.webmanifest` + `public/sw.js` (copied into `dist/` on build)                                              |
+| Tooling  | TypeScript (`tsc --noEmit`) + [knip](https://knip.dev) (dead code detection)                                               |
 
 ## Project structure
 
@@ -235,7 +235,7 @@ Schemas are defined in `src/schemas/` and wired in `src/db/collections.ts`. Inde
 | `vehicles`            | `vehicles`           | Tracked vehicles — car/EV/bike/van (E2EE name/model/plate/odometer/tank)                                                                |
 | `vehicle_fills`       | `vehicleFills`       | Fuel fills or charges per vehicle (E2EE price/quantity/odometer/station)                                                                |
 | `health_records`      | `healthRecords`      | Foods, templates, meals, sessions, weights and the body profile in one shape (E2EE; plaintext `day` on logs, reminder timing while on)  |
-| `consent`             | `consent`            | Data-sharing opt-in flag; health notice version with the dates agreed and withdrawn                                                     |
+| `consent`             | `consent`            | Analytics opt-in flag; health notice version with the dates agreed and withdrawn                                                        |
 | `auth_nonces`         | `authNonces`         | Sign-in challenge nonces (TTL on `expiresAt`)                                                                                           |
 | `sessions`            | `sessions`           | HttpOnly session tokens (hashed; TTL on `expiresAt`)                                                                                    |
 | `reminder_logs`       | `reminderLogs`       | Dedupes sent schedule reminders per occurrence/channel; TTL on `sentAt` (~400 days)                                                     |
@@ -356,7 +356,7 @@ You may be prompted to **unlock** on each visit (device passphrase and/or wallet
 | `PUT /api/health-records`                                                     | Session. Up to 200 records at once, for restore and the move to a new encryption key                                                                                                                                             |
 | `PUT /api/health-records/:id/reminder-done`                                   | Session. Which of a day's reminder times are already logged                                                                                                                                                                      |
 | `PUT/DELETE /api/consent/health`                                              | Session. Agree to the health notice, or withdraw and delete every health record                                                                                                                                                  |
-| `GET/PATCH /api/consent`                                                      | Data-sharing consent                                                                                                                                                                                                             |
+| `GET/PATCH /api/consent`                                                      | Analytics opt-in                                                                                                                                                                                                                 |
 | `POST /api/budget-alerts`                                                     | Deliver client-evaluated budget alerts (email; deduped)                                                                                                                                                                          |
 | `GET /api/fx/latest/:base`                                                    | Cached FX rates (requires `EXCHANGE_RATE_API_KEY`)                                                                                                                                                                               |
 | `GET /api/push/public-key`                                                    | VAPID application server key for browser subscription                                                                                                                                                                            |
@@ -425,7 +425,7 @@ Optional: run `bunx vercel dev` locally to test Vercel routing before deploying.
 
 ### Scheduled tasks (cron-job.org)
 
-Vercel is used for **hosting and Analytics/Speed Insights only** — it does not schedule jobs. Reminders and recurring expenses are triggered solely by [cron-job.org](https://cron-job.org) calling the hosted API.
+Vercel is used for **hosting and opt-in Analytics/Speed Insights only** — it does not schedule jobs. Reminders and recurring expenses are triggered solely by [cron-job.org](https://cron-job.org) calling the hosted API.
 
 The reminder handler polls on each run and delivers when the current time falls in an event's window: **remind-at − 15 min ≤ now ≤ remind-at + 15 min**. Set the external job to run **every 15 minutes**. Each poll is batched (document limits + ~22s budget) to stay under the ~30s cron-job.org/Vercel timeout.
 

@@ -53,7 +53,8 @@ export type BackupSettings = {
   navTabs?: ViewId[];
   navOrder?: ViewId[];
   startView?: ViewId;
-  consentOptedIn?: boolean;
+  /** Older backups carry `consentOptedIn`, an answer to a different question; it is ignored. */
+  analyticsOptedIn?: boolean;
 };
 
 export type LedgerBackupPlain = {

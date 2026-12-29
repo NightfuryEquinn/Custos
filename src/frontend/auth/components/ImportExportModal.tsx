@@ -252,7 +252,7 @@ export function ImportExportModal({
           navTabs: profile.navTabs,
           navOrder: profile.navOrder,
           startView: profile.startView,
-          consentOptedIn: consent.optedIn,
+          analyticsOptedIn: consent.analyticsOptedIn === true,
         },
       });
       const file = await encryptBackup(key, plain);

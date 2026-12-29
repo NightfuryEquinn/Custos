@@ -84,23 +84,20 @@ export const support = {
     "找不到记账钱包“{label}”，将导入“{wallet}”。",
   ],
   "legal.sharingBody": [
-    "Custos does not share your data with anyone, and never has. The data-sharing switch under Account → Data & privacy only records a preference for a possible future opt-in program that does not exist yet. If one is ever built, it will be described here and announced before any data leaves your device. Transaction amounts, titles, and notes stay end-to-end encrypted either way. Custos is free on the official host with full features. Optional tips help fund it, and never gate anything in the core ledger. The sharing program will never include health data.",
-    "Custos 从未与任何人共享你的数据，现在也不会。“账户 → 隐私设置”中的数据共享开关，只记录你对未来可能推出的自愿计划的偏好，该计划目前并不存在。如果将来推出，我们会在这里说明，并在任何数据离开你的设备之前公布。无论如何选择，收支金额、标题和备注都会保持端到端加密。官方托管的 Custos 可免费使用全部功能。自愿赞助有助于维持运作，但不会影响核心记账功能的使用。数据共享计划绝不会包含健康数据。",
+    "Custos never sells your data. Outside services see only what they need to do their part. For example, Vercel hosts the app, and reminders you turn on travel through an email service and your browser’s notification service. Visit and speed statistics from Vercel are off until you turn them on under Account → Data & privacy, and stop as soon as you turn them off. They cover that Custos was opened, how fast it loaded, and general details such as country, browser and device type. They never include what you enter or which page you are on, and they set no cookies. Transaction amounts, titles, and notes stay end-to-end encrypted either way. Custos is free on the official host with full features. Optional tips help fund it, and never gate anything in the core ledger.",
+    "Custos 绝不会出售你的数据。外部服务只会接触到履行其职责所需的内容。例如，Vercel 负责托管应用；你开启的提醒会通过邮件服务和浏览器的通知服务送达。Vercel 的访问和速度统计默认关闭，只有你在“账户 → 隐私设置”中开启后才会发送，关闭后立即停止。统计内容包括 Custos 被打开、加载速度，以及国家或地区、浏览器和设备类型等一般信息，绝不包含你输入的内容或你正在查看的页面，也不会设置 Cookie。无论如何选择，收支金额、标题和备注都会保持端到端加密。官方托管的 Custos 可免费使用全部功能。自愿打赏有助于维持运作，但不会影响核心记账功能的使用。",
   ],
-  "legal.shareTitle": ["Share Anonymized Category Totals", "共享匿名的分类总额"],
+  "legal.shareTitle": ["Help Improve Custos with Statistics", "用统计数据帮助改进 Custos"],
   "legal.shareBody": [
-    "Nothing is shared today, and nothing has ever been shared. This switch only records a preference for a possible future opt-in program. If one is ever built, Custos will describe it here and announce it before any data leaves your device. It will never include health data. Your name, wallet address, notes, and decrypted amounts always stay end-to-end encrypted.",
-    "目前没有共享任何数据，过去也从未共享。这个开关只记录你对未来可能推出的自愿计划的偏好。如果将来推出，Custos 会在这里说明，并在任何数据离开你的设备之前公布，且绝不会包含健康数据。你的名称、钱包地址、备注和解密后的金额始终保持端到端加密。",
+    "Lets Vercel, which hosts Custos, count visits and measure loading speed, with general details such as country, browser and device type. Never what you enter, your wallet address, or which page you are on.",
+    "允许托管 Custos 的 Vercel 统计访问次数和加载速度，以及国家或地区、浏览器和设备类型等一般信息。绝不包含你输入的内容、钱包地址或你正在查看的页面。",
   ],
-  "legal.shareOn": [
-    "On: recorded as a preference. Nothing is sent anywhere yet.",
-    "已开启：只记录为偏好，目前不会发送任何数据。",
-  ],
-  "legal.shareOff": ["Off: nothing is shared.", "已关闭：不共享任何数据。"],
-  "legal.signupTitle": ["Optional Data Sharing", "自愿共享数据"],
+  "legal.shareOn": ["On: visit and speed statistics are sent.", "已开启：会发送访问和速度统计。"],
+  "legal.shareOff": ["Off: no statistics are sent.", "已关闭：不会发送任何统计数据。"],
+  "legal.signupTitle": ["Optional Statistics", "自愿提供统计数据"],
   "legal.signupBody": [
-    "Record a preference for a possible future opt-in program sharing de-identified category totals, not your name, wallet address, notes, or decrypted ledger amounts. Nothing is shared today. Change this anytime under Account → Data & privacy.",
-    "记录你对未来可能推出的自愿计划的偏好。该计划只会共享去除身份信息的分类总额，不包括你的名称、钱包地址、备注或解密后的金额。目前没有共享任何数据，你可以随时在“账户 → 隐私设置”中更改。",
+    "You can let Vercel, which hosts Custos, count visits and measure loading speed. It never sees what you enter, your wallet address, or which page you are on. Change this anytime under Account → Data & privacy.",
+    "你可以允许托管 Custos 的 Vercel 统计访问次数和加载速度。它绝不会看到你输入的内容、钱包地址或你正在查看的页面。你可以随时在“账户 → 隐私设置”中更改。",
   ],
   "legal.signupLead": [
     "Custos is free on the official host with full features. Optional tips help keep the lights on, and are never a paywall on the ledger itself.",
@@ -110,9 +107,9 @@ export const support = {
     "Could not load email from the server. Try again online.",
     "无法从服务器读取邮箱，请联网后重试。",
   ],
-  "privacy.sharingFailed": [
-    "Could not update data sharing. Check your connection and try again.",
-    "无法更新数据共享设置，请检查网络后重试。",
+  "privacy.analyticsFailed": [
+    "Could not update this setting. Check your connection and try again.",
+    "无法更新此设置，请检查网络后重试。",
   ],
   "privacy.remindersFailed": [
     "Could not update email reminders. Check your connection and try again.",
@@ -178,10 +175,10 @@ export const support = {
   ],
   "privacy.alertsOff": ["Off: no budget alert emails", "已关闭：不会发送预算提醒邮件"],
   "privacy.email": ["Notification email", "通知邮箱"],
-  "privacy.sharing": ["Third-Party Data Sharing", "第三方数据共享"],
-  "privacy.sharingNote": [
-    "This saves your preference across devices. No data-sharing program is active.",
-    "这项偏好会同步到所有设备。目前没有任何数据共享计划。",
+  "privacy.analytics": ["Statistics", "使用统计"],
+  "privacy.analyticsNote": [
+    "This choice applies on all your devices.",
+    "此选择适用于你的所有设备。",
   ],
   "privacy.local": ["Cookies & Local Data", "Cookies 和本地数据"],
   "privacy.localHint": [
@@ -246,15 +243,15 @@ export const support = {
   ],
   "legal.data": ["Your Data", "你的数据"],
   "legal.dataBody": [
-    "What you enter in Custos stays yours. Ledger data you create (transactions, budgets, events, categories, and related preferences) is stored with your account. Health data has its own section below. You can download an encrypted backup or CSV copies from Account → Exports & imports. An encrypted backup opens only with the Custos identity that made it. CSV files are not encrypted, so keep them somewhere safe. You can manage sessions, reminder preferences, and data sharing from Account → Data & privacy. Clearing local browser data does not delete your server-side ledger. To delete your account and everything in it, use Delete Account on the same screen; this cannot be undone. The Custos database is hosted in Singapore. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their associated data.",
-    "你在 Custos 输入的内容归你所有。你创建的账本数据（收支记录、预算、日程、分类和相关偏好）会保存在你的账户中。健康数据请见下方的专门章节。你可以在“账户 → 导出与导入”下载加密备份或 CSV 副本。加密备份只能用创建它的 Custos 身份打开。CSV 文件没有加密，请妥善保管。你可以在“账户 → 隐私设置”中管理登录设备、提醒偏好和数据共享。清除浏览器的本地数据不会删除服务器上的账本。如需删除账户及其中所有内容，请使用同一页面的“删除账户”；此操作无法撤销。Custos 数据库托管在新加坡。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其相关数据可能会被删除。",
+    "What you enter in Custos stays yours. Ledger data you create (transactions, budgets, events, categories, and related preferences) is stored with your account. Health data has its own section below. You can download an encrypted backup or CSV copies from Account → Exports & imports. An encrypted backup opens only with the Custos identity that made it. CSV files are not encrypted, so keep them somewhere safe. You can manage sessions, reminder preferences, and statistics from Account → Data & privacy. Clearing local browser data does not delete your server-side ledger. To delete your account and everything in it, use Delete Account on the same screen; this cannot be undone. The Custos database is hosted in Singapore. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their associated data.",
+    "你在 Custos 输入的内容归你所有。你创建的账本数据（收支记录、预算、日程、分类和相关偏好）会保存在你的账户中。健康数据请见下方的专门章节。你可以在“账户 → 导出与导入”下载加密备份或 CSV 副本。加密备份只能用创建它的 Custos 身份打开。CSV 文件没有加密，请妥善保管。你可以在“账户 → 隐私设置”中管理登录设备、提醒偏好和使用统计。清除浏览器的本地数据不会删除服务器上的账本。如需删除账户及其中所有内容，请使用同一页面的“删除账户”；此操作无法撤销。Custos 数据库托管在新加坡。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其相关数据可能会被删除。",
   ],
   "legal.reminders": ["Reminders", "提醒"],
   "legal.remindersBody": [
     "Email and push reminders are optional. To send one while Custos is closed, the server keeps a readable copy of its text: an event’s title with any included comments or reserved budget amount, a Nudge’s title, goal, and description, or the words of a quest in Reflections and whether it is sent in the morning, at night or both. Turning that reminder off, or achieving the quest, removes the copy. The two times you choose for Reflections are readable too, and stay until your account is deleted. Daily routine reminders use general wording without your routine titles. Meal and workout reminders do too: while one is on, the server can read its days and times, whether it is for a meal or a workout, and which of that day’s reminders are already logged. A budget alert email contains the category name, budget and spending totals, and the wallet name if included. Email and push reminders are delivered through outside email and browser notification services.",
     "邮件提醒和推送提醒都由你自愿开启。为了在 Custos 关闭时发送提醒，服务器会保存一份可读取的提醒内容：日程标题，以及其中包含的评论或预留预算金额；习惯提醒的名称、目标和说明；或“自省”中人生目标的文字，以及在早晨、夜晚还是两个时段发送。关闭该提醒或达成人生目标后，这份内容会被删除。你为“自省”选择的两个时间同样可读取，并会保留至账户删除。日常习惯提醒只使用通用文字，不包含习惯名称。饮食和训练提醒也是如此：提醒开启时，服务器可读取提醒的日期和时间、属于饮食还是训练，以及当天哪些提醒已有记录。预算提醒邮件包含分类名称、预算和支出总额，以及钱包名称（如有）。邮件和推送提醒会通过外部的邮件服务和浏览器通知服务送达。",
   ],
-  "legal.sharing": ["Free Use & Data Sharing", "免费使用与数据共享"],
+  "legal.sharing": ["Free Use & Your Data Elsewhere", "免费使用与外部服务"],
   "legal.use": ["Acceptable Use", "使用规范"],
   "legal.useBody": [
     "Use the service only for lawful purposes. Do not attempt to disrupt the service, circumvent security controls, or access another person’s account.",
@@ -326,8 +323,8 @@ export const support = {
   "backup.readFailed": ["Could not read this backup.", "无法读取这份备份。"],
   "backup.restoreTitle": ["Restore Backup", "恢复备份"],
   "backup.restoreConfirm": [
-    "This replaces your categories and account settings (notification email, timezone, accent and base colors, navigation layout, data-sharing choice) with the backup’s. Wallets, transactions, events, to-do lists, savings and vehicles are merged: ones you already have are kept, and the rest are added.",
-    "备份中的分类和账户设置（通知邮箱、时区、强调色、底色、页面导航、数据共享选择）会替换现有设置。记账钱包、收支记录、日程、待办清单、储蓄和车辆会合并：已有的会保留，其余会添加。",
+    "This replaces your categories and account settings (notification email, timezone, accent and base colors, navigation layout, statistics choice) with the backup’s. Wallets, transactions, events, to-do lists, savings and vehicles are merged: ones you already have are kept, and the rest are added.",
+    "备份中的分类和账户设置（通知邮箱、时区、强调色、底色、页面导航、使用统计选择）会替换现有设置。记账钱包、收支记录、日程、待办清单、储蓄和车辆会合并：已有的会保留，其余会添加。",
   ],
   "backup.restoreFailed": ["Could not restore backup.", "无法恢复备份。"],
   "csv.chooseFile": ["Choose a .csv file.", "请选择 .csv 文件。"],

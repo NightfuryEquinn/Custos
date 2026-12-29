@@ -79,7 +79,7 @@ type ApiUser = {
 
 type ApiConsent = {
   id: string;
-  optedIn: boolean;
+  analyticsOptedIn?: boolean;
   /** Version of the health notice agreed to; undefined = health data is off. */
   healthVersion?: string;
   updatedAt: string;
@@ -304,10 +304,10 @@ export const api = {
     get(options?: ReadOptions) {
       return request<{ consent: ApiConsent }>("/consent", readOptions(options));
     },
-    update(optedIn: boolean) {
+    update(analyticsOptedIn: boolean) {
       return request<{ consent: ApiConsent }>("/consent", {
         method: "PATCH",
-        body: { optedIn },
+        body: { analyticsOptedIn },
       });
     },
     agreeHealth() {

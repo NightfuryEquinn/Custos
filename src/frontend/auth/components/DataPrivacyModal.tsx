@@ -13,7 +13,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
 import { EmailVerify } from "./EmailVerify";
-import { getConsent, markSharingChoiceMade, setConsent } from "../lib/consent";
+import { getConsent, markAnalyticsChoiceMade, setConsent } from "../lib/consent";
 import { clearAllLocalData } from "../lib/identity-storage";
 import {
   emitNotifyEmailChanged,
@@ -34,7 +34,7 @@ import { allowsEmail } from "@/lib/notify-channel";
  *   1. Active sessions   — list & revoke server sessions
  *   2. Email reminders   — global opt-out for all reminder emails
  *   3. Budget alerts     — email notifications near category limits
- *   4. Data sharing      — third-party consent (server-persisted opt-in/out)
+ *   4. Analytics         — visit and speed statistics (server-persisted opt-in)
  *   5. Health data      — consent for Meals and Exercise, and its withdrawal
  *   6. Local data        — clear sessions, cookies & browser storage
  *   7. Delete account    — remove the account and everything it owns
@@ -110,8 +110,8 @@ export function DataPrivacyModal({
     api.consent
       .get()
       .then(({ consent: record }) => {
-        setConsentState(record.optedIn);
-        setConsent(account.address, record.optedIn);
+        setConsentState(record.analyticsOptedIn === true);
+        setConsent(account.address, record.analyticsOptedIn === true);
         setHealthOn(!!record.healthVersion);
       })
       .catch(() => {});
@@ -148,12 +148,12 @@ export function DataPrivacyModal({
     setError("");
     try {
       const { consent: record } = await api.consent.update(next);
-      setConsentState(record.optedIn);
-      setConsent(account.address, record.optedIn);
-      markSharingChoiceMade(account.address);
+      setConsentState(record.analyticsOptedIn === true);
+      setConsent(account.address, record.analyticsOptedIn === true);
+      markAnalyticsChoiceMade(account.address);
     } catch {
       setConsentState(!next); // revert on failure
-      setError(t("privacy.sharingFailed"));
+      setError(t("privacy.analyticsFailed"));
     } finally {
       setConsentBusy(false);
     }
@@ -466,13 +466,13 @@ export function DataPrivacyModal({
 
           <div className="dm-div" />
 
-          {/* 4. Third-party data sharing consent */}
+          {/* 4. Analytics consent */}
           <div className="dm-sec">
-            <span className="fld-label">{t("privacy.sharing")}</span>
+            <span className="fld-label">{t("privacy.analytics")}</span>
             <div className="consent-card">
               <div className="consent-top">
                 <div>
-                  <div className="consent-title" id={`${uid}-sharing`}>
+                  <div className="consent-title" id={`${uid}-analytics`}>
                     {t("legal.shareTitle")}
                   </div>
                   <p className="consent-desc">{t("legal.shareBody")}</p>
@@ -480,7 +480,7 @@ export function DataPrivacyModal({
                 <label className="switch">
                   <input
                     type="checkbox"
-                    aria-labelledby={`${uid}-sharing`}
+                    aria-labelledby={`${uid}-analytics`}
                     checked={consent}
                     disabled={consentBusy}
                     onChange={toggleConsent}
@@ -493,7 +493,7 @@ export function DataPrivacyModal({
                 {consent ? t("legal.shareOn") : t("legal.shareOff")}
               </div>
             </div>
-            <p className="dm-note">{t("privacy.sharingNote")}</p>
+            <p className="dm-note">{t("privacy.analyticsNote")}</p>
           </div>
 
           <div className="dm-div" />
