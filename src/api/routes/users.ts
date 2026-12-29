@@ -1,3 +1,5 @@
+import { getClientIp } from "@/api/lib/auth";
+import { confirmEmailCode, sendEmailCode } from "@/api/lib/email-verify";
 import { refreshDailyTimezone } from "@/api/lib/daily-reminders";
 import { refreshHealthTimezone } from "@/api/lib/health-reminders";
 import { refreshNudgeTimezone } from "@/api/lib/nudges";
@@ -7,7 +9,7 @@ import { serializeDoc } from "@/api/lib/serialize";
 import type { SessionVariables } from "@/api/middleware/session";
 import { sessionAuth } from "@/api/middleware/session";
 import { getCollections, getDb } from "@/db";
-import { createUserSchema, updateUserSchema } from "@/schemas/user";
+import { createUserSchema, emailCodeSchema, updateUserSchema } from "@/schemas/user";
 import { zValidator } from "@/api/lib/validator";
 import { Hono } from "hono";
 import { ObjectId } from "mongodb";
@@ -19,8 +21,6 @@ usersRoutes.get("/me", sessionAuth, async (c) => {
   const { users } = getCollections(getDb());
   const user = await users.findOne({ _id: new ObjectId(accountId) });
   if (!user) notFound("User not found");
-  /* Prevent PWA / mobile webviews from serving a stale empty notifyEmail. */
-  c.header("Cache-Control", "no-store, no-cache, must-revalidate");
   return c.json({ user: serializeDoc(user, { keepAddress: true }) });
 });
 
@@ -72,3 +72,21 @@ usersRoutes.patch("/me", sessionAuth, zValidator("json", updateUserSchema), asyn
     await scheduleReflections(accountId, true);
   return c.json({ user: serializeDoc(updated, { keepAddress: true }) });
 });
+
+/** Mail a confirmation code to the saved notification address. */
+usersRoutes.post("/me/email-code", sessionAuth, async (c) => {
+  await sendEmailCode(c.get("accountId"), getClientIp(c));
+
+  return c.json({ ok: true });
+});
+
+usersRoutes.post(
+  "/me/email-verify",
+  sessionAuth,
+  zValidator("json", emailCodeSchema),
+  async (c) => {
+    await confirmEmailCode(c.get("accountId"), c.req.valid("json").code);
+
+    return c.json({ ok: true });
+  },
+);

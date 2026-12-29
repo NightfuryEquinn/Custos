@@ -492,7 +492,7 @@ export function EventModal({
   const t = useT();
   const editing = !!(initial && initial.id);
   const customMeta = EVENT_CATS.find((c) => c.id === "custom")!;
-  const accountNotifyEmail = useAccountNotifyEmail();
+  const notifyEmail = useAccountNotifyEmail();
   const emailsReminders = allowsEmail(readCachedNotifyChannel());
 
   const [title, setTitle] = useState(initial ? initial.title : "");
@@ -937,9 +937,11 @@ export function EventModal({
                 </div>
                 {emailsReminders ? (
                   <p className="notify-send-to">
-                    {accountNotifyEmail
-                      ? t("event.sendTo", { email: accountNotifyEmail })
-                      : t("event.setEmail")}
+                    {!notifyEmail.email
+                      ? t("event.setEmail")
+                      : notifyEmail.confirmed
+                        ? t("event.sendTo", { email: notifyEmail.email })
+                        : t("event.confirmEmail", { email: notifyEmail.email })}
                   </p>
                 ) : null}
               </div>

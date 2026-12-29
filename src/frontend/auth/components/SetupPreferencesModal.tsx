@@ -33,8 +33,13 @@ export function SetupPreferencesModal({ address, needs, onClosed }: SetupPrefere
 
   /** Save delivery first: it can fail, and nothing else should look saved when it does. */
   const save = async () => {
-    if (needs.channel && !(await draft.save())) return;
-    if (needs.login) await setKeepUnlocked(address, stay);
+    if (needs.channel && draft.dirty) {
+      const saved = await draft.save();
+      if (!saved) return;
+      if (needs.login) await setKeepUnlocked(address, stay);
+      /* Stay open for the code: until it is typed in, no reminder is mailed. */
+      if (saved.needsCode) return;
+    } else if (needs.login) await setKeepUnlocked(address, stay);
     requestClose(onClosed);
   };
 
@@ -96,7 +101,11 @@ export function SetupPreferencesModal({ address, needs, onClosed }: SetupPrefere
             disabled={draft.busy || (needs.channel && (draft.loading || !draft.channel))}
             onClick={() => void save()}
           >
-            {draft.busy ? t("state.saving") : t("action.save")}
+            {draft.busy
+              ? t("state.saving")
+              : draft.unverified
+                ? t("action.done")
+                : t("action.save")}
           </button>
         </div>
       </div>

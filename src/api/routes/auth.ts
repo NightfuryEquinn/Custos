@@ -165,7 +165,6 @@ authRoutes.post("/verify", authVerifyRateLimit, zValidator("json", authVerifySch
 });
 
 authRoutes.get("/me", sessionAuth, async (c) => {
-  c.header("Cache-Control", "no-store");
   const accountId = c.get("accountId");
   const sessionId = c.get("sessionId");
   const { users, sessions } = getCollections(getDb());

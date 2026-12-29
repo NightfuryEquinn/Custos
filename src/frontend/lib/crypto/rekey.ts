@@ -4,25 +4,45 @@
  */
 
 import { api } from "@/frontend/lib/api";
-import type {
-  CapitalPlanSecrets,
-  CategorySecrets,
-  TodoListSecrets,
-  VehicleSecrets,
-  WalletSecrets,
-} from "./e2ee";
+import { defaultSleep, retryAfterFromError } from "@/frontend/lib/category-transfer";
 import { decryptJson, encryptJson } from "./e2ee";
 
-/** Re-encrypt one payload string from oldKey to newKey. */
+/**
+ * Re-encrypt one payload from oldKey to newKey. Null means the new key already opens it:
+ * an earlier run got this far before it was interrupted, so the row needs no write.
+ */
 async function rewritePayload(
   oldKey: CryptoKey,
   newKey: CryptoKey,
   payload: string,
-): Promise<string> {
-  const secrets = await decryptJson<unknown>(oldKey, payload);
+): Promise<string | null> {
+  let secrets: unknown;
+  try {
+    secrets = await decryptJson<unknown>(oldKey, payload);
+  } catch {
+    await decryptJson<unknown>(newKey, payload);
+
+    return null;
+  }
 
   return encryptJson(newKey, secrets);
 }
+
+/** Run one API call, waiting out the server's rate limit as often as it asks. */
+async function paced<T>(call: () => Promise<T>): Promise<T> {
+  for (;;) {
+    try {
+      return await call();
+    } catch (err) {
+      const waitMs = retryAfterFromError(err);
+      if (waitMs === null) throw err;
+      await defaultSleep(waitMs);
+    }
+  }
+}
+
+/* A rate-limited read otherwise answers from the offline cache, which may be out of date. */
+const FRESH = { fresh: true };
 
 /** Page through every expense and rewrite payloads under `newKey`. */
 async function rekeyExpenses(oldKey: CryptoKey, newKey: CryptoKey): Promise<void> {
@@ -31,17 +51,13 @@ async function rekeyExpenses(oldKey: CryptoKey, newKey: CryptoKey): Promise<void
   let hasMore = true;
 
   while (hasMore) {
-    const page = await api.expenses.list({
-      limit: 100,
-      before,
-      beforeId,
-    });
+    const page = await paced(() => api.expenses.list({ limit: 100, before, beforeId }, FRESH));
 
     for (const wire of page.expenses) {
       if (wire.enc !== 1 || !wire.payload) continue;
 
       const payload = await rewritePayload(oldKey, newKey, wire.payload);
-      await api.expenses.update(wire.id, { enc: 1, payload });
+      if (payload) await paced(() => api.expenses.update(wire.id, { enc: 1, payload }));
     }
 
     hasMore = !!page.hasMore;
@@ -57,17 +73,13 @@ async function rekeyEvents(oldKey: CryptoKey, newKey: CryptoKey): Promise<void> 
   let hasMore = true;
 
   while (hasMore) {
-    const page = await api.events.list({
-      limit: 100,
-      before,
-      beforeId,
-    });
+    const page = await paced(() => api.events.list({ limit: 100, before, beforeId }, FRESH));
 
     for (const wire of page.events) {
       if (wire.enc !== 1 || !wire.payload) continue;
 
       const payload = await rewritePayload(oldKey, newKey, wire.payload);
-      await api.events.update(wire.id, { enc: 1, payload });
+      if (payload) await paced(() => api.events.update(wire.id, { enc: 1, payload }));
     }
 
     hasMore = !!page.hasMore;
@@ -83,17 +95,15 @@ async function rekeyVehicleFills(oldKey: CryptoKey, newKey: CryptoKey): Promise<
   let hasMore = true;
 
   while (hasMore) {
-    const page = await api.vehicles.fills.list({
-      limit: 100,
-      before,
-      beforeId,
-    });
+    const page = await paced(() =>
+      api.vehicles.fills.list({ limit: 100, before, beforeId }, FRESH),
+    );
 
     for (const wire of page.fills) {
       if (wire.enc !== 1 || !wire.payload) continue;
 
       const payload = await rewritePayload(oldKey, newKey, wire.payload);
-      await api.vehicles.fills.update(wire.id, { enc: 1, payload });
+      if (payload) await paced(() => api.vehicles.fills.update(wire.id, { enc: 1, payload }));
     }
 
     hasMore = page.hasMore;
@@ -105,149 +115,145 @@ async function rekeyVehicleFills(oldKey: CryptoKey, newKey: CryptoKey): Promise<
 /**
  * Decrypt every encrypted entity with `oldKey` and write it back with `newKey`.
  * Throws on the first failure so the session can keep the old key.
+ *
+ * Safe to stop and run again. `keyDecryptsLedger` (unlock.ts) decides whether an account
+ * has moved by opening its first wallet, or its categories when no wallet is encrypted, so
+ * those are written last: until everything else has moved, the next unlock starts this again.
  */
 export async function rekeyLedgerToCustos(oldKey: CryptoKey, newKey: CryptoKey): Promise<void> {
-  const { wallets } = await api.wallets.list();
-
-  for (const wire of wallets) {
-    if (wire.enc !== 1 || !wire.payload) continue;
-
-    const secrets = await decryptJson<WalletSecrets>(oldKey, wire.payload);
-    await api.wallets.update(wire.id, {
-      enc: 1,
-      payload: await encryptJson(newKey, secrets),
-    });
-  }
-
-  const categoriesWire = await api.categories.list();
-
-  if (categoriesWire.enc === 1 && categoriesWire.payload) {
-    const secrets = await decryptJson<CategorySecrets>(oldKey, categoriesWire.payload);
-    await api.categories.update({
-      enc: 1,
-      payload: await encryptJson(newKey, secrets),
-    });
-  }
-
   await rekeyExpenses(oldKey, newKey);
   await rekeyEvents(oldKey, newKey);
 
-  const { todoLists } = await api.todoLists.list();
+  const { todoLists } = await paced(() => api.todoLists.list(FRESH));
 
   for (const wire of todoLists) {
     if (wire.enc !== 1 || !wire.payload) continue;
 
-    const secrets = await decryptJson<TodoListSecrets>(oldKey, wire.payload);
-    await api.todoLists.update(wire.id, {
-      enc: 1,
-      payload: await encryptJson(newKey, secrets),
-    });
+    const payload = await rewritePayload(oldKey, newKey, wire.payload);
+    if (payload) await paced(() => api.todoLists.update(wire.id, { enc: 1, payload }));
   }
 
-  const { capitalPlans } = await api.capitalPlans.list();
+  const { capitalPlans } = await paced(() => api.capitalPlans.list(FRESH));
 
   for (const wire of capitalPlans) {
     if (wire.enc !== 1 || !wire.payload) continue;
 
-    const secrets = await decryptJson<CapitalPlanSecrets>(oldKey, wire.payload);
-    await api.capitalPlans.update(wire.id, {
-      enc: 1,
-      payload: await encryptJson(newKey, secrets),
-    });
+    const payload = await rewritePayload(oldKey, newKey, wire.payload);
+    if (payload) await paced(() => api.capitalPlans.update(wire.id, { enc: 1, payload }));
   }
 
-  const { vehicles } = await api.vehicles.list();
+  const { vehicles } = await paced(() => api.vehicles.list(FRESH));
 
   for (const wire of vehicles) {
     if (wire.enc !== 1 || !wire.payload) continue;
 
-    const secrets = await decryptJson<VehicleSecrets>(oldKey, wire.payload);
-    await api.vehicles.update(wire.id, {
-      enc: 1,
-      payload: await encryptJson(newKey, secrets),
-    });
+    const payload = await rewritePayload(oldKey, newKey, wire.payload);
+    if (payload) await paced(() => api.vehicles.update(wire.id, { enc: 1, payload }));
   }
 
   await rekeyVehicleFills(oldKey, newKey);
 
-  const { routines } = await api.daily.routines.list();
+  const { routines } = await paced(() => api.daily.routines.list(FRESH));
 
   for (const wire of routines) {
     if (wire.enc !== 1 || !wire.payload) continue;
 
     const payload = await rewritePayload(oldKey, newKey, wire.payload);
-    await api.daily.routines.update(wire.id, {
-      enc: 1,
-      payload,
-      reminder: wire.reminder,
-      quest: wire.quest,
-    });
+    if (!payload) continue;
+    await paced(() =>
+      api.daily.routines.update(wire.id, {
+        enc: 1,
+        payload,
+        reminder: wire.reminder,
+        quest: wire.quest,
+      }),
+    );
   }
 
   /* A nudge's timing and push copy are plaintext columns the PATCH replaces as a whole,
      so they are sent back exactly as stored beside the rewritten ciphertext. */
-  const { nudges } = await api.nudges.list();
+  const { nudges } = await paced(() => api.nudges.list(FRESH));
 
   for (const wire of nudges) {
     if (wire.enc !== 1 || !wire.payload) continue;
 
     const payload = await rewritePayload(oldKey, newKey, wire.payload);
-    await api.nudges.update(wire.id, {
-      enc: 1,
-      payload,
-      enabled: wire.enabled,
-      everyMin: wire.everyMin,
-      windowStart: wire.windowStart,
-      windowEnd: wire.windowEnd,
-      times: wire.times ?? null,
-      notifyDetails: wire.notifyDetails ?? null,
-      metOn: wire.metOn ?? null,
-    });
+    if (!payload) continue;
+    await paced(() =>
+      api.nudges.update(wire.id, {
+        enc: 1,
+        payload,
+        enabled: wire.enabled,
+        everyMin: wire.everyMin,
+        windowStart: wire.windowStart,
+        windowEnd: wire.windowEnd,
+        times: wire.times ?? null,
+        notifyDetails: wire.notifyDetails ?? null,
+        metOn: wire.metOn ?? null,
+      }),
+    );
   }
 
   for (const row of nudges) {
     let cursor: string | undefined;
     do {
-      const page = await api.nudges.checkIns(row.id, { cursor }, { fresh: true });
-      for (const event of page.events)
-        await api.nudges.rekeyCheckIn({
-          ...event,
-          payload: await rewritePayload(oldKey, newKey, event.payload),
-        });
+      const page = await paced(() => api.nudges.checkIns(row.id, { cursor }, FRESH));
+      for (const event of page.events) {
+        const payload = await rewritePayload(oldKey, newKey, event.payload);
+        if (payload) await paced(() => api.nudges.rekeyCheckIn({ ...event, payload }));
+      }
       cursor = page.cursor ?? undefined;
     } while (cursor);
   }
 
   /* Completions are rewritten through the same idempotent set-state the app uses,
      so each stays on its routine and period. */
-  const { completions } = await api.daily.completions.list();
+  const { completions } = await paced(() => api.daily.completions.list(FRESH));
 
   for (const wire of completions) {
     if (wire.enc !== 1 || !wire.payload) continue;
 
     const payload = await rewritePayload(oldKey, newKey, wire.payload);
-    await api.daily.completions.put({
-      routineId: wire.routineId,
-      period: wire.period,
-      reminderDone: wire.reminderDone,
-      enc: 1,
-      payload,
-    });
+    if (!payload) continue;
+    await paced(() =>
+      api.daily.completions.put({
+        routineId: wire.routineId,
+        period: wire.period,
+        reminderDone: wire.reminderDone,
+        enc: 1,
+        payload,
+      }),
+    );
   }
 
   /* The write replaces a record as a whole, so its day and reminder columns go back unchanged. */
-  const { records } = await api.health.list({ fresh: true });
-
-  await api.health.putAll(
-    await Promise.all(
-      records.map(async ({ id, day, payload, reminder, reminderDone }) => ({
-        id,
-        day,
-        enc: 1 as const,
-        payload: await rewritePayload(oldKey, newKey, payload),
-        reminder,
-        reminderDone,
-      })),
-    ),
+  const { records } = await paced(() => api.health.list(FRESH));
+  const moved = await Promise.all(
+    records.map(async ({ id, day, payload, reminder, reminderDone }) => ({
+      id,
+      day,
+      enc: 1 as const,
+      payload: (await rewritePayload(oldKey, newKey, payload)) ?? payload,
+      reminder,
+      reminderDone,
+    })),
   );
+  await paced(() => api.health.putAll(moved));
+
+  const categories = await paced(() => api.categories.list(FRESH));
+
+  if (categories.enc === 1 && categories.payload) {
+    const payload = await rewritePayload(oldKey, newKey, categories.payload);
+    if (payload) await paced(() => api.categories.update({ enc: 1, payload }));
+  }
+
+  const { wallets } = await paced(() => api.wallets.list(FRESH));
+
+  /* Reversed: the first wallet is the one the next unlock tests. */
+  for (const wire of [...wallets].reverse()) {
+    if (wire.enc !== 1 || !wire.payload) continue;
+
+    const payload = await rewritePayload(oldKey, newKey, wire.payload);
+    if (payload) await paced(() => api.wallets.update(wire.id, { enc: 1, payload }));
+  }
 }

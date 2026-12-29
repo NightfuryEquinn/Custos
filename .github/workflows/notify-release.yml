@@ -27,11 +27,16 @@ jobs:
         id: version
         run: echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
+      # The secret only ever goes to the live site, never to an address taken from the event.
       - name: Broadcast push notification
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          VERSION: ${{ steps.version.outputs.value }}
         run: |
           curl -sS -f -X POST \
-            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Authorization: Bearer $CRON_SECRET" \
             -H "Content-Type: application/json" \
-            -H "x-vercel-protection-bypass: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}" \
-            -d "{\"version\":\"${{ steps.version.outputs.value }}\"}" \
-            "${{ github.event.deployment_status.target_url }}/api/cron/notify-release"
+            -H "x-vercel-protection-bypass: $BYPASS_SECRET" \
+            -d "{\"version\":\"$VERSION\"}" \
+            "https://custos.nightfuryequinn.app/api/cron/notify-release"

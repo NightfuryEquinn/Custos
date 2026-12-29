@@ -12,6 +12,7 @@ import type { Account } from "@/frontend/lib/types";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
+import { EmailVerify } from "./EmailVerify";
 import { getConsent, markSharingChoiceMade, setConsent } from "../lib/consent";
 import { clearAllLocalData } from "../lib/identity-storage";
 import {
@@ -76,6 +77,7 @@ export function DataPrivacyModal({
      immediately while /users/me confirms from the database. */
   const [notifyEmail, setNotifyEmail] = useState(() => readCachedNotifyEmail());
   const [notifyEmailDraft, setNotifyEmailDraft] = useState(() => readCachedNotifyEmail());
+  const [verifiedEmail, setVerifiedEmail] = useState("");
   const [emailLoading, setEmailLoading] = useState(true);
   const [emailBusy, setEmailBusy] = useState(false);
   const [emailError, setEmailError] = useState("");
@@ -124,6 +126,7 @@ export function DataPrivacyModal({
         const email = user.notifyEmail?.trim() || "";
         setNotifyEmail(email);
         setNotifyEmailDraft(email);
+        setVerifiedEmail(user.verifiedEmail ?? "");
         writeCachedNotifyEmail(email);
         setEmailError("");
       })
@@ -203,6 +206,7 @@ export function DataPrivacyModal({
       const saved = user.notifyEmail?.trim() || "";
       setNotifyEmail(saved);
       setNotifyEmailDraft(saved);
+      setVerifiedEmail(user.verifiedEmail ?? "");
       writeCachedNotifyEmail(saved);
       emitNotifyEmailChanged();
     } catch {
@@ -398,9 +402,11 @@ export function DataPrivacyModal({
                 {!emailAllowed
                   ? t("privacy.deviceOnly")
                   : budgetAlertsOn
-                    ? notifyEmail
-                      ? t("privacy.alertsOnTo", { notifyEmail })
-                      : t("privacy.alertsOnNoEmail")
+                    ? !notifyEmail
+                      ? t("privacy.alertsOnNoEmail")
+                      : emailLoading || notifyEmail === verifiedEmail
+                        ? t("privacy.alertsOnTo", { notifyEmail })
+                        : t("privacy.alertsUnconfirmed")
                     : t("privacy.alertsOff")}
               </div>
             </div>
@@ -446,6 +452,16 @@ export function DataPrivacyModal({
                 </p>
               ) : null}
             </label>
+            {!emailLoading && !emailError && notifyEmail && notifyEmail !== verifiedEmail ? (
+              <EmailVerify
+                key={notifyEmail}
+                email={notifyEmail}
+                onVerified={() => {
+                  setVerifiedEmail(notifyEmail);
+                  emitNotifyEmailChanged();
+                }}
+              />
+            ) : null}
           </div>
 
           <div className="dm-div" />

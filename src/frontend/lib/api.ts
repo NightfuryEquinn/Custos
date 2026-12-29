@@ -64,6 +64,8 @@ type ApiUser = {
   address: string;
   codename: string;
   notifyEmail?: string;
+  /* The last address confirmed with a code; mail goes out only while it equals notifyEmail. */
+  verifiedEmail?: string;
   timezone?: string;
   emailRemindersEnabled?: boolean;
   budgetAlertsEnabled?: boolean;
@@ -274,6 +276,12 @@ export const api = {
       reflectTimes?: ReflectTimes;
     }) {
       return request<{ user: ApiUser }>("/users/me", { method: "PATCH", body });
+    },
+    sendEmailCode() {
+      return request<{ ok: boolean }>("/users/me/email-code", { method: "POST" });
+    },
+    verifyEmail(code: string) {
+      return request<{ ok: boolean }>("/users/me/email-verify", { method: "POST", body: { code } });
     },
   },
 

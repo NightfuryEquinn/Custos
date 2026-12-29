@@ -103,8 +103,8 @@ async function getLogoAttachment(): Promise<LogoAttachment> {
 }
 
 /**
- * Per-account outbound email budget. notifyEmail is unverified, so without this
- * one account could aim user-triggered sends at any inbox. Callers skip (never
+ * Per-account outbound email budget, so one account cannot spend the shared quota
+ * or flood its own inbox. Callers skip (never
  * fail) a send when this returns true.
  */
 export async function emailQuotaExceeded(accountId: string): Promise<boolean> {

@@ -11,10 +11,6 @@ import { ObjectId } from "mongodb";
 export const consentRoutes = new Hono<{ Variables: SessionVariables }>();
 
 consentRoutes.use("*", sessionAuth);
-consentRoutes.use("*", async (c, next) => {
-  c.header("Cache-Control", "no-store");
-  await next();
-});
 
 /** Load or create the third-party consent record for an account. */
 async function getOrCreateConsent(accountId: string) {

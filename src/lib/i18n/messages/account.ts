@@ -88,6 +88,19 @@ export const account = {
     "Could not load your reminder settings. Try again online.",
     "无法载入提醒设置，请联网后重试。",
   ],
+  "verify.needed": [
+    "Confirm {email} to get reminders there. No email is sent until you do.",
+    "请确认 {email} 是你的邮箱。确认之前不会发送任何提醒邮件。",
+  ],
+  "verify.sent": [
+    "We sent a 6-digit code to {email}. It works for 15 minutes.",
+    "已将 6 位验证码发送到 {email}，15 分钟内有效。",
+  ],
+  "verify.send": ["Send code", "发送验证码"],
+  "verify.resend": ["Send a new code", "重新发送验证码"],
+  "verify.code": ["6-digit code", "6 位验证码"],
+  "verify.confirm": ["Confirm", "确认"],
+  "verify.done": ["Email confirmed", "邮箱已确认"],
   "prefs.push": ["Notifications on This Device", "这台设备上的通知"],
   "prefs.pushHint": [
     "Get event reminders and Nudges while Custos is closed. Checked every 15 minutes; this setting affects only this device.",

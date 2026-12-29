@@ -5,6 +5,10 @@ export const everyday = {
     "持续 {span} 天的日程不能使用“{repeat}”重复",
   ],
   "event.sendTo": ["Send to {email}", "发送至 {email}"],
+  "event.confirmEmail": [
+    "Confirm {email} in Data & privacy to get this by email",
+    "请先在“隐私设置”中确认 {email}，才能收到邮件",
+  ],
   "event.setEmail": ["Set your email in Data & privacy", "请在“隐私设置”中设置邮箱"],
   "todo.deleteConfirm": [
     "Delete “{name}” and {count#its 1 task|all of its tasks}? This cannot be undone.",

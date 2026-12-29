@@ -1,4 +1,5 @@
 import { api } from "@/frontend/lib/api";
+import { verifiedEmail } from "@/lib/notify-channel";
 import { useEffect, useState } from "react";
 import { writeCachedNotifyChannel } from "@/frontend/lib/notify-channel-cache";
 import { writeCachedBudgetAlertsEnabled } from "@/frontend/lib/hooks/useBudgetAlertsEnabled";
@@ -30,9 +31,11 @@ export function writeCachedNotifyEmail(email: string): void {
   }
 }
 
-/** Load the account notify email and refresh after Data & privacy saves it. */
-export function useAccountNotifyEmail(): string {
+/** The account's notify email and whether a code confirmed it; refreshes after a save. */
+export function useAccountNotifyEmail(): { email: string; confirmed: boolean } {
   const [email, setEmail] = useState(() => readCachedNotifyEmail());
+  /* True until the server answers, so a confirmed address never flashes a warning. */
+  const [confirmed, setConfirmed] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -46,7 +49,9 @@ export function useAccountNotifyEmail(): string {
           writeCachedNotifyEmail(next);
           writeCachedBudgetAlertsEnabled(user.budgetAlertsEnabled !== false);
           writeCachedNotifyChannel(user.notifyChannel);
-          if (!cancelled) setEmail(next);
+          if (cancelled) return;
+          setEmail(next);
+          setConfirmed(!next || !!verifiedEmail(user));
         })
         .catch(() => {
           /* Keep the warm cache when the network is unavailable. */
@@ -62,5 +67,5 @@ export function useAccountNotifyEmail(): string {
     };
   }, []);
 
-  return email;
+  return { email, confirmed };
 }

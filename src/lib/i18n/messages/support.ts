@@ -172,6 +172,10 @@ export const support = {
     "On: add an email below to receive alerts",
     "已开启：请在下方填写邮箱以接收提醒",
   ],
+  "privacy.alertsUnconfirmed": [
+    "Waiting: confirm the email below to receive alerts",
+    "待确认：请先确认下方的邮箱，才能收到提醒",
+  ],
   "privacy.alertsOff": ["Off: no budget alert emails", "已关闭：不会发送预算提醒邮件"],
   "privacy.email": ["Notification email", "通知邮箱"],
   "privacy.sharing": ["Third-Party Data Sharing", "第三方数据共享"],

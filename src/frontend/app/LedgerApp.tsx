@@ -1,5 +1,6 @@
 import { useT } from "@/frontend/lib/hooks/useT";
 import { AccountMenu } from "@/frontend/auth";
+import { allowsEmail, verifiedEmail } from "@/lib/notify-channel";
 import {
   SetupPreferencesModal,
   type SetupNeeds,
@@ -305,7 +306,13 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       .me()
       .then(({ user }) => {
         if (!live) return;
-        const needs = { channel: !user.notifyChannel, login: !keepUnlockedChosen(account.address) };
+        /* An address that was never confirmed gets no mail, so ask for its code here too. */
+        const unconfirmed =
+          allowsEmail(user.notifyChannel) && !!user.notifyEmail?.trim() && !verifiedEmail(user);
+        const needs = {
+          channel: !user.notifyChannel || unconfirmed,
+          login: !keepUnlockedChosen(account.address),
+        };
         setSetup(needs.channel || needs.login ? needs : "done");
       })
       .catch(() => {

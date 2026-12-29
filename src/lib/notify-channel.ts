@@ -12,3 +12,15 @@ export function allowsEmail(channel: NotifyChannel | undefined): boolean {
 export function allowsPush(channel: NotifyChannel | undefined): boolean {
   return channel !== "email";
 }
+
+/**
+ * The address reminder and alert mail may go to: the account's own, once a code sent there
+ * was typed back. Empty otherwise, which every sender treats as "no email set".
+ */
+export function verifiedEmail(
+  user: { notifyEmail?: string; verifiedEmail?: string } | null | undefined,
+): string {
+  const address = user?.notifyEmail?.trim() ?? "";
+
+  return address && address === user?.verifiedEmail ? address : "";
+}

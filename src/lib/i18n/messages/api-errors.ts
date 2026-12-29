@@ -21,7 +21,6 @@ export const API_ERRORS_ZH: Record<string, string> = {
   "Could not create account. Try again.": "无法创建账户，请重试。",
   "Database unavailable": "数据库暂时无法使用，请稍后重试。",
   "Duplicate id": "这条记录已经存在。",
-  "EXCHANGE_RATE_API_KEY not configured": "汇率服务暂时无法使用。",
   "End date cannot be before the start date": "结束日期不能早于开始日期。",
   "End time must be after the start time": "结束时间必须晚于开始时间。",
   "Event not found": "找不到这项日程。",
@@ -65,4 +64,10 @@ export const API_ERRORS_ZH: Record<string, string> = {
   "Health data is off for this account": "这个账户没有启用健康数据。",
   "Health record not found": "找不到这条健康记录。",
   "Reminder times must be at least 15 minutes apart": "各提醒时间至少要相隔 15 分钟。",
+  "Add an email address first.": "请先填写邮箱。",
+  "Email is unavailable right now. Try again later.": "暂时无法发送邮件，请稍后再试。",
+  "Too many codes requested. Try again later.": "请求验证码过于频繁，请稍后再试。",
+  "This code has expired. Send a new one.": "验证码已失效，请重新发送。",
+  "That code is not right. Check the email and try again.": "验证码不正确，请核对邮件后重试。",
+  "Exchange rates are unavailable right now": "汇率服务暂时无法使用。",
 };

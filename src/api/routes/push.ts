@@ -7,6 +7,8 @@ import { zValidator } from "@/api/lib/validator";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
+const MAX_DEVICES = 20;
+
 export const pushRoutes = new Hono<{ Variables: SessionVariables }>();
 
 /* Application server key — public by definition, so no session required. */
@@ -23,6 +25,12 @@ pushRoutes.post("/subscribe", sessionAuth, zValidator("json", pushSubscribeSchem
   const existing = await pushSubscriptions.findOne({ endpoint });
   if (existing && existing.accountId !== accountId) {
     throw new HTTPException(409, { message: "Push endpoint is registered to another account" });
+  }
+
+  /* Every reminder goes to every row, so one account cannot collect devices without end. */
+  if (!existing && (await pushSubscriptions.countDocuments({ accountId })) >= MAX_DEVICES) {
+    const oldest = await pushSubscriptions.findOne({ accountId }, { sort: { lastSeenAt: 1 } });
+    if (oldest) await pushSubscriptions.deleteOne({ _id: oldest._id });
   }
 
   await pushSubscriptions.updateOne(

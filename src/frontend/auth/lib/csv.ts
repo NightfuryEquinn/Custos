@@ -1,5 +1,13 @@
+const FORMULA_START = /^[=+\-@\t\r]/;
+
+/**
+ * Quote one cell. Text a spreadsheet would run as a formula gets a leading apostrophe, which
+ * `parseCsv` takes off again; plain numbers such as -12.50 stay as they are.
+ */
 function escapeCsv(value: unknown): string {
-  const s = String(value == null ? "" : value);
+  let s = String(value == null ? "" : value);
+  if (FORMULA_START.test(s) && Number.isNaN(Number(s))) s = `'${s}`;
+
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
@@ -49,7 +57,9 @@ export function parseCsv(text: string): string[][] {
     rows.push(row);
   }
 
-  return rows.filter((r) => r.some((c) => c.trim() !== ""));
+  return rows
+    .filter((r) => r.some((c) => c.trim() !== ""))
+    .map((r) => r.map((c) => (c[0] === "'" && FORMULA_START.test(c.slice(1)) ? c.slice(1) : c)));
 }
 
 export function buildCsv(header: string[], rows: unknown[][]): string {
