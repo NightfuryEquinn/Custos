@@ -75,6 +75,7 @@ export const SHELL_TOUR_STEPS: TourStep[] = [
 const VIEW_STEPS: Record<ViewId, TourStep[]> = {
   overview: [
     step("overview-nav", navTarget("overview"), "right"),
+    step("overview-level", '[data-tour="tour-home-level"]'),
     step("overview-recent", '[data-tour="tour-home-open-transactions"]'),
     step("overview-today-schedule", '[data-tour="tour-home-open-schedule"]'),
     step("overview-oldest-todo", '[data-tour="tour-home-open-todos"]'),
@@ -90,6 +91,12 @@ const VIEW_STEPS: Record<ViewId, TourStep[]> = {
     step("nudge-nav", navTarget("nudge"), "right"),
     step("nudge-list", '[data-tour="tour-nudge-list"]'),
     lastStep("nudge-add", '[data-tour="tour-nudge-add"]'),
+  ],
+  reflections: [
+    step("reflections-nav", navTarget("reflections"), "right"),
+    step("reflections-times", '[data-tour="tour-reflections-times"]'),
+    step("reflections-list", '[data-tour="tour-reflections-list"]'),
+    lastStep("reflections-add", '[data-tour="tour-reflections-add"]'),
   ],
   meals: [
     step("meals-nav", navTarget("meals"), "right"),

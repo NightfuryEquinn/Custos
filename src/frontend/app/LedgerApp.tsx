@@ -21,7 +21,9 @@ import { armSyncTriggers, drainOutbox } from "@/frontend/lib/sync/engine";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { OfflineBanner } from "@/frontend/components/OfflineBanner";
 import { toast } from "@/frontend/lib/feedback";
+import { useLifeScore } from "@/frontend/lib/hooks/useLifeScore";
 import { BrandLink, MegaMenu, Sidebar, TabBar } from "@/frontend/components/Navigation";
+import { LevelPanel } from "@/frontend/components/LevelPanel";
 import { DailyHomePanel } from "@/frontend/components/DailyHomePanel";
 import { SearchRevealContext } from "@/frontend/lib/search/reveal";
 import type { SearchTarget } from "@/frontend/lib/search/model";
@@ -68,6 +70,7 @@ import type { DailyHandle } from "@/frontend/views/Daily";
 import type { ExerciseHandle } from "@/frontend/views/Exercise";
 import type { MealsHandle } from "@/frontend/views/Meals";
 import type { NudgeHandle } from "@/frontend/views/Nudge";
+import type { ReflectionsHandle } from "@/frontend/views/Reflections";
 import type { CategoriesHandle } from "@/frontend/views/Categories";
 import type { TodoListViewHandle } from "@/frontend/views/TodoList";
 import { serviceName } from "@/frontend/lib/vehicle-services";
@@ -104,6 +107,9 @@ const CategoriesView = lazy(() =>
   import("@/frontend/views/Categories").then((m) => ({ default: m.Categories })),
 );
 const DailyView = lazy(() => import("@/frontend/views/Daily").then((m) => ({ default: m.Daily })));
+const ReflectionsView = lazy(() =>
+  import("@/frontend/views/Reflections").then((m) => ({ default: m.Reflections })),
+);
 const NudgeView = lazy(() => import("@/frontend/views/Nudge").then((m) => ({ default: m.Nudge })));
 const MealsView = lazy(() => import("@/frontend/views/Meals").then((m) => ({ default: m.Meals })));
 const ExerciseView = lazy(() =>
@@ -196,6 +202,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
   }, []);
 
   const ledger = useLedger(account.address);
+  const lifeScore = useLifeScore(account.address, ledger.daily, ledger.nudges, ledger.health);
   const liveExpenseIds = useMemo(
     () => new Set([...ledger.allExpenses, ...ledger.accountExpenses].map((e) => e.id)),
     [ledger.allExpenses, ledger.accountExpenses],
@@ -251,6 +258,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
   const todoListRef = useRef<TodoListViewHandle>(null);
   const dailyRef = useRef<DailyHandle>(null);
   const nudgeRef = useRef<NudgeHandle>(null);
+  const reflectionsRef = useRef<ReflectionsHandle>(null);
   const mealsRef = useRef<MealsHandle>(null);
   const exerciseRef = useRef<ExerciseHandle>(null);
   /** The day clicked in Schedule, so the page's Add event action opens on it instead of today. */
@@ -766,8 +774,8 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
         capitalPlans: ledger.capitalPlans,
         vehicles: ledger.vehicles,
         vehicleFills: ledger.vehicleFills,
-        dailyRoutines: ledger.daily.routines,
-        dailyCompletions: ledger.daily.completions,
+        dailyRoutines: ledger.daily.stored.routines,
+        dailyCompletions: ledger.daily.stored.completions,
         dailyLoaded: ledger.daily.query.data !== undefined,
         nudges: ledger.nudges.nudges,
         nudgesLoaded: ledger.nudges.ready,
@@ -977,6 +985,11 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       run: () => nudgeRef.current?.openAdd(),
       disabled: !ledger.nudges.ready,
     },
+    reflections: {
+      label: t("quest.add"),
+      run: () => reflectionsRef.current?.openAdd(),
+      disabled: !ledger.daily.ready,
+    },
     meals: {
       label: t("meals.log"),
       run: () => mealsRef.current?.openAdd(),
@@ -1103,8 +1116,8 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                   capitalPlans={ledger.capitalPlans}
                   vehicles={ledger.vehicles}
                   vehicleFills={ledger.vehicleFills}
-                  dailyRoutines={ledger.daily.routines}
-                  dailyCompletions={ledger.daily.completions}
+                  dailyRoutines={ledger.daily.stored.routines}
+                  dailyCompletions={ledger.daily.stored.completions}
                   health={ledger.health.ready ? ledger.health.records : undefined}
                   onImportExpenses={importExpenses}
                   onImportEvents={importEvents}
@@ -1192,6 +1205,13 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                 {landed && view === "nudge" && (
                   <NudgeView ref={nudgeRef} nudge={ledger.nudges} month={month} />
                 )}
+                {landed && view === "reflections" && (
+                  <ReflectionsView
+                    ref={reflectionsRef}
+                    address={account.address}
+                    daily={ledger.daily}
+                  />
+                )}
                 {landed && (view === "meals" || view === "exercise") && (
                   <HealthGate health={ledger.health} onDecline={() => setView("overview")}>
                     {view === "meals" ? (
@@ -1213,6 +1233,16 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                     balanceExpenses={ledger.balanceExpenses}
                     todoLists={ledger.todoLists}
                     events={ledger.homeEvents}
+                    level={
+                      <LevelPanel
+                        score={lifeScore}
+                        loading={
+                          ledger.daily.loading || ledger.nudges.loading || ledger.health.loading
+                        }
+                        healthOn={ledger.health.allowed}
+                        setView={setView}
+                      />
+                    }
                     daily={<DailyHomePanel daily={ledger.daily} setView={setView} />}
                     setView={setView}
                     onEdit={setModal}

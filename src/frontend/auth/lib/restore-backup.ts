@@ -348,6 +348,7 @@ async function restoreSettings(settings: BackupSettings, api: BackupRestoreApi):
     emailRemindersEnabled: settings.emailRemindersEnabled,
     budgetAlertsEnabled: settings.budgetAlertsEnabled,
     notifyChannel: settings.notifyChannel,
+    reflectTimes: settings.reflectTimes,
   };
   if (api.updateUser && Object.values(userPatch).some((v) => v !== undefined)) {
     await api.updateUser(userPatch);

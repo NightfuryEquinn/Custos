@@ -176,6 +176,7 @@ type OverviewProps = {
   balanceExpenses?: Expense[];
   refreshedAt?: number;
   /** Daily progress panel, supplied by the shell once Daily exists. */
+  level?: ReactNode;
   daily?: ReactNode;
 };
 
@@ -195,6 +196,7 @@ export function Overview({
   events = [],
   balanceExpenses,
   refreshedAt = 0,
+  level,
   daily,
   setView,
   onEdit,
@@ -255,6 +257,7 @@ export function Overview({
       </section>
       <div className="journal-columns">
         <section className="journal-timeline" aria-label={t("home.todayLabel")}>
+          {level}
           <section className="panel">
             <div className="panel-head panel-head--row" data-animate="fade-up">
               <h2>{t("home.agenda")}</h2>

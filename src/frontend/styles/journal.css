@@ -801,6 +801,22 @@
   margin-top: 0;
 }
 
+/* Life level and Reflections */
+.level-panel .daily-progress progress {
+  flex: 1 1 160px;
+}
+.level-panel .health-facts,
+.level-panel .recent-list {
+  margin-top: var(--sp-4);
+}
+.quest-times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-7);
+}
+
 /* Nudge */
 .nudge-notice {
   display: flex;

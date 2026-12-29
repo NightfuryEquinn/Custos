@@ -10,6 +10,7 @@ export type SearchKind =
   | "budget"
   | "todo"
   | "daily"
+  | "quest"
   | "nudge"
   | "capital"
   | "vehicle"

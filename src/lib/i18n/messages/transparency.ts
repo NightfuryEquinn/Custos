@@ -14,7 +14,8 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
   "Transactions (expense or income)": "收支记录（支出或收入）",
   "Calendar events and reminders": "日程和提醒",
   "Named task lists": "待办清单",
-  "Recurring checklist routines for the Daily page": "日常打卡页面的日常习惯",
+  "Recurring checklist routines for the Daily page, and the quests in Reflections":
+    "日常打卡页面的日常习惯，以及“自省”中的人生目标",
   "One row per routine and period, so a checkbox can be set again without creating a second row; points and streaks are worked out on your device from these rows":
     "每个习惯在每个周期只有一行，重复勾选不会产生第二行；积分和连续打卡由你的设备根据这些记录计算",
   "Repeating push reminders with a daily goal; the schedule and the notification text sit in the clear so the server can send one while Custos is closed":
@@ -84,6 +85,12 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
   "optional link when a bill payment was logged": "记录账单付款时的可选关联",
   "cron scan cursor for reminder delivery — oldest/never-scanned first":
     "定时任务发送提醒的扫描位置：最早或从未扫描的优先",
+  "when Reflections pushes are sent; undefined means these defaults":
+    "“自省”推送的发送时间；未定义表示使用这些默认时间",
+  "next Reflections push; null while no quest has one on":
+    "下次“自省”推送的时间；没有人生目标开启推送时为 null",
+  "a quest's words and when to send them; plaintext, only while its push is on":
+    "人生目标的文字和发送时段；明文，仅在推送开启时保留",
   "name, icon, tasks[]": "名称、图标、待办事项",
   "title, notes, recurrence history, archive day and reminder preference":
     "名称、备注、重复方式记录、归档日期和提醒偏好",
@@ -153,6 +160,7 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
   "when you withdrew; kept as proof of your choice": "撤回同意的时间；保留作为你的选择的凭证",
 
   // Diagrams
+  "enc + payload · quest push text in the clear": "enc + payload · 人生目标推送文字未加密",
   "enc + payload · day and reminder times in the clear": "enc + payload · 日期和提醒时间未加密",
   "Browser client": "浏览器",
   "React UI": "React 界面",

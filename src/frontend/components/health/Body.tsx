@@ -1,3 +1,4 @@
+import { DatePicker } from "@/frontend/components/DateTimePicker";
 import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { Icon, Segmented } from "@/frontend/components/ui";
 import { AreaTrend, TipLine } from "@/frontend/charts";
@@ -28,6 +29,7 @@ import {
 import { useState } from "react";
 import {
   asText,
+  DeleteButton,
   HealthDialog,
   needNumber,
   NumberField,
@@ -49,7 +51,7 @@ export const profileOf = (records: HealthRecord[]) => recordsOf(records, "profil
 
 /** One weight per day: replace what that day already has. */
 function weightChange(records: HealthRecord[], day: string, kg: number) {
-  const [first, ...rest] = recordsOf(records, "weight").filter((r) => r.day === day);
+  const [first, ...rest] = weightsOn(records, day);
   const save: HealthRecord = {
     id: first?.id ?? clientObjectId(),
     day,
@@ -60,38 +62,69 @@ function weightChange(records: HealthRecord[], day: string, kg: number) {
   return { save, remove: rest.map((r) => r.id) };
 }
 
-/** Log a weight for one day. */
+/** The weights saved for one day; two devices can each make one offline. */
+const weightsOn = (records: HealthRecord[], day: string) =>
+  recordsOf(records, "weight").filter((r) => r.day === day);
+
+/** Log a weight for a day, or with `editing` correct the one that day already has. */
 export function WeightDialog({
   health,
   day,
-  dayLabel,
+  editing = false,
   onClose,
 }: {
   health: HealthState;
   day: string;
-  dayLabel: string;
+  editing?: boolean;
   onClose: () => void;
 }) {
   const t = useT();
   const [kg, setKg] = useState(() => asText(weightFor(health.records, day)));
+  const [date, setDate] = useState(day);
+  const mine = editing ? weightsOn(health.records, day) : [];
+  const taken = date !== day ? weightsOn(health.records, date)[0] : undefined;
 
   return (
     <HealthDialog
-      title={t("body.updateWeight")}
-      value={kg}
+      title={editing ? t("body.editWeight") : t("body.updateWeight")}
+      value={[kg, date]}
       onClose={onClose}
+      aside={
+        editing ? (
+          <DeleteButton
+            health={health}
+            ids={mine.map((r) => r.id)}
+            name={t("body.weightOn", { day: dayLabel(day, true) })}
+            onDeleted={onClose}
+          />
+        ) : undefined
+      }
       onSubmit={async () => {
+        if (date > health.today!) throw new Error(t("body.futureDate"));
         const { save, remove } = weightChange(
           health.records,
-          day,
+          date,
           needNumber(t("body.weight"), kg, MIN_KG, MAX_KG),
         );
-        await health.change({ save: [save], remove });
+        /* A weight moved to another day leaves nothing behind on the old one. */
+        const left = date === day ? [] : mine.map((r) => r.id);
+        await health.change({ save: [save], remove: [...remove, ...left] });
         toast(t("health.saved"));
       }}
     >
       <NumberField label={t("body.weightKg")} value={kg} onChange={setKg} />
-      <p className="fld-hint">{t("body.weightFor", { day: dayLabel })}</p>
+      <div className="editor-field">
+        <span className="fld-label">{t("date.label")}</span>
+        <DatePicker value={date} onChange={setDate} />
+      </div>
+      {taken ? (
+        <p className="fld-hint">
+          {t("body.replaces", {
+            day: dayLabel(date, true),
+            weight: t("body.kg", { n: fmtNumber(taken.data.kg) }),
+          })}
+        </p>
+      ) : null}
     </HealthDialog>
   );
 }
@@ -312,9 +345,11 @@ export function BodyPanel({
   const kg = weightFor(health.records, day);
   const bmi = profile && kg && !profile.expecting ? bmiOf(kg, profile.heightCm) : undefined;
   const marked = profile ? NUTRIENTS.filter(({ key }) => profile.levels[key]) : [];
-  const weights = recordsOf(health.records, "weight")
-    .sort((a, b) => a.day!.localeCompare(b.day!))
-    .slice(-TREND_WEIGHTS);
+  const allWeights = recordsOf(health.records, "weight").sort((a, b) =>
+    a.day!.localeCompare(b.day!),
+  );
+  const weights = allWeights.slice(-TREND_WEIGHTS);
+  const [editDay, setEditDay] = useState<string | null>(null);
   /** One weight in words. */
   const weightText = (i: number) => t("body.kg", { n: fmtNumber(weights[i]!.data.kg) });
 
@@ -381,6 +416,35 @@ export function BodyPanel({
       ) : (
         <p className="dm-lead">{t("body.empty")}</p>
       )}
+      {allWeights.length ? (
+        <details className="health-more health-history">
+          <summary>{t("body.weightHistory")}</summary>
+          <p className="fld-hint">{t("body.weightHistoryHint")}</p>
+          <ul className="health-rows">
+            {allWeights.toReversed().map((r) => (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  className="health-row"
+                  aria-label={t("common.editNamed", {
+                    title: t("body.weightOn", { day: dayLabel(r.day!, true) }),
+                  })}
+                  onClick={() => setEditDay(r.day!)}
+                >
+                  <span className="health-row-name">{dayLabel(r.day!, true)}</span>
+                  <span className="health-row-value">
+                    {t("body.kg", { n: fmtNumber(r.data.kg) })}
+                  </span>
+                  <Icon name="edit" size={14} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      {editDay ? (
+        <WeightDialog health={health} day={editDay} editing onClose={() => setEditDay(null)} />
+      ) : null}
     </section>
   );
 }

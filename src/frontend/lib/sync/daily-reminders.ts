@@ -7,17 +7,31 @@ import {
 } from "@/frontend/lib/crypto/codec";
 import { ledgerKeyStore } from "@/frontend/lib/crypto/key-store";
 import type { OutboxEntry } from "@/frontend/lib/sync/types";
-import { type DailyRoutine, type DailyCompletion, currentPeriod } from "@/lib/daily";
+import {
+  QUEST_TEXT_MAX,
+  type DailyRoutine,
+  type DailyCompletion,
+  currentPeriod,
+} from "@/lib/daily";
 import { zonedTodayIso } from "@/lib/recurring";
 import { DEFAULT_TIMEZONE } from "@/lib/timezone";
 
 function reminderColumns(routine: DailyRoutine, today: string) {
-  if (routine.archivedOn || routine.reminder?.enabled === false) return null;
+  if (routine.quest || routine.archivedOn || routine.reminder?.enabled === false) return null;
   const lastEffective = routine.schedule.findLastIndex((rule) => rule.from <= today);
   return {
     time: routine.reminder?.time || "19:00",
     schedule: routine.schedule.slice(Math.max(0, lastEffective)),
   };
+}
+
+/** What a quest's push says and when, or null once it is achieved or has no push on. */
+function questColumn({ quest, title, notes, archivedOn }: DailyRoutine) {
+  if (!quest?.slots.length || archivedOn) return null;
+  const text = [title, notes].filter(Boolean).join("\n").slice(0, QUEST_TEXT_MAX);
+
+  /* A cut can land inside an emoji; drop the half that is left. */
+  return { slots: quest.slots, text: text.replace(/[\ud800-\udbff]$/, "") };
 }
 
 export async function dailyDispatchBody(
@@ -35,6 +49,7 @@ export async function dailyDispatchBody(
   return {
     ...wire,
     reminder: reminderColumns(routine, zonedTodayIso(user.timezone ?? DEFAULT_TIMEZONE)),
+    quest: questColumn(routine),
   };
 }
 

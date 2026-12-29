@@ -674,12 +674,7 @@ export const Exercise = forwardRef<
       ) : open?.kind === "template" ? (
         <TemplateDialog health={health} template={open.template} onClose={close} />
       ) : open?.kind === "weight" ? (
-        <WeightDialog
-          health={health}
-          day={today}
-          dayLabel={dayLabel(today, true)}
-          onClose={close}
-        />
+        <WeightDialog health={health} day={today} onClose={close} />
       ) : null}
     </div>
   );

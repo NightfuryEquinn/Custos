@@ -9,6 +9,7 @@ export const NAV_ITEMS = [
   ["overview", "overview"],
   ["daily", "daily"],
   ["nudge", "bell"],
+  ["reflections", "quest"],
   ["todos", "checklist"],
   ["schedule", "calendar"],
   ["meals", "meals"],
@@ -72,7 +73,7 @@ export const VIEW_CONTROLS: Partial<Record<ViewId, "w" | "m" | "wm">> = {
 export const NAV_GROUPS: ReadonlyArray<
   readonly [id: "everyday" | "health" | "money" | "tools", ids: readonly string[]]
 > = [
-  ["everyday", ["overview", "daily", "nudge", "todos", "schedule"]],
+  ["everyday", ["overview", "daily", "nudge", "reflections", "todos", "schedule"]],
   ["health", ["meals", "exercise"]],
   ["money", ["transactions", "budgets", "recurring", "piggies", "capitals", "insights"]],
   ["tools", ["vehicles", "calculator", "categories", "transparency"]],

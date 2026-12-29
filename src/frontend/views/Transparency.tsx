@@ -42,6 +42,16 @@ export const COLLECTIONS: CollectionDoc[] = [
         note: "email | push | both; where event reminders and budget alerts go",
       },
       {
+        key: "reflectTimes?",
+        value: '{ morning: "08:00", night: "21:00" }',
+        note: "when Reflections pushes are sent; undefined means these defaults",
+      },
+      {
+        key: "reflectNextAt?",
+        value: "ISO date | null",
+        note: "next Reflections push; null while no quest has one on",
+      },
+      {
         key: "supporterSince?",
         value: "ISO date",
         note: "Set only by the grant script; drives a cosmetic chip and gates nothing",
@@ -213,7 +223,7 @@ export const COLLECTIONS: CollectionDoc[] = [
   },
   {
     name: "daily_routines",
-    purpose: "Recurring checklist routines for the Daily page",
+    purpose: "Recurring checklist routines for the Daily page, and the quests in Reflections",
     encrypted: true,
     fields: [
       { key: "accountId", value: '"64b6…"', note: "users._id hex (opaque)" },
@@ -227,6 +237,11 @@ export const COLLECTIONS: CollectionDoc[] = [
         key: "Reminder schedule",
         value: "Local time and recurrence",
         note: "The server uses active reminder timing and dispatch state to send a generic push.",
+      },
+      {
+        key: "quest?",
+        value: '{ slots: ["morning"], text: "Be patient" }',
+        note: "a quest's words and when to send them; plaintext, only while its push is on",
       },
       { key: "createdAt / updatedAt", value: "ISO dates" },
     ],
@@ -536,7 +551,7 @@ const RELATIONSHIP_CHART = `flowchart TB
     Caps["capital_plans<br/>enc + payload"]
     Vehicles["vehicles<br/>enc + payload"]
     Fills["vehicle_fills<br/>enc + payload"]
-    Routines["daily_routines<br/>enc + payload"]
+    Routines["daily_routines<br/>enc + payload · quest push text in the clear"]
     Completions["daily_completions<br/>routineId · period · enc + payload"]
     Nudges["nudges<br/>enc + payload · timing and push text in the clear"]
     CheckIns["nudge_check_ins<br/>nudgeId · day · seq · enc + payload"]
@@ -752,6 +767,7 @@ export function Transparency() {
         <ul className="transparency-reminders">
           <li>{t("transparency.remindersCalendar")}</li>
           <li>{t("transparency.remindersNudge")}</li>
+          <li>{t("transparency.remindersQuest")}</li>
           <li>{t("transparency.remindersHealth")}</li>
           <li>{t("transparency.remindersBudget")}</li>
         </ul>

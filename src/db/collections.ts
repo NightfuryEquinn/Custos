@@ -221,6 +221,8 @@ type VehicleFillDocument = {
 };
 
 type DailyRoutineDocument = {
+  /** A Reflections quest's push text and slots; present only while a push is on. */
+  quest?: { slots: import("@/lib/daily").QuestSlot[]; text: string };
   reminder?: import("@/lib/daily-reminder").DailyReminder | null;
   nextReminderAt?: Date | null;
   lastReminderPeriod?: string;

@@ -67,8 +67,8 @@ export const account = {
     "之后可随时在“账户 → 偏好设置”更改。",
   ],
   "channel.lead": [
-    "Choose how event reminders and budget alerts reach you. Nudge and Daily reminders always use device notifications.",
-    "选择接收日程提醒和预算提醒的方式。习惯提醒和日常打卡始终使用设备通知。",
+    "Choose how event reminders and budget alerts reach you. Nudge, Daily and Reflections reminders always use device notifications.",
+    "选择接收日程提醒和预算提醒的方式。习惯提醒、日常打卡和自省始终使用设备通知。",
   ],
   "channel.email": ["Email", "邮件"],
   "channel.emailHint": ["Sent to the address below.", "发送到下方的邮箱。"],

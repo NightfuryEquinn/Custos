@@ -134,6 +134,13 @@ export async function ensureIndexes(db: Db): Promise<void> {
         { partialFilterExpression: { nextReminderAt: { $type: "date" } } },
       ),
     db.collection(COLLECTIONS.dailyRoutines).createIndex({ accountId: 1, createdAt: 1 }),
+    /* Cron scan: only accounts with a Reflections push on carry a next time. */
+    db
+      .collection(COLLECTIONS.users)
+      .createIndex(
+        { reflectNextAt: 1 },
+        { partialFilterExpression: { reflectNextAt: { $type: "date" } } },
+      ),
     db
       .collection(COLLECTIONS.dailyCompletions)
       .createIndex({ period: 1 }, { partialFilterExpression: { reminderDone: { $exists: true } } }),

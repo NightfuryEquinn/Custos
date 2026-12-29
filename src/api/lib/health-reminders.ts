@@ -15,7 +15,7 @@ const COPY = {
 
 /** The earliest of a template's times at or after `from`. */
 export function nextHealthReminder(
-  { times, schedule }: HealthReminder,
+  { times, schedule }: Pick<HealthReminder, "times" | "schedule">,
   zone: string,
   from: Date,
 ): Date | null {

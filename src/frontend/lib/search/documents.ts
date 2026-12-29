@@ -14,7 +14,7 @@ export type SearchSource = Pick<
   SearchLedger,
   "wallets" | "categoryIndex" | "todoLists" | "capitalPlans" | "vehicles"
 > & {
-  daily: Pick<SearchLedger["daily"], "routines" | "completions">;
+  daily: Pick<SearchLedger["daily"], "routines" | "completions" | "quests">;
   nudges: Pick<SearchLedger["nudges"], "nudges">;
   health: Pick<SearchLedger["health"], "records" | "allowed">;
 };
@@ -206,6 +206,14 @@ export function buildSearchDocuments(
         completion.id,
       );
   }
+  for (const quest of ledger.daily.quests)
+    add(
+      quest.title,
+      quest.archivedOn ? t("search.achievedQuest") : t("search.quest"),
+      quest.notes,
+      t("nav.reflections"),
+      { kind: "quest", view: "reflections", id: quest.id },
+    );
   for (const { id, day, data } of ledger.health.allowed ? ledger.health.records : []) {
     if (data.k === "food")
       add(data.name, t("search.food"), data.serving, t("nav.meals"), {

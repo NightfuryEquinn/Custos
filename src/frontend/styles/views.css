@@ -403,6 +403,14 @@
   .journal-app .daily-task-row > .daily-task-error {
     grid-column: 2 / -1;
   }
+  /* A quest is a sentence with a wide button, so its details go under it. */
+  .journal-app .quest-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .journal-app .quest-row > .daily-task-meta {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
   .journal-app .journal-page-heading {
     padding-top: var(--sp-4);
   }
@@ -717,6 +725,9 @@
   flex: none;
   font-variant-numeric: tabular-nums;
 }
+.health-history .health-row-value {
+  margin-left: auto;
+}
 .health-row > svg {
   color: var(--ink-soft);
 }
@@ -874,7 +885,8 @@
   font-weight: 500;
   cursor: pointer;
 }
-.modal .health-more > .fld-hint {
+.modal .health-more > .fld-hint,
+.health-history > .fld-hint {
   margin: 0 0 var(--sp-3);
 }
 .health-items li:not(.health-found > li) {

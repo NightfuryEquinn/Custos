@@ -1,6 +1,6 @@
 import { t } from "@/lib/i18n";
 import type { Nudge, NudgeCheckIn } from "@/lib/nudge";
-import type { DailyCompletion, DailyRoutine } from "@/lib/daily";
+import type { DailyCompletion, DailyRoutine, ReflectTimes } from "@/lib/daily";
 import type { HealthRecord } from "@/lib/health";
 /**
  * Client-only encrypted ledger backup — download / restore a portable blob.
@@ -43,6 +43,8 @@ export type BackupSettings = {
   budgetAlertsEnabled?: boolean;
   /** Present on backups from 9.1.1 onward, once the account has chosen. */
   notifyChannel?: NotifyChannel;
+  /** Present on backups from 10.2.0 onward, once the account has changed them. */
+  reflectTimes?: ReflectTimes;
   tourPreference?: TourPreference;
   toursSeen?: string[];
   accent?: string;

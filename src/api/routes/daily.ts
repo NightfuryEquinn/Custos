@@ -1,5 +1,6 @@
 import { dailyReminderColumns } from "@/api/lib/daily-reminders";
 import { accountTimezone } from "@/api/lib/nudges";
+import { scheduleReflections } from "@/api/lib/reflections";
 import { zonedTodayIso } from "@/lib/recurring";
 import { notFound } from "@/api/lib/errors";
 import { randomObjectId } from "@/api/lib/ids";
@@ -57,9 +58,12 @@ dailyRoutes.post("/routines", zValidator("json", createDailyRoutineSchema), asyn
     enc: body.enc,
     payload: body.payload,
     ...(body.reminder !== undefined ? await dailyReminderColumns(accountId, body.reminder) : {}),
+    ...(body.quest ? { quest: body.quest } : {}),
     createdAt: now,
     updatedAt: now,
   });
+
+  if (body.quest) await scheduleReflections(accountId);
 
   return c.json({ routine: serializeDoc(doc) }, created ? 201 : 200);
 });
@@ -81,13 +85,21 @@ dailyRoutes.patch("/routines/:id", zValidator("json", updateDailyRoutineSchema),
         ...(body.reminder !== undefined
           ? await dailyReminderColumns(accountId, body.reminder)
           : {}),
+        ...(body.quest ? { quest: body.quest } : {}),
       },
-      ...(body.reminder === undefined ? { $unset: { reminder: "", nextReminderAt: "" } } : {}),
+      $unset: {
+        ...(body.reminder === undefined
+          ? { reminder: "" as const, nextReminderAt: "" as const }
+          : {}),
+        ...(body.quest ? {} : { quest: "" as const }),
+      },
     },
     { returnDocument: "after" },
   );
 
   if (!updated) notFound("Routine not found");
+  if (body.quest) await scheduleReflections(accountId);
+
   return c.json({ routine: serializeDoc(updated) });
 });
 
