@@ -217,7 +217,7 @@ function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
         </p>
         {!loading && unavailable.length > 0 && (
           <div className="global-search-status">
-            {t("search.unavailable", { value: unavailable.join(", ") })}
+            {t("search.unavailable", { value: unavailable.join(t("common.listSeparator")) })}
             <button className="link-btn" onClick={retry}>
               {t("action.retry")}
             </button>

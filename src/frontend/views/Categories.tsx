@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { useT } from "@/frontend/lib/hooks/useT";
 import {
@@ -239,7 +240,7 @@ function CategoryEditor({
         );
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("category.saveFailed"));
+      setError(errorText(e, t("category.saveFailed")));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -577,7 +578,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
     try {
       if (await persist(next)) toast(t("category.restored", { label }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("category.restoreFailed"));
+      setError(errorText(err, t("category.restoreFailed")));
     } finally {
       setRestoringId(null);
     }
@@ -678,7 +679,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
       const failed: TransferProgress = {
         ...(progressRef.current ?? nextProgress),
         inFlight: false,
-        error: err instanceof Error ? err.message : t("category.transferFailed"),
+        error: errorText(err, t("category.transferFailed")),
       };
       progressRef.current = failed;
       setProgress(failed);

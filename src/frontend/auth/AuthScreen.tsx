@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { rich, useT } from "@/frontend/lib/hooks/useT";
 import { t } from "@/lib/i18n";
 import { TERMS_VERSION } from "@/lib/legal";
@@ -230,7 +231,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       try {
         await finishAuth(idn, onAuth);
       } catch (e) {
-        setError(e instanceof Error ? e.message : t("error.signIn"));
+        setError(errorText(e, t("error.signIn")));
         setBusy(false);
       }
       return;
@@ -252,7 +253,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
     try {
       await finishAuth(pendingAuth, onAuth, analyticsChoice === "in");
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error.signIn"));
+      setError(errorText(e, t("error.signIn")));
       setBusy(false);
     }
   }
@@ -344,7 +345,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
         vault,
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error.signIn"));
+      setError(errorText(e, t("error.signIn")));
       setBusy(false);
     }
   }
@@ -384,7 +385,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       setMode("passphrase");
       setBusy(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("auth.phraseInvalid"));
+      setError(errorText(e, t("auth.phraseInvalid")));
       setBusy(false);
     }
   }
@@ -475,7 +476,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       }
       await completeUnlock(secrets);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("auth.vaultFailed"));
+      setError(errorText(e, t("auth.vaultFailed")));
       setBusy(false);
     }
   }
@@ -503,7 +504,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       pass = await unlockWithBiometric(pendingIdn.address, controller.signal);
     } catch (e) {
       if (controller.signal.aborted) return;
-      if (!silent) setError(e instanceof Error ? e.message : t("auth.faceIdUnlockFailed"));
+      if (!silent) setError(errorText(e, t("auth.faceIdUnlockFailed")));
       setBusy(false);
       return;
     }
@@ -594,7 +595,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
       const address = getAddress(accs[0]!);
       await enterWithConsentGate({ address, injected: true });
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("auth.walletCancelled"));
+      setError(errorText(e, t("auth.walletCancelled")));
       setBusy(false);
     }
   }

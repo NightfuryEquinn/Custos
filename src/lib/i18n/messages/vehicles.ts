@@ -3,7 +3,7 @@ export const vehicles = {
   "vehicle.kind.car": ["Car", "汽车"],
   "vehicle.kind.ev": ["EV", "电动车"],
   "vehicle.kind.bike": ["Bike", "摩托车"],
-  "vehicle.kind.van": ["Van", "货车"],
+  "vehicle.kind.van": ["Van", "面包车"],
   "vehicle.noun.fuel": ["fill-up", "加油"],
   "vehicle.noun.power": ["charge", "充电"],
   "vehicle.unitLong.fuel": ["litres", "公升"],
@@ -86,7 +86,7 @@ export const vehicles = {
   "vehicle.quantityInvalid": ["Enter an amount above 0.", "请输入大于 0 的数量。"],
   "vehicle.odometer": ["Odometer, km (optional)", "目前里程，公里（选填）"],
   "vehicle.station": ["{stationNoun} (optional)", "{stationNoun}（选填）"],
-  "vehicle.partial": ["Partial {noun}, not filled to full", "这次{noun}没有加满或充满"],
+  "vehicle.partial": ["Partial {noun}, not filled to full", "这次{noun}未满"],
   "vehicle.fillAdd": ["Add {noun}", "添加{noun}记录"],
   "vehicle.updated": ["Vehicle updated", "已更新车辆"],
   "vehicle.added": ["Vehicle added", "已添加车辆"],
@@ -96,7 +96,7 @@ export const vehicles = {
   "vehicle.empty": ["No Vehicles Yet", "还没有车辆"],
   "vehicle.emptyHint": [
     "Add a car, EV, bike or van to start tracking fuel or charging costs.",
-    "添加汽车、电动车、摩托车或货车，开始记录加油或充电费用。",
+    "添加汽车、电动车、摩托车或面包车，开始记录加油或充电费用。",
   ],
   "vehicle.insights": ["Vehicle Insights", "用车分析"],
   "vehicle.locked": [
@@ -109,7 +109,7 @@ export const vehicles = {
   ],
   "vehicle.lockedProgress": ["{label} fuel insights unlock progress", "{label}的用车分析解锁进度"],
   "vehicle.delete": ["Delete vehicle", "删除车辆"],
-  "vehicle.fillsLogged": ["{count} {fillNoun}s logged", "已记录 {count} 次{fillNoun}"],
+  "vehicle.fillsLogged": ["{count} {fillNoun}{count#|s} logged", "已记录 {count} 次{fillNoun}"],
   "vehicle.fillsToUnlock": [
     "{fillsHave} of {fillsNeeded} {fillNoun}s to unlock insights",
     "已记录 {fillsHave}/{fillsNeeded} 次{fillNoun}，记满即可查看分析",
@@ -149,13 +149,13 @@ export const vehicles = {
   "fuel.annual": ["Projected annual cost", "预计每年费用"],
   "fuel.longer": ["Longer Than Usual Between {fillNoun}s", "距离上次{fillNoun}比平时久"],
   "fuel.longerBody": [
-    "{lastGapDays} days since your last one, vs a usual {medianDaysBetweenFills}. This could mean less driving, or a missed log.",
+    "{lastGapDays} {lastGapDays#day|days} since your last one, vs a usual {medianDaysBetweenFills}. This could mean less driving, or a missed log.",
     "距离上次已有 {lastGapDays} 天，平时约 {medianDaysBetweenFills} 天。可能是开车少了，或漏记一次。",
   ],
   "fuel.daysSince": ["Days since last", "距离上次的天数"],
   "fuel.sooner": ["Sooner Than Usual Back at the {stationNoun}", "比平时更早去{stationNoun}"],
   "fuel.soonerBody": [
-    "{lastGapDays} days since your last {fillNoun}, vs a usual {medianDaysBetweenFills}.",
+    "{lastGapDays} {lastGapDays#day|days} since your last {fillNoun}, vs a usual {medianDaysBetweenFills}.",
     "距离上次{fillNoun}只有 {lastGapDays} 天，平时约 {medianDaysBetweenFills} 天。",
   ],
   "fuel.logOdometer": ["Log Your Odometer to Unlock Efficiency", "记录里程，查看耗用效率"],

@@ -39,6 +39,8 @@ export const data = {
   "time.from": ["from {time}", "{time} 开始"],
   "time.until": ["until {time}", "至 {time}"],
   "time.dayOf": ["Day {day} of {total}", "第 {day} 天，共 {total} 天"],
+  "time.amShort": ["AM", "上午"],
+  "time.pmShort": ["PM", "下午"],
   "time.am": ["{time} AM", "上午 {time}"],
   "time.pm": ["{time} PM", "下午 {time}"],
 

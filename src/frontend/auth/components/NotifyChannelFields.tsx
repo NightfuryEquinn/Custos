@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { t as translate } from "@/lib/i18n";
 import { api } from "@/frontend/lib/api";
 import { toast } from "@/frontend/lib/feedback";
@@ -103,7 +104,7 @@ export function useNotifyChannelDraft() {
 
       return { needsCode: allowsEmail(channel) && stored !== user.verifiedEmail };
     } catch (e) {
-      setError(e instanceof Error ? e.message : translate("error.save"));
+      setError(errorText(e, translate("error.save")));
       return null;
     } finally {
       setBusy(false);

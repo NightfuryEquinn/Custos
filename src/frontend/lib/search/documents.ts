@@ -307,7 +307,7 @@ export function buildSearchDocuments(
         [vehicle.name, t("search.service"), service.date, service.fee]
           .filter((part) => part != null)
           .join(" · "),
-        `${t("vehicle.serviceName", { km: service.serviceKm.toLocaleString() })} ${service.odometer ?? ""} ${everyName("search.service")}`,
+        `${t("vehicle.serviceName", { km: service.serviceKm.toLocaleString("en") })} ${service.odometer ?? ""} ${everyName("search.service")}`,
         t("nav.vehicles"),
         {
           kind: "service",

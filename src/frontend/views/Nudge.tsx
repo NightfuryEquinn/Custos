@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { formatLocale, t } from "@/lib/i18n";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
@@ -221,7 +222,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
     } catch (err) {
       setCardErrors((prev) => ({
         ...prev,
-        [id]: err instanceof Error ? err.message : t("nudge.updateFailed"),
+        [id]: errorText(err, t("nudge.updateFailed")),
       }));
     } finally {
       busyRef.current.delete(id);
@@ -312,7 +313,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
       toast(editing ? t("nudge.updated") : t("nudge.added"));
       setEditor(null);
     } catch (err) {
-      setEditorError(err instanceof Error ? err.message : t("nudge.saveFailed"));
+      setEditorError(errorText(err, t("nudge.saveFailed")));
     } finally {
       savingRef.current = false;
       setSaving(false);

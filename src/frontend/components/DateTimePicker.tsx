@@ -320,7 +320,7 @@ export function TimePicker({ value, onChange, className, disabled, placeholder }
                     className={"picker-time-item" + (parsed.ap === ap ? " active" : "")}
                     onClick={() => setPart(parsed.h12, parsed.m, ap)}
                   >
-                    {ap}
+                    {t(ap === "AM" ? "time.amShort" : "time.pmShort")}
                   </button>
                 ))}
               </div>

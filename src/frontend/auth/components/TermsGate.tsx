@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { Brand } from "@/frontend/components/Brand";
 import { useEnter } from "@/frontend/lib/animate";
@@ -45,7 +46,7 @@ export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGa
     } catch (e) {
       const old = e instanceof ApiError && e.status === 400;
       setOutdated(old);
-      setError(old ? t("terms.outdated") : e instanceof Error ? e.message : t("error.save"));
+      setError(old ? t("terms.outdated") : errorText(e, t("error.save")));
       setBusy(false);
     }
   };

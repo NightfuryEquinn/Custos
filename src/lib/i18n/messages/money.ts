@@ -173,7 +173,7 @@ export const money = {
   "insights.noIncomeRecorded": ["no income recorded", "没有收入记录"],
   "insights.savings": ["Savings Insights", "储蓄分析"],
   "insights.toPlans": ["To big expenses", "存入大额支出计划"],
-  "insights.toSavings": ["{piggyNetFlow} to savings", "{piggyNetFlow} 存入储蓄罐"],
+  "insights.toSavings": ["{piggyNetFlow} to savings", "{piggyNetFlow} 存入储蓄"],
   "insights.savingStreak": ["Saving streak", "连续储蓄"],
   "insights.keepSaving": [
     "Keep saving to unlock streaks, pace, and projections here.",
@@ -239,7 +239,7 @@ export const money = {
   "category.one": ["Category", "分类"],
   "category.sub": ["Subcategory", "子分类"],
   "piggy.allocateTo": ["Allocate to", "存入目标"],
-  "piggy.plain": ["Savings", "储蓄罐"],
+  "piggy.plain": ["Savings", "储蓄"],
   "date.label": ["Date", "日期"],
   "transaction.note": ["Note", "备注"],
   "recurring.interval": ["Repeat interval", "重复周期"],
@@ -400,7 +400,7 @@ export const money = {
     "{monthsWithIncome} of {monthsInWindow} months with income",
     "{monthsInWindow} 个月中有 {monthsWithIncome} 个月有收入",
   ],
-  "insights.payments": ["{txCount} payments", "{txCount} 笔收入"],
+  "insights.payments": ["{txCount} {txCount#payment|payments}", "{txCount} 笔收入"],
   "insights.typeWithStreak": [
     "{primaryTitle}, with a {trait} streak",
     "{primaryTitle}，兼有{trait}特征",

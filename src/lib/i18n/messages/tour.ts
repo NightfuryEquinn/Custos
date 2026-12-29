@@ -102,8 +102,8 @@ export const tour = {
   ],
   "tour.reflections-list": ["Your Quests", "你的人生目标"],
   "tour.reflections-list.text": [
-    "Tick a quest on a day you reflected on it for 10 points. Choose Achieved when life gets there for 100.",
-    "当天自省过就勾选，可得 10 积分。真正做到时点按“已达成”，可得 100 积分。",
+    "Tick a quest on a day you reflected on it for 10 points. Choose Mark achieved when life gets there for 100.",
+    "当天自省过就勾选，可得 10 积分。真正做到时点按“标为已达成”，可得 100 积分。",
   ],
   "tour.reflections-add": ["Add a Quest", "添加人生目标"],
   "tour.reflections-add.text": [
@@ -295,10 +295,10 @@ export const tour = {
     "One glance at every savings category and its lifetime balance.",
     "一眼看清每个储蓄分类和累积余额。",
   ],
-  "tour.piggies-grid": ["Piggy Cards", "储蓄罐卡片"],
+  "tour.piggies-grid": ["Savings Cards", "储蓄卡片"],
   "tour.piggies-grid.text": [
-    "Each card is a savings category, its progress ring (when it has a goal), subcategories, and Add / Withdraw actions. Unassigned savings land here; assign deposits to a Capital from Add Transaction.",
-    "每张卡片是一个储蓄分类，显示进度环（如有目标）、子项目，以及存入和取出。没有指定用途的储蓄会留在这里；记一笔时可将存款分配给大额支出计划。",
+    "Each card is a savings category, its progress ring (when it has a goal), subcategories, and Add / Withdraw actions. Unassigned savings land here; assign deposits to a Big Expense from Add Transaction.",
+    "每张卡片是一个储蓄分类，显示进度环（如有目标）、子分类，以及存入和取出。没有指定用途的储蓄会留在这里；记一笔时可将存款分配给大额支出计划。",
   ],
   "tour.capitals-nav": ["Big Expenses", "大额支出"],
   "tour.capitals-nav.text": [
@@ -313,7 +313,7 @@ export const tour = {
   "tour.vehicles-nav": ["Vehicles", "车辆管理"],
   "tour.vehicles-nav.text": [
     "Track fuel or charging costs per vehicle, cars, EVs, bikes, and vans each get their own history and Fuel Insights.",
-    "记录每辆车的加油或充电费用。汽车、电动车、摩托车和货车都有各自的记录和分析。",
+    "记录每辆车的加油或充电费用。汽车、电动车、摩托车和面包车都有各自的记录和分析。",
   ],
   "tour.vehicles-insights": ["Fuel Insights", "用车分析"],
   "tour.vehicles-insights.text": [

@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { weekdayLabels } from "@/frontend/lib/data";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { useMemo, useState } from "react";
@@ -125,7 +126,7 @@ export function DailyActivity({
                       try {
                         await daily.setHistoricalDone({ routine, period, done: !checked });
                       } catch (err) {
-                        setError(err instanceof Error ? err.message : t("daily.checkInFailed"));
+                        setError(errorText(err, t("daily.checkInFailed")));
                       } finally {
                         setBusy((prev) => {
                           const next = new Set(prev);

@@ -177,7 +177,7 @@ eventsRoutes.patch("/:id", zValidator("json", updateEventSchema), async (c) => {
   if (!isLeadAllowedForEvent(mergedLead, mergedAllDay)) {
     throw new HTTPException(400, {
       message: mergedAllDay
-        ? "All-day events only support day-of, 1 day or 2 days before reminders"
+        ? "All-day events only support day-of or day-based reminders"
         : "Invalid reminder lead for timed events",
     });
   }
@@ -192,7 +192,7 @@ eventsRoutes.patch("/:id", zValidator("json", updateEventSchema), async (c) => {
   const mergedSpan = spanDaysBetween(mergedDate, mergedEndDate);
   if (!isRepeatAllowedForSpan(mergedRepeat, mergedSpan)) {
     throw new HTTPException(400, {
-      message: `A ${mergedSpan}-day event cannot repeat ${mergedRepeat} — occurrences would overlap`,
+      message: "This event is too long to repeat that often. Its dates would overlap.",
     });
   }
 

@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { DatePicker } from "@/frontend/components/DateTimePicker";
 import { MoMBars, TipLine } from "@/frontend/charts";
 import { WeightDialog } from "@/frontend/components/health/Body";
@@ -490,7 +491,7 @@ export const Exercise = forwardRef<
       await health.change({ save: [sessionFrom(template, records, log)] });
       toast(t("health.logged"));
     } catch (err) {
-      toast(err instanceof Error ? err.message : t("health.saveFailed"));
+      toast(errorText(err, t("health.saveFailed")));
     }
   };
 
@@ -565,7 +566,7 @@ export const Exercise = forwardRef<
                 (d) =>
                   `${dayLabel(d.day)} ${t("ex.estimate", { minutes: fmtNumber(d.minutes), kcal: fmtNumber(d.burned) })}`,
               )
-              .join(", ")}
+              .join(t("common.listSeparator"))}
           />
         </section>
       ) : null}

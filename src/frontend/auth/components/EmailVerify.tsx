@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { api } from "@/frontend/lib/api";
 import { toast } from "@/frontend/lib/feedback";
 import { useT } from "@/frontend/lib/hooks/useT";
@@ -22,7 +23,7 @@ export function EmailVerify({ email, onVerified }: { email: string; onVerified: 
     try {
       await step();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error.request"));
+      setError(errorText(e, t("error.request")));
     } finally {
       setBusy(false);
     }

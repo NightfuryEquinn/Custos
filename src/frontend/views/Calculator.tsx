@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { rich } from "@/frontend/lib/hooks/useT";
 import { useT } from "@/frontend/lib/hooks/useT";
@@ -317,7 +318,7 @@ export function Calculator({
       setApplied(true);
       toast(t("calc.applied"));
     } catch (e) {
-      setApplyError(e instanceof Error ? e.message : t("calc.applyFailed"));
+      setApplyError(errorText(e, t("calc.applyFailed")));
     } finally {
       applyingRef.current = false;
       setApplying(false);

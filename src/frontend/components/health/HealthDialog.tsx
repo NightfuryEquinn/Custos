@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { ConfirmDialog, Icon } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
@@ -56,7 +57,7 @@ export function HealthDialog({
       await onSubmit();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("health.saveFailed"));
+      setError(errorText(err, t("health.saveFailed")));
       setSaving(false);
     }
   };

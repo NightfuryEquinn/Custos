@@ -47,7 +47,7 @@ export const plans = {
   ],
   "piggy.loading": ["Loading savings…", "正在加载储蓄…"],
   "piggy.loadingHint": ["Fetching your savings history.", "正在取得你的储蓄记录。"],
-  "piggy.empty": ["No Savings Yet", "还没有储蓄罐"],
+  "piggy.empty": ["No Savings Yet", "还没有储蓄"],
   "piggy.emptyHint": [
     "Add a savings category in Categories to start saving.",
     "在“分类”中添加储蓄分类，即可开始存钱。",

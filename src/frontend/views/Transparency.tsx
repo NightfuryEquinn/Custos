@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { getLocale } from "@/lib/i18n";
 import { TRANSPARENCY_ZH } from "@/lib/i18n/messages/transparency";
 import { useT } from "@/frontend/lib/hooks/useT";
@@ -33,6 +34,16 @@ export const COLLECTIONS: CollectionDoc[] = [
       },
       { key: "codename", value: '"Maple Owl"' },
       { key: "notifyEmail?", value: '"you@mail.com"' },
+      {
+        key: "verifiedEmail?",
+        value: '"you@mail.com"',
+        note: "address you confirmed with a code; email goes out only while it matches",
+      },
+      {
+        key: "emailVerify?",
+        value: "hash / Date",
+        note: "hash of the code we emailed you; removed once used",
+      },
       { key: "timezone?", value: '"Asia/Kuala_Lumpur"' },
       { key: "emailRemindersEnabled?", value: "true" },
       { key: "budgetAlertsEnabled?", value: "true" },
@@ -686,7 +697,7 @@ function MermaidDiagram({ chart, label }: { chart: string; label: string }) {
         setError(null);
       } catch (err) {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : t("transparency.diagramFailed"));
+        setError(errorText(err, t("transparency.diagramFailed")));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -731,10 +742,10 @@ function CollectionCard({ doc }: { doc: CollectionDoc }) {
         {doc.fields.map((f) => (
           <div key={f.key} className="transparency-kv-row">
             <dt>
-              <code>{f.key}</code>
+              <code>{tech(f.key)}</code>
             </dt>
             <dd>
-              <code>{f.value}</code>
+              <code>{tech(f.value)}</code>
               {f.note ? <span className="transparency-note">{tech(f.note)}</span> : null}
             </dd>
           </div>

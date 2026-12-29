@@ -17,7 +17,7 @@ export const API_ERRORS_ZH: Record<string, string> = {
   "Category taxonomy not found": "找不到分类资料。",
   "Check-in id already in use": "这次打卡已经记录过了。",
   "Check-in not found": "找不到这次打卡。",
-  "Consent record not found": "找不到数据分享设置。",
+  "Consent record not found": "找不到使用统计设置。",
   "Could not create account. Try again.": "无法创建账户，请重试。",
   "Database unavailable": "数据库暂时无法使用，请稍后重试。",
   "Duplicate id": "这条记录已经存在。",
@@ -69,5 +69,16 @@ export const API_ERRORS_ZH: Record<string, string> = {
   "Too many codes requested. Try again later.": "请求验证码过于频繁，请稍后再试。",
   "This code has expired. Send a new one.": "验证码已失效，请重新发送。",
   "That code is not right. Check the email and try again.": "验证码不正确，请核对邮件后重试。",
+  "All-day events only support day-of or day-based reminders":
+    "全天日程只能选择当天或提前几天的提醒。",
+  "Invalid reminder lead for timed events": "这个提醒时间不适用于有具体时间的日程。",
+  "This event is too long to repeat that often. Its dates would overlap.":
+    "这项日程的天数太长，按这个频率重复会互相重叠。",
+  "Night must be at least 15 minutes after morning": "晚间时间必须比早晨时间晚至少 15 分钟。",
+  "Slots must be different": "提醒时段不能重复。",
+  "Not a real calendar date": "这个日期不存在。",
+  Conflict: "内容已在其他地方更改，请刷新后重试。",
+  "At least one income category is required": "至少需要保留一个收入分类。",
+  "At least one expense category is required": "至少需要保留一个支出分类。",
   "Exchange rates are unavailable right now": "汇率服务暂时无法使用。",
 };

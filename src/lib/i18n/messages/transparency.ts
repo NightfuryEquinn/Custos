@@ -5,6 +5,26 @@ import { ACCOUNT_STALE_DAYS } from "@/lib/account-retention";
  * its English text. Field names, types and sample values stay as they are stored.
  */
 export const TRANSPARENCY_ZH: Record<string, string> = {
+  // Field names and values written as words
+  "Reminder schedule": "提醒安排",
+  "Local time and recurrence": "本地时间和重复规则",
+  "schedule metadata": "日程时间资料",
+  "recurrence exceptions / end date": "重复日程的例外日期／结束日期",
+  "reminder settings (plaintext for cron)": "提醒设置（未加密，供定时任务使用）",
+  "sign-in message": "登录消息",
+  "random string": "随机字符串",
+  "hashed cookie token (expiry slides; the cookie value stays)":
+    "Cookie 令牌的哈希值（有效期会顺延，Cookie 值不变）",
+  "client metadata": "浏览器信息",
+  "delivery record": "发送记录",
+  "device cookie id": "设备 Cookie ID",
+  "local date / counter": "本地日期／计数",
+  "multi-day span bounds": "跨日日程的起止",
+  "opaque account and Nudge IDs": "账户和习惯提醒的随机 ID",
+  "title, hold, comments": "标题、预留金额、评论",
+  "address you confirmed with a code; email goes out only while it matches":
+    "你用验证码确认过的邮箱；只有与上面的邮箱一致时才会发送邮件",
+  "hash of the code we emailed you; removed once used": "发给你的验证码的哈希值；使用后删除",
   // Collections
   "Wallet identity and notification preferences": "钱包身份和通知偏好",
   "Per-user UI state (selected month, guided-tour onboarding, navigation)":
@@ -24,7 +44,7 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
     "永久保留的习惯提醒打卡记录；删除习惯提醒或账户时一并删除",
   "Future-expense planners (marriage, trips, loans, custom) with total budget, monthly save, and a pot of savings assigned via linked transactions; paying line items draws down that pot":
     "大额支出计划（婚礼、旅行、贷款、自定义），包括总预算、每月存入金额，以及通过关联记录分配的储蓄；支付项目时会从中扣除",
-  "Tracked vehicles — car, EV, bike, or van": "车辆：汽车、电动车、摩托车或货车",
+  "Tracked vehicles — car, EV, bike, or van": "车辆：汽车、电动车、摩托车或面包车",
   "Fuel fills or charging sessions for a vehicle": "车辆的加油或充电记录",
   "Foods, meal and workout templates, meals, workouts, weights and the body profile; the type is encrypted, though a reminder shows if a template is for meals or workouts":
     "食物、饮食和训练模板、饮食、训练、体重和身体资料；类型已加密，但开启提醒的模板会显示属于饮食还是训练",

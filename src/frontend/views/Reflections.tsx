@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { TimePicker } from "@/frontend/components/DateTimePicker";
 import { HealthDialog } from "@/frontend/components/health/HealthDialog";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
@@ -115,7 +116,7 @@ export const Reflections = forwardRef<ReflectionsHandle, { address: string; dail
       try {
         await change();
       } catch (err) {
-        setError({ id, message: err instanceof Error ? err.message : t("quest.saveFailed") });
+        setError({ id, message: errorText(err, t("quest.saveFailed")) });
       } finally {
         setBusy(false);
       }

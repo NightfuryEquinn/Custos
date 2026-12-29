@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
 import { useModalMotion } from "@/frontend/lib/animate";
@@ -181,7 +182,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
       toast(editor.type === "add-list" ? t("todo.listAdded") : t("todo.listUpdated"));
       setEditor(null);
     } catch (err) {
-      setEditorError(err instanceof Error ? err.message : t("todo.listFailed"));
+      setEditorError(errorText(err, t("todo.listFailed")));
     } finally {
       persistListRef.current = false;
       setSavingList(false);
@@ -198,7 +199,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
         setTaskDraft((draft) => (draft.trim() === title ? "" : draft));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("todo.addFailed"));
+      setError(errorText(err, t("todo.addFailed")));
     }
   };
 
@@ -209,7 +210,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
     try {
       await updateTasks(listId, tasks, { kind: "toggle", id: taskId });
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("todo.updateFailed"));
+      setError(errorText(err, t("todo.updateFailed")));
     }
   };
 
@@ -227,7 +228,7 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
     try {
       await updateTasks(listId, tasks, { kind: "rename", id: taskId });
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("todo.updateFailed"));
+      setError(errorText(err, t("todo.updateFailed")));
     }
   };
 

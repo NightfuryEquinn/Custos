@@ -107,7 +107,7 @@ function refineSpan(data: SpanFields, ctx: z.RefinementCtx) {
   if (!isRepeatAllowedForSpan(repeat, span)) {
     ctx.addIssue({
       code: "custom",
-      message: `A ${span}-day event cannot repeat ${repeat} — occurrences would overlap`,
+      message: "This event is too long to repeat that often. Its dates would overlap.",
       path: ["repeat"],
     });
   }

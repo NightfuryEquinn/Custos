@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { PasswordInput } from "@/frontend/components/PasswordInput";
 import { Icon } from "@/frontend/components/ui";
@@ -50,7 +51,7 @@ export function RecoveryReveal({ identity, onClose }: RecoveryRevealProps) {
       setMnemonic(secrets.mnemonic);
       setShown(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("auth.vaultFailed"));
+      setError(errorText(e, t("auth.vaultFailed")));
     }
     setBusy(false);
   }

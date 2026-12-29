@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { loadEventsBackup } from "@/frontend/auth/lib/backup-history";
 import { loadNudgeBackup } from "@/frontend/auth/lib/nudge-backup";
@@ -139,7 +140,7 @@ export function ImportExportModal({
     try {
       await step();
     } catch (e) {
-      setCsvErrors((prev) => ({ ...prev, [key]: e instanceof Error ? e.message : fallback }));
+      setCsvErrors((prev) => ({ ...prev, [key]: errorText(e, fallback) }));
     }
   };
 
@@ -259,7 +260,7 @@ export function ImportExportModal({
       downloadEncryptedBackup(file);
       flash(setBackupExported);
     } catch (e) {
-      setBackupError(e instanceof Error ? e.message : t("backup.exportFailed"));
+      setBackupError(errorText(e, t("backup.exportFailed")));
     }
     setExportBusy(false);
   };
@@ -276,7 +277,7 @@ export function ImportExportModal({
       if (!key) throw new Error(t("backup.unlockRestore"));
       plain = await decryptBackup(key, parseBackupFile(await file.text()));
     } catch (e) {
-      setBackupError(e instanceof Error ? e.message : t("backup.readFailed"));
+      setBackupError(errorText(e, t("backup.readFailed")));
       setRestorePhase(null);
       return;
     }
@@ -295,7 +296,7 @@ export function ImportExportModal({
         try {
           setBackupResult(await onRestoreBackup(plain));
         } catch (e) {
-          setBackupError(e instanceof Error ? e.message : t("backup.restoreFailed"));
+          setBackupError(errorText(e, t("backup.restoreFailed")));
           throw e;
         } finally {
           setRestorePhase(null);

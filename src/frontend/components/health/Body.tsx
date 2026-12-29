@@ -408,7 +408,9 @@ export function BodyPanel({
                     <TipLine name={t("body.weight")} value={weightText(i)} />
                   </>
                 )}
-                label={weights.map((r, i) => `${dayLabel(r.day!)} ${weightText(i)}`).join(", ")}
+                label={weights
+                  .map((r, i) => `${dayLabel(r.day!)} ${weightText(i)}`)
+                  .join(t("common.listSeparator"))}
               />
             </div>
           ) : null}

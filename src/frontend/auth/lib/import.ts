@@ -198,7 +198,7 @@ export function parseExpenseCsv(
 
     const noteRaw = get(noteIdx);
     const subDisplay = get(subIdx);
-    const note = noteRaw || subDisplay || "Transaction";
+    const note = noteRaw || subDisplay || t("sync.label.expense");
 
     rows.push({
       walletId: walletResult.walletId,

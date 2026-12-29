@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { EmptyState } from "@/frontend/components/ui";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
@@ -42,7 +43,7 @@ function ConsentForm({ agree, onDecline }: { agree: () => Promise<void>; onDecli
     try {
       await agree();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("health.saveFailed"));
+      setError(errorText(err, t("health.saveFailed")));
       setBusy(false);
     }
   };

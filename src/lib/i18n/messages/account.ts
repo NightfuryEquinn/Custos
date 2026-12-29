@@ -5,7 +5,9 @@ export const account = {
     "Could not save. Check your connection and try again.",
     "无法保存。请检查网络后重试。",
   ],
-  "navPrefs.title": ["Navigation", "导航"],
+  "navPrefs.title": ["Navigation", "页面导航"],
+  "navPrefs.moveUp": ["Move {name} up", "上移{name}"],
+  "navPrefs.moveDown": ["Move {name} down", "下移{name}"],
   "navPrefs.start": ["Start page", "启动页面"],
   "navPrefs.favoritesHint": [
     "Four pages that lead the navigation.",
@@ -52,7 +54,7 @@ export const account = {
   "account.terms": ["Terms & conditions", "条款与条件"],
   "account.copyright": ["Copyright", "版权"],
   "account.support": ["Support Custos", "支持 Custos"],
-  "account.tour": ["Take a tour", "查看导览"],
+  "account.tour": ["Take a tour", "使用导览"],
   "auth.wrongPassphrase": ["Wrong passphrase.", "加密口令不正确。"],
   "auth.faceIdUnavailable": [
     "Face ID isn’t available on this device.",
@@ -108,7 +110,7 @@ export const account = {
   ],
   "prefs.pushContent": [
     "Notifications may show event names, times, budget holds and comments, or a Nudge’s title, goal and description. Email reminders are managed separately.",
-    "通知可能显示日程名称、时间、预留预算和备注，或习惯提醒的标题、目标和说明。邮件提醒需另行管理。",
+    "通知可能显示日程名称、时间、预留预算和评论，或习惯提醒的标题、目标和说明。邮件提醒需另行管理。",
   ],
   "prefs.pushChecking": ["Checking this device…", "正在检查这台设备…"],
   "prefs.pushUnsupported": ["Not available in this browser", "此浏览器不支持"],

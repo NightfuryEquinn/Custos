@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { DatePicker, TimePicker } from "@/frontend/components/DateTimePicker";
@@ -683,7 +684,7 @@ export function EventModal({
         ...holdFields,
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("event.saveFailed"));
+      setError(errorText(e, t("event.saveFailed")));
     } finally {
       savingRef.current = false;
       setSaving(false);

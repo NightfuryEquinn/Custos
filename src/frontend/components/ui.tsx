@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { categoryName, subcategoryName } from "@/frontend/lib/category-name";
 import { rich, useT } from "@/frontend/lib/hooks/useT";
@@ -276,7 +277,7 @@ function ConfirmDialog({
     try {
       await onConfirm();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error.generic"));
+      setError(errorText(e, t("error.generic")));
     } finally {
       setBusy(false);
     }
@@ -1159,7 +1160,7 @@ function AddExpenseModal({
     try {
       await onSave(payload);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("transaction.saveFailed"));
+      setError(errorText(e, t("transaction.saveFailed")));
     } finally {
       savingRef.current = false;
       setSaving(false);

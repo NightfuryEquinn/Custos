@@ -710,7 +710,7 @@ export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function M
             )}
             label={week
               .map((d) => `${dayLabel(d.day)} ${t("health.kcal", { n: fmtNumber(d.kcal) })}`)
-              .join(", ")}
+              .join(t("common.listSeparator"))}
           />
           {target ? <p className="fld-hint">{t("meals.weekNote")}</p> : null}
         </section>

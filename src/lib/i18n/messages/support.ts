@@ -21,11 +21,11 @@ export const support = {
   ],
   "privacy.clearMessage": [
     "Signs you out everywhere and removes Custos data stored in this browser, including every saved identity on this device and your preferences. Any changes not yet synced will be lost. Your ledger stays on the server, but you will need your recovery phrase to sign back in.",
-    "这会在所有设备上退出登录，并清除这个浏览器中保存的 Custos 数据，包括这台设备上的所有身份和偏好设置。尚未同步的更改会丢失。账本仍保留在服务器上，但重新登录时需要恢复短语。",
+    "这会在所有设备上退出登录，并清除这个浏览器中保存的 Custos 数据，包括这台设备上的所有身份和偏好设置。尚未同步的更改会丢失。账本仍保留在服务器上，但重新登录时需要助记词。",
   ],
   "privacy.clearMessageCount": [
     "Signs you out everywhere and removes Custos data stored in this browser, including every saved identity on this device and your preferences. {count} {count#change|changes} not yet synced will be lost. Your ledger stays on the server, but you will need your recovery phrase to sign back in.",
-    "这会在所有设备上退出登录，并清除这个浏览器中保存的 Custos 数据，包括这台设备上的所有身份和偏好设置。{count} 项尚未同步的更改会丢失。账本仍保留在服务器上，但重新登录时需要恢复短语。",
+    "这会在所有设备上退出登录，并清除这个浏览器中保存的 Custos 数据，包括这台设备上的所有身份和偏好设置。{count} 项尚未同步的更改会丢失。账本仍保留在服务器上，但重新登录时需要助记词。",
   ],
   "backup.restored": ["Restored:", "已恢复："],
   "backup.part.expenses": ["{n} {n#transaction|transactions}", "{n} 笔收支记录"],
@@ -101,7 +101,7 @@ export const support = {
   ],
   "legal.signupLead": [
     "Custos is free on the official host with full features. Optional tips help keep the lights on, and are never a paywall on the ledger itself.",
-    "官方托管的 Custos 可免费使用全部功能。自愿赞助有助于维持运作，记账功能本身永远不收费。",
+    "官方托管的 Custos 可免费使用全部功能。自愿打赏有助于维持运作，记账功能本身永远不收费。",
   ],
   "privacy.emailLoadFailed": [
     "Could not load email from the server. Try again online.",
@@ -183,7 +183,7 @@ export const support = {
   "privacy.local": ["Cookies & Local Data", "Cookies 和本地数据"],
   "privacy.localHint": [
     "Sign out everywhere and remove ledger data stored in this browser, including saved identities and preferences. Your ledger itself stays on the server. Restore it anytime with your recovery phrase.",
-    "在所有设备上退出登录，并清除这个浏览器中保存的账本数据，包括身份和偏好设置。你的账本仍保留在服务器上，可随时用恢复短语找回。",
+    "在所有设备上退出登录，并清除这个浏览器中保存的账本数据，包括身份和偏好设置。你的账本仍保留在服务器上，可随时用助记词找回。",
   ],
   "state.clearing": ["Clearing…", "正在清除…"],
   "privacy.clear": ["Clear sessions, cookies & local data", "清除登录状态、Cookies 和本地数据"],
@@ -234,7 +234,7 @@ export const support = {
   "legal.service": ["Service", "服务"],
   "legal.serviceBody": [
     "Custos is a private app for expenses and schedules and, if you turn them on, meals and exercise. You sign in with a Web3 wallet identity. We do not require an email or password. You are responsible for safeguarding your wallet keys and recovery phrase. Prefer creating a ledger-only identity in the app rather than reconnecting a funded exchange or hot wallet, so the login address is less likely to be correlated with on-chain activity.",
-    "Custos 是私密的记账和日程应用；如果你启用，也可以记录饮食和运动。你使用 Web3 钱包身份登录，无需邮箱或密码。你需要自行妥善保管钱包密钥和恢复短语。建议在应用中创建记账专用身份，不要连接存有资金的交易所钱包或热钱包，以减少登录地址与链上活动的关联。",
+    "Custos 是私密的记账和日程应用；如果你启用，也可以记录饮食和运动。你使用 Web3 钱包身份登录，无需邮箱或密码。你需要自行妥善保管钱包密钥和助记词。建议在应用中创建记账专用身份，不要连接存有资金的交易所钱包或热钱包，以减少登录地址与链上活动的关联。",
   ],
   "legal.hosted": ["Hosted Service", "托管服务"],
   "legal.hostedBody": [
@@ -336,7 +336,10 @@ export const support = {
     "{newSubcategories} new {newSubcategories#subcategory|subcategories}",
     "{newSubcategories} 个新子分类",
   ],
-  "csv.walletRemapped": ["{walletRemapped} wallet remapped", "{walletRemapped} 笔改用其他钱包"],
+  "csv.walletRemapped": [
+    "{walletRemapped} {walletRemapped#transaction|transactions} moved to another wallet",
+    "{walletRemapped} 笔改用其他钱包",
+  ],
   "csv.txnReady": ["{count} transaction{count#|s} ready to import", "{count} 笔收支记录可导入"],
   "csv.txnNone": ["No valid transactions found", "没有有效的收支记录"],
   "csv.txnImport": ["Import transactions ({count})", "导入收支记录（{count}）"],
@@ -402,8 +405,8 @@ export const support = {
   "csv.more": ["…and {count} more", "……还有 {count} 项"],
   "state.importing": ["Importing…", "正在导入…"],
   "action.clear": ["Clear", "清除"],
-  "biometric.notSetUp": ["Face ID is not set up on this device.", "这台设备尚未设置 Face ID。"],
-  "biometric.failed": ["Face ID could not unlock this device.", "Face ID 无法解锁这台设备。"],
+  "biometric.notSetUp": ["Face ID is not set up on this device.", "这台设备尚未设置面容 ID。"],
+  "biometric.failed": ["Face ID could not unlock this device.", "面容 ID 无法解锁这台设备。"],
   "csv.noCategories": ["No categories available to import into.", "没有可用于导入的分类。"],
   "csv.subRequired": ["Subcategory is required.", "缺少子分类。"],
   "csv.typeMismatch": [
@@ -517,13 +520,10 @@ export const support = {
   ],
   "backup.dailyUnavailable": ["Daily restore is not available", "无法恢复日常打卡"],
   "backup.nudgeUnavailable": ["Nudge restore unavailable", "无法恢复习惯提醒"],
-  "wallet3.phraseLength": [
-    "A recovery phrase has 12 or 24 words.",
-    "恢复短语应有 12 或 24 个单词。",
-  ],
+  "wallet3.phraseLength": ["A recovery phrase has 12 or 24 words.", "助记词应有 12 或 24 个单词。"],
   "wallet3.noSigner": [
     "No wallet signer available. Connect an extension or unlock with your recovery phrase.",
-    "没有可用的钱包签名方式。请连接钱包扩展程序，或使用恢复短语解锁。",
+    "没有可用的钱包签名方式。请连接钱包扩展程序，或使用助记词解锁。",
   ],
   "push.unsupported": [
     "This browser cannot receive push notifications. On iPhone or iPad, add Custos to your Home Screen first.",

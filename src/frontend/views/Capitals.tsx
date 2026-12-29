@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { AmountCalculator, isCalculatorFocus } from "@/frontend/components/AmountCalculator";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { formatLocale } from "@/lib/i18n";
@@ -162,7 +163,7 @@ function PlanEditor({
         );
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("plan.saveFailed"));
+      setError(errorText(e, t("plan.saveFailed")));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -427,7 +428,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
     try {
       if (await persistPlan({ id: plan.id, items: [...plan.items, item] })) setItemDraftFor(null);
     } catch (err) {
-      setItemError(err instanceof Error ? err.message : t("plan.itemAddFailed"));
+      setItemError(errorText(err, t("plan.itemAddFailed")));
     } finally {
       setItemBusy(false);
       setAddingItem(false);
@@ -490,7 +491,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
     try {
       await applyPaidToggle(plan, item);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("plan.itemUpdateFailed"));
+      setError(errorText(err, t("plan.itemUpdateFailed")));
     }
   };
 
@@ -525,7 +526,7 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
     try {
       await persistPlan({ id: plan.id, items });
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("plan.costSaveFailed"));
+      setError(errorText(err, t("plan.costSaveFailed")));
     } finally {
       setItemBusy(false);
     }
@@ -653,7 +654,9 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                 <div
                   className="cap-bar"
                   role="img"
-                  aria-label={segments.map((x) => `${x.label} ${money(x.value)}`).join(", ")}
+                  aria-label={segments
+                    .map((x) => `${x.label} ${money(x.value)}`)
+                    .join(t("common.listSeparator"))}
                 >
                   {segTotal > 0
                     ? segments.map((x) =>

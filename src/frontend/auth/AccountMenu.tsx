@@ -1,3 +1,4 @@
+import { formatLocale } from "@/lib/i18n";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
 import { useFadeIn } from "@/frontend/lib/animate";
@@ -39,9 +40,11 @@ function browserTimezone(): string {
  * "Since". UTC, so the same grant reads the same in every timezone.
  */
 function supporterChipDate(iso: string): string {
-  const d = new Date(iso);
-
-  return `${String(d.getUTCMonth() + 1).padStart(2, "0")}/${String(d.getUTCFullYear()).slice(-2)}`;
+  return new Date(iso).toLocaleDateString(formatLocale(), {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 type AccountMenuProps = Omit<
