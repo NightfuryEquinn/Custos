@@ -334,7 +334,15 @@ export function Schedule({
                   }
                   onClick={() => handleDayClick(iso, list)}
                 >
-                  <div className="cal-daynum">{d}</div>
+                  {/* The click bubbles to the cell; the button is what a keyboard or screen reader reaches. */}
+                  <button
+                    type="button"
+                    className="cal-daynum"
+                    aria-label={dayLabel(iso)}
+                    aria-pressed={viewDay === iso}
+                  >
+                    {d}
+                  </button>
                   <div className="cal-events">
                     {list.slice(0, 3).map((day) => {
                       const { ev, dayIndex, span } = day;
@@ -374,7 +382,9 @@ export function Schedule({
                       );
                     })}
                     {list.length > 3 && (
-                      <div className="cal-more">{t("event.more", { count: list.length - 3 })}</div>
+                      <div className="cal-more" title={t("event.more", { count: list.length - 3 })}>
+                        +{list.length - 3}
+                      </div>
                     )}
                   </div>
                 </div>

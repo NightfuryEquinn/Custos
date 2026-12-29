@@ -191,13 +191,16 @@ function JournalViewContent({
   return <div ref={ref}>{children}</div>;
 }
 
+/** Phones, upright or sideways: the page title scrolls with the page instead of taking header height. */
+const COMPACT_HEADER = "(max-width: 639px), (max-height: 480px)";
+
 export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppProps) {
   const t = useT();
   const [compactHeader, setCompactHeader] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches,
+    () => typeof window !== "undefined" && window.matchMedia(COMPACT_HEADER).matches,
   );
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 639px)");
+    const media = window.matchMedia(COMPACT_HEADER);
     const update = () => setCompactHeader(media.matches);
     update();
     media.addEventListener("change", update);

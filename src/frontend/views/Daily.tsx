@@ -744,7 +744,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
                             {!subscribed && (
                               <button
                                 type="button"
-                                className="text-btn"
+                                className="link-btn"
                                 onClick={() =>
                                   window.dispatchEvent(new Event("custos:open-push-preferences"))
                                 }

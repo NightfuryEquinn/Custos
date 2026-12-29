@@ -140,7 +140,7 @@
   --sidebar: 224px;
   /* Leaves the icons where they are when the sidebar collapses, centered in what remains. */
   --sidebar-collapsed: 67px;
-  --pad: clamp(16px, 4vw, 56px);
+  --pad: max(clamp(16px, 4vw, 56px), env(safe-area-inset-left), env(safe-area-inset-right));
   --vgap: clamp(var(--sp-7), 4vw, var(--sp-9));
 }
 .journal-app {
@@ -166,7 +166,7 @@
 .tabbar {
   display: grid;
   gap: var(--sp-1);
-  grid-template-columns: repeat(5, minmax(min-content, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   flex: none;
   padding: var(--sp-1) max(var(--sp-1), env(safe-area-inset-right))
     calc(var(--sp-1) + env(safe-area-inset-bottom)) max(var(--sp-1), env(safe-area-inset-left));
@@ -1010,7 +1010,7 @@
 }
 @media (pointer: coarse) {
   .nudge-calendar {
-    grid-template-columns: repeat(7, minmax(44px, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }
 .disclosure-btn {
@@ -1220,7 +1220,7 @@
     flex-basis: 100%;
   }
   .nudge-main {
-    grid-template-columns: 56px minmax(0, 1fr) auto;
+    grid-template-columns: 56px minmax(0, 1fr) fit-content(45%);
   }
   .nudge-actions {
     grid-column: 1 / -1;
@@ -1269,9 +1269,6 @@
   gap: var(--sp-3);
   flex-wrap: wrap;
 }
-.journal-sync-details {
-  position: relative;
-}
 .journal-sync-details summary {
   display: flex;
   align-items: center;
@@ -1294,7 +1291,7 @@
   top: 100%;
   left: 0;
   z-index: 30;
-  width: min(400px, calc(100vw - 48px));
+  width: min(400px, 100%);
   max-height: 60dvh;
   overflow-y: auto;
   background: var(--surface);
@@ -1408,7 +1405,7 @@
 @media (max-width: 1023px) {
   .journal-detail-scrim.center {
     justify-content: flex-end;
-    padding: 0;
+    padding: 0 env(safe-area-inset-right) 0 0;
   }
   .journal-detail-scrim > .modal {
     width: min(560px, 70vw);
@@ -1475,7 +1472,7 @@
   /* Phone rows: glyph, main text, then the amount with its actions beneath, flush with the page edge. */
   .journal-app .txn {
     display: grid;
-    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-columns: 36px minmax(0, 1fr) fit-content(55%);
     grid-template-areas:
       "glyph main amt"
       "glyph main actions";
@@ -1637,6 +1634,8 @@
   overflow-wrap: anywhere;
 }
 .journal-status {
+  /* The sync panel hangs from here, so it always starts at the page edge. */
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

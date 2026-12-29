@@ -470,7 +470,7 @@ function QuestDialog({
         {slots.length && !subscribed ? (
           <button
             type="button"
-            className="text-btn"
+            className="link-btn"
             onClick={() => window.dispatchEvent(new Event("custos:open-push-preferences"))}
           >
             {t("quest.setUpPush")}

@@ -380,7 +380,7 @@
   line-height: 1.8;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .journal-app .summary-grid.sg-5 {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0 var(--sp-6);
@@ -558,8 +558,15 @@
   }
 }
 
+/* ── Touch screens wide enough for the sidebar ── */
+@media (pointer: coarse) {
+  .sidebar-link {
+    min-height: 44px;
+  }
+}
+
 /* ── Touch screens: the switchers fill their 44px frame, so the whole frame is the target ── */
-@media (max-width: 1023px) {
+@media (max-width: 1023px), (pointer: coarse) {
   .journal-app .tb-context-tools :is(.wallet-switch, .month-switch) {
     padding-block: 0;
   }
@@ -1038,5 +1045,11 @@
   }
   .health-levels .seg-btn {
     padding-inline: var(--sp-1);
+  }
+}
+
+@media (max-width: 379px) {
+  .health-levels li {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
