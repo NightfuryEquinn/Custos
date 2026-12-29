@@ -8790,8 +8790,10 @@ select.text-in {
   pointer-events: none;
 }
 
+/* Sized by its own text: the stack has no width left while the last toast fades out. */
 .toast {
-  max-width: 100%;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--sp-4));
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-lg);
   background: var(--ink);

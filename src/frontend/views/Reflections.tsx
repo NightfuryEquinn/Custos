@@ -230,23 +230,25 @@ export const Reflections = forwardRef<ReflectionsHandle, { address: string; dail
                       >
                         {t("daily.streak.day", { n: streak.current })}
                       </span>
-                      <button
-                        type="button"
-                        className="ghost-btn"
-                        disabled={busy}
-                        aria-label={t("quest.achieveNamed", { title })}
-                        onClick={() => void achieve(quest)}
-                      >
-                        {t("quest.achieve")}
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        aria-label={t("common.editNamed", { title })}
-                        onClick={() => setOpen({ kind: "edit", quest })}
-                      >
-                        <Icon name="edit" size={14} />
-                      </button>
+                      <span className="daily-archive-actions">
+                        <button
+                          type="button"
+                          className="ghost-btn"
+                          disabled={busy}
+                          aria-label={t("quest.achieveNamed", { title })}
+                          onClick={() => void achieve(quest)}
+                        >
+                          {t("quest.achieve")}
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={t("common.editNamed", { title })}
+                          onClick={() => setOpen({ kind: "edit", quest })}
+                        >
+                          <Icon name="edit" size={14} />
+                        </button>
+                      </span>
                     </div>
                     {errorFor(quest.id)}
                   </div>

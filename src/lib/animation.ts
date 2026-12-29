@@ -38,6 +38,7 @@ function play(
   if (media.matches || element.contains(document.activeElement)) return;
 
   const originalStyle = element.getAttribute("style");
+  const originalOpacity = element.style.opacity;
   let animation: { revert: () => void } | undefined;
   let settled = false;
 
@@ -48,6 +49,12 @@ function play(
     element.removeEventListener("focusin", stop);
     window.removeEventListener("pagehide", stop);
     active.delete(element);
+    /* The library answers each cancel event late by writing opacity 0 onto the element, which
+       hid a field focused as its dialog opened. This listener runs after that one. */
+    for (const running of element.getAnimations?.() ?? [])
+      running.addEventListener("cancel", () => (element.style.opacity = originalOpacity), {
+        once: true,
+      });
     animation?.revert();
     restore?.();
     settledCallback?.();
