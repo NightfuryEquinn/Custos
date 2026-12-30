@@ -1,5 +1,6 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { useT } from "@/frontend/lib/hooks/useT";
-import { t } from "@/lib/i18n";
+import { apiErrorText, t } from "@/lib/i18n";
 import { transferBudgetBreakdown } from "@/frontend/lib/subcategory-budgets";
 import { sealLabel } from "@/frontend/lib/sync/labels";
 import { api, ApiError } from "@/frontend/lib/api";
@@ -305,7 +306,7 @@ export function useLedger(walletAddress: string) {
   const [refreshedAt, setRefreshedAt] = useState(0);
   const [localMonth, setLocalMonth] = useState<string | null>(() => {
     try {
-      return localStorage.getItem(`custos:month:${wallet}`);
+      return localStorage.getItem(`hushkeibo:month:${wallet}`);
     } catch {
       return null;
     }
@@ -970,7 +971,7 @@ export function useLedger(walletAddress: string) {
     mutationFn: async (currentMonth: string) => {
       setLocalMonth(currentMonth);
       try {
-        localStorage.setItem(`custos:month:${wallet}`, currentMonth);
+        localStorage.setItem(`hushkeibo:month:${wallet}`, currentMonth);
       } catch {
         /* Navigation still works in memory. */
       }
@@ -1076,7 +1077,7 @@ export function useLedger(walletAddress: string) {
            earlier offline session, or this write would silently revert it
            the moment it lands. */
         const existing = overlaidWalletsData.find((w) => w.id === data.id);
-        const name = data.name ?? existing?.name ?? "Wallet";
+        const name = data.name ?? existing?.name ?? t("sync.label.wallet");
         const financialPatch =
           data.name !== undefined ||
           data.income !== undefined ||
@@ -1400,7 +1401,7 @@ export function useLedger(walletAddress: string) {
   const saveCategoriesMutation = useMutation({
     mutationFn: async (categories: Category[]) => {
       const error = validateTaxonomy(categories);
-      if (error) throw new Error(error);
+      if (error) throw new Error(apiErrorText(error));
       const cryptoKey = requireKey(wallet);
       /* PUT /categories is a single account-wide upsert with no validation
          and no side effects — replaying it is a pure no-op — so it's safe
@@ -2078,8 +2079,7 @@ export function useLedger(walletAddress: string) {
       if (result.remaining.length) {
         return {
           remainingIds: result.remaining.map((e) => e.id),
-          error:
-            result.error instanceof Error ? result.error.message : t("category.transferFailed"),
+          error: errorText(result.error, t("category.transferFailed")),
         };
       }
 

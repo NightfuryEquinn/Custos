@@ -40,7 +40,8 @@ fxRoutes.get("/latest/:base", async (c) => {
 
   const apiKey = process.env.EXCHANGE_RATE_API_KEY?.trim();
   if (!apiKey) {
-    throw new HTTPException(503, { message: "EXCHANGE_RATE_API_KEY not configured" });
+    console.error("[fx] EXCHANGE_RATE_API_KEY not configured");
+    throw new HTTPException(503, { message: "Exchange rates are unavailable right now" });
   }
 
   const url = `https://v6.exchangerate-api.com/v6/${apiKey}/latest/${encodeURIComponent(base)}`;
@@ -58,8 +59,8 @@ fxRoutes.get("/latest/:base", async (c) => {
   } | null;
 
   if (!res.ok || data?.result !== "success" || !data.conversion_rates) {
-    const message = data?.["error-type"] || `Exchange rate request failed (${res.status})`;
-    throw new HTTPException(502, { message });
+    console.error("[fx] upstream failed:", data?.["error-type"] ?? res.status);
+    throw new HTTPException(502, { message: "Exchange rates are unavailable right now" });
   }
 
   const rates: Record<string, number> = { [base]: 1 };

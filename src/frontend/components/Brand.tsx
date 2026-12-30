@@ -5,7 +5,7 @@ export function Brand() {
   return (
     <div className="brand">
       <Seal size={40} />
-      <span>Custos</span>
+      <span>Hushkeibo</span>
     </div>
   );
 }

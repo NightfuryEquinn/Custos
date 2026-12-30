@@ -7,7 +7,7 @@ import { budgetAlertDedupeKey, evaluateBudgetAlerts, type BudgetAlert } from "@/
 import { monthStats } from "@/frontend/lib/stats";
 import { readCachedBudgetAlertsEnabled } from "@/frontend/lib/hooks/useBudgetAlertsEnabled";
 import { readCachedNotifyChannel } from "@/frontend/lib/notify-channel-cache";
-import { allowsEmail, allowsPush } from "@/lib/notify-channel";
+import { allowsEmail, allowsPush, verifiedEmail } from "@/lib/notify-channel";
 import { readCachedNotifyEmail } from "@/frontend/lib/hooks/useAccountNotifyEmail";
 
 const LOCAL_SENT_KEY = "ledger:budget-alerts-sent";
@@ -131,12 +131,14 @@ export async function maybeNotifyBudgetAlerts(opts: {
    * Gate egress on the device's own cached preference *before* building the
    * request — the plaintext wallet/category names and amounts below must
    * never leave the browser when alerts are off, email was not chosen, or no
-   * notify email is set.
+   * notify email is set and confirmed.
    * The server enforces the same rule on receipt (src/api/lib/budget-alerts.ts),
    * but that check runs after the payload has already crossed the network.
    */
   if (allowsEmail(channel) && readCachedBudgetAlertsEnabled() && readCachedNotifyEmail()) {
     try {
+      const { user } = await api.users.me();
+      if (!verifiedEmail(user)) throw new Error("Notification email is not confirmed");
       await api.budgetAlerts.notify({
         walletId: opts.wallet.id,
         walletName: opts.wallet.name,

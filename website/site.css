@@ -610,7 +610,7 @@ main > section {
     padding-inline: 12px;
   }
 }
-@media (max-width: 479px) {
+@media (max-width: 519px) {
   .masthead .brand span {
     position: absolute;
     clip-path: inset(50%);

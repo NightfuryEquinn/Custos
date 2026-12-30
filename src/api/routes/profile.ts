@@ -1,4 +1,3 @@
-import { cacheDel, cacheGet, cacheSet } from "@/api/lib/cache";
 import { notFound } from "@/api/lib/errors";
 import { serializeDoc } from "@/api/lib/serialize";
 import type { SessionVariables } from "@/api/middleware/session";
@@ -9,16 +8,9 @@ import { zValidator } from "@/api/lib/validator";
 import { Hono } from "hono";
 import { ObjectId } from "mongodb";
 
-const PROFILE_CACHE_TTL_MS = 30_000;
-
 export const profileRoutes = new Hono<{ Variables: SessionVariables }>();
 
 profileRoutes.use("*", sessionAuth);
-
-/** Build the in-memory profile cache key for an account. */
-function profileCacheKey(accountId: string) {
-  return `profile:${accountId}`;
-}
 
 /** Expose only UI state + createdAt (ownership keys stay server-side). */
 function serializeProfile(doc: {
@@ -60,16 +52,6 @@ function serializeProfile(doc: {
   };
 }
 
-/** Load or create the ledger profile for an account (with short TTL cache). */
-async function getOrCreateProfile(accountId: string) {
-  const cached = cacheGet<Awaited<ReturnType<typeof fetchProfile>>>(profileCacheKey(accountId));
-  if (cached) return cached;
-
-  const profile = await fetchProfile(accountId);
-  cacheSet(profileCacheKey(accountId), profile, PROFILE_CACHE_TTL_MS);
-  return profile;
-}
-
 /** Fetch the profile document, inserting a default when missing. */
 async function fetchProfile(accountId: string) {
   const { ledgerProfiles } = getCollections(getDb());
@@ -103,15 +85,9 @@ async function fetchProfile(accountId: string) {
   }
 }
 
-/** Drop the cached profile for an account after a write. */
-function invalidateProfile(accountId: string) {
-  cacheDel(profileCacheKey(accountId));
-}
-
 profileRoutes.get("/", async (c) => {
   const accountId = c.get("accountId");
-  const profile = await getOrCreateProfile(accountId);
-  c.header("Cache-Control", "private, max-age=30");
+  const profile = await fetchProfile(accountId);
   return c.json({ profile: serializeProfile(profile) });
 });
 
@@ -127,9 +103,6 @@ profileRoutes.patch("/", zValidator("json", updateProfileSchema), async (c) => {
     { $set: { ...body, updatedAt: new Date() } },
     { returnDocument: "after" },
   );
-  /* After the write, not before — invalidating first left a 30s window where
-     a concurrent GET could repopulate the cache with the stale pre-write doc. */
-  invalidateProfile(accountId);
 
   if (!updated) notFound("Profile not found");
   return c.json({ profile: serializeProfile(updated) });

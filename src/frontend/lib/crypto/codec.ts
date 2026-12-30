@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   decryptJson,
   encryptJson,
@@ -197,7 +198,7 @@ export async function decodeWallet(wire: WalletWire, key: CryptoKey): Promise<Fi
 
     return {
       id: wire.id,
-      name: secrets.name ?? wire.name ?? "Wallet",
+      name: secrets.name ?? wire.name ?? t("sync.label.wallet"),
       currency: wire.currency,
       fundingMode: wire.fundingMode ?? "monthly",
       isDefault: wire.isDefault,
@@ -210,7 +211,7 @@ export async function decodeWallet(wire: WalletWire, key: CryptoKey): Promise<Fi
 
   return {
     id: wire.id,
-    name: wire.name ?? "Wallet",
+    name: wire.name ?? t("sync.label.wallet"),
     currency: wire.currency,
     fundingMode: wire.fundingMode ?? "monthly",
     income: wire.income ?? 0,

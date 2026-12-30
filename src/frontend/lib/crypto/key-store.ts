@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 const keys = new Map<string, CryptoKey>();
 const seriesKeys = new Map<string, CryptoKey>();
 
@@ -13,7 +15,7 @@ export const ledgerKeyStore = {
   /** The unlocked key, or a throw when the ledger is locked. */
   require(address: string): CryptoKey {
     const key = keys.get(normalizeAddress(address));
-    if (!key) throw new Error("Encryption key is locked");
+    if (!key) throw new Error(t("ledger.locked"));
 
     return key;
   },

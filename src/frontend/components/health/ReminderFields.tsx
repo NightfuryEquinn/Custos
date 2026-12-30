@@ -64,11 +64,11 @@ export function ReminderFields({ value, onChange, times, onTime, note }: Reminde
         .catch(() => active && setSubscribed(false));
     };
     refresh();
-    window.addEventListener("custos:preferences-closed", refresh);
+    window.addEventListener("hushkeibo:preferences-closed", refresh);
 
     return () => {
       active = false;
-      window.removeEventListener("custos:preferences-closed", refresh);
+      window.removeEventListener("hushkeibo:preferences-closed", refresh);
     };
   }, []);
 
@@ -156,7 +156,7 @@ export function ReminderFields({ value, onChange, times, onTime, note }: Reminde
             <button
               type="button"
               className="link-btn"
-              onClick={() => window.dispatchEvent(new Event("custos:open-push-preferences"))}
+              onClick={() => window.dispatchEvent(new Event("hushkeibo:open-push-preferences"))}
             >
               {t("daily.setUpPush")}
             </button>

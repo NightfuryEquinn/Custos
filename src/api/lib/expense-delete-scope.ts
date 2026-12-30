@@ -1,7 +1,9 @@
+import { idForms } from "@/api/lib/ids";
+import { getCollections, getDb } from "@/db";
 import type { ExpenseDocument } from "@/db/collections";
 import type { DeleteScope } from "@/lib/delete-scope";
 import { normalizeRecurring } from "@/lib/recurring";
-import type { Collection, ObjectId } from "mongodb";
+import { ObjectId, type Collection } from "mongodb";
 
 /** Build a Mongo filter that matches every member of an expense's recurring series. */
 export function expenseSeriesFilter(doc: ExpenseDocument, accountId: string) {
@@ -175,4 +177,27 @@ export async function applyExpenseDeleteScope(opts: {
   }
 
   return { deletedIds };
+}
+
+/**
+ * Clear every link to expenses that are gone. An event's expenseId is proof-of-payment to
+ * `isHoldReleased`, and a fill's is what hides its "Log" button. Left pointing at a deleted
+ * expense, the first under-reserves that budget envelope forever and the second makes the
+ * payment impossible to re-log. Both fields are plaintext, so clear them here rather than
+ * relying on the client, which only searches the month it happens to be showing.
+ */
+export async function unlinkExpenses(accountId: string, deletedIds: string[]): Promise<void> {
+  if (!deletedIds.length) return;
+  const { events, vehicleFills } = getCollections(getDb());
+  const now = new Date();
+  /* EventDocument.expenseId is `ObjectId | string`, so match both stored
+     forms; VehicleFillDocument.expenseId is strictly ObjectId. */
+  await events.updateMany(
+    { accountId, expenseId: { $in: deletedIds.flatMap((hex) => idForms(hex)) } },
+    { $set: { updatedAt: now }, $unset: { expenseId: "" } },
+  );
+  await vehicleFills.updateMany(
+    { accountId, expenseId: { $in: deletedIds.map((hex) => new ObjectId(hex)) } },
+    { $set: { updatedAt: now }, $unset: { expenseId: "" } },
+  );
 }

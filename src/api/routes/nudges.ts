@@ -22,11 +22,6 @@ import { ObjectId } from "mongodb";
 export const nudgesRoutes = new Hono<{ Variables: SessionVariables }>();
 
 nudgesRoutes.use("*", sessionAuth);
-/* Ciphertext plus timing and the readable push copy: keep it out of every HTTP cache. */
-nudgesRoutes.use("*", async (c, next) => {
-  await next();
-  c.header("Cache-Control", "no-store");
-});
 
 nudgesRoutes.get("/", async (c) => {
   const accountId = c.get("accountId");

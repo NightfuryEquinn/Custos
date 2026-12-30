@@ -1,3 +1,4 @@
+import { AUTH_BRAND } from "@/lib/auth-message";
 import { apiErrorText } from "@/lib/i18n";
 import { HEALTH_NOTICE_VERSION } from "@/lib/legal";
 import type { Account, FinancialWallet, ViewId } from "./types";
@@ -44,7 +45,7 @@ type ApiProfile = {
   /* Custom nav layout; undefined = never customized, use the built-in defaults. */
   navTabs?: ViewId[];
   navOrder?: ViewId[];
-  /* Page Custos opens on; undefined = never chose (phones: first favorite, else Home). */
+  /* Page Hushkeibo opens on; undefined = never chose (phones: first favorite, else Home). */
   startView?: ViewId;
   /* ISO timestamp of profile creation. */
   createdAt: string;
@@ -64,6 +65,8 @@ type ApiUser = {
   address: string;
   codename: string;
   notifyEmail?: string;
+  /* The last address confirmed with a code; mail goes out only while it equals notifyEmail. */
+  verifiedEmail?: string;
   timezone?: string;
   emailRemindersEnabled?: boolean;
   budgetAlertsEnabled?: boolean;
@@ -77,7 +80,7 @@ type ApiUser = {
 
 type ApiConsent = {
   id: string;
-  optedIn: boolean;
+  analyticsOptedIn?: boolean;
   /** Version of the health notice agreed to; undefined = health data is off. */
   healthVersion?: string;
   updatedAt: string;
@@ -222,7 +225,7 @@ export const api = {
     challenge(address: string) {
       return request<{ message: string; nonce: string; expiresAt: string; uri: string }>(
         "/auth/challenge",
-        { method: "POST", body: { address } },
+        { method: "POST", body: { address, brand: AUTH_BRAND } },
       );
     },
     verify(body: { address: string; message: string; signature: string }) {
@@ -275,6 +278,12 @@ export const api = {
     }) {
       return request<{ user: ApiUser }>("/users/me", { method: "PATCH", body });
     },
+    sendEmailCode() {
+      return request<{ ok: boolean }>("/users/me/email-code", { method: "POST" });
+    },
+    verifyEmail(code: string) {
+      return request<{ ok: boolean }>("/users/me/email-verify", { method: "POST", body: { code } });
+    },
   },
 
   push: {
@@ -296,10 +305,10 @@ export const api = {
     get(options?: ReadOptions) {
       return request<{ consent: ApiConsent }>("/consent", readOptions(options));
     },
-    update(optedIn: boolean) {
+    update(analyticsOptedIn: boolean) {
       return request<{ consent: ApiConsent }>("/consent", {
         method: "PATCH",
-        body: { optedIn },
+        body: { analyticsOptedIn },
       });
     },
     agreeHealth() {

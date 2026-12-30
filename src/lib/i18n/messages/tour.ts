@@ -2,8 +2,8 @@
 export const tour = {
   "tour.shell-nav": ["Navigation", "页面导航"],
   "tour.shell-nav.text": [
-    "Open any page from here. Choose favorites and change the order in Account > Navigation. Use Ctrl or Command + K to search Custos.",
-    "从这里打开各个页面。你可以在“账户 > 页面导航”中选择常用页面和调整顺序。按 Ctrl 或 Command + K 可搜索 Custos。",
+    "Open any page from here. Choose favorites and change the order in Account > Navigation. Use Ctrl or Command + K to search Hushkeibo.",
+    "从这里打开各个页面。你可以在“账户 > 页面导航”中选择常用页面和调整顺序。按 Ctrl 或 Command + K 可搜索 Hushkeibo。",
   ],
   "tour.shell-wallet": ["Wallets", "记账钱包"],
   "tour.shell-wallet.text": [
@@ -97,13 +97,13 @@ export const tour = {
   ],
   "tour.reflections-times": ["Morning and Night", "早晨与夜晚"],
   "tour.reflections-times.text": [
-    "Custos sends one quest at each time. With several quests, they take turns.",
-    "Custos 会在每个时间发送一个目标。有多个目标时会轮流发送。",
+    "Hushkeibo sends one quest at each time. With several quests, they take turns.",
+    "Hushkeibo 会在每个时间发送一个目标。有多个目标时会轮流发送。",
   ],
   "tour.reflections-list": ["Your Quests", "你的人生目标"],
   "tour.reflections-list.text": [
-    "Tick a quest on a day you reflected on it for 10 points. Choose Achieved when life gets there for 100.",
-    "当天自省过就勾选，可得 10 积分。真正做到时点按“已达成”，可得 100 积分。",
+    "Tick a quest on a day you reflected on it for 10 points. Choose Mark achieved when life gets there for 100.",
+    "当天自省过就勾选，可得 10 积分。真正做到时点按“标为已达成”，可得 100 积分。",
   ],
   "tour.reflections-add": ["Add a Quest", "添加人生目标"],
   "tour.reflections-add.text": [
@@ -295,10 +295,10 @@ export const tour = {
     "One glance at every savings category and its lifetime balance.",
     "一眼看清每个储蓄分类和累积余额。",
   ],
-  "tour.piggies-grid": ["Piggy Cards", "储蓄罐卡片"],
+  "tour.piggies-grid": ["Savings Cards", "储蓄卡片"],
   "tour.piggies-grid.text": [
-    "Each card is a savings category, its progress ring (when it has a goal), subcategories, and Add / Withdraw actions. Unassigned savings land here; assign deposits to a Capital from Add Transaction.",
-    "每张卡片是一个储蓄分类，显示进度环（如有目标）、子项目，以及存入和取出。没有指定用途的储蓄会留在这里；记一笔时可将存款分配给大额支出计划。",
+    "Each card is a savings category, its progress ring (when it has a goal), subcategories, and Add / Withdraw actions. Unassigned savings land here; assign deposits to a Big Expense from Add Transaction.",
+    "每张卡片是一个储蓄分类，显示进度环（如有目标）、子分类，以及存入和取出。没有指定用途的储蓄会留在这里；记一笔时可将存款分配给大额支出计划。",
   ],
   "tour.capitals-nav": ["Big Expenses", "大额支出"],
   "tour.capitals-nav.text": [
@@ -313,7 +313,7 @@ export const tour = {
   "tour.vehicles-nav": ["Vehicles", "车辆管理"],
   "tour.vehicles-nav.text": [
     "Track fuel or charging costs per vehicle, cars, EVs, bikes, and vans each get their own history and Fuel Insights.",
-    "记录每辆车的加油或充电费用。汽车、电动车、摩托车和货车都有各自的记录和分析。",
+    "记录每辆车的加油或充电费用。汽车、电动车、摩托车和面包车都有各自的记录和分析。",
   ],
   "tour.vehicles-insights": ["Fuel Insights", "用车分析"],
   "tour.vehicles-insights.text": [
@@ -377,15 +377,15 @@ export const tour = {
   ],
   "tour.transparency-nav": ["Transparency", "数据与隐私"],
   "tour.transparency-nav.text": [
-    "See which details Custos can read and which ones your device keeps private.",
-    "查看 Custos 能读取哪些信息，哪些只留在你的设备上。",
+    "See which details Hushkeibo can read and which ones your device keeps private.",
+    "查看 Hushkeibo 能读取哪些信息，哪些只留在你的设备上。",
   ],
   "tour.transparency-intro": ["What Stays Private?", "哪些内容保持私密？"],
   "tour.transparency-intro.text": [
     "Your device encrypts details such as transaction amounts and notes before saving them.",
     "收支金额和备注等内容会先在你的设备上加密，再保存。",
   ],
-  "tour.transparency-infer": ["What Can Custos See?", "Custos 能看到什么？"],
+  "tour.transparency-infer": ["What Can Hushkeibo See?", "Hushkeibo 能看到什么？"],
   "tour.transparency-infer.text": [
     "Some details, such as record dates and your sign-in address, stay readable.",
     "记录日期和登录地址等信息仍可读取。",
@@ -395,7 +395,7 @@ export const tour = {
     "开启提醒后会有什么变化？",
   ],
   "tour.transparency-reminders.text": [
-    "Reminders and alerts share the details they need to deliver your message. Technical Details has examples of the data Custos stores.",
-    "提醒需要读取发送所需的内容。“技术细节”中有 Custos 保存的数据示例。",
+    "Reminders and alerts share the details they need to deliver your message. Technical Details has examples of the data Hushkeibo stores.",
+    "提醒需要读取发送所需的内容。“技术细节”中有 Hushkeibo 保存的数据示例。",
   ],
 } as const satisfies Record<string, readonly [string, string]>;

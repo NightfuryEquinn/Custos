@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { TimePicker } from "@/frontend/components/DateTimePicker";
 import { weekdayLabels } from "@/frontend/lib/data";
 import { rich, useT } from "@/frontend/lib/hooks/useT";
@@ -170,10 +171,10 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
           });
       };
       refresh();
-      window.addEventListener("custos:preferences-closed", refresh);
+      window.addEventListener("hushkeibo:preferences-closed", refresh);
       return () => {
         active = false;
-        window.removeEventListener("custos:preferences-closed", refresh);
+        window.removeEventListener("hushkeibo:preferences-closed", refresh);
       };
     }, [editor]);
 
@@ -225,7 +226,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
       } catch (err) {
         setError({
           id: row.routine.id,
-          message: err instanceof Error ? err.message : t("daily.updateFailed"),
+          message: errorText(err, t("daily.updateFailed")),
         });
       }
     };
@@ -271,7 +272,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
         toast(editing ? t("daily.updated") : t("daily.added"));
         setEditor(null);
       } catch (err) {
-        setEditorError(err instanceof Error ? err.message : t("daily.saveFailed"));
+        setEditorError(errorText(err, t("daily.saveFailed")));
       } finally {
         savingRef.current = false;
         setSaving(false);
@@ -301,7 +302,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
       } catch (err) {
         setRestoringError({
           id: routine.id,
-          message: err instanceof Error ? err.message : t("daily.restoreFailed"),
+          message: errorText(err, t("daily.restoreFailed")),
         });
       } finally {
         setRestoring(null);
@@ -744,9 +745,9 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
                             {!subscribed && (
                               <button
                                 type="button"
-                                className="text-btn"
+                                className="link-btn"
                                 onClick={() =>
-                                  window.dispatchEvent(new Event("custos:open-push-preferences"))
+                                  window.dispatchEvent(new Event("hushkeibo:open-push-preferences"))
                                 }
                               >
                                 {t("daily.setUpPush")}

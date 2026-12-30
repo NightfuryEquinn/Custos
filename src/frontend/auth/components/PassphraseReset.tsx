@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { PasswordInput } from "@/frontend/components/PasswordInput";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { useState } from "react";
@@ -33,7 +34,7 @@ export function PassphraseReset({ address, onBack, onReset }: PassphraseResetPro
     try {
       await onReset(await resetPassphrase(address, phrase, passphrase));
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error.save"));
+      setError(errorText(e, t("error.save")));
       setBusy(false);
     }
   };

@@ -5,6 +5,26 @@ import { ACCOUNT_STALE_DAYS } from "@/lib/account-retention";
  * its English text. Field names, types and sample values stay as they are stored.
  */
 export const TRANSPARENCY_ZH: Record<string, string> = {
+  // Field names and values written as words
+  "Reminder schedule": "提醒安排",
+  "Local time and recurrence": "本地时间和重复规则",
+  "schedule metadata": "日程时间资料",
+  "recurrence exceptions / end date": "重复日程的例外日期／结束日期",
+  "reminder settings (plaintext for cron)": "提醒设置（未加密，供定时任务使用）",
+  "sign-in message": "登录消息",
+  "random string": "随机字符串",
+  "hashed cookie token (expiry slides; the cookie value stays)":
+    "Cookie 令牌的哈希值（有效期会顺延，Cookie 值不变）",
+  "client metadata": "浏览器信息",
+  "delivery record": "发送记录",
+  "device cookie id": "设备 Cookie ID",
+  "local date / counter": "本地日期／计数",
+  "multi-day span bounds": "跨日日程的起止",
+  "opaque account and Nudge IDs": "账户和习惯提醒的随机 ID",
+  "title, hold, comments": "标题、预留金额、评论",
+  "address you confirmed with a code; email goes out only while it matches":
+    "你用验证码确认过的邮箱；只有与上面的邮箱一致时才会发送邮件",
+  "hash of the code we emailed you; removed once used": "发给你的验证码的哈希值；使用后删除",
   // Collections
   "Wallet identity and notification preferences": "钱包身份和通知偏好",
   "Per-user UI state (selected month, guided-tour onboarding, navigation)":
@@ -18,17 +38,19 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
     "日常打卡页面的日常习惯，以及“自省”中的人生目标",
   "One row per routine and period, so a checkbox can be set again without creating a second row; points and streaks are worked out on your device from these rows":
     "每个习惯在每个周期只有一行，重复勾选不会产生第二行；积分和连续打卡由你的设备根据这些记录计算",
-  "Repeating push reminders with a daily goal; the schedule and the notification text sit in the clear so the server can send one while Custos is closed":
-    "带有每日目标的重复推送提醒；时间安排和通知文字未加密，这样 Custos 关闭时服务器仍能发送提醒",
+  "Repeating push reminders with a daily goal; the schedule and the notification text sit in the clear so the server can send one while Hushkeibo is closed":
+    "带有每日目标的重复推送提醒；时间安排和通知文字未加密，这样 Hushkeibo 关闭时服务器仍能发送提醒",
   "Permanent Nudge check-in journal; removed with the Nudge or account":
     "永久保留的习惯提醒打卡记录；删除习惯提醒或账户时一并删除",
   "Future-expense planners (marriage, trips, loans, custom) with total budget, monthly save, and a pot of savings assigned via linked transactions; paying line items draws down that pot":
     "大额支出计划（婚礼、旅行、贷款、自定义），包括总预算、每月存入金额，以及通过关联记录分配的储蓄；支付项目时会从中扣除",
-  "Tracked vehicles — car, EV, bike, or van": "车辆：汽车、电动车、摩托车或货车",
+  "Tracked vehicles — car, EV, bike, or van": "车辆：汽车、电动车、摩托车或面包车",
   "Fuel fills or charging sessions for a vehicle": "车辆的加油或充电记录",
   "Foods, meal and workout templates, meals, workouts, weights and the body profile; the type is encrypted, though a reminder shows if a template is for meals or workouts":
     "食物、饮食和训练模板、饮食、训练、体重和身体资料；类型已加密，但开启提醒的模板会显示属于饮食还是训练",
-  "Your choices about data sharing and health data": "你对数据共享和健康数据的选择",
+  "Your choices about analytics and health data": "你对使用统计和健康数据的选择",
+  "visit and speed statistics; nothing is sent until you turn them on":
+    "访问和速度统计；在你开启之前不会发送任何数据",
   "One-time SIWE / sign-in challenges": "一次性 SIWE 登录验证",
   "Authenticated browser sessions": "已登录的浏览器会话",
   "Web Push endpoints — one row per browser; the row is the opt-in":
@@ -57,8 +79,8 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
     "常用页面（菜单顶部）的顺序；undefined 表示从未自定义",
   "Page order within each Menu group; undefined means never customized":
     "菜单各组内的页面顺序；undefined 表示从未自定义",
-  "Page Custos opens on; undefined means first favorite on phones, Home elsewhere":
-    "Custos 打开时显示的页面；undefined 表示手机上打开第一个常用页面，其他设备打开首页",
+  "Page Hushkeibo opens on; undefined means first favorite on phones, Home elsewhere":
+    "Hushkeibo 打开时显示的页面；undefined 表示手机上打开第一个常用页面，其他设备打开首页",
   "E2EE version": "端到端加密版本",
   "name, income, startingBalance, budgets, subcategoryBudgets":
     "名称、收入、期初余额、预算、子分类预算",

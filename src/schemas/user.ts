@@ -21,6 +21,12 @@ const userSchema = z.object({
   address: walletAddressSchema,
   codename: z.string().min(1).max(64),
   notifyEmail: z.string().email().optional().or(z.literal("")),
+  /* The last address confirmed with a code. Mail goes out only while it equals notifyEmail,
+     so changing the address needs no reset here. Server-only, as is the pending code. */
+  verifiedEmail: z.string().optional(),
+  emailVerify: z
+    .object({ email: z.string(), hash: z.string(), expiresAt: z.date(), attempts: z.number() })
+    .optional(),
   /* IANA timezone for interpreting event times and email reminders. */
   timezone: timezoneSchema.optional(),
   /* Global kill-switch for all reminder emails (default: enabled). */
@@ -62,5 +68,9 @@ export const updateUserSchema = z
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field is required",
   });
+
+export const emailCodeSchema = z.object({
+  code: z.string().regex(/^\d{6}$/),
+});
 
 export type User = z.infer<typeof userSchema>;

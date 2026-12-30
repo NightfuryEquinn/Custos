@@ -14,10 +14,9 @@ import { identityStorage } from "./identity-storage";
 
 const RECORDS_KEY = "ledger:biometric:v1";
 const ASKED_KEY = "ledger:biometric:asked:v1";
-const PRF_INFO: Uint8Array<ArrayBuffer> = new TextEncoder().encode("custos-biometric-v1");
-const LEGACY_PRF_INFO: Uint8Array<ArrayBuffer> = new TextEncoder().encode(
-  "sched-ledger-biometric-v1",
-);
+/* Part of the key that wraps the passphrase. New enrollments use the first; one made under an
+   earlier app name opens only with that name, so never remove any. */
+const PRF_INFOS = ["hushkeibo-biometric-v1", "custos-biometric-v1", "sched-ledger-biometric-v1"];
 
 type BiometricRecord = {
   credentialId: string; // base64
@@ -98,10 +97,8 @@ export function markAskedToEnrollBiometric(address: string) {
 }
 
 /** HKDF-derive an AES-GCM wrapping key from a WebAuthn PRF output. */
-async function deriveWrapKey(
-  prfOutput: ArrayBuffer,
-  info: Uint8Array<ArrayBuffer> = PRF_INFO,
-): Promise<CryptoKey> {
+async function deriveWrapKey(prfOutput: ArrayBuffer, name = PRF_INFOS[0]!): Promise<CryptoKey> {
+  const info = new TextEncoder().encode(name);
   const material = await crypto.subtle.importKey("raw", prfOutput, "HKDF", false, ["deriveKey"]);
 
   return crypto.subtle.deriveKey(
@@ -134,8 +131,8 @@ export async function enrollBiometric(
      the default (undefined `id`) is fine. */
   const rp =
     typeof location !== "undefined"
-      ? { id: location.hostname, name: "Custos" }
-      : { name: "Custos" };
+      ? { id: location.hostname, name: "Hushkeibo" }
+      : { name: "Hushkeibo" };
 
   const credential = (await navigator.credentials.create({
     publicKey: {
@@ -211,30 +208,20 @@ export async function unlockWithBiometric(address: string, signal?: AbortSignal)
   const prfOutput = readPrfFirst(assertion);
   if (!prfOutput) throw new Error(t("biometric.failed"));
 
-  const key = await deriveWrapKey(prfOutput);
-  try {
-    const plaintext = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: base64ToBytes(record.iv) },
-      key,
-      base64ToBytes(record.ciphertext),
-    );
-
-    return new TextDecoder().decode(plaintext);
-  } catch {
-    /* Pre-rename enrollments used a different HKDF info string. */
+  for (const name of PRF_INFOS) {
     try {
-      const legacyKey = await deriveWrapKey(prfOutput, LEGACY_PRF_INFO);
       const plaintext = await crypto.subtle.decrypt(
         { name: "AES-GCM", iv: base64ToBytes(record.iv) },
-        legacyKey,
+        await deriveWrapKey(prfOutput, name),
         base64ToBytes(record.ciphertext),
       );
 
       return new TextDecoder().decode(plaintext);
     } catch {
-      throw new Error(t("biometric.failed"));
+      /* Enrolled under an earlier name: try the next one. */
     }
   }
+  throw new Error(t("biometric.failed"));
 }
 
 /** The identity this device should auto-prompt Face ID for, if any. */

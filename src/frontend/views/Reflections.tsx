@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { TimePicker } from "@/frontend/components/DateTimePicker";
 import { HealthDialog } from "@/frontend/components/health/HealthDialog";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
@@ -115,7 +116,7 @@ export const Reflections = forwardRef<ReflectionsHandle, { address: string; dail
       try {
         await change();
       } catch (err) {
-        setError({ id, message: err instanceof Error ? err.message : t("quest.saveFailed") });
+        setError({ id, message: errorText(err, t("quest.saveFailed")) });
       } finally {
         setBusy(false);
       }
@@ -366,10 +367,10 @@ function useSubscribed(): boolean {
       if (active) setSubscribed(on);
     };
     void refresh();
-    window.addEventListener("custos:preferences-closed", refresh);
+    window.addEventListener("hushkeibo:preferences-closed", refresh);
     return () => {
       active = false;
-      window.removeEventListener("custos:preferences-closed", refresh);
+      window.removeEventListener("hushkeibo:preferences-closed", refresh);
     };
   }, []);
 
@@ -470,8 +471,8 @@ function QuestDialog({
         {slots.length && !subscribed ? (
           <button
             type="button"
-            className="text-btn"
-            onClick={() => window.dispatchEvent(new Event("custos:open-push-preferences"))}
+            className="link-btn"
+            onClick={() => window.dispatchEvent(new Event("hushkeibo:open-push-preferences"))}
           >
             {t("quest.setUpPush")}
           </button>

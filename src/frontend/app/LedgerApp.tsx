@@ -1,5 +1,8 @@
 import { useT } from "@/frontend/lib/hooks/useT";
 import { AccountMenu } from "@/frontend/auth";
+import { allowsEmail, verifiedEmail } from "@/lib/notify-channel";
+import { AnalyticsGate } from "@/frontend/components/AnalyticsGate";
+import { setConsent } from "@/frontend/auth/lib/consent";
 import {
   SetupPreferencesModal,
   type SetupNeeds,
@@ -34,7 +37,7 @@ import { ThemeToggle } from "@/frontend/components/ThemeToggle";
 import { WalletManageModal, WalletSwitcher } from "@/frontend/components/Wallets";
 import { AddExpenseModal, Icon, MonthSwitcher } from "@/frontend/components/ui";
 import { CURRENT_MONTH_KEY, MONTHS, TODAY_ISO } from "@/frontend/lib/data";
-import { NAV_ITEM_BY_ID, VIEW_CONTROLS, navLabel, resolveNav } from "@/frontend/lib/nav";
+import { VIEW_CONTROLS, navLabel, resolveNav } from "@/frontend/lib/nav";
 import { releaseHoldForOccurrence, restoreHoldForOccurrence } from "@/frontend/lib/envelope-holds";
 import { api, ApiError } from "@/frontend/lib/api";
 import { useLedger } from "@/frontend/lib/hooks/useLedger";
@@ -158,9 +161,6 @@ function PageTitle({ view }: { view: ViewId }) {
 
   return (
     <h1 ref={titleRef} className="page-title" tabIndex={-1} data-tour={`tour-nav-${view}`}>
-      <span className="page-title-icon" aria-hidden="true">
-        <Icon name={NAV_ITEM_BY_ID.get(view)?.[1] ?? "overview"} size={23} />
-      </span>
       {navLabel(view)}
     </h1>
   );
@@ -181,20 +181,23 @@ function JournalViewContent({
     const element = ref.current;
     if (!element) return;
     noteLoaded(view);
-    if (document.documentElement.classList.contains("custos-route-transition")) return;
+    if (document.documentElement.classList.contains("hushkeibo-route-transition")) return;
     return playEntrance(element, { preset: "fade-in", duration: MOTION.page, opacity: 0.84 });
   }, [noteLoaded, view]);
   useRevealMotion(ref, view);
   return <div ref={ref}>{children}</div>;
 }
 
+/** Phones, upright or sideways: the page title scrolls with the page instead of taking header height. */
+const COMPACT_HEADER = "(max-width: 639px), (max-height: 480px)";
+
 export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppProps) {
   const t = useT();
   const [compactHeader, setCompactHeader] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches,
+    () => typeof window !== "undefined" && window.matchMedia(COMPACT_HEADER).matches,
   );
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 639px)");
+    const media = window.matchMedia(COMPACT_HEADER);
     const update = () => setCompactHeader(media.matches);
     update();
     media.addEventListener("change", update);
@@ -305,7 +308,13 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       .me()
       .then(({ user }) => {
         if (!live) return;
-        const needs = { channel: !user.notifyChannel, login: !keepUnlockedChosen(account.address) };
+        /* An address that was never confirmed gets no mail, so ask for its code here too. */
+        const unconfirmed =
+          allowsEmail(user.notifyChannel) && !!user.notifyEmail?.trim() && !verifiedEmail(user);
+        const needs = {
+          channel: !user.notifyChannel || unconfirmed,
+          login: !keepUnlockedChosen(account.address),
+        };
         setSetup(needs.channel || needs.login ? needs : "done");
       })
       .catch(() => {
@@ -813,7 +822,10 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
           if (profile.accent) setAccentName(profile.accent as AccentName);
           if (profile.surface) setSurfaceName(profile.surface as SurfaceName);
         },
-        updateConsent: (optedIn) => api.consent.update(optedIn),
+        updateConsent: async (on) => {
+          await api.consent.update(on);
+          setConsent(account.address, on);
+        },
       },
     );
   };
@@ -1488,6 +1500,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
             onClosed={() => setWelcomeOpen(false)}
           />
         ) : null}
+        <AnalyticsGate address={account.address} />
         {typeof setup === "object" ? (
           <SetupPreferencesModal
             address={account.address}

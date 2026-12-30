@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { useT } from "@/frontend/lib/hooks/useT";
 import {
@@ -42,7 +43,7 @@ import { CATEGORY_GLYPH_OPTIONS, DEFAULT_GLYPH, displayGlyph } from "@/lib/glyph
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-/** Marks a name Custos supplied. Only these names are translated. */
+/** Marks a name Hushkeibo supplied. Only these names are translated. */
 function BuiltinChip() {
   const t = useT();
 
@@ -239,7 +240,7 @@ function CategoryEditor({
         );
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("category.saveFailed"));
+      setError(errorText(e, t("category.saveFailed")));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -577,7 +578,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
     try {
       if (await persist(next)) toast(t("category.restored", { label }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("category.restoreFailed"));
+      setError(errorText(err, t("category.restoreFailed")));
     } finally {
       setRestoringId(null);
     }
@@ -678,7 +679,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
       const failed: TransferProgress = {
         ...(progressRef.current ?? nextProgress),
         inFlight: false,
-        error: err instanceof Error ? err.message : t("category.transferFailed"),
+        error: errorText(err, t("category.transferFailed")),
       };
       progressRef.current = failed;
       setProgress(failed);

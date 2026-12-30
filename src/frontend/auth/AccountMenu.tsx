@@ -1,3 +1,4 @@
+import { formatLocale } from "@/lib/i18n";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
 import { useFadeIn } from "@/frontend/lib/animate";
@@ -39,9 +40,11 @@ function browserTimezone(): string {
  * "Since". UTC, so the same grant reads the same in every timezone.
  */
 function supporterChipDate(iso: string): string {
-  const d = new Date(iso);
-
-  return `${String(d.getUTCMonth() + 1).padStart(2, "0")}/${String(d.getUTCFullYear()).slice(-2)}`;
+  return new Date(iso).toLocaleDateString(formatLocale(), {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 type AccountMenuProps = Omit<
@@ -112,8 +115,8 @@ export function AccountMenu({
   const [prefsOpen, setPrefsOpen] = useState(false);
   useEffect(() => {
     const open = () => setPrefsOpen(true);
-    window.addEventListener("custos:open-push-preferences", open);
-    return () => window.removeEventListener("custos:open-push-preferences", open);
+    window.addEventListener("hushkeibo:open-push-preferences", open);
+    return () => window.removeEventListener("hushkeibo:open-push-preferences", open);
   }, []);
   const [navOpen, setNavOpen] = useState(false);
   const [csvOpen, setCsvOpen] = useState(false);
@@ -211,8 +214,6 @@ export function AccountMenu({
         onClick={() => setOpen((o) => !o)}
       >
         <Identicon address={account.address} size={28} radius={9} />
-        <span className="acct-name">{account.codename}</span>
-        <Icon name="chevD" size={15} />
       </button>
       {open ? (
         <div ref={menuRef} className="acct-menu">
@@ -411,7 +412,7 @@ export function AccountMenu({
           account={account}
           onClose={() => {
             setPrefsOpen(false);
-            window.dispatchEvent(new Event("custos:preferences-closed"));
+            window.dispatchEvent(new Event("hushkeibo:preferences-closed"));
           }}
         />
       ) : null}

@@ -1,12 +1,14 @@
-# Custos
+# Hushkeibo
 
-**[Website](https://intro-custos.nightfuryequinn.app/)** · **[Open the app](https://custos.nightfuryequinn.app)**
+Formerly **Custos**. The text that encryption keys are made from keeps the old name, because changing it would make every existing ledger unreadable. Data and backups saved under the old name still open. The old app address, `custos.nightfuryequinn.app`, must stay online **without a redirect** until everyone has moved: installed copies start from their own cache, and a redirect would stop them from updating or syncing.
+
+**[Website](https://hushkeibo.nightfuryequinn.app/)** · **[Open the app](https://hushkeiboapp.nightfuryequinn.app)**
 
 Private expense ledger, schedule, to-do and health log app. Track spending across wallets and currencies, plan events with email/push reminders, and sign in with a Web3 wallet — no email or password required.
 
 Built with **Bun**, **Hono**, **MongoDB**, and **React**.
 
-![Custos](src/frontend/assets/logo.png)
+![Hushkeibo](src/frontend/assets/logo.png)
 
 ## Features
 
@@ -60,13 +62,13 @@ Off until the user turns it on. General wellness only, not medical advice, and f
 - **Delete account** — **Account → Data & privacy → Delete Account** removes the account and everything it owns. It asks for the device passphrase and the recovery phrase, then confirms once more. The server also needs a fresh challenge signed by the account key, so a session cookie alone cannot delete anything. This device is wiped of that identity; other devices are signed out but keep their local copy until cleared.
 - **Theming** — system-aware dark mode meeting **WCAG 2.1 AA** contrast; eight accents and four surface palettes. New profiles start with vermilion on paper. Existing profiles keep their selected preset and receive its updated colors across devices.
 - **English and Simplified Chinese** — switch under **Account → Preferences**, or open the app with `?lang=en` or `?lang=zh-Hans`. The choice is stored on the device and works offline. Without a saved choice, the app follows the browser language and falls back to English. Names, notes and other text you enter are never translated. Reminder emails and pushes sent by the server stay in English; budget alerts shown by the open app use the selected language.
-- **Sessions & privacy** — HttpOnly cookies with sliding rotation, per-device revoke, local-data clear, and data-sharing consent under **Account → Data & privacy**.
+- **Sessions & privacy** — HttpOnly cookies with sliding rotation, per-device revoke, local-data clear, and opt-in statistics under **Account → Data & privacy**.
 - **Encrypted backup** — one pack covering ledger data (the full schedule, not only the viewed month) and account/profile settings (notify email, timezone, Reflections times, theme, accent and base color, nav layout), encrypted with your ledger key, download/restore via **Account → Exports & imports**. Restore keeps the original document ids so linked rows stay connected.
 - **CSV export & import** — transactions, schedule events, and to-do lists, covering your full history. Files use the same stored names and values in both languages. Schedule CSV leaves out skipped dates, repeat end dates and budget holds; use an encrypted backup for a complete copy.
 - **Encrypted ledger** — amounts, names, categories, notes, titles, holds, and to-dos encrypted client-side; unlocked with your wallet key each session.
 - **Offline unlock, reads & writes** — installable app shell + IndexedDB cache opens and unlocks with no connection; daily edits queue already-encrypted and sync once back online. Application chunks for unopened views and Latin fonts are precached. Other font subsets are cached as they are used. The status panel distinguishes local saves, syncing, failures, and verified offline readiness for downloaded records; updates wait for a safe reload. Wallet administration and recurring-series edits require a connection. A locally-restored session with no server confirmation is trusted for 30 days.
 - **Budget alerts** — email when a category nears/exceeds its monthly budget; the client evaluates and sends names/amounts, the server only delivers.
-- **Transparency** — explains what stays encrypted, what Custos can see, and what enabling reminders shares. Expand the technical diagrams for hosting roles and stored fields.
+- **Transparency** — explains what stays encrypted, what Hushkeibo can see, and what enabling reminders shares. Expand the technical diagrams for hosting roles and stored fields.
 - **Guided tour** — Shepherd.js walkthrough per view; a first-sign-in modal offers guided or explore-alone, stored on your profile so it follows you across devices. Replay from the **?** beside any page title or **Account → Take a Tour**.
 - **Navigation** — the masthead **Menu** lists four customizable favorites first, followed by grouped pages. Choose your start page under **Account → Navigation**. Open **Search** from the masthead or press Ctrl/Command + K to find records, pages, and settings across wallets and dates. Page URLs work with browser Back and Forward.
 - **Two-step deletes** — every delete asks twice: the first press arms the button ("Confirm Delete"), the second performs it, and a second click that lands within 400ms is ignored. Deleting a wallet, a vehicle with records, a Capitals plan with items, a to-do list with tasks, or clearing local data also asks you to type the name first. Archiving an in-use category, marking a paid Capitals item unpaid, restoring an encrypted backup, and discarding offline changes each confirm before they act.
@@ -85,20 +87,20 @@ Off until the user turns it on. General wellness only, not medical advice, and f
 
 ## Tech stack
 
-| Layer    | Stack                                                                                                               |
-| -------- | ------------------------------------------------------------------------------------------------------------------- |
-| Runtime  | [Bun](https://bun.sh)                                                                                               |
-| API      | [Hono](https://hono.dev) + Zod validation                                                                           |
-| Database | [MongoDB](https://www.mongodb.com)                                                                                  |
-| Frontend | React 19, TanStack Query, ethers v6                                                                                 |
-| Styling  | Custom theme CSS (`ledger.css`, WCAG AA) and self-hosted Zen Kaku Gothic Antique                                    |
-| Loading  | [ldrs](https://uiball.com/ldrs) trefoil spinner                                                                     |
-| Motion   | [anime.js](https://animejs.com) v4                                                                                  |
-| Tours    | [Shepherd.js](https://shepherdjs.dev)                                                                               |
-| Diagrams | [Mermaid](https://mermaid.js.org) 12 (Transparency view, dagre layout)                                              |
-| Deploy   | [Vercel](https://vercel.com) hosting + Analytics/Speed Insights only; cron via [cron-job.org](https://cron-job.org) |
-| PWA      | `public/manifest.webmanifest` + `public/sw.js` (copied into `dist/` on build)                                       |
-| Tooling  | TypeScript (`tsc --noEmit`) + [knip](https://knip.dev) (dead code detection)                                        |
+| Layer    | Stack                                                                                                                      |
+| -------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Runtime  | [Bun](https://bun.sh)                                                                                                      |
+| API      | [Hono](https://hono.dev) + Zod validation                                                                                  |
+| Database | [MongoDB](https://www.mongodb.com)                                                                                         |
+| Frontend | React 19, TanStack Query, ethers v6                                                                                        |
+| Styling  | Custom theme CSS (`ledger.css`, WCAG AA) and self-hosted Zen Kaku Gothic Antique                                           |
+| Loading  | [ldrs](https://uiball.com/ldrs) trefoil spinner                                                                            |
+| Motion   | [anime.js](https://animejs.com) v4                                                                                         |
+| Tours    | [Shepherd.js](https://shepherdjs.dev)                                                                                      |
+| Diagrams | [Mermaid](https://mermaid.js.org) 12 (Transparency view, dagre layout)                                                     |
+| Deploy   | [Vercel](https://vercel.com) hosting + opt-in Analytics/Speed Insights only; cron via [cron-job.org](https://cron-job.org) |
+| PWA      | `public/manifest.webmanifest` + `public/sw.js` (copied into `dist/` on build)                                              |
+| Tooling  | TypeScript (`tsc --noEmit`) + [knip](https://knip.dev) (dead code detection)                                               |
 
 ## Project structure
 
@@ -185,7 +187,7 @@ Create a `.env` file in the project root (see `.env.example`):
 | `APP_TIMEZONE`          | No         | Server default IANA timezone for cron/reminders (fallback: `Asia/Kuala_Lumpur`)                                                          |
 | `CRON_SECRET`           | For cron   | Bearer token for `GET /api/cron/reminders`                                                                                               |
 | `RESEND_API_KEY`        | For email  | Resend API key for schedule reminders and budget alerts; reminders need the published templates `we-got-you-covered` and `reminder-now`  |
-| `EMAIL_FROM`            | No         | Sender address (default: `Custos <onboarding@resend.dev>`)                                                                               |
+| `EMAIL_FROM`            | No         | Sender address (default: `Hushkeibo <onboarding@resend.dev>`)                                                                            |
 | `VAPID_PUBLIC_KEY`      | For push   | Web Push application server key (generate with `npx web-push generate-vapid-keys`)                                                       |
 | `VAPID_PRIVATE_KEY`     | For push   | Web Push private key — pairs with `VAPID_PUBLIC_KEY`                                                                                     |
 | `VAPID_SUBJECT`         | For push   | Contact URL for the push services, e.g. `mailto:you@example.com`                                                                         |
@@ -219,29 +221,29 @@ Schemas are defined in `src/schemas/` and wired in `src/db/collections.ts`. Inde
 
 ### Collections
 
-| MongoDB collection    | Code key             | Purpose                                                                                                                                 |
-| --------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `users`               | `users`              | Account profile (codename, notify email, timezone, reminder/alert prefs, Reflections times and next push, supporter date)               |
-| `ledger_profiles`     | `ledgerProfiles`     | Per-user UI state (`currentMonth`, `tourPreference`/`toursSeen`, theme/nav layout); `createdAt` is exposed to the client as account age |
-| `financial_wallets`   | `financialWallets`   | Wallets (currency, funding mode; E2EE financials)                                                                                       |
-| `category_taxonomies` | `categoryTaxonomies` | One document per user — E2EE category tree                                                                                              |
-| `expenses`            | `expenses`           | Transactions (E2EE amount/sub/note; plaintext metadata)                                                                                 |
-| `events`              | `events`             | Schedule events (E2EE title/comments/holds; plaintext schedule + email for reminders, plus `notifyDetails` while notify is on)          |
-| `todo_lists`          | `todoLists`          | Named to-do lists (E2EE name/icon/tasks)                                                                                                |
-| `daily_routines`      | `dailyRoutines`      | Daily routines and Reflections quests (E2EE title/notes/recurrence history/archive day; plaintext `quest` text while its push is on)    |
-| `daily_completions`   | `dailyCompletions`   | One row per routine and period (E2EE done state; plaintext `routineId` + `period`, unique together)                                     |
-| `nudges`              | `nudges`             | Repeating push reminders (E2EE title/description/goal/count; plaintext timing or set `times`, `nextAt` and `notifyDetails` while on)    |
-| `capital_plans`       | `capitalPlans`       | Future-expense planners (E2EE name/template/budget/items)                                                                               |
-| `vehicles`            | `vehicles`           | Tracked vehicles — car/EV/bike/van (E2EE name/model/plate/odometer/tank)                                                                |
-| `vehicle_fills`       | `vehicleFills`       | Fuel fills or charges per vehicle (E2EE price/quantity/odometer/station)                                                                |
-| `health_records`      | `healthRecords`      | Foods, templates, meals, sessions, weights and the body profile in one shape (E2EE; plaintext `day` on logs, reminder timing while on)  |
-| `consent`             | `consent`            | Data-sharing opt-in flag; health notice version with the dates agreed and withdrawn                                                     |
-| `auth_nonces`         | `authNonces`         | Sign-in challenge nonces (TTL on `expiresAt`)                                                                                           |
-| `sessions`            | `sessions`           | HttpOnly session tokens (hashed; TTL on `expiresAt`)                                                                                    |
-| `reminder_logs`       | `reminderLogs`       | Dedupes sent schedule reminders per occurrence/channel; TTL on `sentAt` (~400 days)                                                     |
-| `budget_alert_logs`   | `budgetAlertLogs`    | Dedupes budget-near-limit delivery; TTL on `sentAt` (~400 days)                                                                         |
-| `push_subscriptions`  | `pushSubscriptions`  | Web Push endpoints, one row per browser (unique on `endpoint`) — the row _is_ the opt-in                                                |
-| `rate_limits`         | `rateLimits`         | Shared API rate-limit buckets (`_id` = prefix + client key; TTL on `resetAt`; multi-instance)                                           |
+| MongoDB collection    | Code key             | Purpose                                                                                                                                                         |
+| --------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`               | `users`              | Account profile (codename, notify email and the address confirmed with a code, timezone, reminder/alert prefs, Reflections times and next push, supporter date) |
+| `ledger_profiles`     | `ledgerProfiles`     | Per-user UI state (`currentMonth`, `tourPreference`/`toursSeen`, theme/nav layout); `createdAt` is exposed to the client as account age                         |
+| `financial_wallets`   | `financialWallets`   | Wallets (currency, funding mode; E2EE financials)                                                                                                               |
+| `category_taxonomies` | `categoryTaxonomies` | One document per user — E2EE category tree                                                                                                                      |
+| `expenses`            | `expenses`           | Transactions (E2EE amount/sub/note; plaintext metadata)                                                                                                         |
+| `events`              | `events`             | Schedule events (E2EE title/comments/holds; plaintext schedule + email for reminders, plus `notifyDetails` while notify is on)                                  |
+| `todo_lists`          | `todoLists`          | Named to-do lists (E2EE name/icon/tasks)                                                                                                                        |
+| `daily_routines`      | `dailyRoutines`      | Daily routines and Reflections quests (E2EE title/notes/recurrence history/archive day; plaintext `quest` text while its push is on)                            |
+| `daily_completions`   | `dailyCompletions`   | One row per routine and period (E2EE done state; plaintext `routineId` + `period`, unique together)                                                             |
+| `nudges`              | `nudges`             | Repeating push reminders (E2EE title/description/goal/count; plaintext timing or set `times`, `nextAt` and `notifyDetails` while on)                            |
+| `capital_plans`       | `capitalPlans`       | Future-expense planners (E2EE name/template/budget/items)                                                                                                       |
+| `vehicles`            | `vehicles`           | Tracked vehicles — car/EV/bike/van (E2EE name/model/plate/odometer/tank)                                                                                        |
+| `vehicle_fills`       | `vehicleFills`       | Fuel fills or charges per vehicle (E2EE price/quantity/odometer/station)                                                                                        |
+| `health_records`      | `healthRecords`      | Foods, templates, meals, sessions, weights and the body profile in one shape (E2EE; plaintext `day` on logs, reminder timing while on)                          |
+| `consent`             | `consent`            | Analytics opt-in flag; health notice version with the dates agreed and withdrawn                                                                                |
+| `auth_nonces`         | `authNonces`         | Sign-in challenge nonces (TTL on `expiresAt`)                                                                                                                   |
+| `sessions`            | `sessions`           | HttpOnly session tokens (hashed; TTL on `expiresAt`)                                                                                                            |
+| `reminder_logs`       | `reminderLogs`       | Dedupes sent schedule reminders per occurrence/channel; TTL on `sentAt` (~400 days)                                                                             |
+| `budget_alert_logs`   | `budgetAlertLogs`    | Dedupes budget-near-limit delivery; TTL on `sentAt` (~400 days)                                                                                                 |
+| `push_subscriptions`  | `pushSubscriptions`  | Web Push endpoints, one row per browser (unique on `endpoint`) — the row _is_ the opt-in                                                                        |
+| `rate_limits`         | `rateLimits`         | Shared API rate-limit buckets (`_id` = prefix + client key; TTL on `resetAt`; multi-instance)                                                                   |
 
 ### Encryption vs plaintext
 
@@ -341,6 +343,8 @@ You may be prompted to **unlock** on each visit (device passphrase and/or wallet
 | `POST /api/auth/clear`                                                        | Revoke all sessions and clear cookie                                                                                                                                                                                             |
 | `POST /api/auth/delete-account`                                               | Delete the account and everything it owns. Session plus a fresh signed challenge                                                                                                                                                 |
 | `GET/PATCH /api/users/me`                                                     | Codename, notify email, timezone, reminder/alert prefs, Reflections times                                                                                                                                                        |
+| `POST /api/users/me/email-code`                                               | Session. Email a 6-digit code to the notify address (limited per account, IP and recipient)                                                                                                                                      |
+| `POST /api/users/me/email-verify`                                             | Session. Confirm the code; reminders and alerts go only to a confirmed address                                                                                                                                                   |
 | `POST /api/users`                                                             | Create or upsert user profile on first sign-in                                                                                                                                                                                   |
 | `GET/PATCH /api/profile`                                                      | Per-user UI state — month, tour progress, theme (accent/surface), nav layout; returns `id`/`createdAt` too                                                                                                                       |
 | `CRUD /api/wallets`                                                           | Financial wallets (metadata + E2EE `enc`/`payload` via PATCH)                                                                                                                                                                    |
@@ -356,7 +360,7 @@ You may be prompted to **unlock** on each visit (device passphrase and/or wallet
 | `PUT /api/health-records`                                                     | Session. Up to 200 records at once, for restore and the move to a new encryption key                                                                                                                                             |
 | `PUT /api/health-records/:id/reminder-done`                                   | Session. Which of a day's reminder times are already logged                                                                                                                                                                      |
 | `PUT/DELETE /api/consent/health`                                              | Session. Agree to the health notice, or withdraw and delete every health record                                                                                                                                                  |
-| `GET/PATCH /api/consent`                                                      | Data-sharing consent                                                                                                                                                                                                             |
+| `GET/PATCH /api/consent`                                                      | Analytics opt-in                                                                                                                                                                                                                 |
 | `POST /api/budget-alerts`                                                     | Deliver client-evaluated budget alerts (email; deduped)                                                                                                                                                                          |
 | `GET /api/fx/latest/:base`                                                    | Cached FX rates (requires `EXCHANGE_RATE_API_KEY`)                                                                                                                                                                               |
 | `GET /api/push/public-key`                                                    | VAPID application server key for browser subscription                                                                                                                                                                            |
@@ -425,13 +429,13 @@ Optional: run `bunx vercel dev` locally to test Vercel routing before deploying.
 
 ### Scheduled tasks (cron-job.org)
 
-Vercel is used for **hosting and Analytics/Speed Insights only** — it does not schedule jobs. Reminders and recurring expenses are triggered solely by [cron-job.org](https://cron-job.org) calling the hosted API.
+Vercel is used for **hosting and opt-in Analytics/Speed Insights only** — it does not schedule jobs. Reminders and recurring expenses are triggered solely by [cron-job.org](https://cron-job.org) calling the hosted API.
 
 The reminder handler polls on each run and delivers when the current time falls in an event's window: **remind-at − 15 min ≤ now ≤ remind-at + 15 min**. Set the external job to run **every 15 minutes**. Each poll is batched (document limits + ~22s budget) to stay under the ~30s cron-job.org/Vercel timeout.
 
 1. Create a free account at [cron-job.org](https://console.cron-job.org/signup).
 2. **Create cronjob** with:
-   - **Title:** e.g. `Custos reminders`
+   - **Title:** e.g. `Hushkeibo reminders`
    - **URL:** `https://<your-app>.vercel.app/api/cron/reminders`
    - **Schedule:** every **15 minutes** (cron expression `*/15 * * * *`)
    - **Request method:** `GET`
@@ -489,19 +493,19 @@ curl -sS -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/j
 - Rate limiting uses the shared Mongo `rate_limits` collection across function instances (in-memory fallback if the DB is unavailable). Profile cache and FX cache remain in-memory per instance.
 - Cold starts may add latency on the first request while MongoDB connects; warm instances reuse the cached client.
 
-## Support Custos
+## Support Hushkeibo
 
-The official hosted app is free with full features, and always will be — nothing below gates the ledger, encryption, exports, or backups. Theming (accent + base colors) is free for every account. **Account → Support Custos** links to:
+The official hosted app is free with full features, and always will be — nothing below gates the ledger, encryption, exports, or backups. Theming (accent + base colors) is free for every account. **Account → Support Hushkeibo** links to:
 
 - **Tips** — Ko-fi or GitHub Sponsors, one-off or recurring. Supporters can be marked with `bun run db:grant-supporter`, which shows a gradient "Since MM/YY" chip beside their name in the account menu — cosmetic only, it unlocks nothing.
-- Disclosed, non-personalized affiliate offers and B2B services on the [website](https://intro-custos.nightfuryequinn.app/offers.html) — never inside the app, never near ledger content.
+- Disclosed, non-personalized affiliate offers and B2B services on the [website](https://hushkeibo.nightfuryequinn.app/offers.html) — never inside the app, never near ledger content.
 
 ## License
 
-Custos is proprietary ([LICENSE](LICENSE)). The repository is public for **transparency and evaluation**.
+Hushkeibo is proprietary ([LICENSE](LICENSE)). The repository is public for **transparency and evaluation**.
 
-- **Free to use** on the Licensor's official hosted app (full features), under the in-app Terms. Custos does not share your data with anyone — the "data sharing" toggle under Data & privacy only records a preference for a possible future opt-in programme that does not exist yet.
-- **Not free to self-host, rebrand, claim as your product, or offer as a competing service.** Those uses need a written commercial agreement (monthly fee, collaboration, or copyright buyout) — see [Commercial and self-hosting](https://intro-custos.nightfuryequinn.app/services.html) for fixed-price options.
+- **Free to use** on the Licensor's official hosted app (full features), under the in-app Terms. Your ledger is never shared. Visit and speed statistics (Vercel) are sent only after you turn them on under Data & privacy.
+- **Not free to self-host, rebrand, claim as your product, or offer as a competing service.** Those uses need a written commercial agreement (monthly fee, collaboration, or copyright buyout) — see [Commercial and self-hosting](https://hushkeibo.nightfuryequinn.app/services.html) for fixed-price options.
 - Contact: [xianzyip8@gmail.com](mailto:xianzyip8@gmail.com)
 - Published figures used for Health (2024 Adult Compendium of Physical Activities and others) and food data from Open Food Facts (ODbL) are credited in [NOTICE](NOTICE).
 
@@ -520,7 +524,7 @@ Patch release: backup identity, cron reliability, reminder email quota, and merm
 
 The English pages in `website/` are the source. `bun scripts/build-website.ts` writes the Chinese pages to `website/zh-hans/` from the copy in [`website/zh-hans.ts`](website/zh-hans.ts). Every visible string carries a `data-i18n` key (or `data-i18n-alt`, `data-i18n-content` and so on for an attribute), and the build stops when a string has no key or no translation. Links, anchors and prices must match in both languages; check them by hand.
 
-The pictures in `website/previews/` are captures of the app with sample data, one per language and theme. The ink-wash scenes in `website/art/` are original drawings made for Custos.
+The pictures in `website/previews/` are captures of the app with sample data, one per language and theme. The ink-wash scenes in `website/art/` are original drawings made for Hushkeibo.
 
 On the homepage, Offers, and Services, open **Menu** by clicking, tapping, or pressing Enter or Space while it has focus. Escape closes the menu and returns focus to the button. With JavaScript disabled, **Menu** expands inline.
 

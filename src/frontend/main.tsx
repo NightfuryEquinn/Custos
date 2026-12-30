@@ -1,4 +1,3 @@
-import { withoutFragment } from "@/frontend/lib/analytics";
 import { Root } from "@/frontend/app/Root";
 import logoUrl from "@/frontend/assets/logo.png";
 import {
@@ -10,6 +9,7 @@ import {
   getStoredTheme,
   resolveDark,
 } from "@/frontend/lib/theme";
+import { adoptOldSettings } from "@/frontend/lib/old-name";
 import { bindExitMotion } from "@/frontend/lib/exit-motion";
 import { registerServiceWorker } from "@/frontend/lib/pwa/register";
 import "@/frontend/styles/fonts.css";
@@ -17,11 +17,10 @@ import "@/frontend/styles/fonts-zh.css";
 import "@/frontend/styles/app.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createLedgerQueryClient } from "@/frontend/lib/query-client";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+adoptOldSettings();
 applyTheme(resolveDark(getStoredTheme()));
 applyAccent(getStoredAccent());
 applySurface(getStoredSurface());
@@ -49,8 +48,6 @@ const tree = (
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <Root />
-      <Analytics beforeSend={withoutFragment} />
-      <SpeedInsights beforeSend={withoutFragment} />
     </QueryClientProvider>
   </StrictMode>
 );

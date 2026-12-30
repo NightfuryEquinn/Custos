@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { useRef, useState } from "react";
 import { monthLog, type Nudge } from "@/lib/nudge";
@@ -115,7 +116,7 @@ export function NudgeHistory({
       if (change) await onAdjust(day, change);
       finishEditor();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("nudge.updateFailed"));
+      setError(errorText(err, t("nudge.updateFailed")));
     } finally {
       savingRef.current = false;
     }

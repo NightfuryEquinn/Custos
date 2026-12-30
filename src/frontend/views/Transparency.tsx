@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { getLocale } from "@/lib/i18n";
 import { TRANSPARENCY_ZH } from "@/lib/i18n/messages/transparency";
 import { useT } from "@/frontend/lib/hooks/useT";
@@ -8,7 +9,7 @@ import { useEffect, useId, useRef, useState } from "react";
 /*
  * Transparency — read-only data map
  * ─────────────────────────────────
- * Shows how Custos persists data: collection relationships,
+ * Shows how Hushkeibo persists data: collection relationships,
  * E2EE write path, and each document's keys (with example values).
  */
 
@@ -33,6 +34,16 @@ export const COLLECTIONS: CollectionDoc[] = [
       },
       { key: "codename", value: '"Maple Owl"' },
       { key: "notifyEmail?", value: '"you@mail.com"' },
+      {
+        key: "verifiedEmail?",
+        value: '"you@mail.com"',
+        note: "address you confirmed with a code; email goes out only while it matches",
+      },
+      {
+        key: "emailVerify?",
+        value: "hash / Date",
+        note: "hash of the code we emailed you; removed once used",
+      },
       { key: "timezone?", value: '"Asia/Kuala_Lumpur"' },
       { key: "emailRemindersEnabled?", value: "true" },
       { key: "budgetAlertsEnabled?", value: "true" },
@@ -95,7 +106,7 @@ export const COLLECTIONS: CollectionDoc[] = [
       {
         key: "startView?",
         value: '"schedule"',
-        note: "Page Custos opens on; undefined means first favorite on phones, Home elsewhere",
+        note: "Page Hushkeibo opens on; undefined means first favorite on phones, Home elsewhere",
       },
       { key: "createdAt / updatedAt", value: "ISO dates" },
     ],
@@ -272,7 +283,7 @@ export const COLLECTIONS: CollectionDoc[] = [
   {
     name: "nudges",
     purpose:
-      "Repeating push reminders with a daily goal; the schedule and the notification text sit in the clear so the server can send one while Custos is closed",
+      "Repeating push reminders with a daily goal; the schedule and the notification text sit in the clear so the server can send one while Hushkeibo is closed",
     encrypted: true,
     fields: [
       { key: "accountId", value: '"64b6…"', note: "users._id hex (opaque)" },
@@ -411,10 +422,14 @@ export const COLLECTIONS: CollectionDoc[] = [
   },
   {
     name: "consent",
-    purpose: "Your choices about data sharing and health data",
+    purpose: "Your choices about analytics and health data",
     fields: [
       { key: "accountId", value: '"64b6…"', note: "users._id hex (opaque)" },
-      { key: "optedIn", value: "false" },
+      {
+        key: "analyticsOptedIn?",
+        value: "false",
+        note: "visit and speed statistics; nothing is sent until you turn them on",
+      },
       {
         key: "healthVersion? / healthAt?",
         value: '"2026-12-27" / ISO date',
@@ -618,7 +633,7 @@ const E2EE_CHART = `flowchart TB
 /** Hosting and scheduler roles — free-tier stack (vertical for readability). */
 const SYSTEM_CHART = `flowchart TB
   Browser["Browser<br/>unlock · encrypt · PWA cache"]
-  Vercel["Vercel Hobby<br/>host SPA + API<br/>Analytics + Speed Insights"]
+  Vercel["Vercel Hobby<br/>host SPA + API<br/>Analytics if you opt in"]
   Atlas[("MongoDB Atlas M0<br/>ciphertext + metadata")]
   Cron["cron-job.org<br/>HTTP poll every ~15 min"]
   Resend["Resend<br/>reminder / alert email"]
@@ -682,7 +697,7 @@ function MermaidDiagram({ chart, label }: { chart: string; label: string }) {
         setError(null);
       } catch (err) {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : t("transparency.diagramFailed"));
+        setError(errorText(err, t("transparency.diagramFailed")));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -727,10 +742,10 @@ function CollectionCard({ doc }: { doc: CollectionDoc }) {
         {doc.fields.map((f) => (
           <div key={f.key} className="transparency-kv-row">
             <dt>
-              <code>{f.key}</code>
+              <code>{tech(f.key)}</code>
             </dt>
             <dd>
-              <code>{f.value}</code>
+              <code>{tech(f.value)}</code>
               {f.note ? <span className="transparency-note">{tech(f.note)}</span> : null}
             </dd>
           </div>

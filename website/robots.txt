@@ -1,9 +1,9 @@
-# Custos — promotional site
-# Note: on a GitHub Pages *project* site this file lives under /Custos/ and is
+# Hushkeibo — promotional site
+# Note: on a GitHub Pages *project* site this file lives under /Hushkeibo/ and is
 # therefore ignored by crawlers (robots.txt is only honoured at the host root). It is
 # kept here so it takes effect immediately if a custom domain is configured.
 
 User-agent: *
 Allow: /
 
-Sitemap: https://intro-custos.nightfuryequinn.app/sitemap.xml
+Sitemap: https://hushkeibo.nightfuryequinn.app/sitemap.xml

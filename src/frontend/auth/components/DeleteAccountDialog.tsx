@@ -1,6 +1,7 @@
 import { PasswordInput } from "@/frontend/components/PasswordInput";
 import { ConfirmDialog } from "@/frontend/components/ui";
 import { api } from "@/frontend/lib/api";
+import { isValidAuthChallenge } from "@/frontend/lib/crypto/e2ee";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { ApiError } from "@/frontend/lib/net/api-error";
 import { useOutboxEntries } from "@/frontend/lib/sync/useOutbox";
@@ -20,7 +21,7 @@ type DeleteAccountDialogProps = {
 
 /**
  * Delete the account in two steps: prove ownership, then confirm. An outside wallet such as
- * MetaMask has no passphrase here, and its phrase must never be typed into Custos, so it signs.
+ * MetaMask has no passphrase here, and its phrase must never be typed into Hushkeibo, so it signs.
  */
 export function DeleteAccountDialog({ address, onCancel, onDeleted }: DeleteAccountDialogProps) {
   const t = useT();
@@ -42,6 +43,9 @@ export function DeleteAccountDialog({ address, onCancel, onDeleted }: DeleteAcco
   const remove = async (identity: IdentityRecord) => {
     try {
       const { message } = await api.auth.challenge(address);
+      if (!isValidAuthChallenge(message, address)) {
+        throw new ApiError(400, t("auth.unexpectedRequest"));
+      }
       const signature = (await walletClient.sign(identity, message)) as string;
       await api.auth.deleteAccount({ address, message, signature });
     } catch (err) {

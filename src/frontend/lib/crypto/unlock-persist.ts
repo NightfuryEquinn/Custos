@@ -8,7 +8,7 @@
  * deleting the row does not scrub the bytes immediately. The row is dropped on sign-out,
  * "Clear local data", expiry and when the switch is turned off.
  */
-import { openCustosDb, reqAsPromise, STORES, txAsPromise } from "@/frontend/lib/pwa/idb";
+import { openAppDb, reqAsPromise, STORES, txAsPromise } from "@/frontend/lib/pwa/idb";
 import { ledgerKeyStore, seriesKeyStore } from "./key-store";
 
 export const UNLOCK_TTL_MS = 12 * 60 * 60 * 1000;
@@ -63,7 +63,7 @@ export async function rememberUnlock(address: string): Promise<void> {
   const seriesKey = seriesKeyStore.get(address);
   if (!key || !seriesKey) return;
   try {
-    const db = await openCustosDb();
+    const db = await openAppDb();
     const tx = db.transaction(STORES.unlock, "readwrite");
     const row: UnlockRow = {
       address: address.toLowerCase(),
@@ -88,7 +88,7 @@ export async function restoreUnlock(address: string): Promise<boolean> {
 
       return false;
     }
-    const db = await openCustosDb();
+    const db = await openAppDb();
     const row = await reqAsPromise<UnlockRow | undefined>(
       db.transaction(STORES.unlock).objectStore(STORES.unlock).get(addr),
     );
@@ -110,7 +110,7 @@ export async function restoreUnlock(address: string): Promise<boolean> {
 /** Drop the remembered keys for one address, or every address. */
 export async function forgetUnlock(address?: string): Promise<void> {
   try {
-    const db = await openCustosDb();
+    const db = await openAppDb();
     const tx = db.transaction(STORES.unlock, "readwrite");
     const store = tx.objectStore(STORES.unlock);
     if (address) store.delete(address.toLowerCase());
@@ -124,7 +124,7 @@ export async function forgetUnlock(address?: string): Promise<void> {
 /** Delete every expired row, including other accounts' that never boot again. */
 export async function sweepExpiredUnlocks(): Promise<void> {
   try {
-    const db = await openCustosDb();
+    const db = await openAppDb();
     const tx = db.transaction(STORES.unlock, "readwrite");
     const store = tx.objectStore(STORES.unlock);
     const rows = await reqAsPromise<UnlockRow[]>(store.getAll());

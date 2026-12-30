@@ -280,7 +280,7 @@ export function useModalMotion(
     if (!panel.hasAttribute("aria-labelledby") && !panel.hasAttribute("aria-label")) {
       const heading = panel.querySelector<HTMLElement>("h1, h2, h3");
       if (heading) {
-        if (!heading.id) heading.id = `custos-dialog-title-${++dialogTitleSequence}`;
+        if (!heading.id) heading.id = `hushkeibo-dialog-title-${++dialogTitleSequence}`;
         panel.setAttribute("aria-labelledby", heading.id);
       }
     }

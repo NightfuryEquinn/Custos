@@ -1,9 +1,9 @@
 // Background music: starts on the first click or key press, because browsers block sound before one.
 import { Howl, Howler } from "howler";
 
-const VOLUME_KEY = "custos-site:volume";
-const PAUSED_KEY = "custos-site:music-paused";
-const POSITION_KEY = "custos-site:music-position";
+const VOLUME_KEY = "hushkeibo-site:volume";
+const PAUSED_KEY = "hushkeibo-site:music-paused";
+const POSITION_KEY = "hushkeibo-site:music-position";
 const DEFAULT_VOLUME = 35;
 
 /** Read a saved value; storage may be unavailable in private modes. */

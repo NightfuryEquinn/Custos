@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { AmountCalculator, isCalculatorFocus } from "@/frontend/components/AmountCalculator";
 import { categoryName, subcategoryName } from "@/frontend/lib/category-name";
 import { formatLocale } from "@/lib/i18n";
@@ -805,7 +806,7 @@ export function Budgets({
         await setBudgets(next.budgets, next.subcategoryBudgets);
         closeEdit();
       } catch (e) {
-        setEditError(e instanceof Error ? e.message : t("budget.saveFailed"));
+        setEditError(errorText(e, t("budget.saveFailed")));
       } finally {
         savingEditRef.current = false;
         setSavingEdit(false);
@@ -830,7 +831,7 @@ export function Budgets({
       await setBudgets({ ...budgets, [catId]: v });
       closeEdit();
     } catch (e) {
-      setEditError(e instanceof Error ? e.message : t("budget.saveFailed"));
+      setEditError(errorText(e, t("budget.saveFailed")));
     } finally {
       savingEditRef.current = false;
       setSavingEdit(false);

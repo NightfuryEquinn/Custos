@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
@@ -164,7 +165,7 @@ function VehicleEditor({
         tankCapacity: tank || undefined,
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("vehicle.saveFailed"));
+      setError(errorText(e, t("vehicle.saveFailed")));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -394,7 +395,7 @@ function FillEditor({
         partial,
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("vehicle.fillFailed", { noun }));
+      setError(errorText(e, t("vehicle.fillFailed", { noun })));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -638,7 +639,7 @@ function ServiceEditor({
         fee: feeNum,
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("vehicle.serviceFailed"));
+      setError(errorText(e, t("vehicle.serviceFailed")));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -708,7 +709,7 @@ function ServiceEditor({
                   aria-pressed={kmNum === km}
                   onClick={() => changeKm(String(km))}
                 >
-                  {t("vehicle.kmShort", { km: km.toLocaleString() })}
+                  {t("vehicle.kmShort", { km: km.toLocaleString("en") })}
                 </button>
               ))}
             </div>
@@ -1345,10 +1346,10 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
                     <span className="service-meta">
                       {dayLabel(service.date, true)}
                       {serviceName(selectedVehicle, service).includes(
-                        service.serviceKm.toLocaleString(),
+                        service.serviceKm.toLocaleString("en"),
                       )
                         ? ""
-                        : ` · ${t("vehicle.serviceName", { km: service.serviceKm.toLocaleString() })}`}
+                        : ` · ${t("vehicle.serviceName", { km: service.serviceKm.toLocaleString("en") })}`}
                       {service.odometer != null
                         ? t("vehicle.km", { odometer: fmtNumber(service.odometer) })
                         : ""}

@@ -144,8 +144,8 @@ export const health = {
   "privacy.healthExport": ["Download a Backup First", "先下载备份"],
   "privacy.healthWithdraw": ["Turn Off and Delete", "停用并删除"],
   "privacy.healthConfirm": [
-    "This withdraws your consent and deletes every food, meal, workout, weight, template and body detail from Custos. Everything else stays. It cannot be undone.",
-    "此操作会撤回同意，并从 Custos 删除所有食物、饮食、训练、体重、模板和身体资料。其他数据不受影响。此操作无法撤销。",
+    "This withdraws your consent and deletes every food, meal, workout, weight, template and body detail from Hushkeibo. Everything else stays. It cannot be undone.",
+    "此操作会撤回同意，并从 Hushkeibo 删除所有食物、饮食、训练、体重、模板和身体资料。其他数据不受影响。此操作无法撤销。",
   ],
   "privacy.healthDone": ["Health data deleted", "健康数据已删除"],
 
@@ -246,7 +246,6 @@ export const health = {
     "Set up your body profile to see what a template is high or low in.",
     "填写身体资料后，即可查看模板的营养素高低。",
   ],
-  "mt.balanced": ["Nothing high or low", "没有偏高或偏低的营养素"],
   "mt.logTitle": ["Log {name}", "记录“{name}”"],
   "mt.logWhich": ["Choose the meals to log for {day}.", "选择要记录到 {day} 的餐次。"],
   "mt.already": ["Already has food", "已有记录"],
@@ -326,7 +325,7 @@ export const health = {
   "body.expecting": ["Pregnant or breastfeeding", "怀孕或哺乳中"],
   "body.levels": ["Body Levels", "身体营养状况"],
   "body.levelsHint": [
-    "Mark what you already have too little or too much of, for example from a doctor. Templates are checked against this. Custos never changes it for you.",
+    "Mark what you already have too little or too much of, for example from a doctor. Templates are checked against this. Hushkeibo never changes it for you.",
     "标记身体已经偏低或偏高的营养素（例如医生告知的结果）。系统会据此检查模板，且不会自行更改。",
   ],
   "body.level.normal": ["Normal", "正常"],
@@ -334,8 +333,8 @@ export const health = {
   "body.level.high": ["High", "偏高"],
   "body.targets": ["Set Your Own Daily Targets", "自行设置每日目标"],
   "body.targetsHint": [
-    "Custos works out a daily target for calories and each nutrient from your details above, shown in grey. If you have a number of your own, for example from a dietitian, type it over the grey one. Meals and templates are then checked against yours. Clear the box to go back to the automatic target.",
-    "Custos 会根据你在上方填写的资料，计算每日热量和各项营养素的目标，以灰色显示。如果你有自己的数值（例如营养师建议的数值），请直接输入，之后饮食和模板都会以你的数值为准。清空输入框即可恢复自动目标。",
+    "Hushkeibo works out a daily target for calories and each nutrient from your details above, shown in grey. If you have a number of your own, for example from a dietitian, type it over the grey one. Meals and templates are then checked against yours. Clear the box to go back to the automatic target.",
+    "Hushkeibo 会根据你在上方填写的资料，计算每日热量和各项营养素的目标，以灰色显示。如果你有自己的数值（例如营养师建议的数值），请直接输入，之后饮食和模板都会以你的数值为准。清空输入框即可恢复自动目标。",
   ],
   "body.targetMax": ["{label}, maximum", "{label}上限"],
 
@@ -356,7 +355,6 @@ export const health = {
   "ex.date": ["Date", "日期"],
   "ex.dateFuture": ["Choose today or an earlier day.", "请选择今天或更早的日期。"],
   "ex.nameHint": ["Push day, morning run", "例如：推力训练、晨跑"],
-  "ex.exercises": ["Exercises", "动作"],
   "ex.add": ["Add exercise", "添加动作"],
   "ex.exerciseN": ["Exercise {n}", "动作 {n}"],
   "ex.removeN": ["Remove exercise {n}", "移除动作 {n}"],

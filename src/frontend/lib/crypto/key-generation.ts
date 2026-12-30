@@ -1,8 +1,8 @@
 /** Persist which ledger-key derivation generation unlocked an address. */
 
-export type KeyGeneration = "custos" | "legacy";
+export type KeyGeneration = "current" | "legacy";
 
-const STORAGE_KEY = "custos:key-generation:v1";
+const STORAGE_KEY = "hushkeibo:key-generation:v1";
 const memory = new Map<string, KeyGeneration>();
 
 /** Whether browser localStorage is available. */

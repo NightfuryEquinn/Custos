@@ -1,3 +1,4 @@
+import { OLD_SETTINGS_PREFIX, SETTINGS_PREFIX } from "@/frontend/lib/old-name";
 import type { IdentityRecord, LegacyIdentitySecrets } from "@/frontend/lib/types";
 import { ledgerKeyStore, seriesKeyStore } from "@/frontend/lib/crypto/key-store";
 import { sessionSecrets } from "@/frontend/auth/lib/session-secrets";
@@ -101,6 +102,15 @@ export const identityStorage = {
   },
 };
 
+/* The last two name addresses too (key generation, per-wallet month). An old tab can still write
+   the last one. */
+const APP_KEY_PREFIXES = ["ledger:", SETTINGS_PREFIX, OLD_SETTINGS_PREFIX];
+
+/** Whether this app wrote a localStorage key. */
+function isAppKey(key: string): boolean {
+  return APP_KEY_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
+
 /**
  * Clear ledger keys, session secrets, localStorage, IndexedDB cipher cache,
  * and any pending offline writes. This is the explicit "Clear local data"
@@ -124,11 +134,10 @@ export function clearAllLocalData(): void {
   seriesKeyStore.clear();
   sessionSecrets.clearAll();
   void forgetUnlock();
-  /* `custos:` keys (key generation, per-wallet month) name addresses too. */
   const keys: string[] = [];
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (key?.startsWith("ledger:") || key?.startsWith("custos:")) keys.push(key);
+    if (key && isAppKey(key)) keys.push(key);
   }
   keys.forEach((key) => localStorage.removeItem(key));
   for (const addr of knownAddresses) {
@@ -150,7 +159,7 @@ export function clearAccountLocalData(address: string): void {
   identityStorage.save(others);
   localStorage.removeItem("ledger:notifyEmail");
   for (const key of Object.keys(localStorage)) {
-    if (!key.startsWith("ledger:") && !key.startsWith("custos:")) continue;
+    if (!isAppKey(key)) continue;
     if (key.toLowerCase().includes(addr)) {
       localStorage.removeItem(key);
       continue;

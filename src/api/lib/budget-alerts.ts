@@ -6,7 +6,7 @@ import {
 } from "@/api/lib/email";
 import { formatMoneyLabel } from "@/api/lib/money";
 import { getCollections, getDb } from "@/db";
-import { allowsEmail } from "@/lib/notify-channel";
+import { allowsEmail, verifiedEmail } from "@/lib/notify-channel";
 import type { BudgetAlertItem } from "@/schemas/budget-alert";
 import { ObjectId } from "mongodb";
 
@@ -47,7 +47,7 @@ export async function sendBudgetAlerts(opts: {
   const { users, budgetAlertLogs } = getCollections(getDb());
   const user = await users.findOne(
     { _id: new ObjectId(opts.accountId) },
-    { projection: { budgetAlertsEnabled: 1, notifyEmail: 1, notifyChannel: 1 } },
+    { projection: { budgetAlertsEnabled: 1, notifyEmail: 1, verifiedEmail: 1, notifyChannel: 1 } },
   );
   if (!user) {
     result.errors.push("User not found");
@@ -56,7 +56,7 @@ export async function sendBudgetAlerts(opts: {
   }
 
   const emailOn = user.budgetAlertsEnabled !== false && allowsEmail(user.notifyChannel);
-  const email = user.notifyEmail?.trim() || "";
+  const email = verifiedEmail(user);
 
   if (!emailOn || !email) {
     result.skipped += opts.alerts.length;

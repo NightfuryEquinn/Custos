@@ -97,10 +97,10 @@ if (process.env.NODE_ENV !== "production" && process.env.CRON_SECRET?.trim()) {
      duplicate setInterval (and duplicate reminder/recurring passes) each
      reload. Guard with a global so only the first evaluation schedules it. */
   const globalWithPoller = globalThis as typeof globalThis & {
-    __custosDevCronTimer?: ReturnType<typeof setInterval>;
+    __hushkeiboDevCronTimer?: ReturnType<typeof setInterval>;
   };
-  if (!globalWithPoller.__custosDevCronTimer) {
-    globalWithPoller.__custosDevCronTimer = setInterval(poll, REMINDER_POLL_INTERVAL_MS);
+  if (!globalWithPoller.__hushkeiboDevCronTimer) {
+    globalWithPoller.__hushkeiboDevCronTimer = setInterval(poll, REMINDER_POLL_INTERVAL_MS);
     void poll();
     console.log("[cron] dev poller active (every 15 min) — reminders + recurring expenses");
   }

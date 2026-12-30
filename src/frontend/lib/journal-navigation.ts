@@ -43,7 +43,7 @@ export function useJournalNavigation() {
     if (!active) return;
     activeTransition.current = null;
     active.skipTransition();
-    document.documentElement.classList.remove("custos-route-transition");
+    document.documentElement.classList.remove("hushkeibo-route-transition");
   }, []);
 
   useEffect(() => {
@@ -88,7 +88,7 @@ export function useJournalNavigation() {
         return;
       }
       const root = document.documentElement;
-      root.classList.add("custos-route-transition");
+      root.classList.add("hushkeibo-route-transition");
       try {
         const transition = document.startViewTransition(() => {
           if (window.location.hash !== hash) return;
@@ -99,12 +99,12 @@ export function useJournalNavigation() {
         const finish = () => {
           if (activeTransition.current !== transition) return;
           activeTransition.current = null;
-          root.classList.remove("custos-route-transition");
+          root.classList.remove("hushkeibo-route-transition");
         };
         void transition.ready.catch(() => {});
         void transition.finished.then(finish, finish);
       } catch {
-        root.classList.remove("custos-route-transition");
+        root.classList.remove("hushkeibo-route-transition");
         updateView(id);
       }
     },

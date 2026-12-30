@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { Icon } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
@@ -51,7 +52,7 @@ export function NavigationModal({
   const t = useT();
   const [order, setOrder] = useState<ViewId[]>(() => sidebarItems.map(([id]) => id));
   const [tabs, setTabs] = useState<ViewId[]>(() => tabItems.map(([id]) => id));
-  /* Show where Custos really opens: accounts that never chose land on their first favorite on
+  /* Show where Hushkeibo really opens: accounts that never chose land on their first favorite on
      phones and on Home elsewhere, so that is what is selected until they pick something. */
   const [start, setStart] = useState<ViewId>(
     () =>
@@ -106,7 +107,7 @@ export function NavigationModal({
       toast(t("navPrefs.saved"));
       requestClose(onClose);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error.saveOffline"));
+      setError(errorText(e, t("error.saveOffline")));
     } finally {
       setBusy(false);
     }
@@ -226,7 +227,7 @@ export function NavigationModal({
                           <button
                             type="button"
                             className="icon-btn"
-                            aria-label={`Move ${label} up`}
+                            aria-label={t("navPrefs.moveUp", { name: label })}
                             disabled={i === 0}
                             onClick={() => setOrder((prev) => swap(prev, id, ids[i - 1]!))}
                           >
@@ -235,7 +236,7 @@ export function NavigationModal({
                           <button
                             type="button"
                             className="icon-btn"
-                            aria-label={`Move ${label} down`}
+                            aria-label={t("navPrefs.moveDown", { name: label })}
                             disabled={i === ids.length - 1}
                             onClick={() => setOrder((prev) => swap(prev, id, ids[i + 1]!))}
                           >

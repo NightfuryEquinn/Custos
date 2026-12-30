@@ -11,12 +11,8 @@ import { ObjectId } from "mongodb";
 export const consentRoutes = new Hono<{ Variables: SessionVariables }>();
 
 consentRoutes.use("*", sessionAuth);
-consentRoutes.use("*", async (c, next) => {
-  c.header("Cache-Control", "no-store");
-  await next();
-});
 
-/** Load or create the third-party consent record for an account. */
+/** Load or create the consent record for an account. */
 async function getOrCreateConsent(accountId: string) {
   const { consent } = getCollections(getDb());
   const existing = await consent.findOne({ accountId });
@@ -31,7 +27,6 @@ async function getOrCreateConsent(accountId: string) {
       $setOnInsert: {
         _id: new ObjectId(),
         accountId,
-        optedIn: false,
         createdAt: now,
         updatedAt: now,
       },
@@ -52,14 +47,15 @@ consentRoutes.get("/", async (c) => {
 
 consentRoutes.patch("/", zValidator("json", updateConsentSchema), async (c) => {
   const accountId = c.get("accountId");
-  const { optedIn } = c.req.valid("json");
+  const { analyticsOptedIn } = c.req.valid("json");
   const { consent } = getCollections(getDb());
 
   await getOrCreateConsent(accountId);
 
   const updated = await consent.findOneAndUpdate(
     { accountId },
-    { $set: { optedIn, updatedAt: new Date() } },
+    /* `optedIn` answered an older question about sharing data, so it never counts as this one. */
+    { $set: { analyticsOptedIn, updatedAt: new Date() }, $unset: { optedIn: "" } },
     { returnDocument: "after" },
   );
 
@@ -67,7 +63,7 @@ consentRoutes.patch("/", zValidator("json", updateConsentSchema), async (c) => {
   return c.json({ consent: serializeDoc(updated) });
 });
 
-/** Agree to health data being stored. Separate from `optedIn`: neither one turns the other on. */
+/** Agree to health data being stored. Separate from `analyticsOptedIn`: neither one turns the other on. */
 consentRoutes.put("/health", zValidator("json", healthConsentSchema), async (c) => {
   const accountId = c.get("accountId");
   const { consent } = getCollections(getDb());

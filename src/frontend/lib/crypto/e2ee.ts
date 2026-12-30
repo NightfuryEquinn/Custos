@@ -4,17 +4,24 @@ import type { Nudge } from "@/lib/nudge";
 import { E2EE_VERSION } from "@/lib/e2ee-version";
 import { getAddress } from "ethers";
 import { normalizeRecurring, type RecurringField } from "@/lib/recurring";
-import { AUTH_MESSAGE_PREAMBLE, AUTH_MESSAGE_VERIFY_LINE } from "@/lib/auth-message";
+import {
+  AUTH_MESSAGE_PREAMBLE,
+  AUTH_MESSAGE_VERIFY_LINE,
+  LEGACY_AUTH_MESSAGE_PREAMBLE,
+} from "@/lib/auth-message";
 import { base64ToBytes, bytesToBase64 } from "@/frontend/auth/lib/device-vault";
 import type { VehicleService } from "@/frontend/lib/types";
 
-/** Current ledger-key derivation message prefix (Custos). */
+/**
+ * Ledger-key derivation message prefix. The key comes from signing this exact text, so it keeps
+ * the app's old name forever: any change makes every existing ledger unreadable.
+ */
 export const DERIVATION_MESSAGE_PREFIX = "Custos data encryption key v1";
 
 /**
- * Pre-rename prefix — unlock falls back here, then rekeyLedgerToCustos migrates.
+ * Pre-rename prefix — unlock falls back here, then rekeyLedger migrates.
  * Remove after every account has unlocked once on a build that runs rekey
- * (local keyGeneration === "custos").
+ * (local keyGeneration === "current").
  */
 export const LEGACY_DERIVATION_MESSAGE_PREFIX = "Sched Ledger data encryption key v1";
 
@@ -170,7 +177,8 @@ export function isValidAuthChallenge(message: string, address: string): boolean 
 
   const lines = message.split("\n");
   if (lines.length !== 8) return false;
-  if (lines[0] !== AUTH_MESSAGE_PREAMBLE) return false;
+  /* A server still on the previous release sends the old name. */
+  if (lines[0] !== AUTH_MESSAGE_PREAMBLE && lines[0] !== LEGACY_AUTH_MESSAGE_PREAMBLE) return false;
   if (lines[1] !== "") return false;
   if (lines[2] !== `Address: ${normalized}`) return false;
   if (lines[3] !== AUTH_MESSAGE_VERIFY_LINE) return false;

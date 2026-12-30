@@ -41,6 +41,48 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "11.0.0",
+    date: "December 2026",
+    lead: "Custos is now Hushkeibo. Your account, ledger and backups stay the same, and the app has a new web address. The Terms have changed, so Hushkeibo asks you to accept them again.",
+    highlights: [
+      {
+        icon: "sparkle",
+        title: "A New Name and Logo",
+        body: "Hushkeibo joins “hush” and “kakeibo”, the Japanese household ledger. The new logo is an “h” sheltering one seed. If you sign in with a Web3 wallet, the request that makes your encryption key still shows the old name, because the key depends on that exact text.",
+      },
+      {
+        icon: "info",
+        title: "A New Web Address",
+        body: "The app is now at hushkeiboapp.nightfuryequinn.app and the website at hushkeibo.nightfuryequinn.app. On the new address, sign in with your recovery phrase or Web3 wallet, then set up Face ID and push notifications again. The old app address keeps working while you move.",
+      },
+      {
+        icon: "bell",
+        title: "Confirm Your Email",
+        body: "Email reminders and budget alerts now go only to an address you have confirmed with a 6-digit code. If you already use email, confirm it once under Account → Data & privacy. Push notifications are not affected.",
+      },
+      {
+        icon: "shield",
+        title: "Statistics Are Off Until You Say Yes",
+        body: "Visit and speed statistics from Vercel load only after you allow them, and stop as soon as you turn them off. Earlier answers to the old data-sharing question were not carried over.",
+      },
+      {
+        icon: "list",
+        title: "Easier on Small Screens",
+        body: "Phones held sideways show more of the page, buttons are easier to tap, and typing no longer zooms the page on iPhone. Each calendar day can be opened from the keyboard and shows how many more events it has.",
+      },
+      {
+        icon: "info",
+        title: "Clearer Messages",
+        body: "Connection problems are explained in plain words in both languages, and the Chinese interface uses one term for each idea.",
+      },
+      {
+        icon: "wallet",
+        title: "Recurring Transactions Fixed",
+        body: "Accounts with many recurring transactions are now processed in full, and a series on the 31st keeps its day after shorter months.",
+      },
+    ],
+  },
+  {
     version: "10.2.0",
     date: "December 2026",
     lead: "Meet Reflections: your own life quests, brought back to you morning and night, with a level that grows as you live them. The Terms and the health data notice have changed, so Custos asks you to accept them again.",

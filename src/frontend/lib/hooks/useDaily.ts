@@ -322,7 +322,10 @@ export function useDaily(address: string, cryptoReady: boolean) {
     mutationFn: (c: Pick<DailyCompletion, "routineId" | "period" | "done" | "at">) => {
       const routine = routines.find((r) => r.id === c.routineId);
 
-      return queueCompletion({ id: c.routineId, title: routine?.title ?? "Routine" }, c);
+      return queueCompletion(
+        { id: c.routineId, title: routine?.title ?? t("sync.label.dailyRoutine") },
+        c,
+      );
     },
     onSuccess: cacheCompletion,
   });

@@ -120,7 +120,10 @@ export function rateLimit(opts: RateLimitOptions) {
     const suffix = opts.keyFn ? opts.keyFn(c) : getRateLimitSubject(c);
     const key = `${opts.keyPrefix}:${suffix}`;
     const retryAfter = await checkLimit(key, opts.limit, opts.windowMs);
-    if (retryAfter !== null) tooManyRequests("Too many requests. Please try again later.");
+    if (retryAfter !== null) {
+      c.header("Retry-After", String(retryAfter));
+      tooManyRequests("Too many requests. Please try again later.");
+    }
     await next();
   });
 }

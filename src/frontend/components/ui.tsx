@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { categoryName, subcategoryName } from "@/frontend/lib/category-name";
 import { rich, useT } from "@/frontend/lib/hooks/useT";
@@ -276,7 +277,7 @@ function ConfirmDialog({
     try {
       await onConfirm();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error.generic"));
+      setError(errorText(e, t("error.generic")));
     } finally {
       setBusy(false);
     }
@@ -447,9 +448,18 @@ function CatGlyph({ glyph, id }: { glyph?: string; id?: string }) {
 
 // ── Sidebar (desktop navigation) ────────────────────────────────────
 
-/** Viewport height left below a fixed dropdown, with space at the bottom edge. */
-function dropdownMaxHeightPx(anchorBottom: number) {
-  return Math.max(140, Math.round(window.innerHeight - anchorBottom - 16));
+/** Place a fixed dropdown below its trigger, or above it when there is more room there. */
+function dropdownPlacement(anchor: DOMRect) {
+  const below = window.innerHeight - anchor.bottom - 24;
+  const above = anchor.top - 24;
+
+  return below >= 320 || below >= above
+    ? { top: anchor.bottom + 8, bottom: "auto", maxHeight: Math.max(140, Math.round(below)) }
+    : {
+        top: "auto",
+        bottom: window.innerHeight - anchor.top + 8,
+        maxHeight: Math.max(140, Math.round(above)),
+      };
 }
 
 /** True when a scroll started inside the open dropdown (do not dismiss). */
@@ -549,14 +559,12 @@ function MonthSwitcher({
     let left = r.left + r.width / 2 - menuW / 2;
     if (left + menuW > window.innerWidth - 12) left = window.innerWidth - menuW - 12;
     if (left < 12) left = 12;
-    const top = r.bottom + 8;
 
     setMenuStyle({
       position: "fixed",
-      top,
+      ...dropdownPlacement(r),
       left,
       width: menuW,
-      maxHeight: dropdownMaxHeightPx(top),
       zIndex: 60,
     });
   };
@@ -908,11 +916,10 @@ function WalletPicker({ wallets, value, onChange, onManage, className }: WalletP
     const chip = chipRef.current;
     if (!chip) return;
     const r = chip.getBoundingClientRect();
-    const top = r.bottom + 8;
 
     setMenuStyle({
       position: "fixed",
-      top,
+      ...dropdownPlacement(r),
       left: Math.max(
         12,
         Math.min(r.left, window.innerWidth - Math.min(320, window.innerWidth - 24) - 12),
@@ -920,7 +927,6 @@ function WalletPicker({ wallets, value, onChange, onManage, className }: WalletP
       right: "auto",
       width: Math.min(320, window.innerWidth - 24),
       minWidth: Math.min(220, window.innerWidth - 24),
-      maxHeight: dropdownMaxHeightPx(top),
       zIndex: 60,
     });
   };
@@ -1154,7 +1160,7 @@ function AddExpenseModal({
     try {
       await onSave(payload);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("transaction.saveFailed"));
+      setError(errorText(e, t("transaction.saveFailed")));
     } finally {
       savingRef.current = false;
       setSaving(false);

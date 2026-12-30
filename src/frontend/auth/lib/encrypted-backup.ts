@@ -22,12 +22,12 @@ import type {
 import type { NotifyChannel } from "@/lib/notify-channel";
 import type { TourPreference } from "@/schemas/profile";
 
-export const BACKUP_FORMAT = "custos-backup" as const;
-/** Pre-rename backup format — accepted on import only. */
-export const LEGACY_BACKUP_FORMAT = "sched-ledger-backup" as const;
+export const BACKUP_FORMAT = "hushkeibo-backup" as const;
+/** Written by the app under its earlier names. Accepted on import forever, never written. */
+export const LEGACY_BACKUP_FORMATS = ["custos-backup", "sched-ledger-backup"] as const;
 export const BACKUP_VERSION = 1 as const;
 
-type BackupFormat = typeof BACKUP_FORMAT | typeof LEGACY_BACKUP_FORMAT;
+type BackupFormat = typeof BACKUP_FORMAT | (typeof LEGACY_BACKUP_FORMATS)[number];
 
 /**
  * Portable account/profile preferences — deliberately excludes
@@ -53,7 +53,8 @@ export type BackupSettings = {
   navTabs?: ViewId[];
   navOrder?: ViewId[];
   startView?: ViewId;
-  consentOptedIn?: boolean;
+  /** Older backups carry `consentOptedIn`, an answer to a different question; it is ignored. */
+  analyticsOptedIn?: boolean;
 };
 
 export type LedgerBackupPlain = {
@@ -92,7 +93,7 @@ type EncryptedBackupFile = {
 
 /** Whether a format string is a known encrypted backup identifier. */
 function isKnownBackupFormat(format: unknown): format is BackupFormat {
-  return format === BACKUP_FORMAT || format === LEGACY_BACKUP_FORMAT;
+  return format === BACKUP_FORMAT || LEGACY_BACKUP_FORMATS.some((old) => old === format);
 }
 
 /** Build a plaintext backup snapshot from in-memory ledger data. */
@@ -188,7 +189,7 @@ export function parseBackupFile(raw: string): EncryptedBackupFile {
     typeof file.payload !== "string" ||
     typeof file.address !== "string"
   ) {
-    throw new Error(t("backup.notCustos"));
+    throw new Error(t("backup.notOurs"));
   }
 
   return file;
@@ -201,7 +202,7 @@ export function downloadEncryptedBackup(file: EncryptedBackupFile, filename?: st
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = filename ?? `custos-backup-${stamp}.json`;
+  a.download = filename ?? `hushkeibo-backup-${stamp}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }

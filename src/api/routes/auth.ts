@@ -55,11 +55,11 @@ authRoutes.post(
   authChallengeRateLimit,
   zValidator("json", authChallengeSchema),
   async (c) => {
-    const { address } = c.req.valid("json");
+    const { address, brand } = c.req.valid("json");
     const normalized = getAddress(address).toLowerCase();
     const nonce = generateNonce();
     const uri = getRequestUri(c);
-    const message = buildAuthMessage(normalized, nonce, uri);
+    const message = buildAuthMessage(normalized, nonce, uri, !brand);
     const now = new Date();
     const expiresAt = new Date(now.getTime() + 5 * 60_000);
 
@@ -165,7 +165,6 @@ authRoutes.post("/verify", authVerifyRateLimit, zValidator("json", authVerifySch
 });
 
 authRoutes.get("/me", sessionAuth, async (c) => {
-  c.header("Cache-Control", "no-store");
   const accountId = c.get("accountId");
   const sessionId = c.get("sessionId");
   const { users, sessions } = getCollections(getDb());

@@ -7,7 +7,9 @@
  * stores as a single operation rather than two connections that could race.
  */
 
-export const DB_NAME = "custos-cache";
+import { OLD_DB_NAME } from "@/frontend/lib/old-name";
+
+export const DB_NAME = "hushkeibo-cache";
 /* v2 added the api-gets `updatedAt` index; v3 added the `outbox` store; v4 added `unlock`;
    v5 added `personalization` (7.0.0 Suggestions); v6 deletes it. Never lower this. */
 export const DB_VERSION = 6;
@@ -17,6 +19,9 @@ export const STORES = {
   outbox: "outbox",
   unlock: "unlock",
 } as const;
+
+/* Rows worth keeping from the old database. Its cached reads are downloaded again instead. */
+const KEPT_STORES = [STORES.outbox, STORES.unlock];
 
 let sharedDb: Promise<IDBDatabase> | null = null;
 
@@ -50,8 +55,62 @@ function upgrade(db: IDBDatabase, tx: IDBTransaction): void {
   }
 }
 
+/**
+ * Open the database from when the app was called Custos, or null when there is none. One version
+ * above the last it ever had: the upgrade makes every tab still on the old app let go of it
+ * first, so none can add a change after the rows are read.
+ */
+function openOldDb(): Promise<IDBDatabase | null> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(OLD_DB_NAME, DB_VERSION + 1);
+    req.onupgradeneeded = (event) => {
+      /* Never existed: undo the creation. */
+      if (event.oldVersion === 0) req.transaction!.abort();
+    };
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
+    req.onblocked = () => {
+      /* It may still open later; do not hold on to it then. */
+      req.onsuccess = () => req.result.close();
+      reject(new Error("Old database is in use"));
+    };
+    req.onerror = () => {
+      if (req.error?.name === "AbortError") resolve(null);
+      else reject(req.error ?? new Error("Old database could not be opened"));
+    };
+  });
+}
+
+/**
+ * Move unsynced changes and the stay-unlocked key out of the old database, then delete it.
+ * The delete comes only after the rows are saved, so an interrupted move simply runs again.
+ */
+async function adoptOldDb(db: IDBDatabase): Promise<void> {
+  const old = await openOldDb();
+  if (!old) return;
+
+  try {
+    const stores = KEPT_STORES.filter((name) => old.objectStoreNames.contains(name));
+    if (stores.length) {
+      const read = old.transaction(stores);
+      const rows = await Promise.all(
+        stores.map((name) => reqAsPromise(read.objectStore(name).getAll())),
+      );
+      const tx = db.transaction(stores, "readwrite");
+      stores.forEach((name, i) => rows[i]!.forEach((row) => tx.objectStore(name).put(row)));
+      await txAsPromise(tx);
+    }
+  } finally {
+    old.close();
+  }
+  indexedDB.deleteDatabase(OLD_DB_NAME);
+}
+
 /** Open (or reuse) the shared database connection. */
-export function openCustosDb(): Promise<IDBDatabase> {
+export function openAppDb(): Promise<IDBDatabase> {
   if (typeof indexedDB === "undefined") {
     return Promise.reject(new Error("IndexedDB unavailable"));
   }
@@ -75,7 +134,10 @@ export function openCustosDb(): Promise<IDBDatabase> {
         db.onclose = () => {
           sharedDb = null;
         };
-        resolve(db);
+        /* A failed move leaves the old database as it was; the next start tries again. */
+        void adoptOldDb(db)
+          .catch(() => {})
+          .then(() => resolve(db));
       };
       req.onblocked = () => {
         if (settled) return;

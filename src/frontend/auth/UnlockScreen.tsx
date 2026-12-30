@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { t } from "@/lib/i18n";
 import { useEnter, useRevealMotion } from "@/frontend/lib/animate";
@@ -161,7 +162,7 @@ export function UnlockScreen({
       }
       onUnlocked();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("auth.keyFailed"));
+      setError(errorText(e, t("auth.keyFailed")));
     }
     setBusy(false);
   }
@@ -179,7 +180,7 @@ export function UnlockScreen({
       pass = await unlockWithBiometric(idn.address, controller.signal);
     } catch (e) {
       if (controller.signal.aborted) return;
-      if (!silent) setError(e instanceof Error ? e.message : t("auth.faceIdUnlockFailed"));
+      if (!silent) setError(errorText(e, t("auth.faceIdUnlockFailed")));
       setBusy(false);
       return;
     }

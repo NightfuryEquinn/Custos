@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { t as translate } from "@/lib/i18n";
 import { api } from "@/frontend/lib/api";
 import { toast } from "@/frontend/lib/feedback";
@@ -15,6 +16,7 @@ import {
 } from "@/frontend/lib/push/subscribe";
 import { allowsEmail, allowsPush, type NotifyChannel } from "@/lib/notify-channel";
 import { useEffect, useId, useState } from "react";
+import { EmailVerify } from "./EmailVerify";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -24,6 +26,7 @@ export function useNotifyChannelDraft() {
   const [saved, setSaved] = useState<{ channel?: NotifyChannel; email: string }>({ email: "" });
   const [channel, setChannel] = useState<NotifyChannel | undefined>();
   const [email, setEmail] = useState("");
+  const [verified, setVerified] = useState("");
   const [push, setPush] = useState<PushStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -45,6 +48,7 @@ export function useNotifyChannelDraft() {
         setPush(status);
         setSaved({ channel: user.notifyChannel, email: address });
         setEmail(address);
+        setVerified(user.verifiedEmail ?? "");
         setChannel(user.notifyChannel ?? working);
       })
       .catch(() => {
@@ -60,15 +64,15 @@ export function useNotifyChannelDraft() {
   }, []);
 
   /**
-   * Save the choice; false means it stayed as it was and the reason is on screen. Call it
+   * Save the choice; null means it stayed as it was and the reason is on screen. Call it
    * straight from a click: the browser only shows its permission prompt inside one.
    */
-  const save = async (): Promise<boolean> => {
-    if (!channel || busy) return false;
+  const save = async (): Promise<{ needsCode: boolean } | null> => {
+    if (!channel || busy) return null;
     const address = email.trim();
     if (allowsEmail(channel) && !EMAIL_PATTERN.test(address)) {
       setError(translate("privacy.emailInvalid"));
-      return false;
+      return null;
     }
 
     setBusy(true);
@@ -83,7 +87,7 @@ export function useNotifyChannelDraft() {
       /* Device only, on a device that cannot be reached, would mean no reminders at all. */
       if (pushNote && channel === "push") {
         setError(pushNote);
-        return false;
+        return null;
       }
 
       const { user } = await api.users.updateMe({
@@ -95,12 +99,13 @@ export function useNotifyChannelDraft() {
       writeCachedNotifyEmail(stored);
       emitNotifyEmailChanged();
       setSaved({ channel: user.notifyChannel, email: stored });
+      setVerified(user.verifiedEmail ?? "");
       if (pushNote) toast(translate("channel.emailOnlyHere"));
 
-      return true;
+      return { needsCode: allowsEmail(channel) && stored !== user.verifiedEmail };
     } catch (e) {
-      setError(e instanceof Error ? e.message : translate("error.save"));
-      return false;
+      setError(errorText(e, translate("error.save")));
+      return null;
     } finally {
       setBusy(false);
     }
@@ -111,7 +116,24 @@ export function useNotifyChannelDraft() {
     !!channel &&
     (channel !== saved.channel || (allowsEmail(channel) && email.trim() !== saved.email));
 
-  return { loading, channel, setChannel, email, setEmail, busy, error, setError, dirty, save };
+  /** The saved address, while email is in use and no code has confirmed it yet. */
+  const unverified =
+    !loading && !dirty && allowsEmail(saved.channel) && saved.email !== verified ? saved.email : "";
+
+  return {
+    loading,
+    channel,
+    setChannel,
+    email,
+    setEmail,
+    unverified,
+    setVerified,
+    busy,
+    error,
+    setError,
+    dirty,
+    save,
+  };
 }
 
 /** Email, this device, or both, plus the address when email is included. */
@@ -169,6 +191,13 @@ export function NotifyChannelFields({
             }}
           />
         </label>
+      ) : null}
+      {draft.unverified ? (
+        <EmailVerify
+          key={draft.unverified}
+          email={draft.unverified}
+          onVerified={() => draft.setVerified(draft.unverified)}
+        />
       ) : null}
       {error ? (
         <p className="auth-error" role="alert">

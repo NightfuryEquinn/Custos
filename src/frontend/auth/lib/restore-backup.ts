@@ -42,8 +42,8 @@ type BackupRestoreApi = {
   updateUser?: (settings: BackupSettings) => Promise<unknown>;
   /** Profile preferences — tour state, accent, base color, nav layout. */
   updateProfile?: (settings: BackupSettings) => Promise<unknown>;
-  /** Data-sharing opt-in preference. */
-  updateConsent?: (optedIn: boolean) => Promise<unknown>;
+  /** Analytics opt-in. */
+  updateConsent?: (analyticsOptedIn: boolean) => Promise<unknown>;
 };
 
 export type BackupRestoreResult = {
@@ -372,7 +372,7 @@ async function restoreSettings(settings: BackupSettings, api: BackupRestoreApi):
     await api.updateProfile(profilePatch);
   }
 
-  if (api.updateConsent && settings.consentOptedIn !== undefined) {
-    await api.updateConsent(settings.consentOptedIn);
+  if (api.updateConsent && settings.analyticsOptedIn !== undefined) {
+    await api.updateConsent(settings.analyticsOptedIn);
   }
 }

@@ -21,6 +21,7 @@ import { isOfflineFailure } from "@/frontend/lib/net/offline-failure";
 import { clearCipherCacheForAddress } from "@/frontend/lib/pwa/cipher-cache";
 import { clearOutboxForAddress } from "@/frontend/lib/sync/outbox";
 import { ThemeProvider } from "@/frontend/lib/hooks/useTheme";
+import { MovedNotice } from "@/frontend/components/MovedNotice";
 import { TERMS_VERSION } from "@/lib/legal";
 import type { Account } from "@/frontend/lib/types";
 import { useQueryClient } from "@tanstack/react-query";
@@ -231,6 +232,7 @@ export function Root() {
           }}
         />
       )}
+      <MovedNotice />
     </ThemeProvider>
   );
 }

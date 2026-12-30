@@ -140,7 +140,7 @@
   --sidebar: 224px;
   /* Leaves the icons where they are when the sidebar collapses, centered in what remains. */
   --sidebar-collapsed: 67px;
-  --pad: clamp(16px, 4vw, 56px);
+  --pad: max(clamp(16px, 4vw, 56px), env(safe-area-inset-left), env(safe-area-inset-right));
   --vgap: clamp(var(--sp-7), 4vw, var(--sp-9));
 }
 .journal-app {
@@ -163,9 +163,57 @@
 .seal {
   flex: none;
 }
+/* Only on the old address: the page gives up some height so the notice never covers anything. */
+.moved-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  flex: none;
+  padding: var(--sp-3) var(--pad) calc(var(--sp-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--accent);
+  background: var(--surface);
+}
+.moved-notice details {
+  flex: 1 1 240px;
+  font-size: 14px;
+}
+.moved-notice summary {
+  padding-block: var(--sp-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+.moved-notice p {
+  margin: 0;
+}
+/* Folded, it is one row even on a phone, so it can stay without costing much of the screen. */
+@media (width < 480px) {
+  .moved-notice:has(details:not([open])) {
+    padding-block: var(--sp-1) calc(var(--sp-1) + env(safe-area-inset-bottom));
+  }
+  .moved-notice details:not([open]) + .ghost-btn {
+    display: none;
+  }
+}
+#root:has(> .moved-notice) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+#root:has(> .moved-notice) > :is(.app, .auth-wrap) {
+  flex: 1;
+  height: auto;
+  align-items: safe center;
+  min-height: 0;
+  overflow-y: auto;
+}
+.app:has(~ .moved-notice) .sidebar {
+  height: 100%;
+}
 .tabbar {
   display: grid;
   gap: var(--sp-1);
+  /* A label wraps between words, never inside one. */
   grid-template-columns: repeat(5, minmax(min-content, 1fr));
   flex: none;
   padding: var(--sp-1) max(var(--sp-1), env(safe-area-inset-right))
@@ -342,9 +390,6 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.journal-app .page-title-icon {
-  display: none;
-}
 .journal-app .view {
   max-width: calc(var(--journal-measure) + 2 * var(--pad));
 }
@@ -497,10 +542,6 @@
   box-shadow: inset 0 2px var(--accent);
 }
 
-.journal-app .capital-card-title h2,
-.journal-app .piggy-card-title h2 {
-  font: 700 28px/1.4 var(--font-display);
-}
 .journal-eyebrow {
   display: block;
   color: var(--ink-soft);
@@ -1010,7 +1051,7 @@
 }
 @media (pointer: coarse) {
   .nudge-calendar {
-    grid-template-columns: repeat(7, minmax(44px, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }
 .disclosure-btn {
@@ -1220,7 +1261,7 @@
     flex-basis: 100%;
   }
   .nudge-main {
-    grid-template-columns: 56px minmax(0, 1fr) auto;
+    grid-template-columns: 56px minmax(0, 1fr) fit-content(45%);
   }
   .nudge-actions {
     grid-column: 1 / -1;
@@ -1269,9 +1310,6 @@
   gap: var(--sp-3);
   flex-wrap: wrap;
 }
-.journal-sync-details {
-  position: relative;
-}
 .journal-sync-details summary {
   display: flex;
   align-items: center;
@@ -1294,7 +1332,7 @@
   top: 100%;
   left: 0;
   z-index: 30;
-  width: min(400px, calc(100vw - 48px));
+  width: min(400px, 100%);
   max-height: 60dvh;
   overflow-y: auto;
   background: var(--surface);
@@ -1361,9 +1399,6 @@
   }
 }
 
-.auth-wrap .auth-ambient {
-  background: none;
-}
 .auth-wrap .auth-lead {
   font-size: 16px;
   line-height: 1.8;
@@ -1408,7 +1443,7 @@
 @media (max-width: 1023px) {
   .journal-detail-scrim.center {
     justify-content: flex-end;
-    padding: 0;
+    padding: 0 env(safe-area-inset-right) 0 0;
   }
   .journal-detail-scrim > .modal {
     width: min(560px, 70vw);
@@ -1475,7 +1510,7 @@
   /* Phone rows: glyph, main text, then the amount with its actions beneath, flush with the page edge. */
   .journal-app .txn {
     display: grid;
-    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-columns: 36px minmax(0, 1fr) fit-content(55%);
     grid-template-areas:
       "glyph main amt"
       "glyph main actions";
@@ -1637,6 +1672,8 @@
   overflow-wrap: anywhere;
 }
 .journal-status {
+  /* The sync panel hangs from here, so it always starts at the page edge. */
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1715,7 +1752,7 @@
   :is(.panel, .capital-card, .piggy-card, .bedit, .trend-total, .cap-band-cell, .insight-card) {
   min-width: 0;
 }
-.journal-app :is(.summary-grid.sg-2, .summary-grid.sg-3, .summary-grid.sg-4, .summary-grid.sg-5) {
+.journal-app :is(.summary-grid.sg-2, .summary-grid.sg-5) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
 }
 /* The legacy odd-last-card span assumed two columns; auto-fit decides the column count here. */
@@ -1756,9 +1793,7 @@
     .journal-note,
     .sc-label,
     .sc-sub,
-    .sc-foot,
-    .capital-card-title h2,
-    .piggy-card-title h2
+    .sc-foot
   ) {
   min-width: 0;
   max-width: 100%;
@@ -1815,9 +1850,6 @@
 .journal-app .tb-context-tools .link-btn {
   gap: var(--sp-1);
 }
-.journal-app .acct-name {
-  display: none;
-}
 .journal-app .acct-chip {
   min-height: 44px;
   width: 44px;
@@ -1825,9 +1857,7 @@
   gap: 0;
   justify-content: center;
 }
-.journal-app .acct-chip > svg:last-child {
-  display: none;
-}
+
 .acct-menu {
   max-width: calc(100vw - 24px);
 }
@@ -1896,7 +1926,7 @@
     font-size: 24px;
   }
   /* Phone: one column of ruled cards (a fixed count, so the hairlines are always right). */
-  .journal-app :is(.summary-grid.sg-2, .summary-grid.sg-3, .summary-grid.sg-4, .summary-grid.sg-5) {
+  .journal-app :is(.summary-grid.sg-2, .summary-grid.sg-5) {
     grid-template-columns: minmax(0, 1fr);
   }
   .journal-app .summary-card {

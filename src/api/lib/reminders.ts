@@ -10,7 +10,7 @@ import {
 } from "@/api/lib/push";
 import { getCollections, getDb } from "@/db";
 import type { EventDocument, ReminderChannel, ReminderLogDocument } from "@/db/collections";
-import { allowsEmail, allowsPush } from "@/lib/notify-channel";
+import { allowsEmail, allowsPush, verifiedEmail } from "@/lib/notify-channel";
 import {
   formatOccurrenceWhen,
   isOccurrencePast,
@@ -106,6 +106,7 @@ type UserReminderPrefs = {
   emailEnabled: boolean;
   pushEnabled: boolean;
   timezone: string;
+  /** Empty until the address is confirmed. */
   notifyEmail: string;
 };
 
@@ -115,7 +116,15 @@ async function userReminderPrefs(accountId: string): Promise<UserReminderPrefs> 
   const [user, hasPush] = await Promise.all([
     users.findOne(
       { _id: new ObjectId(accountId) },
-      { projection: { emailRemindersEnabled: 1, timezone: 1, notifyEmail: 1, notifyChannel: 1 } },
+      {
+        projection: {
+          emailRemindersEnabled: 1,
+          timezone: 1,
+          notifyEmail: 1,
+          verifiedEmail: 1,
+          notifyChannel: 1,
+        },
+      },
     ),
     pushConfigured() ? accountHasPushSubscription(accountId) : Promise.resolve(false),
   ]);
@@ -124,7 +133,7 @@ async function userReminderPrefs(accountId: string): Promise<UserReminderPrefs> 
     emailEnabled: user?.emailRemindersEnabled !== false && allowsEmail(user?.notifyChannel),
     pushEnabled: hasPush && allowsPush(user?.notifyChannel),
     timezone: user?.timezone ?? DEFAULT_TIMEZONE,
-    notifyEmail: user?.notifyEmail?.trim() ?? "",
+    notifyEmail: verifiedEmail(user),
   };
 }
 

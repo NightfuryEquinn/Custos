@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { evaluateExpression, isPlainNumber } from "@/frontend/lib/arithmetic";
@@ -160,7 +161,7 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
       toast(mode === "add" ? t("wallet.added") : t("wallet.updated"));
       setMode("list");
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("wallet.saveFailed"));
+      setError(errorText(err, t("wallet.saveFailed")));
     } finally {
       submittingRef.current = false;
       setSaving(false);

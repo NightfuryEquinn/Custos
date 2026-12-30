@@ -24,11 +24,6 @@ import { ObjectId } from "mongodb";
 export const dailyRoutes = new Hono<{ Variables: SessionVariables }>();
 
 dailyRoutes.use("*", sessionAuth);
-/* Ciphertext plus routine ids and dates: keep it out of the browser's HTTP cache and any shared cache. */
-dailyRoutes.use("*", async (c, next) => {
-  await next();
-  c.header("Cache-Control", "no-store");
-});
 
 /** Midnight UTC of a moment: completion timestamps keep the day, not the time of the tick. */
 const dayOf = (at: Date) =>

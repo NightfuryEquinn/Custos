@@ -1,3 +1,4 @@
+import { errorText } from "@/frontend/lib/error-text";
 import { Icon } from "@/frontend/components/ui";
 import { fmtNumber } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
@@ -245,7 +246,7 @@ export function ItemsEditor({
       const value = await run();
       if (mine === lookup.current) done(value);
     } catch (err) {
-      if (mine === lookup.current) setError(err instanceof Error ? err.message : t("off.failed"));
+      if (mine === lookup.current) setError(errorText(err, t("off.failed")));
     } finally {
       if (mine === lookup.current) setLooking(false);
     }
@@ -283,7 +284,7 @@ export function ItemsEditor({
       });
       add(food);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("health.saveFailed"));
+      setError(errorText(err, t("health.saveFailed")));
     }
   };
 

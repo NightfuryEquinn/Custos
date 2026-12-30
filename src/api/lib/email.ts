@@ -103,8 +103,8 @@ async function getLogoAttachment(): Promise<LogoAttachment> {
 }
 
 /**
- * Per-account outbound email budget. notifyEmail is unverified, so without this
- * one account could aim user-triggered sends at any inbox. Callers skip (never
+ * Per-account outbound email budget, so one account cannot spend the shared quota
+ * or flood its own inbox. Callers skip (never
  * fail) a send when this returns true.
  */
 export async function emailQuotaExceeded(accountId: string): Promise<boolean> {
@@ -113,7 +113,7 @@ export async function emailQuotaExceeded(accountId: string): Promise<boolean> {
 
 /**
  * Send a transactional email via Resend.
- * HTML sends embed the Custos logo. Template sends leave the logo to the template.
+ * HTML sends embed the Hushkeibo logo. Template sends leave the logo to the template.
  */
 export async function sendEmail(
   input: SendEmailInput,
@@ -126,7 +126,7 @@ export async function sendEmail(
     return { ok: false, error: "RESEND_API_KEY not configured" };
   }
 
-  const from = process.env.EMAIL_FROM?.trim() || "Custos <onboarding@resend.dev>";
+  const from = process.env.EMAIL_FROM?.trim() || "Hushkeibo <onboarding@resend.dev>";
   const body =
     "template" in input
       ? resendEmailBody({

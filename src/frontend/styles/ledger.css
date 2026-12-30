@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════════
-   Custos — global stylesheet
+   Hushkeibo — global stylesheet
    ────────────────────────────────────────────────────────────────────
    Contents
      1.  Design tokens (accent, type, radius, spacing, themes)
@@ -240,7 +240,7 @@
   --ink-faint: #53616a;
   --hair: #d5dfe4;
   --border: #c6d1d6;
-  --border-strong: #9aabb3;
+  --border-strong: #768a94;
 }
 :root[data-theme="dark"][data-surface="slate"] {
   --bg: #141e25;
@@ -264,7 +264,7 @@
   --ink-faint: #54614e;
   --hair: #dbdfd0;
   --border: #c9d0be;
-  --border-strong: #a2ae96;
+  --border-strong: #7c8a6e;
 }
 :root[data-theme="dark"][data-surface="sage"] {
   --bg: #182019;
@@ -288,7 +288,7 @@
   --ink-faint: #565954;
   --hair: #deded8;
   --border: #c8c9c3;
-  --border-strong: #a1a49b;
+  --border-strong: #83867c;
 }
 :root[data-theme="dark"][data-surface="ink"] {
   --bg: #171918;
@@ -486,17 +486,6 @@ h6 {
   font-family: var(--font-display);
   font-size: 28px;
   font-weight: 700;
-}
-
-.page-title-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--r-md);
-  flex: none;
-  color: var(--accent);
-  background: transparent;
 }
 
 .page-title-row {
@@ -985,6 +974,7 @@ textarea::placeholder {
 
 /* Toggle switch */
 .toggle-line {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-3);
@@ -1002,10 +992,6 @@ textarea::placeholder {
 
 .toggle-line.tight {
   margin-bottom: var(--sp-6);
-}
-
-.toggle-line input {
-  display: none;
 }
 
 .toggle-ui {
@@ -1063,6 +1049,7 @@ textarea::placeholder {
 }
 
 /* Keep the native checkbox focusable while the visual toggle supplies its appearance. */
+.toggle-line input,
 .switch input {
   position: absolute;
   width: 1px;
@@ -1333,25 +1320,6 @@ textarea::placeholder {
 
 .acct-chip:hover {
   border-color: var(--border-strong);
-}
-
-.acct-name {
-  font-size: 14px;
-  font-weight: 600;
-  max-width: 130px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.acct-chip > svg {
-  color: var(--ink-faint);
-  flex: none;
-  transition: transform var(--dur) var(--ease);
-}
-
-.acct-chip[aria-expanded="true"] > svg:last-child {
-  transform: rotate(180deg);
 }
 
 .acct-menu {
@@ -2179,18 +2147,8 @@ textarea::placeholder {
 }
 
 .summary-grid.sg-2,
-.summary-grid.sg-3,
-.summary-grid.sg-4,
 .summary-grid.sg-5 {
   display: grid;
-}
-
-.summary-grid.sg-3 {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.summary-grid.sg-4 {
-  grid-template-columns: repeat(4, 1fr);
 }
 
 .summary-grid.sg-5 {
@@ -2499,15 +2457,6 @@ textarea::placeholder {
 .insight-card.tone-warning {
   --insight-tone: var(--warn);
   background: color-mix(in srgb, var(--warn) 12%, var(--surface));
-}
-
-.insight-card.tone-critical {
-  --insight-tone: var(--danger);
-  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
-}
-
-.insight-card.tone-critical .insight-card-title {
-  color: var(--danger);
 }
 
 .profile-temperament {
@@ -4871,7 +4820,9 @@ textarea::placeholder {
   .calculator-sheet {
     --calc-col: 164px;
   }
+}
 
+@media (max-width: 1023px) {
   .calculator-tax-row {
     grid-template-columns: auto minmax(0, 1fr) 88px;
     column-gap: var(--sp-2);
@@ -4905,7 +4856,9 @@ textarea::placeholder {
     grid-area: amount;
     font-size: 14px;
   }
+}
 
+@media (max-width: 639px) {
   /* The net is already in the worksheet; here the foot keeps only what is left. */
   .calculator-foot {
     flex-wrap: nowrap;
@@ -6498,7 +6451,7 @@ ul.allocation-confirm-subs {
   padding: var(--sp-6) var(--modal-pad);
 }
 
-/* Support Custos opens with its lead paragraph flush under the header. */
+/* Support Hushkeibo opens with its lead paragraph flush under the header. */
 .modal.sm .modal-body.support-body {
   padding-top: 0;
 }
@@ -6860,16 +6813,6 @@ ul.allocation-confirm-subs {
   padding-bottom: max(48px, env(safe-area-inset-bottom));
   background: var(--bg);
   color: var(--ink);
-}
-
-.auth-ambient {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(ellipse 70% 50% at 20% 15%, rgba(0, 0, 0, 0.035), transparent 60%),
-    radial-gradient(ellipse 55% 45% at 85% 80%, rgba(0, 0, 0, 0.025), transparent 55%);
 }
 
 .auth-card {
@@ -7906,9 +7849,7 @@ select.text-in {
 .auth-card--tight {
   max-width: 28rem;
 }
-.auth-ambient {
-  display: none;
-}
+
 .auth-wrap .ghost-btn {
   color: var(--ink);
 }
@@ -7923,12 +7864,28 @@ select.text-in {
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 639px) {
+/* Phones, and any touch screen: 44px targets, and 16px inputs so iOS does not zoom in on them. */
+@media (max-width: 639px), (pointer: coarse) {
   .primary-btn,
   .ghost-btn,
+  .mini-btn,
+  .fchip,
+  .be-amt,
+  .seg-btn,
+  .language-select .seg-btn,
+  .legend-row,
+  .capital-item-cost,
   .picker-trigger,
-  .wallet-chip {
+  .wallet-chip,
+  .wallet-menu-item,
+  .am-item,
+  .picker-category-item,
+  .picker-currency-item,
+  .picker-timezone-item {
     min-height: 44px;
+  }
+  .picker-cal-grid {
+    height: 284px;
   }
   .text-in,
   select,
@@ -7940,6 +7897,18 @@ select.text-in {
   .calculator-field input,
   .capital-item-cost-in {
     font-size: 16px;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Each choice takes its label's width, and the row wraps when they do not all fit. */
+  .seg {
+    display: flex;
+    width: fit-content;
+  }
+  .seg-btn {
+    flex: 1 1 auto;
+    padding-inline: var(--sp-2);
   }
   .modal {
     border-radius: var(--r-xl) var(--r-xl) 0 0;
@@ -8025,12 +7994,6 @@ select.text-in {
 
 /* Below laptop (phone + tablet, ≤ 1023): single-column overview, 2-up summary cards, stacked panels, compact rows, 20px modal inset */
 @media (max-width: 1023px) {
-  .summary-grid.sg-3,
-  .summary-grid.sg-4 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .sc-value {
     font-size: clamp(17px, 5cqi, 22px);
   }
@@ -8044,8 +8007,6 @@ select.text-in {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .summary-grid.sg-2,
-  .summary-grid.sg-3,
-  .summary-grid.sg-4,
   .summary-grid.sg-5 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -8374,8 +8335,6 @@ select.text-in {
   }
   .summary-grid,
   .summary-grid.sg-2,
-  .summary-grid.sg-3,
-  .summary-grid.sg-4,
   .summary-grid.sg-5 {
     display: grid;
     grid-template-columns: 1fr;
@@ -8686,8 +8645,7 @@ select.text-in {
     justify-content: center;
     gap: 0;
   }
-  .cal-chip-txt,
-  .cal-more {
+  .cal-chip-txt {
     display: none;
   }
   .agenda-group {
@@ -8857,9 +8815,9 @@ select.text-in {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  margin: 0;
+  width: 44px;
+  height: 44px;
+  margin: -8px;
   padding: 0;
   font-size: 22px;
   line-height: 1;
