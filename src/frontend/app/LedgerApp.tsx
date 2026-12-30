@@ -181,7 +181,7 @@ function JournalViewContent({
     const element = ref.current;
     if (!element) return;
     noteLoaded(view);
-    if (document.documentElement.classList.contains("custos-route-transition")) return;
+    if (document.documentElement.classList.contains("hushkeibo-route-transition")) return;
     return playEntrance(element, { preset: "fade-in", duration: MOTION.page, opacity: 0.84 });
   }, [noteLoaded, view]);
   useRevealMotion(ref, view);

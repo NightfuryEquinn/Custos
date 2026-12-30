@@ -306,7 +306,7 @@ export function useLedger(walletAddress: string) {
   const [refreshedAt, setRefreshedAt] = useState(0);
   const [localMonth, setLocalMonth] = useState<string | null>(() => {
     try {
-      return localStorage.getItem(`custos:month:${wallet}`);
+      return localStorage.getItem(`hushkeibo:month:${wallet}`);
     } catch {
       return null;
     }
@@ -971,7 +971,7 @@ export function useLedger(walletAddress: string) {
     mutationFn: async (currentMonth: string) => {
       setLocalMonth(currentMonth);
       try {
-        localStorage.setItem(`custos:month:${wallet}`, currentMonth);
+        localStorage.setItem(`hushkeibo:month:${wallet}`, currentMonth);
       } catch {
         /* Navigation still works in memory. */
       }

@@ -13,13 +13,13 @@ import {
 } from "./e2ee";
 import { getKeyGeneration, setKeyGeneration, type KeyGeneration } from "./key-generation";
 import { ledgerKeyStore, seriesKeyStore } from "./key-store";
-import { rekeyLedgerToCustos } from "./rekey";
+import { rekeyLedger } from "./rekey";
 import { rememberUnlock } from "./unlock-persist";
 import { listOutbox } from "@/frontend/lib/sync/outbox";
 
 export type UnlockResult = {
   generation: KeyGeneration;
-  /** True when ciphertext was rewritten from the legacy key to Custos. */
+  /** True when ciphertext was rewritten from the legacy key to the current one. */
   rekeyed: boolean;
 };
 
@@ -82,7 +82,7 @@ async function keyDecryptsLedger(key: CryptoKey): Promise<boolean> {
 
 /**
  * Unlock the ledger AES key for an identity.
- * Tries Custos first (or exclusively when already migrated), falls back to legacy,
+ * Tries the current key first (or exclusively when already migrated), falls back to legacy,
  * and re-encrypts all server ciphertext when legacy unlock succeeds.
  */
 export async function unlockLedgerKey(idn: IdentityRecord): Promise<UnlockResult> {
@@ -95,22 +95,22 @@ export async function unlockLedgerKey(idn: IdentityRecord): Promise<UnlockResult
 async function unlockLedgerKeyOnce(idn: IdentityRecord): Promise<UnlockResult> {
   const remembered = getKeyGeneration(idn.address);
 
-  if (remembered === "custos") {
+  if (remembered === "current") {
     const key = await deriveFromPrefix(idn, DERIVATION_MESSAGE_PREFIX);
     ledgerKeyStore.set(idn.address, key);
-    setKeyGeneration(idn.address, "custos");
+    setKeyGeneration(idn.address, "current");
 
-    return { generation: "custos", rekeyed: false };
+    return { generation: "current", rekeyed: false };
   }
 
-  const custosKey = await deriveFromPrefix(idn, DERIVATION_MESSAGE_PREFIX);
-  const custosOk = await keyDecryptsLedger(custosKey);
+  const currentKey = await deriveFromPrefix(idn, DERIVATION_MESSAGE_PREFIX);
+  const currentOk = await keyDecryptsLedger(currentKey);
 
-  if (custosOk) {
-    ledgerKeyStore.set(idn.address, custosKey);
-    setKeyGeneration(idn.address, "custos");
+  if (currentOk) {
+    ledgerKeyStore.set(idn.address, currentKey);
+    setKeyGeneration(idn.address, "current");
 
-    return { generation: "custos", rekeyed: false };
+    return { generation: "current", rekeyed: false };
   }
 
   const legacyKey = await deriveFromPrefix(idn, LEGACY_DERIVATION_MESSAGE_PREFIX);
@@ -126,17 +126,17 @@ async function unlockLedgerKeyOnce(idn: IdentityRecord): Promise<UnlockResult> {
      replaced — rekeying now would make it permanently undecryptable once
      replayed. In practice this legacy migration and a non-empty queue can't
      really coincide (the queue only exists on a build new enough to already
-     be on the "custos" key generation), but fail loud rather than silently
+     be on the "current" key generation), but fail loud rather than silently
      corrupt data if it somehow did. */
   if ((await listOutbox(idn.address)).length > 0) {
     throw new Error(t("auth.keyPending"));
   }
 
   const newKey = await deriveFromPrefix(idn, DERIVATION_MESSAGE_PREFIX);
-  await rekeyLedgerToCustos(legacyKey, newKey);
+  await rekeyLedger(legacyKey, newKey);
   ledgerKeyStore.set(idn.address, newKey);
-  setKeyGeneration(idn.address, "custos");
+  setKeyGeneration(idn.address, "current");
   await clearCipherCacheForAddress(idn.address);
 
-  return { generation: "custos", rekeyed: true };
+  return { generation: "current", rekeyed: true };
 }

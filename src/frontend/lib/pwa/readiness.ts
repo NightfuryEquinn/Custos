@@ -138,7 +138,7 @@ export function useOfflineReadiness(
     };
 
     run();
-    window.addEventListener("custos-cache-changed", run);
+    window.addEventListener("hushkeibo-cache-changed", run);
     navigator.serviceWorker?.addEventListener("controllerchange", run);
     /* Hidden tabs skip the poll; catch up when the tab is shown again. */
     const runIfVisible = () => {
@@ -152,7 +152,7 @@ export function useOfflineReadiness(
       closePort();
       window.clearInterval(poll);
       document.removeEventListener("visibilitychange", runIfVisible);
-      window.removeEventListener("custos-cache-changed", run);
+      window.removeEventListener("hushkeibo-cache-changed", run);
       navigator.serviceWorker?.removeEventListener("controllerchange", run);
     };
   }, [address, month, dataReady]);

@@ -1,7 +1,7 @@
 import { cp, readdir, rm } from "node:fs/promises";
 import { ZH } from "../website/zh-hans";
 
-const SITE = "https://intro-custos.nightfuryequinn.app/";
+const SITE = "https://hushkeibo.nightfuryequinn.app/";
 const PAGES = ["index.html", "offers.html", "services.html"];
 const bundles = [
   { entry: "website/motion.ts", name: "journal-motion.js", format: "esm" },
@@ -128,7 +128,7 @@ function translatePage(page: string, html: string): string {
     .on("meta[property='og:image'], meta[name='twitter:image']", {
       element: (element) => void element.setAttribute("content", `${SITE}og-image-zh-hans.png`),
     })
-    .on("a[href^='https://custos.']", {
+    .on("a[href^='https://hushkeiboapp.']", {
       element: (element) =>
         void element.setAttribute(
           "href",

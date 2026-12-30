@@ -88,7 +88,7 @@ export async function sendNudgeEntry(entry: OutboxEntry) {
 function announceNudge(entry: OutboxEntry, nudge: NudgeWire) {
   if (typeof window !== "undefined")
     window.dispatchEvent(
-      new CustomEvent("custos:nudge-synced", {
+      new CustomEvent("hushkeibo:nudge-synced", {
         detail: { address: entry.address, opId: entry.opId, nudge },
       }),
     );

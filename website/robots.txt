@@ -6,4 +6,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://intro-custos.nightfuryequinn.app/sitemap.xml
+Sitemap: https://hushkeibo.nightfuryequinn.app/sitemap.xml

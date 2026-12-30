@@ -39,4 +39,4 @@ jobs:
             -H "Content-Type: application/json" \
             -H "x-vercel-protection-bypass: $BYPASS_SECRET" \
             -d "{\"version\":\"$VERSION\"}" \
-            "https://custos.nightfuryequinn.app/api/cron/notify-release"
+            "https://hushkeiboapp.nightfuryequinn.app/api/cron/notify-release"

@@ -1,5 +1,5 @@
 // Loaded as a blocking <head> script so the saved theme applies before first paint.
-const STORAGE_KEY = "custos-site:theme";
+const STORAGE_KEY = "hushkeibo-site:theme";
 const THEME_COLORS = { light: "#f8f7f2", dark: "#191c19" } as const;
 
 type Theme = keyof typeof THEME_COLORS;

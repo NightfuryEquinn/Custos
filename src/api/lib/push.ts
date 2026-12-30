@@ -33,7 +33,7 @@ function ensureVapid(): boolean {
   if (!pushConfigured()) return false;
 
   /* Push services require a contact: a mailto or an https address. */
-  const subject = process.env.VAPID_SUBJECT?.trim() || "https://custos.nightfuryequinn.app";
+  const subject = process.env.VAPID_SUBJECT?.trim() || "https://hushkeiboapp.nightfuryequinn.app";
   webpush.setVapidDetails(
     subject,
     process.env.VAPID_PUBLIC_KEY!.trim(),

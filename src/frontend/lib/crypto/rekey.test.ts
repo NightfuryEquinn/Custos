@@ -2,7 +2,7 @@ import { ApiError } from "@/frontend/lib/net/api-error";
 import { api } from "@/frontend/lib/api";
 import { expect, spyOn, test } from "bun:test";
 import { decryptJson, deriveKeyFromSignature, encryptJson } from "./e2ee";
-import { rekeyLedgerToCustos } from "./rekey";
+import { rekeyLedger } from "./rekey";
 
 type Row = { id: string; enc: 1; payload: string };
 
@@ -52,13 +52,13 @@ test("an interrupted key upgrade leaves the first wallet for last, then resumes"
   spyOn(api.health, "list").mockImplementation(none({ records: [] }));
   spyOn(api.categories, "list").mockImplementation(none({ enc: 0 }));
 
-  await expect(rekeyLedgerToCustos(oldKey, newKey)).rejects.toThrow("Failed to fetch");
+  await expect(rekeyLedger(oldKey, newKey)).rejects.toThrow("Failed to fetch");
   expect(writes).toEqual(["e1", "e2"]);
   /* The next unlock tests this row: it must still say "not moved yet". */
   await expect(decryptJson(oldKey, wallets[0]!.payload)).resolves.toEqual({ id: "w1" });
 
   failOn = "";
-  await rekeyLedgerToCustos(oldKey, newKey);
+  await rekeyLedger(oldKey, newKey);
   expect(writes).toEqual(["e1", "e2", "e3", "w2", "w1"]);
   for (const row of [...wallets, ...expenses])
     await expect(decryptJson<unknown>(newKey, row.payload)).resolves.toEqual({ id: row.id });

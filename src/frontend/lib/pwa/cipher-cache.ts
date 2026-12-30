@@ -14,7 +14,7 @@
  * ENTRY_TTL_MS / MAX_ENTRIES below.
  */
 
-import { openCustosDb, STORES } from "./idb";
+import { openAppDb, STORES } from "./idb";
 
 const STORE = STORES.apiGets;
 
@@ -83,7 +83,7 @@ export async function putCipherCache(address: string, path: string, body: unknow
   if (typeof indexedDB === "undefined") return;
 
   try {
-    const db = await openCustosDb();
+    const db = await openAppDb();
     const entry: CacheEntry = {
       key: cacheKey(address, path),
       address: address.toLowerCase(),
@@ -98,7 +98,7 @@ export async function putCipherCache(address: string, path: string, body: unknow
       tx.onerror = () => reject(tx.error ?? new Error("cache put failed"));
     });
     void sweepOverCap(db);
-    if (typeof window !== "undefined") window.dispatchEvent(new Event("custos-cache-changed"));
+    if (typeof window !== "undefined") window.dispatchEvent(new Event("hushkeibo-cache-changed"));
   } catch {
     /* Cache is best-effort — never break the live request path. */
   }
@@ -109,7 +109,7 @@ export async function getCipherCache<T>(address: string, path: string): Promise<
   if (typeof indexedDB === "undefined") return null;
 
   try {
-    const db = await openCustosDb();
+    const db = await openAppDb();
     const key = cacheKey(address, path);
     const entry = await new Promise<CacheEntry | undefined>((resolve, reject) => {
       const tx = db.transaction(STORE, "readonly");
@@ -133,7 +133,7 @@ export async function getCipherCache<T>(address: string, path: string): Promise<
 /** Only cache metadata is exposed to readiness UI; no decrypted records. */
 export async function cachedPathsForAddress(address: string): Promise<string[]> {
   try {
-    const db = await openCustosDb();
+    const db = await openAppDb();
     const entries = await new Promise<CacheEntry[]>((resolve, reject) => {
       const req = db
         .transaction(STORE, "readonly")
@@ -154,7 +154,7 @@ export async function clearCipherCacheForAddress(address: string): Promise<void>
   if (typeof indexedDB === "undefined") return;
 
   try {
-    const db = await openCustosDb();
+    const db = await openAppDb();
     const addr = address.toLowerCase();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE, "readwrite");

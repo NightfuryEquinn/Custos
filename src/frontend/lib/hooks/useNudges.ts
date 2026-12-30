@@ -156,8 +156,8 @@ export function useNudges(
           /* Locked or undecryptable: the next fetch reconciles. */
         });
     };
-    window.addEventListener("custos:nudge-synced", synced);
-    return () => window.removeEventListener("custos:nudge-synced", synced);
+    window.addEventListener("hushkeibo:nudge-synced", synced);
+    return () => window.removeEventListener("hushkeibo:nudge-synced", synced);
   }, [address, queryClient]);
 
   /** Insert, replace or remove rows in the cached list, so the UI answers before the queue drains. */

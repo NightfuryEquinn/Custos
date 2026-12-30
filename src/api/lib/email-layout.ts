@@ -1,4 +1,4 @@
-export const LOGO_CONTENT_ID = "custos-logo";
+export const LOGO_CONTENT_ID = "hushkeibo-logo";
 
 type DetailRow = {
   label: string;

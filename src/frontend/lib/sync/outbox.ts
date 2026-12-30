@@ -4,7 +4,7 @@
  * engine.ts for how entries get drained.
  */
 
-import { openCustosDb, STORES, reqAsPromise, txAsPromise } from "@/frontend/lib/pwa/idb";
+import { openAppDb, STORES, reqAsPromise, txAsPromise } from "@/frontend/lib/pwa/idb";
 import { TRUST_WINDOW_MS } from "@/frontend/auth/lib/session-trust";
 import type { NewOutboxEntry, OutboxEntry } from "./types";
 import { genericLabel, isFixedLabel, sealWith } from "./labels";
@@ -28,7 +28,7 @@ function notify(): void {
 export async function listOutbox(address: string): Promise<OutboxEntry[]> {
   if (typeof indexedDB === "undefined") return [];
   try {
-    const db = await openCustosDb();
+    const db = await openAppDb();
     const tx = db.transaction(STORE, "readonly");
     const range = IDBKeyRange.bound(
       [address.toLowerCase(), -Infinity],
@@ -75,7 +75,7 @@ async function maxSeq(tx: IDBTransaction, address: string): Promise<number> {
  * Never coalesces into an entry whose status is "inflight".
  */
 export async function enqueueOutbox(entry: NewOutboxEntry): Promise<OutboxEntry> {
-  const db = await openCustosDb();
+  const db = await openAppDb();
   const tx = db.transaction(STORE, "readwrite");
   const store = tx.objectStore(STORE);
   const address = entry.address.toLowerCase();
@@ -178,7 +178,7 @@ export const isUnsent = (entry: OutboxEntry) => entry.status === "pending" && !e
  * changing nothing, if it was claimed or edited since `previous` was read.
  */
 export async function replaceUnsentOutbox(previous: OutboxEntry, body: unknown): Promise<boolean> {
-  const db = await openCustosDb();
+  const db = await openAppDb();
   const tx = db.transaction(STORE, "readwrite");
   const store = tx.objectStore(STORE);
   const current = (await reqAsPromise(store.get(previous.opId))) as OutboxEntry | undefined;
@@ -217,7 +217,7 @@ export async function confirmOutbox(
   opId: string,
   beforeConfirm?: (tx: IDBTransaction) => Promise<void>,
 ): Promise<void> {
-  const db = await openCustosDb();
+  const db = await openAppDb();
   const tx = db.transaction(beforeConfirm ? [STORE, STORES.apiGets] : STORE, "readwrite");
   const completed = txAsPromise(tx);
   const store = tx.objectStore(STORE);
@@ -250,7 +250,7 @@ export async function rescheduleOutbox(
   opId: string,
   error: { status?: number; message: string },
 ): Promise<void> {
-  const db = await openCustosDb();
+  const db = await openAppDb();
   const tx = db.transaction(STORE, "readwrite");
   const store = tx.objectStore(STORE);
   const existing = (await reqAsPromise(store.get(opId))) as OutboxEntry | undefined;
@@ -286,7 +286,7 @@ export async function failOutboxPermanently(
   opId: string,
   error: { status?: number; message: string },
 ): Promise<void> {
-  const db = await openCustosDb();
+  const db = await openAppDb();
   const tx = db.transaction(STORE, "readwrite");
   const store = tx.objectStore(STORE);
   const existing = (await reqAsPromise(store.get(opId))) as OutboxEntry | undefined;
@@ -328,7 +328,7 @@ export async function failOutboxPermanently(
  * either. The user sees it in the same retry/discard panel next.
  */
 export async function discardOutbox(opId: string): Promise<void> {
-  const db = await openCustosDb();
+  const db = await openAppDb();
   const tx = db.transaction(STORE, "readwrite");
   const store = tx.objectStore(STORE);
   store.delete(opId);
@@ -347,7 +347,7 @@ export async function discardOutbox(opId: string): Promise<void> {
 
 /** User asks to retry a permanently-failed entry. */
 export async function retryOutbox(opId: string): Promise<void> {
-  const db = await openCustosDb();
+  const db = await openAppDb();
   const tx = db.transaction(STORE, "readwrite");
   const store = tx.objectStore(STORE);
   const existing = (await reqAsPromise(store.get(opId))) as OutboxEntry | undefined;
@@ -371,7 +371,7 @@ export async function claimNextOutboxEntry(
   address: string,
   leaseMs = 60_000,
 ): Promise<OutboxEntry | null> {
-  const db = await openCustosDb();
+  const db = await openAppDb();
   const tx = db.transaction(STORE, "readwrite");
   const store = tx.objectStore(STORE);
   const now = Date.now();
@@ -407,7 +407,7 @@ export async function claimNextOutboxEntry(
 
 /** Release a claimed entry back to pending without penalty (e.g. we went offline mid-claim). */
 export async function releaseOutboxEntry(opId: string): Promise<void> {
-  const db = await openCustosDb();
+  const db = await openAppDb();
   const tx = db.transaction(STORE, "readwrite");
   const store = tx.objectStore(STORE);
   const existing = (await reqAsPromise(store.get(opId))) as OutboxEntry | undefined;
@@ -431,7 +431,7 @@ export async function scrubOutboxLabels(
 ): Promise<void> {
   if (typeof indexedDB === "undefined") return;
   try {
-    const db = await openCustosDb();
+    const db = await openAppDb();
     const range = IDBKeyRange.bound(
       [address.toLowerCase(), -Infinity],
       [address.toLowerCase(), Infinity],
@@ -479,7 +479,7 @@ export async function scrubOutboxLabels(
 export async function purgeStaleFailures(address: string): Promise<void> {
   if (typeof indexedDB === "undefined") return;
   try {
-    const db = await openCustosDb();
+    const db = await openAppDb();
     const tx = db.transaction(STORE, "readwrite");
     const store = tx.objectStore(STORE);
     const cutoff = Date.now() - TRUST_WINDOW_MS;
@@ -502,7 +502,7 @@ export async function purgeStaleFailures(address: string): Promise<void> {
 export async function clearOutboxForAddress(address: string): Promise<void> {
   if (typeof indexedDB === "undefined") return;
   try {
-    const db = await openCustosDb();
+    const db = await openAppDb();
     const tx = db.transaction(STORE, "readwrite");
     const store = tx.objectStore(STORE);
     const range = IDBKeyRange.only(address.toLowerCase());

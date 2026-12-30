@@ -207,6 +207,6 @@ if (!worker.includes('"__SW_ASSETS__"'))
 await Bun.write(
   workerPath,
   worker
-    .replace(`custos-shell-${APP_VERSION}`, `custos-shell-${shellVersion}`)
+    .replace(`hushkeibo-shell-${APP_VERSION}`, `hushkeibo-shell-${shellVersion}`)
     .replace('"__SW_ASSETS__"', shellAssets.map((asset) => JSON.stringify(asset)).join(",")),
 );

@@ -163,6 +163,53 @@
 .seal {
   flex: none;
 }
+/* Only on the old address: the page gives up some height so the notice never covers anything. */
+.moved-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  flex: none;
+  padding: var(--sp-3) var(--pad) calc(var(--sp-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--accent);
+  background: var(--surface);
+}
+.moved-notice details {
+  flex: 1 1 240px;
+  font-size: 14px;
+}
+.moved-notice summary {
+  padding-block: var(--sp-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+.moved-notice p {
+  margin: 0;
+}
+/* Folded, it is one row even on a phone, so it can stay without costing much of the screen. */
+@media (width < 480px) {
+  .moved-notice:has(details:not([open])) {
+    padding-block: var(--sp-1) calc(var(--sp-1) + env(safe-area-inset-bottom));
+  }
+  .moved-notice details:not([open]) + .ghost-btn {
+    display: none;
+  }
+}
+#root:has(> .moved-notice) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+#root:has(> .moved-notice) > :is(.app, .auth-wrap) {
+  flex: 1;
+  height: auto;
+  align-items: safe center;
+  min-height: 0;
+  overflow-y: auto;
+}
+.app:has(~ .moved-notice) .sidebar {
+  height: 100%;
+}
 .tabbar {
   display: grid;
   gap: var(--sp-1);

@@ -2,10 +2,14 @@
 export const RELEASE_NOTES_ZH: Record<string, readonly [string, ...(readonly [string, string])[]]> =
   {
     "11.0.0": [
-      "Custos 现已更名为 Hushkeibo。你的账户、账本、备份和网址都保持不变。使用条款已更新，因此 Hushkeibo 会请你重新同意。",
+      "Custos 现已更名为 Hushkeibo。你的账户、账本和备份都保持不变，应用则启用了新网址。使用条款已更新，因此 Hushkeibo 会请你重新同意。",
       [
         "全新名称和标志",
         "Hushkeibo 由 hush（安静）和 kakeibo（日本的家计簿）组成。新标志是守护着种子的“h”。如果你使用 Web3 钱包登录，生成加密密钥的签名请求仍会显示旧名称，因为密钥取决于那段文字，不能更改。",
+      ],
+      [
+        "全新网址",
+        "应用的新网址是 hushkeiboapp.nightfuryequinn.app，网站的新网址是 hushkeibo.nightfuryequinn.app。请在新网址用助记词或 Web3 钱包登录，然后重新设置面容 ID 和推送通知。在你迁移期间，旧的应用网址仍可使用。",
       ],
       [
         "确认你的邮箱",

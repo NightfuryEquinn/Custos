@@ -12,7 +12,7 @@ import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "re
 type Group = ReturnType<typeof resolveNav>["groups"][number];
 type NavProps = { view: ViewId; favorites: readonly NavItem[]; setView: (view: ViewId) => void };
 
-const WEBSITE = "https://intro-custos.nightfuryequinn.app/";
+const WEBSITE = "https://hushkeibo.nightfuryequinn.app/";
 
 /** Follow a view link in place, leaving modified clicks to the browser. */
 function followLink(event: MouseEvent, id: ViewId, setView: NavProps["setView"]) {

@@ -115,8 +115,8 @@ export function AccountMenu({
   const [prefsOpen, setPrefsOpen] = useState(false);
   useEffect(() => {
     const open = () => setPrefsOpen(true);
-    window.addEventListener("custos:open-push-preferences", open);
-    return () => window.removeEventListener("custos:open-push-preferences", open);
+    window.addEventListener("hushkeibo:open-push-preferences", open);
+    return () => window.removeEventListener("hushkeibo:open-push-preferences", open);
   }, []);
   const [navOpen, setNavOpen] = useState(false);
   const [csvOpen, setCsvOpen] = useState(false);
@@ -412,7 +412,7 @@ export function AccountMenu({
           account={account}
           onClose={() => {
             setPrefsOpen(false);
-            window.dispatchEvent(new Event("custos:preferences-closed"));
+            window.dispatchEvent(new Event("hushkeibo:preferences-closed"));
           }}
         />
       ) : null}

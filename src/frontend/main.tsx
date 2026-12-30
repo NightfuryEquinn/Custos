@@ -9,6 +9,7 @@ import {
   getStoredTheme,
   resolveDark,
 } from "@/frontend/lib/theme";
+import { adoptOldSettings } from "@/frontend/lib/old-name";
 import { bindExitMotion } from "@/frontend/lib/exit-motion";
 import { registerServiceWorker } from "@/frontend/lib/pwa/register";
 import "@/frontend/styles/fonts.css";
@@ -19,6 +20,7 @@ import { createLedgerQueryClient } from "@/frontend/lib/query-client";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+adoptOldSettings();
 applyTheme(resolveDark(getStoredTheme()));
 applyAccent(getStoredAccent());
 applySurface(getStoredSurface());

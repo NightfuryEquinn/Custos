@@ -1,8 +1,8 @@
 # Hushkeibo
 
-Formerly **Custos**. Web addresses, storage keys and encryption labels keep the old name so that existing accounts, backups and devices go on working.
+Formerly **Custos**. The text that encryption keys are made from keeps the old name, because changing it would make every existing ledger unreadable. Data and backups saved under the old name still open. The old app address, `custos.nightfuryequinn.app`, must stay online **without a redirect** until everyone has moved: installed copies start from their own cache, and a redirect would stop them from updating or syncing.
 
-**[Website](https://intro-custos.nightfuryequinn.app/)** · **[Open the app](https://custos.nightfuryequinn.app)**
+**[Website](https://hushkeibo.nightfuryequinn.app/)** · **[Open the app](https://hushkeiboapp.nightfuryequinn.app)**
 
 Private expense ledger, schedule, to-do and health log app. Track spending across wallets and currencies, plan events with email/push reminders, and sign in with a Web3 wallet — no email or password required.
 
@@ -498,14 +498,14 @@ curl -sS -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/j
 The official hosted app is free with full features, and always will be — nothing below gates the ledger, encryption, exports, or backups. Theming (accent + base colors) is free for every account. **Account → Support Hushkeibo** links to:
 
 - **Tips** — Ko-fi or GitHub Sponsors, one-off or recurring. Supporters can be marked with `bun run db:grant-supporter`, which shows a gradient "Since MM/YY" chip beside their name in the account menu — cosmetic only, it unlocks nothing.
-- Disclosed, non-personalized affiliate offers and B2B services on the [website](https://intro-custos.nightfuryequinn.app/offers.html) — never inside the app, never near ledger content.
+- Disclosed, non-personalized affiliate offers and B2B services on the [website](https://hushkeibo.nightfuryequinn.app/offers.html) — never inside the app, never near ledger content.
 
 ## License
 
 Hushkeibo is proprietary ([LICENSE](LICENSE)). The repository is public for **transparency and evaluation**.
 
 - **Free to use** on the Licensor's official hosted app (full features), under the in-app Terms. Your ledger is never shared. Visit and speed statistics (Vercel) are sent only after you turn them on under Data & privacy.
-- **Not free to self-host, rebrand, claim as your product, or offer as a competing service.** Those uses need a written commercial agreement (monthly fee, collaboration, or copyright buyout) — see [Commercial and self-hosting](https://intro-custos.nightfuryequinn.app/services.html) for fixed-price options.
+- **Not free to self-host, rebrand, claim as your product, or offer as a competing service.** Those uses need a written commercial agreement (monthly fee, collaboration, or copyright buyout) — see [Commercial and self-hosting](https://hushkeibo.nightfuryequinn.app/services.html) for fixed-price options.
 - Contact: [xianzyip8@gmail.com](mailto:xianzyip8@gmail.com)
 - Published figures used for Health (2024 Adult Compendium of Physical Activities and others) and food data from Open Food Facts (ODbL) are credited in [NOTICE](NOTICE).
 

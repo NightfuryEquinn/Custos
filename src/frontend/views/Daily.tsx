@@ -171,10 +171,10 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
           });
       };
       refresh();
-      window.addEventListener("custos:preferences-closed", refresh);
+      window.addEventListener("hushkeibo:preferences-closed", refresh);
       return () => {
         active = false;
-        window.removeEventListener("custos:preferences-closed", refresh);
+        window.removeEventListener("hushkeibo:preferences-closed", refresh);
       };
     }, [editor]);
 
@@ -747,7 +747,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
                                 type="button"
                                 className="link-btn"
                                 onClick={() =>
-                                  window.dispatchEvent(new Event("custos:open-push-preferences"))
+                                  window.dispatchEvent(new Event("hushkeibo:open-push-preferences"))
                                 }
                               >
                                 {t("daily.setUpPush")}

@@ -1,5 +1,7 @@
 /* Versioned, complete application shell. API data stays in the encrypted IDB cache. */
-const SHELL_CACHE = "custos-shell-__SW_CACHE_VERSION__";
+const SHELL_CACHE = "hushkeibo-shell-__SW_CACHE_VERSION__";
+// Shells saved before the app was renamed are cleaned up too.
+const SHELL_NAME = /^(hushkeibo|custos)-shell-/;
 const SHELL_ASSETS = ["__SW_ASSETS__"].filter((path) => !path.startsWith("__"));
 const SHELL_URLS = ["/", "/manifest.webmanifest", ...SHELL_ASSETS];
 const clientEntries = new Map();
@@ -10,7 +12,7 @@ async function pruneUnusedShells() {
   if (clients.some((client) => !clientEntries.has(client.id))) return;
   // A waiting or installing release owns a cache no tab uses yet.
   if (self.registration.installing || self.registration.waiting) return;
-  const names = (await caches.keys()).filter((name) => name.startsWith("custos-shell-"));
+  const names = (await caches.keys()).filter((name) => SHELL_NAME.test(name));
   const keep = new Set([SHELL_CACHE]);
   const current = await caches.open(SHELL_CACHE);
   for (const client of clients) {
@@ -41,7 +43,7 @@ self.addEventListener("activate", (event) => {
         const names = await caches.keys();
         await Promise.all(
           names
-            .filter((name) => name.startsWith("custos-shell-") && name !== SHELL_CACHE)
+            .filter((name) => SHELL_NAME.test(name) && name !== SHELL_CACHE)
             .map((name) => caches.delete(name)),
         );
       }

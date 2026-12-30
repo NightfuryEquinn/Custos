@@ -234,7 +234,7 @@ export function bindRevealMotion(
     if (
       order >= MOTION.staggerLimit ||
       target.closest("[data-animate-skip]") ||
-      document.documentElement.classList.contains("custos-route-transition") ||
+      document.documentElement.classList.contains("hushkeibo-route-transition") ||
       document.activeViewTransition
     )
       return;

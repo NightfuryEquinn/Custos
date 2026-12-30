@@ -19,9 +19,9 @@ import type { VehicleService } from "@/frontend/lib/types";
 export const DERIVATION_MESSAGE_PREFIX = "Custos data encryption key v1";
 
 /**
- * Pre-rename prefix — unlock falls back here, then rekeyLedgerToCustos migrates.
+ * Pre-rename prefix — unlock falls back here, then rekeyLedger migrates.
  * Remove after every account has unlocked once on a build that runs rekey
- * (local keyGeneration === "custos").
+ * (local keyGeneration === "current").
  */
 export const LEGACY_DERIVATION_MESSAGE_PREFIX = "Sched Ledger data encryption key v1";
 

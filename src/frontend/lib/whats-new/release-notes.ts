@@ -43,12 +43,17 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
   {
     version: "11.0.0",
     date: "December 2026",
-    lead: "Custos is now Hushkeibo. Your account, ledger, backups and web address stay the same. The Terms have changed, so Hushkeibo asks you to accept them again.",
+    lead: "Custos is now Hushkeibo. Your account, ledger and backups stay the same, and the app has a new web address. The Terms have changed, so Hushkeibo asks you to accept them again.",
     highlights: [
       {
         icon: "sparkle",
         title: "A New Name and Logo",
         body: "Hushkeibo joins “hush” and “kakeibo”, the Japanese household ledger. The new logo is an “h” sheltering one seed. If you sign in with a Web3 wallet, the request that makes your encryption key still shows the old name, because the key depends on that exact text.",
+      },
+      {
+        icon: "info",
+        title: "A New Web Address",
+        body: "The app is now at hushkeiboapp.nightfuryequinn.app and the website at hushkeibo.nightfuryequinn.app. On the new address, sign in with your recovery phrase or Web3 wallet, then set up Face ID and push notifications again. The old app address keeps working while you move.",
       },
       {
         icon: "bell",

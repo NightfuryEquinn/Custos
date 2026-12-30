@@ -435,7 +435,7 @@ export const support = {
   "backup.format": ["Unsupported backup format.", "不支持这种备份格式。"],
   "backup.invalid": ["Backup contents are invalid.", "备份内容无效。"],
   "backup.notJson": ["Backup file is not valid JSON.", "备份文件不是有效的 JSON。"],
-  "backup.notCustos": ["Not a Hushkeibo encrypted backup.", "这不是 Hushkeibo 加密备份。"],
+  "backup.notOurs": ["Not a Hushkeibo encrypted backup.", "这不是 Hushkeibo 加密备份。"],
   "csv.noWallet": ["No wallet available", "没有可用的记账钱包"],
   "csv.emptyFile": ["The file is empty.", "文件是空的。"],
   "csv.txnColumns": [

@@ -1,5 +1,5 @@
 /**
- * Re-encrypt all account ciphertext from a legacy ledger key to a Custos key.
+ * Re-encrypt all account ciphertext from a legacy ledger key to the current one.
  * Fails closed — callers must not mark migration complete if this throws.
  */
 
@@ -120,7 +120,7 @@ async function rekeyVehicleFills(oldKey: CryptoKey, newKey: CryptoKey): Promise<
  * has moved by opening its first wallet, or its categories when no wallet is encrypted, so
  * those are written last: until everything else has moved, the next unlock starts this again.
  */
-export async function rekeyLedgerToCustos(oldKey: CryptoKey, newKey: CryptoKey): Promise<void> {
+export async function rekeyLedger(oldKey: CryptoKey, newKey: CryptoKey): Promise<void> {
   await rekeyExpenses(oldKey, newKey);
   await rekeyEvents(oldKey, newKey);
 

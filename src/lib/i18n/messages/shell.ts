@@ -64,6 +64,12 @@ export const shell = {
   "sync.needsAttention": ["Needs attention", "需要处理"],
   "sync.syncing": ["Syncing", "同步中"],
   "sync.savedOnDevice": ["Saved on device", "已保存在设备上"],
+  "moved.title": ["Hushkeibo has a new address.", "Hushkeibo 已启用新网址。"],
+  "moved.body": [
+    "Save your recovery phrase and wait for “Synced”. Then sign in at the new address with that phrase or your Web3 wallet, and remove this old app.",
+    "请先保存助记词，并等待显示“已同步”。然后在新网址用助记词或 Web3 钱包登录，再移除这个旧应用。",
+  ],
+  "moved.open": ["Open the new address", "打开新网址"],
   "sync.synced": ["Synced", "已同步"],
   "sync.retryFailed": ["Could not retry this change. Try again.", "无法重试这项更改，请再试一次。"],
   "sync.discardTitle": ["Discard Offline Changes", "放弃离线更改"],

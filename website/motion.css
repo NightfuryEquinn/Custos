@@ -27,40 +27,40 @@
   }
 
   .masthead {
-    view-transition-name: custos-masthead;
+    view-transition-name: hushkeibo-masthead;
   }
 
   .site main {
-    view-transition-name: custos-public-content;
+    view-transition-name: hushkeibo-public-content;
   }
 
   ::view-transition {
     pointer-events: none;
   }
 
-  ::view-transition-group(custos-masthead),
+  ::view-transition-group(hushkeibo-masthead),
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 1ms;
   }
 
-  ::view-transition-group(custos-public-content),
-  ::view-transition-group(custos-app-content) {
+  ::view-transition-group(hushkeibo-public-content),
+  ::view-transition-group(hushkeibo-app-content) {
     animation-duration: var(--motion-page);
     animation-timing-function: var(--motion-ease);
   }
 
-  ::view-transition-new(custos-public-content),
-  ::view-transition-new(custos-app-content) {
-    animation-name: custos-page-in;
+  ::view-transition-new(hushkeibo-public-content),
+  ::view-transition-new(hushkeibo-app-content) {
+    animation-name: hushkeibo-page-in;
   }
 
-  html.custos-route-transition {
+  html.hushkeibo-route-transition {
     view-transition-name: none;
   }
 
-  .custos-route-transition .journal-app .scroll {
-    view-transition-name: custos-app-content;
+  .hushkeibo-route-transition .journal-app .scroll {
+    view-transition-name: hushkeibo-app-content;
   }
 
   .site .btn,
@@ -92,7 +92,7 @@
   }
 
   .auth-error {
-    animation: custos-feedback-in 185ms var(--motion-ease);
+    animation: hushkeibo-feedback-in 185ms var(--motion-ease);
   }
 }
 
@@ -103,7 +103,7 @@
   }
 }
 
-@keyframes custos-page-in {
+@keyframes hushkeibo-page-in {
   from {
     opacity: 0;
     translate: 0 8px;
@@ -114,7 +114,7 @@
   }
 }
 
-@keyframes custos-feedback-in {
+@keyframes hushkeibo-feedback-in {
   from {
     opacity: 0.7;
     translate: 0 3px;
