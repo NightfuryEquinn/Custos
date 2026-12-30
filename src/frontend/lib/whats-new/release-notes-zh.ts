@@ -5,7 +5,7 @@ export const RELEASE_NOTES_ZH: Record<string, readonly [string, ...(readonly [st
       "Custos 现已更名为 Hushkeibo。你的账户、账本、备份和网址都保持不变。使用条款已更新，因此 Hushkeibo 会请你重新同意。",
       [
         "全新名称",
-        "Hushkeibo 由 hush（安静）和 kakeibo（日本的家计簿）组成。Web3 钱包请你签名时，仍可能显示旧名称，因为你的加密密钥取决于那段文字，不能更改。",
+        "Hushkeibo 由 hush（安静）和 kakeibo（日本的家计簿）组成。如果你使用 Web3 钱包登录，生成加密密钥的签名请求仍会显示旧名称，因为密钥取决于那段文字，不能更改。",
       ],
       [
         "确认你的邮箱",

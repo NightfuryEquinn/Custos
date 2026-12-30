@@ -3,7 +3,11 @@ import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { HTTPException } from "hono/http-exception";
 import { createHash, randomBytes } from "node:crypto";
-import { AUTH_MESSAGE_PREAMBLE, AUTH_MESSAGE_VERIFY_LINE } from "@/lib/auth-message";
+import {
+  AUTH_MESSAGE_PREAMBLE,
+  AUTH_MESSAGE_VERIFY_LINE,
+  LEGACY_AUTH_MESSAGE_PREAMBLE,
+} from "@/lib/auth-message";
 
 export const SESSION_COOKIE = "ledger_session";
 /** Long-lived id for this browser profile. Scopes same-device session revoke. */
@@ -34,12 +38,17 @@ export function generateNonce(): string {
 }
 
 /** Build the SIWE-style message users sign to prove key control. */
-export function buildAuthMessage(address: string, nonce: string, uri: string): string {
+export function buildAuthMessage(
+  address: string,
+  nonce: string,
+  uri: string,
+  legacyName: boolean,
+): string {
   const normalized = getAddress(address);
   const issuedAt = new Date().toISOString();
 
   return [
-    AUTH_MESSAGE_PREAMBLE,
+    legacyName ? LEGACY_AUTH_MESSAGE_PREAMBLE : AUTH_MESSAGE_PREAMBLE,
     "",
     `Address: ${normalized}`,
     AUTH_MESSAGE_VERIFY_LINE,

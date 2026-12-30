@@ -29,8 +29,8 @@ export const API_ERRORS_ZH: Record<string, string> = {
   "Fill not found": "找不到这条加油记录。",
   Forbidden: "没有权限执行此操作。",
   "Internal server error": "服务器出错，请稍后重试。",
-  "Hushkeibo has been updated. Close every Hushkeibo tab, reopen it, then accept again.":
-    "Hushkeibo 已更新。请关闭所有 Hushkeibo 标签页，重新打开后再接受条款。",
+  "Custos has been updated. Close every Custos tab, reopen it, then accept again.":
+    "Custos 已更新。请关闭所有 Custos 标签页，重新打开后再接受条款。",
   "Invalid IANA timezone": "时区无效。",
   "Invalid request": "请求内容无效，请检查后重试。",
   "Push endpoint must be an HTTPS URL from a known push service": "这个推送服务不受支持。",

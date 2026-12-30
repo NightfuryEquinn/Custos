@@ -1,3 +1,4 @@
+import { AUTH_BRAND } from "@/lib/auth-message";
 import { apiErrorText } from "@/lib/i18n";
 import { HEALTH_NOTICE_VERSION } from "@/lib/legal";
 import type { Account, FinancialWallet, ViewId } from "./types";
@@ -224,7 +225,7 @@ export const api = {
     challenge(address: string) {
       return request<{ message: string; nonce: string; expiresAt: string; uri: string }>(
         "/auth/challenge",
-        { method: "POST", body: { address } },
+        { method: "POST", body: { address, brand: AUTH_BRAND } },
       );
     },
     verify(body: { address: string; message: string; signature: string }) {

@@ -8,6 +8,8 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { Wallet } from "ethers";
 import { ObjectId } from "mongodb";
+import { isValidAuthChallenge } from "@/frontend/lib/crypto/e2ee";
+import { APP_OUTDATED } from "@/schemas/common";
 
 const uri = process.env.TEST_MONGODB_URI;
 
@@ -55,7 +57,13 @@ describe.skipIf(!uri)("API", () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each test knows its own shape
       return { status: res.status, headers: res.headers, json: (await res.json()) as any };
     };
-    const { message } = (await call("POST", "/auth/challenge", { address: wallet.address })).json;
+    const { address } = wallet;
+    const old = (await call("POST", "/auth/challenge", { address })).json.message;
+    const { message } = (await call("POST", "/auth/challenge", { address, brand: "hushkeibo" }))
+      .json;
+    expect(old).toStartWith("Custos wants you to sign in");
+    expect(message).toStartWith("Hushkeibo wants you to sign in");
+    expect([old, message].every((text) => isValidAuthChallenge(text, address))).toBe(true);
     const signature = await wallet.signMessage(message);
     const verified = await call("POST", "/auth/verify", {
       address: wallet.address,
@@ -155,6 +163,16 @@ describe.skipIf(!uri)("API", () => {
       limited = await call("POST", "/auth/challenge", { address: Wallet.createRandom().address });
     expect(limited?.status).toBe(429);
     expect(Number(limited?.headers.get("Retry-After"))).toBeGreaterThan(0);
+  });
+
+  test("an app older than 11.0.0 is told to update, not given a bare error", async () => {
+    const { call } = await signIn();
+
+    expect(await call("PATCH", "/consent", { optedIn: true })).toMatchObject({
+      status: 400,
+      json: { error: APP_OUTDATED },
+    });
+    expect((await call("PATCH", "/consent", { analyticsOptedIn: true })).status).toBe(200);
   });
 
   test("changing a repeating payment frees events that pointed at its deleted rows", async () => {

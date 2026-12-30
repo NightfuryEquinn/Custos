@@ -48,7 +48,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "sparkle",
         title: "A New Name",
-        body: "Hushkeibo joins “hush” and “kakeibo”, the Japanese household ledger. A Web3 wallet may still show the old name when it asks you to sign, because your encryption key depends on that exact text.",
+        body: "Hushkeibo joins “hush” and “kakeibo”, the Japanese household ledger. If you sign in with a Web3 wallet, the request that makes your encryption key still shows the old name, because the key depends on that exact text.",
       },
       {
         icon: "bell",

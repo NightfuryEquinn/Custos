@@ -43,3 +43,10 @@ export const deleteScopeQuerySchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
 });
+
+/**
+ * Shown by an app too old to know the current Terms or questions. Copies older than 11.0.0 still
+ * call themselves Custos and translate this exact text; use the new name at the next Terms change.
+ */
+export const APP_OUTDATED =
+  "Custos has been updated. Close every Custos tab, reopen it, then accept again.";
