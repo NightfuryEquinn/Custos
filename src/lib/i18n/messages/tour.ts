@@ -125,6 +125,11 @@ export const tour = {
     "Totals against your targets, with High and Low in words. Open More nutrients for vitamins and minerals.",
     "对照目标显示合计，并以文字标明偏高或偏低。展开“更多营养素”可查看维生素和矿物质。",
   ],
+  "tour.meals-water": ["Water", "饮水"],
+  "tour.meals-water.text": [
+    "Tap to log what you drink against a daily goal. Link it to Nudge if you want reminders.",
+    "点按即可记录喝了多少，并对照每日目标。需要提醒时，可关联习惯提醒。",
+  ],
   "tour.meals-templates": ["Meal Templates", "饮食模板"],
   "tour.meals-templates.text": [
     "Save a day of eating with 2 or more meals, see whether it fits what you marked, log it again and set reminders.",

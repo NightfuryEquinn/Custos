@@ -21,7 +21,7 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
     sections: [
       [
         "What Is Kept",
-        "Only what you type or look up: birth year, sex, height, weight, activity level, goal, whether you are pregnant or breastfeeding, nutrients you mark low or high, foods, meals, workouts, templates and reminders.",
+        "Only what you type or look up: birth year, sex, height, weight, activity level, goal, whether you are pregnant or breastfeeding, nutrients you mark low or high, foods, meals, how much water you drink, workouts, templates and reminders.",
       ],
       [
         "Why",
@@ -33,11 +33,11 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
       ],
       [
         "What the Server Can Read",
-        "Your entries are encrypted on your device before they are sent. The server can read how many records you have, their approximate size, the day each was saved, and the date of each meal, workout or weight. While a reminder is on, it can also read the reminder days and times, whether it is for a meal or a workout, and which of that day’s reminders are already logged.",
+        "Your entries are encrypted on your device before they are sent. The server can read how many records you have, their approximate size, the day each was saved, and the date of each meal, workout, weight or water amount. While a reminder is on, it can also read the reminder days and times, whether it is for a meal or a workout, and which of that day’s reminders are already logged. If you link Water to Nudge, it can also read that nudge’s title, description and times, and the last day you reached your goal, but not the goal or how much you drink.",
       ],
       [
         "Where It Is Kept",
-        "On your device and in the Hushkeibo database, which MongoDB hosts in Singapore. Vercel (hosting) and your browser’s notification service also handle it for Hushkeibo, and may do so in other countries. Reminders use general wording with no food, weight or workout details.",
+        "On your device and in the Hushkeibo database, which MongoDB hosts in Singapore. Vercel (hosting) and your browser’s notification service also handle it for Hushkeibo, and may do so in other countries. Meal and workout reminders use general wording with no food, weight or workout details. A water reminder shows only the title and description you give it.",
       ],
       [
         "How Long",
@@ -45,7 +45,7 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
       ],
       [
         "Your Choices",
-        "You can view, correct and delete entries in the app, and download them from Account → Exports & imports. Withdraw at any time under Account → Data & privacy → Health data. That deletes your health data and nothing else. You can delete your whole account there too.",
+        "You can view, correct and delete entries in the app, and download them from Account → Exports & imports. Withdraw at any time under Account → Data & privacy → Health data. That deletes your health data, including a nudge linked to Water, and nothing else. You can delete your whole account there too.",
       ],
       [
         "Questions or Complaints",
@@ -67,7 +67,7 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
     sections: [
       [
         "保存哪些信息",
-        "只保存你输入或查询的内容：出生年份、性别、身高、体重、活动量、目标、是否怀孕或哺乳、你标记为偏低或偏高的营养素、食物、餐食、训练、模板和提醒。",
+        "只保存你输入或查询的内容：出生年份、性别、身高、体重、活动量、目标、是否怀孕或哺乳、你标记为偏低或偏高的营养素、食物、餐食、饮水量、训练、模板和提醒。",
       ],
       [
         "用途",
@@ -79,11 +79,11 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
       ],
       [
         "服务器能读取什么",
-        "内容会先在你的设备上加密，然后才发送。服务器可以读取记录的数量、大致大小、保存日期，以及每次饮食、训练或体重记录的日期。提醒开启期间，还可以读取提醒的日期和时间、提醒针对饮食还是训练，以及当天哪些提醒已有记录。",
+        "内容会先在你的设备上加密，然后才发送。服务器可以读取记录的数量、大致大小、保存日期，以及每次饮食、训练、体重或饮水记录的日期。提醒开启期间，还可以读取提醒的日期和时间、提醒针对饮食还是训练，以及当天哪些提醒已有记录。如果你将饮水关联到习惯提醒，服务器还可以读取该提醒的名称、说明和时间，以及你最近一次达成目标的日期，但无法读取目标和饮水量。",
       ],
       [
         "保存在哪里",
-        "保存在你的设备和 Hushkeibo 数据库中，数据库由 MongoDB 托管在新加坡。Vercel（托管）和你的浏览器通知服务也会代 Hushkeibo 处理数据，处理地点可能在其他国家。提醒只使用通用文字，不含食物、体重或训练内容。",
+        "保存在你的设备和 Hushkeibo 数据库中，数据库由 MongoDB 托管在新加坡。Vercel（托管）和你的浏览器通知服务也会代 Hushkeibo 处理数据，处理地点可能在其他国家。饮食和训练提醒只使用通用文字，不含食物、体重或训练内容。饮水提醒只显示你填写的名称和说明。",
       ],
       [
         "保存多久",
@@ -91,7 +91,7 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
       ],
       [
         "你的选择",
-        "你可以在应用中查看、更正和删除记录，也可以在“账户 → 导出与导入”下载。你可以随时在“账户 → 隐私设置 → 健康数据”撤回同意，此操作只会删除健康数据。你也可以在那里删除整个账户。",
+        "你可以在应用中查看、更正和删除记录，也可以在“账户 → 导出与导入”下载。你可以随时在“账户 → 隐私设置 → 健康数据”撤回同意，此操作只会删除健康数据，包括与饮水关联的习惯提醒。你也可以在那里删除整个账户。",
       ],
       [
         "疑问或投诉",

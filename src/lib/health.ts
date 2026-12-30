@@ -2,13 +2,17 @@
  * Meals and Exercise: nutrient totals, daily targets, body levels, BMI and burn as pure
  * functions. General wellness figures only: nothing here diagnoses or treats anything.
  *
- * Sources (figures only, checked December 2026):
+ * Sources (figures only, checked 30 December 2026):
  * - Reference intakes and upper limits: US National Academies Dietary Reference Intakes,
- *   adults. Upper limits that apply only to supplements (magnesium, folate) are left out.
+ *   adults. Upper limits that cover only part of what a label counts are left out: magnesium
+ *   and folate (supplements only) and vitamin A (preformed only, so not carrots).
+ * - Water: the same Dietary Reference Intakes (2005), the share that comes from drinks. No
+ *   health authority sets it by body weight, and none gives a fixed extra for heat or exercise.
  * - Healthy ranges for protein, carbs and fat, and protein per kg: the same Dietary Reference
  *   Intakes (Acceptable Macronutrient Distribution Ranges; 0.8 g/kg).
  * - Sodium cap and the 10% caps on sugar and saturated fat: World Health Organization.
- * - Resting energy: Mifflin MD, St Jeor ST et al., Am J Clin Nutr 1990;51:241-247.
+ * - Daily energy: Estimated Energy Requirement, Dietary Reference Intakes for Energy (2023),
+ *   adults 19 and over. The 500 kcal deficit and the lowest targets: 2013 AHA/ACC/TOS guideline.
  * - BMI cut-offs for Asian adults: WHO Expert Consultation, Lancet 2004;363:157-163.
  * - Activity values: Herrmann SD et al., 2024 Adult Compendium of Physical Activities,
  *   J Sport Health Sci 2024;13(1):6-12, https://pacompendium.com. Its terms ask that values
@@ -48,8 +52,8 @@ export const NUTRIENTS = [
 }>;
 
 export type NutrientKey = (typeof NUTRIENTS)[number]["key"];
-/** Everything a target can be set for: energy plus every nutrient. */
-export type TargetKey = NutrientKey | "kcal";
+/** Everything a target can be set for: energy, water in ml, and every nutrient. */
+export type TargetKey = NutrientKey | "kcal" | "water";
 /** Amounts per serving. A key that is absent was left blank, which is not the same as zero. */
 export type NutrientValues = Partial<Record<NutrientKey, number>>;
 
@@ -121,6 +125,8 @@ export type HealthData =
   | ({ k: "food" } & FoodFacts)
   | { k: "meal"; slot: MealSlot; items: FoodItem[] }
   | { k: "weight"; kg: number }
+  /** Everything drunk in one day. */
+  | { k: "water"; ml: number }
   | {
       k: "session";
       name: string;
@@ -145,7 +151,7 @@ export type HealthData =
     };
 
 export type HealthKind = HealthData["k"];
-/** `day` is set on logs (meal, weight, session); `at` orders records and is encrypted. */
+/** `day` is set on logs (meal, weight, water, session); `at` orders records and is encrypted. */
 export type HealthRecord = { id: string; day?: string; at: string; data: HealthData };
 export type RecordOf<K extends HealthKind> = HealthRecord & {
   data: Extract<HealthData, { k: K }>;
@@ -221,12 +227,23 @@ export function weightFor(records: HealthRecord[], day: string): number | undefi
   return (weights.findLast((r) => r.day! <= day) ?? weights[0])?.data.kg;
 }
 
-const ACTIVITY_FACTOR: Record<Activity, number> = {
-  low: 1.2,
-  light: 1.375,
-  moderate: 1.55,
-  high: 1.725,
+/** Estimated Energy Requirement: [constant, per year of age, per cm, per kg]. */
+const ENERGY: Record<Sex, Record<Activity, readonly [number, number, number, number]>> = {
+  male: {
+    low: [753.07, -10.83, 6.5, 14.1],
+    light: [581.47, -10.83, 8.3, 14.94],
+    moderate: [1004.82, -10.83, 6.52, 15.91],
+    high: [-517.88, -10.83, 15.61, 19.11],
+  },
+  female: {
+    low: [584.9, -7.01, 5.72, 11.71],
+    light: [575.77, -7.01, 6.6, 12.14],
+    moderate: [710.25, -7.01, 6.54, 12.34],
+    high: [511.83, -7.01, 9.07, 12.56],
+  },
 };
+/** Water from drinks of every kind, in ml a day. Food brings the rest. */
+const WATER_ML: Record<Sex, number> = { male: 3000, female: 2200 };
 const GOAL_KCAL: Record<Goal, number> = { lose: -500, keep: 0, gain: 300 };
 const KCAL_FLOOR: Record<Sex, number> = { female: 1200, male: 1500 };
 
@@ -247,7 +264,7 @@ function microTargets(sex: Sex, age: number): Targets {
     iron: { target: male || age >= 51 ? 8 : 18, upper: 45 },
     magnesium: { target: male ? (age >= 31 ? 420 : 400) : age >= 31 ? 320 : 310 },
     zinc: { target: male ? 11 : 8, upper: 40 },
-    vitA: { target: male ? 900 : 700, upper: 3000 },
+    vitA: { target: male ? 900 : 700 },
     vitC: { target: male ? 90 : 75, upper: 2000 },
     vitD: { target: age >= 71 ? 20 : 15, upper: 100 },
     vitB12: { target: 2.4 },
@@ -258,14 +275,14 @@ function microTargets(sex: Sex, age: number): Targets {
 /** Whether the "lose" goal applies: never from a weight that is already under the healthy band. */
 export const canLose = (kg: number, heightCm: number) => bmiBand(bmiOf(kg, heightCm)) !== "under";
 
-/** Automatic daily energy: resting energy × activity, moved by the goal, never under the floor. */
+/** Automatic daily energy: what keeps weight steady, moved by the goal, never under the floor. */
 export function dailyKcal(profile: HealthProfile, kg: number, year: number): number {
   const age = year - profile.birthYear;
-  const resting = 10 * kg + 6.25 * profile.heightCm - 5 * age + (profile.sex === "male" ? 5 : -161);
+  const [base, perYear, perCm, perKg] = ENERGY[profile.sex][profile.activity];
+  const steady = base + perYear * age + perCm * profile.heightCm + perKg * kg;
   const goal = profile.goal === "lose" && !canLose(kg, profile.heightCm) ? "keep" : profile.goal;
-  const kcal = resting * ACTIVITY_FACTOR[profile.activity] + GOAL_KCAL[goal];
 
-  return Math.max(KCAL_FLOOR[profile.sex], round2(kcal));
+  return Math.max(KCAL_FLOOR[profile.sex], round2(steady + GOAL_KCAL[goal]));
 }
 
 /** Energy per gram, the target share of energy, and the healthy range around it. */
@@ -314,6 +331,8 @@ export function targetsFor(
     out.sodium = { target: 1500, upper: 2000 };
     Object.assign(out, microTargets(profile.sex, year - profile.birthYear));
   }
+  const water = overrides.water ?? (expecting ? undefined : WATER_ML[profile.sex]);
+  if (water) out.water = { target: water };
 
   for (const nutrient of NUTRIENTS) {
     const { key, kind } = nutrient;

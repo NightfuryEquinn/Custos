@@ -13,8 +13,11 @@ Activity energy values (MET), unchanged and one entry per Compendium code:
 
   Calories burned are shown net of resting energy: (MET - 1) x body weight in kg x hours.
 
-Resting energy:
-  Mifflin MD, St Jeor ST, et al. American Journal of Clinical Nutrition 1990;51:241-247.
+Daily energy, water and nutrient reference values:
+  National Academies of Sciences, Engineering, and Medicine. Dietary Reference
+  Intakes for Energy (2023), https://doi.org/10.17226/26818. Dietary Reference
+  Intakes for Water, Potassium, Sodium, Chloride, and Sulfate (2005),
+  https://doi.org/10.17226/10925.
 
 Nutrient reference intakes and upper limits for adults:
   Dietary Reference Intakes, US National Academies of Sciences, Engineering, and Medicine.

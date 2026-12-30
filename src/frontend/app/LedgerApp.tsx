@@ -73,6 +73,7 @@ import type { DailyHandle } from "@/frontend/views/Daily";
 import type { ExerciseHandle } from "@/frontend/views/Exercise";
 import type { MealsHandle } from "@/frontend/views/Meals";
 import type { NudgeHandle } from "@/frontend/views/Nudge";
+import { NEW_WATER_NUDGE } from "@/lib/nudge";
 import type { ReflectionsHandle } from "@/frontend/views/Reflections";
 import type { CategoriesHandle } from "@/frontend/views/Categories";
 import type { TodoListViewHandle } from "@/frontend/views/TodoList";
@@ -1215,7 +1216,12 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                   <DailyView ref={dailyRef} daily={ledger.daily} health={ledger.health} />
                 )}
                 {landed && view === "nudge" && (
-                  <NudgeView ref={nudgeRef} nudge={ledger.nudges} month={month} />
+                  <NudgeView
+                    ref={nudgeRef}
+                    nudge={ledger.nudges}
+                    water={ledger.water}
+                    month={month}
+                  />
                 )}
                 {landed && view === "reflections" && (
                   <ReflectionsView
@@ -1227,7 +1233,19 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                 {landed && (view === "meals" || view === "exercise") && (
                   <HealthGate health={ledger.health} onDecline={() => setView("overview")}>
                     {view === "meals" ? (
-                      <MealsView ref={mealsRef} health={ledger.health} />
+                      <MealsView
+                        ref={mealsRef}
+                        health={ledger.health}
+                        water={ledger.water}
+                        onWaterNudge={() => {
+                          setView("nudge");
+                          setSearchTarget({
+                            kind: "nudge",
+                            view: "nudge",
+                            id: ledger.water.nudge?.id ?? NEW_WATER_NUDGE,
+                          });
+                        }}
+                      />
                     ) : (
                       <ExerciseView
                         ref={exerciseRef}

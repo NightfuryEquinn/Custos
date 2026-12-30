@@ -21,10 +21,12 @@ import {
   ReminderFields,
   reminderRule,
 } from "@/frontend/components/health/ReminderFields";
+import { WaterPanel } from "@/frontend/components/health/Water";
 import { EmptyState, Icon, Segmented } from "@/frontend/components/ui";
 import { dayLabel, fmtNumber, fmtTime } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
+import type { WaterState } from "@/frontend/lib/hooks/useWaterLink";
 import { useT } from "@/frontend/lib/hooks/useT";
 import type { SearchKind } from "@/frontend/lib/search/model";
 import { focusSearchRecord, useSearchReveal } from "@/frontend/lib/search/reveal";
@@ -472,8 +474,15 @@ function LogTemplateDialog({
 }
 
 /** Meals: a day of food against its targets, meal templates and the body profile behind them. */
-export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function Meals(
-  { health },
+type MealsProps = {
+  health: HealthState;
+  water: WaterState;
+  /** Open the water nudge in Nudge, or start one. */
+  onWaterNudge: () => void;
+};
+
+export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
+  { health, water, onWaterNudge },
   ref,
 ) {
   const t = useT();
@@ -680,6 +689,13 @@ export const Meals = forwardRef<MealsHandle, { health: HealthState }>(function M
           <p className="fld-hint">{t("meals.partialNote")}</p>
         ) : null}
       </section>
+
+      <WaterPanel
+        water={water}
+        day={day}
+        onLink={onWaterNudge}
+        onProfile={() => setOpen({ kind: "profile" })}
+      />
 
       {week.some((d) => d.kcal) ? (
         <section className="panel">

@@ -826,6 +826,21 @@
 .nutrient-value strong.high {
   color: var(--danger);
 }
+/* Water: the amount beside its two buttons; the figures and buttons are Nudge's. */
+.water-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+.water-row .nudge-count {
+  margin: 0;
+}
+.water-row .nudge-actions {
+  flex: 0 1 180px;
+}
 .nutrient-line {
   grid-column: 1 / -1;
   height: 2px;

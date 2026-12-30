@@ -950,6 +950,7 @@ export async function encodeNudge(data: Omit<Nudge, "id">, key: CryptoKey, today
     progress: data.progress,
     history: data.history,
     createdAt: data.createdAt,
+    water: data.water,
   };
 
   return {

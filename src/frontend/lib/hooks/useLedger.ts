@@ -45,6 +45,7 @@ import { discardOutbox, enqueueOutbox, listOutbox } from "@/frontend/lib/sync/ou
 import { drainOutbox } from "@/frontend/lib/sync/engine";
 import { useDaily } from "@/frontend/lib/hooks/useDaily";
 import { useHealth } from "@/frontend/lib/hooks/useHealth";
+import { useWaterLink } from "@/frontend/lib/hooks/useWaterLink";
 import { useWorkoutLink } from "@/frontend/lib/hooks/useWorkoutLink";
 import { useNudges } from "@/frontend/lib/hooks/useNudges";
 import {
@@ -298,7 +299,8 @@ export function useLedger(walletAddress: string) {
   const rawDaily = useDaily(wallet, cryptoReady);
   const nudges = useNudges(wallet, cryptoReady, rawDaily.timeZone, rawDaily.today);
   const rawHealth = useHealth(wallet, cryptoReady, rawDaily.today);
-  const { daily, health } = useWorkoutLink(rawDaily, rawHealth);
+  const { daily, health: linkedHealth } = useWorkoutLink(rawDaily, rawHealth);
+  const { health, water } = useWaterLink(nudges, linkedHealth);
   const [refreshingView, setRefreshingView] = useState<ViewId | null>(null);
   const [refreshError, setRefreshError] = useState<unknown>(null);
   const [refreshMessage, setRefreshMessage] = useState("");
@@ -2181,6 +2183,7 @@ export function useLedger(walletAddress: string) {
     daily,
     nudges,
     health,
+    water,
     capitalPlans: overlaidCapitalPlanData,
     capitalPlansLoading: capitalPlansQuery.isLoading,
     vehicles: overlaidVehicleData,

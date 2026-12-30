@@ -109,6 +109,7 @@ export const health = {
   "health.slot.snack": ["Snack", "加餐"],
 
   "health.n.kcal": ["Calories", "热量"],
+  "health.n.water": ["Water", "饮水量"],
   "health.n.protein": ["Protein", "蛋白质"],
   "health.n.carbs": ["Carbs", "碳水化合物"],
   "health.n.fat": ["Fat", "脂肪"],
@@ -144,8 +145,8 @@ export const health = {
   "privacy.healthExport": ["Download a Backup First", "先下载备份"],
   "privacy.healthWithdraw": ["Turn Off and Delete", "停用并删除"],
   "privacy.healthConfirm": [
-    "This withdraws your consent and deletes every food, meal, workout, weight, template and body detail from Hushkeibo. Everything else stays. It cannot be undone.",
-    "此操作会撤回同意，并从 Hushkeibo 删除所有食物、饮食、训练、体重、模板和身体资料。其他数据不受影响。此操作无法撤销。",
+    "This withdraws your consent and deletes every food, meal, workout, weight, water amount, template and body detail from Hushkeibo, and the nudge linked to Water. Everything else stays. It cannot be undone.",
+    "此操作会撤回同意，并从 Hushkeibo 删除所有食物、饮食、训练、体重、饮水量、模板和身体资料，以及与饮水关联的习惯提醒。其他数据不受影响。此操作无法撤销。",
   ],
   "privacy.healthDone": ["Health data deleted", "健康数据已删除"],
 
@@ -189,6 +190,39 @@ export const health = {
   "meals.weekNote": ["The dashed line is your target.", "图中的横线为目标。"],
   "meals.listHigh": ["High: {list}", "偏高：{list}"],
   "meals.listLow": ["Low: {list}", "偏低：{list}"],
+
+  /* Water */
+  "water.title": ["Water", "饮水"],
+  "water.ml": ["ml", "毫升"],
+  "water.ofGoal": ["/ {goal} ml", "/ {goal} 毫升"],
+  "water.add": ["Add {n} ml of water", "增加 {n} 毫升饮水量"],
+  "water.remove": ["Remove {n} ml of water", "减少 {n} 毫升饮水量"],
+  "water.edit": ["Edit Amount", "修改饮水量"],
+  "water.total": ["Total for the day (ml)", "全天总量（毫升）"],
+  "water.setGoal": ["Set Up a Goal", "设置目标"],
+  "water.link": ["Link to Nudge", "关联习惯提醒"],
+  "water.settings": ["Nudge Settings", "习惯提醒设置"],
+  "water.note": [
+    "Every drink counts, not only plain water. The goal is a general guide for healthy adults: drink more when it is hot or you exercise. If a doctor limits your fluids, such as for heart or kidney disease, follow that instead.",
+    "所有饮品都计算在内，不限于白开水。目标是健康成年人的一般参考；天气炎热或运动时应多喝。如果医生要求你限制饮水（例如患有心脏或肾脏疾病），请遵循医嘱。",
+  ],
+  "water.linked": [
+    "Linked to Water in Meals, so the unit stays ml. A change on either page shows on both.",
+    "已关联“饮食记录”中的饮水，因此单位固定为毫升（ml）。在任何一页修改，两页都会更新。",
+  ],
+  "water.suggested": [
+    "The goal from your body profile is {goal} ml.",
+    "根据身体资料得出的目标是 {goal} 毫升。",
+  ],
+  "water.privacy": [
+    "To send reminders, the server can read your reminder times, title and description, and the last day you reached your goal. The goal and how much you drink stay encrypted and are never in a notification.",
+    "为了发送提醒，服务器可以读取提醒时间、名称和说明，以及你最近一次达成目标的日期。目标和饮水量始终加密，绝不会出现在通知中。",
+  ],
+  "water.push": ["Time for some water", "该喝水了"],
+  "water.deleteConfirm": [
+    "Delete “{title}”? It stops notifying you. The amounts you logged stay in Meals.",
+    "确定要删除“{title}”吗？提醒会停止，已记录的饮水量会保留在“饮食记录”中。",
+  ],
 
   /* Meals and foods */
   "meals.log": ["Log Meal", "记录饮食"],

@@ -98,7 +98,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
       "预算计算器页面，使用示例数据：税前金额 RM 6,800，以及马来西亚常见扣款。",
     "health.heading": "好好吃饭，好好活动。",
     "health.text":
-      "记录饮食，查看当天的热量和营养素。把喜欢的一天存为模板，看看是否符合你身体需要多一些或少一些的营养。",
+      "记录饮食，查看当天的热量和营养素。对照每日目标记录饮水量，需要时还可开启提醒。把喜欢的一天存为模板，看看是否符合你身体需要多一些或少一些的营养。",
     "health.exercise": "记录一次健身、跑步或拉伸，并估算消耗的热量。",
     "health.note":
       "此功能由你自愿启用，启用前保持关闭，仅供年满 18 岁的成年人使用。所有数字均为估算，仅供日常健康参考，不构成医疗建议。",
@@ -110,7 +110,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "privacy.text": "你用自己保管的密钥登录。Hushkeibo 没有密钥副本，也无法重设。",
     "privacy.encrypted": "哪些内容会加密",
     "privacy.encrypted.text":
-      "你的设备会先加密收支金额和备注、记账钱包名称、待办事项、饮食、训练和身体资料，再发送出去。加密功能推出前的旧记录可能仍有可读字段。",
+      "你的设备会先加密收支金额和备注、记账钱包名称、待办事项、饮食、饮水、训练和身体资料，再发送出去。加密功能推出前的旧记录可能仍有可读字段。",
     "privacy.visible": "Hushkeibo 能看到什么",
     "privacy.visible.text":
       "你的登录地址，以及你填写的通知邮箱；记录日期、收支类型，以及日程何时重复。如果你启用“饮食记录”和“运动记录”，还包括这些记录的数量、大小和日期。数据库托管在新加坡。你可以随时在应用中删除账户及其中所有内容。超过 90 天未使用的账户及其数据可能会被删除。",
@@ -200,8 +200,8 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
       "习惯提醒，附习惯之花、每日合计和可选的推送提醒",
     "Reflections: personal quests with morning and night push reminders, and a life level built from daily activity":
       "自省：写下自己的人生目标，早晨和夜晚推送提醒，并根据日常活动累积等级",
-    "Meal log with calories, macros, micronutrients, BMI and reusable templates":
-      "饮食记录，包括热量、三大营养素、微量营养素、BMI 和可重复使用的模板",
+    "Meal and water log with calories, macros, micronutrients, BMI and reusable templates":
+      "饮食和饮水记录，包括热量、三大营养素、微量营养素、BMI 和可重复使用的模板",
     "Exercise log for strength, dynamic and aerobic sessions with estimated calories burned":
       "运动记录，支持力量、动态和有氧训练，并估算消耗的热量",
     "On-device global search across wallets, records, pages and settings":

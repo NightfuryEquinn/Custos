@@ -1,5 +1,11 @@
 import { api } from "@/frontend/lib/api";
-import { decodeHealthRecord, encodeHealthRecord } from "@/frontend/lib/crypto/codec";
+import {
+  decodeHealthRecord,
+  decodeNudge,
+  encodeHealthRecord,
+  type NudgeCheckInWire,
+  type NudgeWire,
+} from "@/frontend/lib/crypto/codec";
 import { ledgerKeyStore } from "@/frontend/lib/crypto/key-store";
 import { putCipherCache } from "@/frontend/lib/pwa/cipher-cache";
 import { drainOutbox } from "@/frontend/lib/sync/engine";
@@ -39,6 +45,28 @@ export async function withdrawHealth(address: string, client: QueryClient): Prom
   client.setQueryData(keys.consent(address), null);
   /* Refresh the offline copy of the consent record; the screen already shows the new state. */
   await loadConsent(true).catch(() => {});
+  await deleteWaterNudge(address, client);
+}
+
+/** The nudge linked to Water holds how much was drunk each day, so it goes with the health data. */
+async function deleteWaterNudge(address: string, client: QueryClient) {
+  const key = ledgerKeyStore.require(address);
+  const queue = await listOutbox(address);
+  const queued = queue.flatMap((e) =>
+    e.entity === "nudge" && e.op === "create" ? { ...(e.request.body as NudgeWire) } : [],
+  );
+  const { nudges } = await api.nudges.list({ fresh: true });
+  for (const wire of [...nudges, ...queued]) {
+    if (!(await decodeNudge(wire, key)).water) continue;
+    for (const entry of queue) {
+      const { nudgeId } = (entry.request.body ?? {}) as Partial<NudgeCheckInWire>;
+      if (entry.targetId === wire.id || (entry.entity === "nudgeCheckIn" && nudgeId === wire.id))
+        await discardOutbox(entry.opId);
+    }
+    if (nudges.includes(wire)) await api.nudges.remove(wire.id);
+  }
+  await api.nudges.list({ fresh: true });
+  await client.invalidateQueries({ queryKey: ["nudges"] });
 }
 
 /**

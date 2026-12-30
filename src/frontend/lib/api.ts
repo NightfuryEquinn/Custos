@@ -589,6 +589,9 @@ export const api = {
     update(id: string, body: NudgeBody) {
       return request<{ nudge: NudgeWire }>(`/nudges/${id}`, { method: "PATCH", body });
     },
+    remove(id: string) {
+      return request(`/nudges/${id}`, { method: "DELETE" });
+    },
   },
 
   health: {

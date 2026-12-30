@@ -10,6 +10,7 @@ import { useModalMotion } from "@/frontend/lib/animate";
 import { fmtTime } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
 import type { NudgesState } from "@/frontend/lib/hooks/useNudges";
+import type { WaterState } from "@/frontend/lib/hooks/useWaterLink";
 import {
   enablePush,
   pushStatus,
@@ -17,6 +18,7 @@ import {
   type PushStatus,
 } from "@/frontend/lib/push/subscribe";
 import {
+  NEW_WATER_NUDGE,
   NUDGE_DEFAULT_TIMES,
   NUDGE_DEFAULT_WINDOW,
   NUDGE_EVERY_STEP,
@@ -47,7 +49,8 @@ import { createPortal } from "react-dom";
 /** Imperative handle so the shell's page action can open the editor. */
 export type NudgeHandle = { openAdd: () => void };
 
-type Editor = { nudgeId: string | null } | null;
+/** `water` marks the nudge that Water in Meals is, or will be, linked to. */
+type Editor = { nudgeId: string | null; water: boolean } | null;
 
 /** How a nudge is timed: every so often inside its hours, or at a list of set times. */
 type Schedule = "interval" | "times";
@@ -56,6 +59,7 @@ type Schedule = "interval" | "times";
 const showError = (el: HTMLElement | null) => el?.scrollIntoView({ block: "nearest" });
 
 const DEFAULT_EVERY = 60;
+const WATER_EVERY = 120;
 const DEFAULT_TARGET = "8";
 
 /** "2:30 PM" for an instant in the account's timezone, with "tomorrow" when it falls on a later day. */
@@ -69,10 +73,10 @@ function nextLabel(at: Date, timeZone: string, today: string): string {
   return zonedTodayIso(timeZone, at) === today ? time : t("time.tomorrowAt", { time });
 }
 
-export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string }>(function Nudge(
-  { nudge, month },
-  ref,
-) {
+export const Nudge = forwardRef<
+  NudgeHandle,
+  { nudge: NudgesState; water: WaterState; month: string }
+>(function Nudge({ nudge, water, month }, ref) {
   const t = useT();
   const { nudges, today, timeZone, pending } = nudge;
   const [searchDay, setSearchDay] = useState<{ id: string; day: string; month: string } | null>(
@@ -160,21 +164,21 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
     return entries.length ? "syncing" : null;
   };
 
-  const openEditor = (row?: NudgeRow) => {
+  const openEditor = (row?: NudgeRow, newWater = false) => {
     const next = {
-      title: row?.title ?? "",
+      title: row?.title ?? (newWater ? t("nudge.titleHint") : ""),
       description: row?.description ?? "",
-      target: String(row?.target ?? DEFAULT_TARGET),
-      unit: row?.unit ?? "",
-      stepBy: String(row?.step ?? 1),
-      everyMin: row?.everyMin ?? DEFAULT_EVERY,
+      target: String(row?.target ?? (newWater && water.goal) ?? DEFAULT_TARGET),
+      unit: row?.unit ?? (newWater ? "ml" : ""),
+      stepBy: String(row?.step ?? (newWater ? water.step : 1)),
+      everyMin: row?.everyMin ?? (newWater ? WATER_EVERY : DEFAULT_EVERY),
       windowStart: row?.windowStart ?? NUDGE_DEFAULT_WINDOW.start,
       windowEnd: row?.windowEnd ?? NUDGE_DEFAULT_WINDOW.end,
       schedule: (row?.times ? "times" : "interval") as Schedule,
       times: row?.times ?? NUDGE_DEFAULT_TIMES,
       enabled: row?.enabled ?? true,
     };
-    setEditor({ nudgeId: row?.id ?? null });
+    setEditor({ nudgeId: row?.id ?? null, water: newWater || !!row?.water });
     setTitle(next.title);
     setDescription(next.description);
     setTarget(next.target);
@@ -306,7 +310,9 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
       } else {
         await nudge.saveNudge({
           ...fresh,
-          progress: { day: today, count: 0 },
+          /* A water nudge takes over what Meals has already logged, today included. */
+          ...(editor.water ? { water: true, history: water.logged } : {}),
+          progress: { day: today, count: editor.water ? water.on(today) : 0 },
           createdAt: new Date().toISOString(),
         });
       }
@@ -321,6 +327,10 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
   };
 
   useSearchReveal(["nudge"], (target) => {
+    if (target.id === NEW_WATER_NUDGE) {
+      openEditor(undefined, true);
+      return true;
+    }
     const row = nudges.find((row) => row.id === target.id);
     if (!row) return false;
     if (target.date) {
@@ -542,7 +552,9 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
       {deleting ? (
         <ConfirmDialog
           title={t("nudge.delete")}
-          message={t("nudge.deleteConfirm", { title: deleting.title })}
+          message={t(deleting.water ? "water.deleteConfirm" : "nudge.deleteConfirm", {
+            title: deleting.title,
+          })}
           onCancel={() => setDeleting(null)}
           onConfirm={async () => {
             await nudge.deleteNudge(deleting.id);
@@ -644,6 +656,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                           className="text-in"
                           value={unit}
                           maxLength={24}
+                          readOnly={editor.water}
                           placeholder={t("nudge.unitHint")}
                           onChange={(e) => setUnit(e.target.value)}
                         />
@@ -665,6 +678,15 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                       </div>
                     </div>
 
+                    {editor.water ? (
+                      <p className="fld-hint">
+                        {t("water.linked")}
+                        {water.suggested ? (
+                          <> {t("water.suggested", { goal: water.suggested })}</>
+                        ) : null}
+                      </p>
+                    ) : null}
+
                     <h4 className="editor-section-title">{t("nudge.reminders")}</h4>
                     <div className="editor-field">
                       <div className="nudge-on-row">
@@ -682,7 +704,7 @@ export const Nudge = forwardRef<NudgeHandle, { nudge: NudgesState; month: string
                         </label>
                       </div>
                       <p id="nudge-notify-hint" className="fld-hint">
-                        {t("nudge.privacy")}
+                        {t(editor.water ? "water.privacy" : "nudge.privacy")}
                       </p>
                     </div>
 

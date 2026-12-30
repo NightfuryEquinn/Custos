@@ -46,8 +46,8 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
     "大额支出计划（婚礼、旅行、贷款、自定义），包括总预算、每月存入金额，以及通过关联记录分配的储蓄；支付项目时会从中扣除",
   "Tracked vehicles — car, EV, bike, or van": "车辆：汽车、电动车、摩托车或面包车",
   "Fuel fills or charging sessions for a vehicle": "车辆的加油或充电记录",
-  "Foods, meal and workout templates, meals, workouts, weights and the body profile; the type is encrypted, though a reminder shows if a template is for meals or workouts":
-    "食物、饮食和训练模板、饮食、训练、体重和身体资料；类型已加密，但开启提醒的模板会显示属于饮食还是训练",
+  "Foods, meal and workout templates, meals, water, workouts, weights and the body profile; the type is encrypted, though a reminder shows if a template is for meals or workouts":
+    "食物、饮食和训练模板、饮食、饮水、训练、体重和身体资料；类型已加密，但开启提醒的模板会显示属于饮食还是训练",
   "Your choices about analytics and health data": "你对使用统计和健康数据的选择",
   "visit and speed statistics; nothing is sent until you turn them on":
     "访问和速度统计；在你开启之前不会发送任何数据",
@@ -165,8 +165,8 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
   "prefix + client key": "前缀 + 客户端标识",
   "TTL index expires the bucket": "到期后自动清除",
 
-  "date of a meal, workout or weight; plaintext, absent on everything else":
-    "饮食、训练或体重的日期；明文，其他记录没有此字段",
+  "date of a meal, workout, weight or water amount; plaintext, absent on everything else":
+    "饮食、训练、体重或饮水的日期；明文，其他记录没有此字段",
   "record type, names, nutrients, exercises, weight, body levels; padded in 256-byte steps":
     "记录类型、名称、营养素、动作、体重、身体营养状况；按 256 字节填充",
   "meal or workout, and when; plaintext, only while the reminder is on":

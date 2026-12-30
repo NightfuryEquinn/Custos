@@ -23,6 +23,9 @@ export const NUDGE_DEFAULT_TIMES = ["08:00", "13:00", "18:00"];
 /** A slot that is later than this when the cron reaches it is skipped rather than sent stale. */
 export const NUDGE_STALE_MS = 30 * 60_000;
 
+/** Stands in for a nudge's id to open the editor on a new one linked to Water. */
+export const NEW_WATER_NUDGE = "new-water";
+
 /** The timing half of a nudge: this is all the server needs to know to fire it. */
 export type NudgeRule = {
   everyMin: number;
@@ -49,6 +52,8 @@ export type Nudge = NudgeRule & {
   history?: Record<string, number>;
   enabled: boolean;
   createdAt: string;
+  /** Linked to Water in Meals: counted in ml, and its goal is never put in a notification. */
+  water?: true;
 };
 
 export type NudgeCheckIn = {
@@ -192,8 +197,12 @@ export function everyLabel(everyMin: number): string {
   return m ? t("nudge.everyBoth", { h, m }) : t("nudge.everyHours", { h });
 }
 
-/** Body text of the push: the goal, then the description when there is one. */
-export function nudgeBody(nudge: Pick<Nudge, "target" | "unit" | "description">): string {
+/**
+ * Body text of the push: the goal, then the description when there is one. The server can read
+ * it, and a calculated water goal gives away the person's sex, so a water nudge leaves it out.
+ */
+export function nudgeBody(nudge: Pick<Nudge, "target" | "unit" | "description" | "water">): string {
+  if (nudge.water) return nudge.description.trim() || t("water.push");
   const goal = `${nudge.target} ${nudge.unit}`.trim();
 
   return nudge.description.trim() ? `${goal} today · ${nudge.description.trim()}` : `${goal} today`;

@@ -91,7 +91,15 @@ export type HealthSecrets = Pick<HealthRecord, "at" | "data">;
  */
 export type NudgeSecrets = Pick<
   Nudge,
-  "title" | "description" | "target" | "unit" | "step" | "progress" | "history" | "createdAt"
+  | "title"
+  | "description"
+  | "target"
+  | "unit"
+  | "step"
+  | "progress"
+  | "history"
+  | "createdAt"
+  | "water"
 >;
 
 export type TodoListSecrets = {

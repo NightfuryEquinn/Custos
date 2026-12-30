@@ -281,7 +281,13 @@ export async function restoreBackupToLedger(
   }
 
   const nudgeIds = new Map<string, string>();
+  /* A nudge linked to Water holds health data, so it needs the same consent as health records. */
+  const unwanted = new Set(
+    (plain.nudges ?? []).flatMap((row) => (row.water && !current.healthConsented ? row.id : [])),
+  );
+  if (unwanted.size) result.healthOff = true;
   for (const row of plain.nudges ?? []) {
+    if (unwanted.has(row.id)) continue;
     const same = current.nudges?.find(
       (n) => n.id === row.id || (n.createdAt === row.createdAt && n.title === row.title),
     );
@@ -299,6 +305,7 @@ export async function restoreBackupToLedger(
     }
   }
   for (const event of plain.nudgeCheckIns ?? []) {
+    if (unwanted.has(event.nudgeId)) continue;
     const nudgeId = nudgeIds.get(event.nudgeId);
     try {
       if (!nudgeId || !api.restoreNudgeCheckIn) throw new Error(t("backup.nudgeUnavailable"));

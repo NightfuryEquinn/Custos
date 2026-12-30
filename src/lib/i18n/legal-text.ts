@@ -19,9 +19,9 @@ const MAIL = `<a>${LEGAL_EMAIL}</a>`;
 
 /** Published figures behind Meals and Exercise; also shown in the Copyright dialog. */
 export const HEALTH_SOURCES: Record<Locale, string> = {
-  en: "Activity values: 2024 Adult Compendium of Physical Activities (Herrmann et al., pacompendium.com). Resting energy: Mifflin-St Jeor equation (1990). Nutrient targets: Dietary Reference Intakes, US National Academies. Sodium, sugar, and saturated fat limits: World Health Organization. BMI cut-offs for Asian adults: WHO Expert Consultation (2004). Food data: Open Food Facts, under the Open Database License. These sources do not endorse Hushkeibo.",
+  en: "Activity values: 2024 Adult Compendium of Physical Activities (Herrmann et al., pacompendium.com). Daily calories: Estimated Energy Requirement, Dietary Reference Intakes for Energy (2023), US National Academies. Nutrient and water targets: Dietary Reference Intakes, US National Academies. Calorie deficit and lowest targets: AHA/ACC/TOS guideline (2013). Sodium, sugar, and saturated fat limits: World Health Organization. BMI cut-offs for Asian adults: WHO Expert Consultation (2004). Food data: Open Food Facts, under the Open Database License. These sources do not endorse Hushkeibo.",
   "zh-Hans":
-    "活动数值：2024 Adult Compendium of Physical Activities（Herrmann 等，pacompendium.com）。静息能量：Mifflin-St Jeor 公式（1990）。营养素目标：美国国家科学院 Dietary Reference Intakes。钠、糖和饱和脂肪上限：世界卫生组织。亚洲成人 BMI 标准：世界卫生组织专家咨询会（2004）。食物数据：Open Food Facts，依据 Open Database License 提供。以上来源并未为 Hushkeibo 背书。",
+    "活动数值：2024 Adult Compendium of Physical Activities（Herrmann 等，pacompendium.com）。每日热量：美国国家科学院 Dietary Reference Intakes for Energy（2023）的估计能量需要量。营养素和饮水目标：美国国家科学院 Dietary Reference Intakes。热量缺口和最低目标：AHA/ACC/TOS 指南（2013）。钠、糖和饱和脂肪上限：世界卫生组织。亚洲成人 BMI 标准：世界卫生组织专家咨询会（2004）。食物数据：Open Food Facts，依据 Open Database License 提供。以上来源并未为 Hushkeibo 背书。",
 };
 
 export const TERMS: Record<Locale, LegalDoc> = {
@@ -184,7 +184,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
     sections: [
       [
         "What Is Encrypted",
-        "Your device encrypts these before sending them: transaction amounts and notes, income and budgets, wallet and category names, event titles and comments, tasks, routines, savings goals, big expense plans, vehicle details, and meals, workouts and body details. Your key stays on your device, so we cannot read them. Some records made before encryption was added may still have readable parts. Reminders are an exception, explained below.",
+        "Your device encrypts these before sending them: transaction amounts and notes, income and budgets, wallet and category names, event titles and comments, tasks, routines, savings goals, big expense plans, vehicle details, and meals, water, workouts and body details. Your key stays on your device, so we cannot read them. Some records made before encryption was added may still have readable parts. Reminders are an exception, explained below.",
       ],
       [
         "What Our Server Can Read",
@@ -192,7 +192,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       ],
       [
         "Reminders You Turn On",
-        "To send a reminder while Hushkeibo is closed, the server keeps a readable copy of its text. That is an event’s title with any included comments or reserved budget amount; a Nudge’s title, goal and description; or the words of a quest in Reflections and when to send them. Turning the reminder off, or achieving the quest, removes the copy. The two times you choose for Reflections stay until your account is deleted. Daily, meal and workout reminders use general wording; while one is on, the server can read its days and times and which are already done. A budget alert email contains the category name, budget and spending totals, and the wallet name if included.",
+        "To send a reminder while Hushkeibo is closed, the server keeps a readable copy of its text. That is an event’s title with any included comments or reserved budget amount; a Nudge’s title, goal and description (the goal is left out for one linked to Water); or the words of a quest in Reflections and when to send them. Turning the reminder off, or achieving the quest, removes the copy. The two times you choose for Reflections stay until your account is deleted. Daily, meal and workout reminders use general wording; while one is on, the server can read its days and times and which are already done. A budget alert email contains the category name, budget and spending totals, and the wallet name if included.",
       ],
       [
         "Health Data",
@@ -252,7 +252,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
     sections: [
       [
         "哪些内容会加密",
-        "以下内容会先在你的设备上加密，然后才发送：收支金额和备注、收入和预算、记账钱包和分类名称、日程标题和评论、待办事项、日常习惯、储蓄目标、大额支出计划、车辆资料，以及饮食、训练和身体资料。密钥只留在你的设备上，因此我们无法读取这些内容。加密功能推出前的部分旧记录可能仍有可读内容。提醒属于例外，详见下文。",
+        "以下内容会先在你的设备上加密，然后才发送：收支金额和备注、收入和预算、记账钱包和分类名称、日程标题和评论、待办事项、日常习惯、储蓄目标、大额支出计划、车辆资料，以及饮食、饮水、训练和身体资料。密钥只留在你的设备上，因此我们无法读取这些内容。加密功能推出前的部分旧记录可能仍有可读内容。提醒属于例外，详见下文。",
       ],
       [
         "服务器能读取什么",
@@ -260,7 +260,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       ],
       [
         "你开启的提醒",
-        "为了在 Hushkeibo 关闭时发送提醒，服务器会保存一份可读取的提醒内容：日程标题，以及其中包含的评论或预留预算金额；习惯提醒的名称、目标和说明；或“自省”中人生目标的文字和发送时段。关闭该提醒或达成人生目标后，这份内容会被删除。你为“自省”选择的两个时间会保留至账户删除。日常、饮食和训练提醒只使用通用文字；提醒开启时，服务器可读取其日期和时间，以及哪些已经完成。预算提醒邮件包含分类名称、预算和支出总额，以及钱包名称（如有）。",
+        "为了在 Hushkeibo 关闭时发送提醒，服务器会保存一份可读取的提醒内容：日程标题，以及其中包含的评论或预留预算金额；习惯提醒的名称、目标和说明（与饮水关联的提醒不含目标）；或“自省”中人生目标的文字和发送时段。关闭该提醒或达成人生目标后，这份内容会被删除。你为“自省”选择的两个时间会保留至账户删除。日常、饮食和训练提醒只使用通用文字；提醒开启时，服务器可读取其日期和时间，以及哪些已经完成。预算提醒邮件包含分类名称、预算和支出总额，以及钱包名称（如有）。",
       ],
       [
         "健康数据",

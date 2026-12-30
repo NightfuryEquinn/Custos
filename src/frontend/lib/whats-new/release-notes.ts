@@ -43,8 +43,18 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
   {
     version: "11.1.0",
     date: "December 2026",
-    lead: "New colors, clearer Terms and a Privacy Policy. The Terms have changed, so Hushkeibo asks you to accept them again.",
+    lead: "Water in Meals, updated health targets, new colors, clearer Terms and a Privacy Policy. The Terms and the health data notice have changed, so Hushkeibo asks you to accept them again.",
     highlights: [
+      {
+        icon: "meals",
+        title: "Water",
+        body: "Meals now shows a daily water goal from your body profile. Tap to log what you drink, or type the exact amount. To get reminders, link it to Nudge, then change its goal, times and amount per tap as you like. Both pages stay in step.",
+      },
+      {
+        icon: "calculator",
+        title: "Health Figures Checked",
+        body: "Every health figure was checked against its official source. Calorie targets now use the 2023 equations from the US National Academies, so yours may be higher than before, along with protein, carbs, fat, fibre, sugar and saturated fat. Targets you typed stay. Vitamin A from food such as carrots no longer reads High.",
+      },
       {
         icon: "sparkle",
         title: "More Colors",

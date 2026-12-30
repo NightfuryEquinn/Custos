@@ -38,8 +38,11 @@ import {
 } from "./HealthDialog";
 
 const ACTIVITY_LEVELS = ["low", "light", "moderate", "high"] as const;
-const TARGETS: readonly TargetKey[] = ["kcal", ...NUTRIENTS.map(({ key }) => key)];
-const UNIT_OF = new Map<TargetKey, string>(NUTRIENTS.map(({ key, unit }) => [key, unit]));
+const TARGETS: readonly TargetKey[] = ["kcal", "water", ...NUTRIENTS.map(({ key }) => key)];
+const UNIT_OF = new Map<TargetKey, string>([
+  ["water", "ml"],
+  ...NUTRIENTS.map(({ key, unit }) => [key, unit] as const),
+]);
 const MIN_KG = 25;
 const MAX_KG = 350;
 
@@ -199,7 +202,9 @@ export function ProfileDialog({ health, onClose }: { health: HealthState; onClos
       levels,
       overrides: Object.fromEntries(
         TARGETS.flatMap((key) => {
-          const value = readNumber(t(`health.n.${key}`), typed[key] ?? "", 0.1, 20000);
+          /* A nudge can hold a goal of up to 9999, and water may be linked to one. */
+          const [min, max] = key === "water" ? [250, 9999] : [0.1, 20000];
+          const value = readNumber(t(`health.n.${key}`), typed[key] ?? "", min, max);
 
           return value === undefined ? [] : [[key, value]];
         }),
