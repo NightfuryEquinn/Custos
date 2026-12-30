@@ -43,6 +43,8 @@ export const everyday = {
   "search.set.support.words": ["tips donations", "打赏 赞助 捐助"],
   "search.set.terms": ["Terms & conditions", "条款与条件"],
   "search.set.terms.words": ["legal license", "法律 许可"],
+  "search.set.privacy-policy": ["Privacy policy", "隐私政策"],
+  "search.set.privacy-policy.words": ["legal data PDPA", "法律 数据 个人数据保护"],
   "search.set.copyright": ["Copyright", "版权"],
   "search.set.copyright.words": ["license ownership", "许可 所有权"],
   "search.set.tour": ["Take a tour", "使用导览"],

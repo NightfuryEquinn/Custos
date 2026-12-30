@@ -4,3 +4,5 @@ bun.lock
 .vercel
 website/generated
 website/zh-hans/
+website/terms.html
+website/privacy.html

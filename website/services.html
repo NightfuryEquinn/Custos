@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-i18n="services.title">Hushkeibo | Commercial &amp; self-hosting</title>
+    <title data-i18n="services.title">Self-Hosting &amp; Private Deployment | Hushkeibo</title>
     <meta
       name="description"
-      content="Paid self-host setup, private deployment, an E2EE/wallet-auth workshop, and custom privacy work for teams that want Hushkeibo commercially."
+      content="Paid Hushkeibo services for teams: self-hosting setup, private deployment, an end-to-end encryption workshop and custom privacy work, with starting prices."
       data-i18n-content="services.description"
     />
     <link rel="canonical" href="https://hushkeibo.nightfuryequinn.app/services.html" />
@@ -33,15 +33,16 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Hushkeibo" />
     <meta property="og:locale" content="en_MY" />
+    <meta property="og:locale:alternate" content="zh_MY" />
     <meta property="og:url" content="https://hushkeibo.nightfuryequinn.app/services.html" />
     <meta
       property="og:title"
-      content="Hushkeibo | Commercial &amp; self-hosting"
+      content="Self-Hosting &amp; Private Deployment | Hushkeibo"
       data-i18n-content="services.title"
     />
     <meta
       property="og:description"
-      content="Paid self-host setup, private deployment, an E2EE/wallet-auth workshop, and custom privacy work for teams that want Hushkeibo commercially."
+      content="Paid Hushkeibo services for teams: self-hosting setup, private deployment, an end-to-end encryption workshop and custom privacy work, with starting prices."
       data-i18n-content="services.description"
     />
     <meta property="og:image" content="https://hushkeibo.nightfuryequinn.app/og-image.png" />
@@ -59,12 +60,12 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Hushkeibo | Commercial &amp; self-hosting"
+      content="Self-Hosting &amp; Private Deployment | Hushkeibo"
       data-i18n-content="services.title"
     />
     <meta
       name="twitter:description"
-      content="Paid self-host setup, private deployment, an E2EE/wallet-auth workshop, and custom privacy work for teams that want Hushkeibo commercially."
+      content="Paid Hushkeibo services for teams: self-hosting setup, private deployment, an end-to-end encryption workshop and custom privacy work, with starting prices."
       data-i18n-content="services.description"
     />
     <meta name="twitter:image" content="https://hushkeibo.nightfuryequinn.app/og-image.png" />
@@ -82,6 +83,78 @@
     <link rel="stylesheet" href="mega-menu.css" />
     <link rel="stylesheet" href="motion.css" />
     <script src="generated/theme.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Hushkeibo",
+                "item": "https://hushkeibo.nightfuryequinn.app/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Commercial & Self-Hosting",
+                "item": "https://hushkeibo.nightfuryequinn.app/services.html"
+              }
+            ]
+          },
+          {
+            "@type": "Service",
+            "name": "Self-Host Setup",
+            "description": "Stand up your own instance with Vercel or self-managed hosting, MongoDB Atlas, the notification and reminder cron jobs, environment variables, and a working deploy checklist handed to your team.",
+            "url": "https://hushkeibo.nightfuryequinn.app/services.html",
+            "provider": {
+              "@type": "Person",
+              "@id": "https://hushkeibo.nightfuryequinn.app/#author",
+              "name": "NightfuryEquinn",
+              "url": "https://github.com/NightfuryEquinn"
+            }
+          },
+          {
+            "@type": "Service",
+            "name": "Private Deployment",
+            "description": "A dedicated, isolated deployment under your own domain and infrastructure, with the encryption model unchanged. The operator still never sees plaintext ledger data.",
+            "url": "https://hushkeibo.nightfuryequinn.app/services.html",
+            "provider": {
+              "@type": "Person",
+              "@id": "https://hushkeibo.nightfuryequinn.app/#author",
+              "name": "NightfuryEquinn",
+              "url": "https://github.com/NightfuryEquinn"
+            }
+          },
+          {
+            "@type": "Service",
+            "name": "E2EE and Wallet Sign-In Workshop",
+            "description": "A half-day walkthrough of the client-side encryption model, wallet-signature sign-in, and what stays plaintext for cron and queries, for a team building something similar and weighing the trade-offs first.",
+            "url": "https://hushkeibo.nightfuryequinn.app/services.html",
+            "provider": {
+              "@type": "Person",
+              "@id": "https://hushkeibo.nightfuryequinn.app/#author",
+              "name": "NightfuryEquinn",
+              "url": "https://github.com/NightfuryEquinn"
+            }
+          },
+          {
+            "@type": "Service",
+            "name": "Custom Privacy Work",
+            "description": "Scoped changes to the encryption boundary, data model or retention rules for a specific compliance or product need. Quoted after a short scoping call.",
+            "url": "https://hushkeibo.nightfuryequinn.app/services.html",
+            "provider": {
+              "@type": "Person",
+              "@id": "https://hushkeibo.nightfuryequinn.app/#author",
+              "name": "NightfuryEquinn",
+              "url": "https://github.com/NightfuryEquinn"
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="site">
     <a class="skip" href="#content" data-i18n="skip">Skip to content</a>
@@ -186,7 +259,7 @@
           <ul>
             <li>
               <a class="mega-menu-link" href="offers.html" data-i18n="menu.offers"
-                >Support &amp; offers</a
+                >Support Hushkeibo</a
               >
             </li>
             <li>
@@ -196,6 +269,16 @@
                 aria-current="page"
                 data-i18n="menu.services"
                 >Commercial &amp; self-hosting</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="terms.html" data-i18n="menu.terms"
+                >Terms &amp; conditions</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="privacy.html" data-i18n="menu.policy"
+                >Privacy policy</a
               >
             </li>
             <li>
@@ -308,17 +391,19 @@
         ><span>Hushkeibo</span></a
       >
       <nav aria-label="Footer" data-i18n-aria-label="footer.label">
-        <a href="offers.html" data-i18n="menu.offers">Support &amp; offers</a>
+        <a href="offers.html" data-i18n="menu.offers">Support Hushkeibo</a>
         <a href="services.html" aria-current="page" data-i18n="menu.services"
           >Commercial &amp; self-hosting</a
         >
         <a href="https://github.com/NightfuryEquinn/Hushkeibo" data-i18n="menu.source"
           >Source &amp; license</a
         >
+        <a href="terms.html" data-i18n="menu.terms">Terms &amp; conditions</a>
+        <a href="privacy.html" data-i18n="menu.policy">Privacy policy</a>
       </nav>
       <p data-i18n="footer.legal">
-        &copy; 2026 Yip Zi Xian. Hushkeibo (formerly Custos) v11.0.0 is free on the official host.
-        The source is public for transparency under the
+        &copy; 2026 Yip Zi Xian. Hushkeibo v11.1.0 is free on the official host. The source is
+        public for transparency under the
         <a href="https://github.com/NightfuryEquinn/Hushkeibo/blob/develop/LICENSE"
           >Hushkeibo Proprietary License</a
         >. Licensing: <a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>.

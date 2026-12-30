@@ -525,7 +525,7 @@ main > section {
   background-image: url("art/shore-dark.webp");
 }
 
-/* ── Support & offers, Commercial & self-hosting ──────────────────── */
+/* ── Support, Commercial & self-hosting, Legal ──────────────────── */
 .page {
   padding-top: clamp(144px, 18vw, 240px);
   padding-bottom: var(--section);
@@ -542,13 +542,16 @@ main > section {
 .page-head .btn {
   margin-top: 32px;
 }
-.disclosure {
+.legal {
   max-width: 72ch;
-  margin-top: 64px;
-  padding: 24px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
+  margin-top: clamp(48px, 7vw, 96px);
+}
+.legal h2 {
+  margin-top: 48px;
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+.legal p {
+  margin-top: 12px;
 }
 .catalogue {
   display: grid;
@@ -852,7 +855,7 @@ main > section {
   .page-head {
     margin-left: 25%;
   }
-  .disclosure {
+  .legal {
     margin-left: 25%;
   }
   .catalogue {

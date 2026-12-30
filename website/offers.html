@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-i18n="offers.title">Hushkeibo | Support &amp; offers</title>
+    <title data-i18n="offers.title">Support Hushkeibo with a Tip | Hushkeibo</title>
     <meta
       name="description"
-      content="Optional ways to support Hushkeibo through tips and a couple of disclosed affiliate offers. Free features never depend on any of this."
+      content="Support Hushkeibo, the free private budget and habit tracker, with a one-off or monthly tip on Ko-fi or GitHub Sponsors. Tips never unlock features."
       data-i18n-content="offers.description"
     />
     <link rel="canonical" href="https://hushkeibo.nightfuryequinn.app/offers.html" />
@@ -29,15 +29,16 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Hushkeibo" />
     <meta property="og:locale" content="en_MY" />
+    <meta property="og:locale:alternate" content="zh_MY" />
     <meta property="og:url" content="https://hushkeibo.nightfuryequinn.app/offers.html" />
     <meta
       property="og:title"
-      content="Hushkeibo | Support &amp; offers"
+      content="Support Hushkeibo with a Tip | Hushkeibo"
       data-i18n-content="offers.title"
     />
     <meta
       property="og:description"
-      content="Optional ways to support Hushkeibo through tips and a couple of disclosed affiliate offers. Free features never depend on any of this."
+      content="Support Hushkeibo, the free private budget and habit tracker, with a one-off or monthly tip on Ko-fi or GitHub Sponsors. Tips never unlock features."
       data-i18n-content="offers.description"
     />
     <meta property="og:image" content="https://hushkeibo.nightfuryequinn.app/og-image.png" />
@@ -55,12 +56,12 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Hushkeibo | Support &amp; offers"
+      content="Support Hushkeibo with a Tip | Hushkeibo"
       data-i18n-content="offers.title"
     />
     <meta
       name="twitter:description"
-      content="Optional ways to support Hushkeibo through tips and a couple of disclosed affiliate offers. Free features never depend on any of this."
+      content="Support Hushkeibo, the free private budget and habit tracker, with a one-off or monthly tip on Ko-fi or GitHub Sponsors. Tips never unlock features."
       data-i18n-content="offers.description"
     />
     <meta name="twitter:image" content="https://hushkeibo.nightfuryequinn.app/og-image.png" />
@@ -78,6 +79,30 @@
     <link rel="stylesheet" href="mega-menu.css" />
     <link rel="stylesheet" href="motion.css" />
     <script src="generated/theme.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Hushkeibo",
+                "item": "https://hushkeibo.nightfuryequinn.app/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Support Hushkeibo",
+                "item": "https://hushkeibo.nightfuryequinn.app/offers.html"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="site">
     <a class="skip" href="#content" data-i18n="skip">Skip to content</a>
@@ -186,12 +211,22 @@
                 href="offers.html"
                 aria-current="page"
                 data-i18n="menu.offers"
-                >Support &amp; offers</a
+                >Support Hushkeibo</a
               >
             </li>
             <li>
               <a class="mega-menu-link" href="services.html" data-i18n="menu.services"
                 >Commercial &amp; self-hosting</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="terms.html" data-i18n="menu.terms"
+                >Terms &amp; conditions</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="privacy.html" data-i18n="menu.policy"
+                >Privacy policy</a
               >
             </li>
             <li>
@@ -226,20 +261,13 @@
     <main id="content" class="wrap page">
       <header class="page-head">
         <h1 data-i18n="offers.heading" data-animate="fade-up" data-animate-on="load">
-          Support &amp; Offers
+          Support Hushkeibo
         </h1>
         <p data-i18n="offers.lead" data-animate="fade-up" data-animate-on="load">
-          Hushkeibo is free on the official host with full features, and always will be. Everything
-          on this page is optional and never gates a feature. Tips keep the lights on. The affiliate
-          offers below are how the free version of the site itself is funded.
+          Every feature is free on the official host. Tips are optional, unlock nothing, and help
+          pay for hosting.
         </p>
       </header>
-      <p class="disclosure" id="support" data-i18n="offers.disclosure">
-        <strong>Disclosure:</strong> the offers on this page are affiliate links. Hushkeibo may earn
-        a commission if you use one, at no extra cost to you. They are generic and non-personalized.
-        Nothing here is chosen from your ledger, which under end-to-end encryption would not even be
-        possible.
-      </p>
       <section class="catalogue">
         <div class="catalogue-head">
           <h2 data-i18n="offers.tips">Send a Tip</h2>
@@ -272,49 +300,6 @@
           </article>
         </div>
       </section>
-      <!--
-  Placeholder entries below. Swap in real affiliate programs and their real tracking links before
-  relying on this section. Keep it to 2-3, generic and non-personalized.
--->
-      <section class="catalogue">
-        <div class="catalogue-head">
-          <h2 data-i18n="offers.affiliate">Affiliate Offers</h2>
-          <p data-i18n="offers.affiliate.text">
-            Tools worth knowing about if you already track your money seriously. The disclosure
-            above applies to these offers.
-          </p>
-        </div>
-        <div>
-          <article class="entry" data-animate="fade-up">
-            <h3 data-i18n="offers.wallet">A Hardware Wallet</h3>
-            <p data-i18n="offers.wallet.text">
-              If you hold crypto and want a ledger-only signer that never touches a hot wallet.
-            </p>
-            <a
-              class="btn btn--quiet"
-              href="https://ko-fi.com/nightfuryequinn"
-              target="_blank"
-              rel="noreferrer noopener"
-              data-i18n="offers.recommend"
-              >See recommendation</a
-            >
-          </article>
-          <article class="entry" data-animate="fade-up">
-            <h3 data-i18n="offers.passwords">A Password Manager</h3>
-            <p data-i18n="offers.passwords.text">
-              For the things near your recovery phrase that Hushkeibo deliberately does not store.
-            </p>
-            <a
-              class="btn btn--quiet"
-              href="https://ko-fi.com/nightfuryequinn"
-              target="_blank"
-              rel="noreferrer noopener"
-              data-i18n="offers.recommend"
-              >See recommendation</a
-            >
-          </article>
-        </div>
-      </section>
       <p class="aside" data-i18n="offers.services">
         Looking for paid self-hosting, private deployment or custom privacy work? See
         <a href="services.html">Commercial &amp; self-hosting</a>.
@@ -335,15 +320,17 @@
         ><span>Hushkeibo</span></a
       >
       <nav aria-label="Footer" data-i18n-aria-label="footer.label">
-        <a href="offers.html" aria-current="page" data-i18n="menu.offers">Support &amp; offers</a>
+        <a href="offers.html" aria-current="page" data-i18n="menu.offers">Support Hushkeibo</a>
         <a href="services.html" data-i18n="menu.services">Commercial &amp; self-hosting</a>
         <a href="https://github.com/NightfuryEquinn/Hushkeibo" data-i18n="menu.source"
           >Source &amp; license</a
         >
+        <a href="terms.html" data-i18n="menu.terms">Terms &amp; conditions</a>
+        <a href="privacy.html" data-i18n="menu.policy">Privacy policy</a>
       </nav>
       <p data-i18n="footer.legal">
-        &copy; 2026 Yip Zi Xian. Hushkeibo (formerly Custos) v11.0.0 is free on the official host.
-        The source is public for transparency under the
+        &copy; 2026 Yip Zi Xian. Hushkeibo v11.1.0 is free on the official host. The source is
+        public for transparency under the
         <a href="https://github.com/NightfuryEquinn/Hushkeibo/blob/develop/LICENSE"
           >Hushkeibo Proprietary License</a
         >. Licensing: <a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>.

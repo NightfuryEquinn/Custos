@@ -4,7 +4,7 @@
  * server-side profile schema (which validates `accent` on PATCH /profile)
  * can import the same list without a schema depending on frontend UI code.
  *
- * Keep in sync by hand with the matching `[data-accent="x"]` blocks in ledger.css.
+ * Matches the `[data-accent="x"]` blocks in ledger.css; colors.test.ts checks both.
  */
 export const ACCENTS = {
   clay: {
@@ -60,6 +60,34 @@ export const ACCENTS = {
     label: "Iron gray",
     light: "#46535a",
     dark: "#b1c1c8",
+    contrastLight: "#ffffff",
+    contrastDark: "#191c19",
+  },
+  sakura: {
+    label: "Sakura",
+    light: "#9c3f63",
+    dark: "#f0a6bf",
+    contrastLight: "#ffffff",
+    contrastDark: "#191c19",
+  },
+  wisteria: {
+    label: "Wisteria",
+    light: "#5a4a8a",
+    dark: "#bdb2ea",
+    contrastLight: "#ffffff",
+    contrastDark: "#191c19",
+  },
+  matcha: {
+    label: "Matcha",
+    light: "#5a6120",
+    dark: "#cdd08a",
+    contrastLight: "#ffffff",
+    contrastDark: "#191c19",
+  },
+  lagoon: {
+    label: "Lagoon",
+    light: "#1f5f73",
+    dark: "#8fcbdc",
     contrastLight: "#ffffff",
     contrastDark: "#191c19",
   },

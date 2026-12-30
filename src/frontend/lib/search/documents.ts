@@ -32,6 +32,7 @@ const SEARCH_SETTINGS = [
   "recovery",
   "support",
   "terms",
+  "privacy-policy",
   "copyright",
   "tour",
   "timezone",

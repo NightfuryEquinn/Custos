@@ -41,6 +41,28 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "11.1.0",
+    date: "December 2026",
+    lead: "New colors, clearer Terms and a Privacy Policy. The Terms have changed, so Hushkeibo asks you to accept them again.",
+    highlights: [
+      {
+        icon: "sparkle",
+        title: "More Colors",
+        body: "Four new accent colors (Sakura, Wisteria, Matcha and Lagoon) and four new base colors (Sand, Blush, Mist and Snow). Snow is pure white, or true black in dark mode. Choose them under Account → Preferences.",
+      },
+      {
+        icon: "shield",
+        title: "A Privacy Policy",
+        body: "One page says what is encrypted, what the server can read, who handles your data and how to delete it. Find it under Account → Privacy policy, or on the website.",
+      },
+      {
+        icon: "info",
+        title: "Clearer Terms",
+        body: "The Terms now cover who can use Hushkeibo, your recovery phrase, financial and crypto disclaimers, closing an account, and Malaysian law. How your data is handled has not changed.",
+      },
+    ],
+  },
+  {
     version: "11.0.0",
     date: "December 2026",
     lead: "Custos is now Hushkeibo. Your account, ledger and backups stay the same, and the app has a new web address. The Terms have changed, so Hushkeibo asks you to accept them again.",
@@ -53,7 +75,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "info",
         title: "A New Web Address",
-        body: "The app is now at hushkeiboapp.nightfuryequinn.app and the website at hushkeibo.nightfuryequinn.app. On the new address, sign in with your recovery phrase or Web3 wallet, then set up Face ID and push notifications again. The old app address keeps working while you move.",
+        body: "The app is now at hushkeiboapp.nightfuryequinn.app and the website at hushkeibo.nightfuryequinn.app. On the new address, sign in with your recovery phrase or Web3 wallet, then set up Face ID and push notifications again. The old app address has since been retired.",
       },
       {
         icon: "bell",
@@ -85,7 +107,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
   {
     version: "10.2.0",
     date: "December 2026",
-    lead: "Meet Reflections: your own life quests, brought back to you morning and night, with a level that grows as you live them. The Terms and the health data notice have changed, so Custos asks you to accept them again.",
+    lead: "Meet Reflections: your own life quests, brought back to you morning and night, with a level that grows as you live them. The Terms and the health data notice have changed, so Hushkeibo asks you to accept them again.",
     highlights: [
       {
         icon: "quest",
@@ -112,7 +134,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
   {
     version: "10.1.0",
     date: "December 2026",
-    lead: "Look up foods, link workouts to Daily, and see fairer Health figures. The health data notice has changed, so Custos asks you to agree again.",
+    lead: "Look up foods, link workouts to Daily, and see fairer Health figures. The health data notice has changed, so Hushkeibo asks you to agree again.",
     highlights: [
       {
         icon: "meals",
@@ -169,22 +191,22 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "info",
         title: "BMI and Daily Targets",
-        body: "Add your height and weight and Custos works them out, using the BMI ranges for Asian adults. These are estimates, not medical advice.",
+        body: "Add your height and weight and Hushkeibo works them out, using the BMI ranges for Asian adults. These are estimates, not medical advice.",
       },
       {
         icon: "bell",
         title: "Meal and Workout Reminders",
-        body: "Set a time for each meal or workout. Custos stays quiet once you have logged it, and the notification never names your food or workout.",
+        body: "Set a time for each meal or workout. Hushkeibo stays quiet once you have logged it, and the notification never names your food or workout.",
       },
       {
         icon: "shield",
         title: "Your Health Data, Your Choice",
-        body: "Entries are encrypted on your device. You agree first, and can withdraw and delete them under Account → Data & privacy. The Terms have been updated, so Custos asks you to accept them again.",
+        body: "Entries are encrypted on your device. You agree first, and can withdraw and delete them under Account → Data & privacy. The Terms have been updated, so Hushkeibo asks you to accept them again.",
       },
       {
         icon: "info",
         title: "Delete Your Account",
-        body: "Under Account → Data & privacy, delete your account and everything in it. Custos asks for your passphrase and recovery phrase, then asks once more.",
+        body: "Under Account → Data & privacy, delete your account and everything in it. Hushkeibo asks for your passphrase and recovery phrase, then asks once more.",
       },
     ],
   },
@@ -216,7 +238,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "info",
         title: "The Logo Opens Our Website on Phones",
-        body: "Tap the Custos logo to open the website in a new tab, as on desktop. Use the bottom bar or Menu to go to Home.",
+        body: "Tap the Hushkeibo logo to open the website in a new tab, as on desktop. Use the bottom bar or Menu to go to Home.",
       },
     ],
   },
@@ -228,7 +250,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "bell",
         title: "Email, Device or Both",
-        body: "Choose how event reminders and budget alerts reach you. Custos asks once if you have not chosen, and you can change it under Account → Preferences. Nudge and Daily reminders always use device notifications.",
+        body: "Choose how event reminders and budget alerts reach you. Hushkeibo asks once if you have not chosen, and you can change it under Account → Preferences. Nudge and Daily reminders always use device notifications.",
       },
       {
         icon: "shield",
@@ -243,7 +265,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "info",
         title: "Clearer Terms Message",
-        body: "Accepting the Terms on an outdated copy of Custos showed “[object Object]”. It now explains the problem and offers an update.",
+        body: "Accepting the Terms on an outdated copy of Hushkeibo showed “[object Object]”. It now explains the problem and offers an update.",
       },
       {
         icon: "piggy",
@@ -268,7 +290,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "download",
         title: "Sharper Home Screen Icon",
-        body: "Custos now includes icons sized for iPhone and Android home screens. If you already added it, remove it and add it again to see the new icon.",
+        body: "Hushkeibo now includes icons sized for iPhone and Android home screens. If you already added it, remove it and add it again to see the new icon.",
       },
     ],
   },
@@ -305,14 +327,14 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "tags",
         title: "Built-in Labels and Open Activity",
-        body: "Categories and subcategories that came with Custos now carry a Built-in label. Only these names are translated. Daily always shows your Activity.",
+        body: "Categories and subcategories that came with Hushkeibo now carry a Built-in label. Only these names are translated. Daily always shows your Activity.",
       },
     ],
   },
   {
     version: "9.0.0",
     date: "December 2026",
-    lead: "Custos has a calmer look, and you can now use it in Simplified Chinese.",
+    lead: "Hushkeibo has a calmer look, and you can now use it in Simplified Chinese.",
     highlights: [
       {
         icon: "sparkle",
@@ -351,7 +373,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
   {
     version: "8.1.0",
     date: "November 2026",
-    lead: "Find your favorite pages from Menu and see what Custos can read in Transparency.",
+    lead: "Find your favorite pages from Menu and see what Hushkeibo can read in Transparency.",
     highlights: [
       {
         icon: "list",
@@ -366,7 +388,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "shield",
         title: "Clearer Privacy Details",
-        body: "Transparency explains what stays encrypted, what Custos can see, and what enabling reminders shares. Open the technical diagrams for more detail.",
+        body: "Transparency explains what stays encrypted, what Hushkeibo can see, and what enabling reminders shares. Open the technical diagrams for more detail.",
       },
       {
         icon: "info",
@@ -395,7 +417,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
   {
     version: "8.0.0",
     date: "November 2026",
-    lead: "Custos has a new typeface and more room around the things you do each day.",
+    lead: "Hushkeibo has a new typeface and more room around the things you do each day.",
     highlights: [
       {
         icon: "wallet",
@@ -565,13 +587,13 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "list",
-        title: "Search All Of Custos",
+        title: "Search All Of Hushkeibo",
         body: "Find records across wallets and dates, plus pages and settings. Open a match directly. Search stays on your device; offline results cover downloaded records.",
       },
       {
         icon: "wifi-on",
         title: "Sync Recovers On Its Own",
-        body: "After a dropped connection or a timeout, Custos keeps checking and sends your queued changes as soon as it can reach the server again.",
+        body: "After a dropped connection or a timeout, Hushkeibo keeps checking and sends your queued changes as soon as it can reach the server again.",
       },
       {
         icon: "sparkle",
@@ -686,7 +708,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "sparkle",
-        title: "Choose Where Custos Opens",
+        title: "Choose Where Hushkeibo Opens",
         body: "Pick a start page in Account > Navigation. It applies on every screen, and a link you open still goes where it points.",
       },
       {
@@ -746,7 +768,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "info",
         title: "Steadier Dialogs",
-        body: "The page behind a dialog no longer scrolls, the keyboard no longer pushes dialogs off screen, Open Custos no longer opens the keyboard on phones, and stray focus rings are gone from amount fields and budgets.",
+        body: "The page behind a dialog no longer scrolls, the keyboard no longer pushes dialogs off screen, Open Hushkeibo no longer opens the keyboard on phones, and stray focus rings are gone from amount fields and budgets.",
       },
     ],
   },
@@ -784,7 +806,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       },
       {
         icon: "list",
-        title: "Open Custos",
+        title: "Open Hushkeibo",
         body: "Find every view in a searchable index with your existing favorites. Add expenses, events, or tasks from anywhere. Use Ctrl or Command + K.",
       },
       {
@@ -849,7 +871,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "list",
         title: "Roomier Settings",
-        body: "Data & Privacy, Import & Export, Terms, and Navigation open wider; Preferences and Support Custos are shorter. The quick-add button and sign-in buttons now follow your accent color.",
+        body: "Data & Privacy, Import & Export, Terms, and Navigation open wider; Preferences and Support Hushkeibo are shorter. The quick-add button and sign-in buttons now follow your accent color.",
       },
     ],
   },
@@ -883,12 +905,12 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "list",
         title: "Mobile Opens On Your First Tab",
-        body: "On phones, Custos now lands on whichever view you put first under Account → Navigation, instead of always Overview. Desktop still opens on Overview. Also dropped the glow behind the sidebar logo in dark mode.",
+        body: "On phones, Hushkeibo now lands on whichever view you put first under Account → Navigation, instead of always Overview. Desktop still opens on Overview. Also dropped the glow behind the sidebar logo in dark mode.",
       },
       {
         icon: "sparkle",
         title: "More Colors, And They Stick",
-        body: "Picking an accent color could occasionally snap back to the old one — fixed. Four new accents (Plum, Teal, Amber, Steel) plus a new Base Color picker for the app's background, both under Account → Support Custos.",
+        body: "Picking an accent color could occasionally snap back to the old one — fixed. Four new accents (Plum, Teal, Amber, Steel) plus a new Base Color picker for the app's background, both under Account → Support Hushkeibo.",
       },
       {
         icon: "insights",
@@ -900,7 +922,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
   {
     version: "6.0.0",
     date: "September 2026",
-    lead: "A decluttering pass across Insights and Transparency, encrypted backups that now cover your account settings too, a simpler Support Custos (accent colors are free for everyone now), and a quicker way to log a fill-up.",
+    lead: "A decluttering pass across Insights and Transparency, encrypted backups that now cover your account settings too, a simpler Support Hushkeibo (accent colors are free for everyone now), and a quicker way to log a fill-up.",
     highlights: [
       {
         icon: "insights",
@@ -932,17 +954,17 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
   {
     version: "5.1.1",
     date: "September 2026",
-    lead: "Custos now opens and unlocks with no connection at all, showing your last-synced data — and most edits made while offline now save right away and quietly sync once you're back online. Plus a Spending & Earning fix: money moved into savings now counts toward what you've spent.",
+    lead: "Hushkeibo now opens and unlocks with no connection at all, showing your last-synced data — and most edits made while offline now save right away and quietly sync once you're back online. Plus a Spending & Earning fix: money moved into savings now counts toward what you've spent.",
     highlights: [
       {
         icon: "wifi-on",
         title: "Works With No Connection",
-        body: "Opening Custos with no signal now takes you straight to unlock and your last-synced ledger, instead of dropping you back to sign-in. A small indicator up top shows when you're offline, and how many changes are waiting to sync.",
+        body: "Opening Hushkeibo with no signal now takes you straight to unlock and your last-synced ledger, instead of dropping you back to sign-in. A small indicator up top shows when you're offline, and how many changes are waiting to sync.",
       },
       {
         icon: "download",
         title: "Offline Edits Sync Automatically",
-        body: "Expenses, schedule events, to-do lists, Capitals plans, vehicles, fuel fills, budgets, and categories all save immediately with no connection — Custos queues each change and sends it the moment you're back online, with nothing to redo. A few things that need the server to decide the outcome — editing a repeating transaction, a scoped delete, changing wallets, or a category transfer — still need a connection, same as before.",
+        body: "Expenses, schedule events, to-do lists, Capitals plans, vehicles, fuel fills, budgets, and categories all save immediately with no connection — Hushkeibo queues each change and sends it the moment you're back online, with nothing to redo. A few things that need the server to decide the outcome — editing a repeating transaction, a scoped delete, changing wallets, or a category transfer — still need a connection, same as before.",
       },
       {
         icon: "insights",
@@ -959,7 +981,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "shield",
         title: "Sign-In Double-Checked",
-        body: "Custos now verifies the exact shape of every sign-in request before your wallet signs it, closing a theoretical path a compromised server could have used toward your encryption key.",
+        body: "Hushkeibo now verifies the exact shape of every sign-in request before your wallet signs it, closing a theoretical path a compromised server could have used toward your encryption key.",
       },
       {
         icon: "bell",
@@ -981,7 +1003,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
   {
     version: "5.0.0",
     date: "September 2026",
-    lead: "Face ID and Touch ID now prompt on their own when you open Custos, the old 'we may share your data' claim is retired for good, and optional tips or a monthly Supporter subscription are the only way this ever gets funded. (The subscription was retired in 6.0.0.)",
+    lead: "Face ID and Touch ID now prompt on their own when you open Hushkeibo, the old 'we may share your data' claim is retired for good, and optional tips or a monthly Supporter subscription are the only way this ever gets funded. (The subscription was retired in 6.0.0.)",
     highlights: [
       {
         icon: "shield",
@@ -991,17 +1013,17 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
       {
         icon: "sparkle",
         title: "Straight To Your Identity",
-        body: "If this device already has Face ID set up for the identity you last used, Custos skips the welcome screen and opens that identity's unlock screen directly. Signing out on purpose clears this, so you land back on the welcome screen next time.",
+        body: "If this device already has Face ID set up for the identity you last used, Hushkeibo skips the welcome screen and opens that identity's unlock screen directly. Signing out on purpose clears this, so you land back on the welcome screen next time.",
       },
       {
         icon: "info",
         title: "The Old Sharing Claim Is Retired",
-        body: "Custos never actually shared anything — the data-sharing switch under Data & privacy only ever recorded a preference. That claim is gone from the Terms; nothing is shared today, and nothing has ever been shared.",
+        body: "Hushkeibo never actually shared anything — the data-sharing switch under Data & privacy only ever recorded a preference. That claim is gone from the Terms; nothing is shared today, and nothing has ever been shared.",
       },
       {
         icon: "piggy",
         title: "Optional Ways To Support",
-        body: "Account → Support Custos links to tips (Ko-fi, GitHub Sponsors) and a monthly Supporter subscription — a badge next to your name and a choice of accent colors. Free features never change either way. (The subscription was retired in 6.0.0; since 6.2.2 supporters are marked by hand with a chip beside their name.)",
+        body: "Account → Support Hushkeibo links to tips (Ko-fi, GitHub Sponsors) and a monthly Supporter subscription — a badge next to your name and a choice of accent colors. Free features never change either way. (The subscription was retired in 6.0.0; since 6.2.2 supporters are marked by hand with a chip beside their name.)",
       },
       {
         icon: "list",
@@ -1262,7 +1284,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
         icon: "info",
         title: "Your Call On The Tour",
         body:
-          "The first time you sign in, Custos asks whether you want the guided walk-through or would rather explore " +
+          "The first time you sign in, Hushkeibo asks whether you want the guided walk-through or would rather explore " +
           "on your own. Pick either — the answer is saved to your account, so it follows you to every device instead of " +
           "being asked again on each new browser.",
       },
@@ -1610,14 +1632,14 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
         title: "Install Icon, Fixed",
         body:
           "The home-screen icon and splash screen were pointing at a path that didn't exist in " +
-          "production. Installing Custos now shows the right icon immediately.",
+          "production. Installing Hushkeibo now shows the right icon immediately.",
       },
     ],
   },
   {
     version: "1.0.0",
     date: "August 2026",
-    lead: "Custos reaches 1.0. Here is what your ledger can do now.",
+    lead: "Hushkeibo reaches 1.0. Here is what your ledger can do now.",
     highlights: [
       {
         icon: "calendar",
@@ -1666,7 +1688,7 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
         title: "Yours To Take With You",
         body:
           "Export and re-import transactions, schedule and to-do lists as CSV, or take an encrypted " +
-          "backup. Install Custos to your home screen and it keeps working offline for reads.",
+          "backup. Install Hushkeibo to your home screen and it keeps working offline for reads.",
       },
     ],
   },

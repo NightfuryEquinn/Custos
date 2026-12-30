@@ -1,0 +1,332 @@
+<!doctype html>
+<!-- Shell for terms.html and privacy.html; scripts/build-website.ts fills it from src/lib/i18n/legal-text.ts. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="legal.title">{{title}} | Hushkeibo</title>
+    <meta name="description" content="{{description}}" data-i18n-content="legal.description" />
+    <link rel="canonical" href="https://hushkeibo.nightfuryequinn.app/{{page}}.html" />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://hushkeibo.nightfuryequinn.app/{{page}}.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="zh-Hans"
+      href="https://hushkeibo.nightfuryequinn.app/zh-hans/{{page}}.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://hushkeibo.nightfuryequinn.app/{{page}}.html"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="NightfuryEquinn" />
+    <meta name="theme-color" content="#f8f7f2" />
+
+    <!-- Open Graph / Facebook / LinkedIn / WhatsApp / Discord -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hushkeibo" />
+    <meta property="og:locale" content="en_MY" />
+    <meta property="og:locale:alternate" content="zh_MY" />
+    <meta property="og:url" content="https://hushkeibo.nightfuryequinn.app/{{page}}.html" />
+    <meta property="og:title" content="{{title}} | Hushkeibo" data-i18n-content="legal.title" />
+    <meta
+      property="og:description"
+      content="{{description}}"
+      data-i18n-content="legal.description"
+    />
+    <meta property="og:image" content="https://hushkeibo.nightfuryequinn.app/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Ink-wash hills above still water, with the words: A little less noise. A little more life."
+      data-i18n-content="og.alt"
+    />
+    <meta property="og:see_also" content="https://hushkeiboapp.nightfuryequinn.app" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{title}} | Hushkeibo" data-i18n-content="legal.title" />
+    <meta
+      name="twitter:description"
+      content="{{description}}"
+      data-i18n-content="legal.description"
+    />
+    <meta name="twitter:image" content="https://hushkeibo.nightfuryequinn.app/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Ink-wash hills above still water, with the words: A little less noise. A little more life."
+      data-i18n-content="og.alt"
+    />
+
+    <link rel="icon" href="logo.png" type="image/png" />
+    <link rel="apple-touch-icon" href="logo.png" />
+    <link rel="stylesheet" href="generated/fonts.css" />
+    <link rel="stylesheet" href="generated/fonts-zh.css" />
+    <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="mega-menu.css" />
+    <link rel="stylesheet" href="motion.css" />
+    <script src="generated/theme.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Hushkeibo",
+                "item": "https://hushkeibo.nightfuryequinn.app/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "{{name}}",
+                "item": "https://hushkeibo.nightfuryequinn.app/{{page}}.html"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body class="site">
+    <a class="skip" href="#content" data-i18n="skip">Skip to content</a>
+    <header class="masthead">
+      <a class="brand" href="index.html"
+        ><svg class="seal" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <rect width="32" height="32" rx="5" fill="var(--accent)" />
+          <path
+            d="M9.6 6.8v18.4M9.6 18.2a6.4 6.4 0 0 1 12.8 0v7"
+            fill="none"
+            stroke="var(--accent-contrast)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+          <circle cx="16" cy="20.6" r="2.3" fill="var(--accent-contrast)" /></svg
+        ><span>Hushkeibo</span></a
+      >
+      <nav class="langs" aria-label="Language" data-i18n-aria-label="language">
+        <a href="{{page}}.html" hreflang="en" lang="en" aria-current="true">English</a>
+        <a href="zh-hans/{{page}}.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+      </nav>
+      <button
+        type="button"
+        class="theme-toggle"
+        aria-label="Switch to dark mode"
+        data-dark="Switch to dark mode"
+        data-light="Switch to light mode"
+        data-i18n-aria-label="theme.dark"
+        data-i18n-data-dark="theme.dark"
+        data-i18n-data-light="theme.light"
+        hidden
+      >
+        <svg class="moon" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
+          <path
+            d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"
+          />
+        </svg>
+        <svg class="sun" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
+          <path
+            d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"
+          />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="mega-menu-control mega-menu-trigger"
+        data-public-menu
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="public-menu"
+        data-i18n="menu"
+        hidden
+      >
+        Menu
+      </button>
+      <a
+        class="btn btn--quiet masthead-open"
+        href="https://hushkeiboapp.nightfuryequinn.app/?lang=en"
+        data-i18n="open"
+        >Open Hushkeibo</a
+      >
+    </header>
+    <details class="mega-menu-fallback">
+      <summary data-i18n="menu">Menu</summary>
+      <nav
+        class="mega-menu-body mega-menu-groups"
+        aria-label="Explore Hushkeibo"
+        data-i18n-aria-label="menu.title"
+      >
+        <section class="mega-menu-group">
+          <h3>Hushkeibo</h3>
+          <ul>
+            <li><a class="mega-menu-link" href="index.html" data-i18n="menu.home">Home</a></li>
+            <li>
+              <a class="mega-menu-link" href="index.html#features" data-i18n="menu.money">Money</a>
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#schedule" data-i18n="menu.time">Time</a>
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#goals" data-i18n="menu.savings">Savings</a>
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#tools" data-i18n="menu.tools"
+                >Everyday tools</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#privacy" data-i18n="menu.privacy"
+                >Privacy</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="index.html#faq" data-i18n="menu.questions"
+                >Questions</a
+              >
+            </li>
+          </ul>
+        </section>
+        <section class="mega-menu-group">
+          <h3 data-i18n="menu.more">More</h3>
+          <ul>
+            <li>
+              <a class="mega-menu-link" href="offers.html" data-i18n="menu.offers"
+                >Support Hushkeibo</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="services.html" data-i18n="menu.services"
+                >Commercial &amp; self-hosting</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="terms.html" data-i18n="menu.terms"
+                >Terms &amp; conditions</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="privacy.html" data-i18n="menu.policy"
+                >Privacy policy</a
+              >
+            </li>
+            <li>
+              <a
+                class="mega-menu-link"
+                href="https://github.com/NightfuryEquinn/Hushkeibo"
+                data-i18n="menu.source"
+                >Source &amp; license</a
+              >
+            </li>
+          </ul>
+          <a class="btn" href="https://hushkeiboapp.nightfuryequinn.app/?lang=en" data-i18n="open"
+            >Open Hushkeibo</a
+          >
+        </section>
+      </nav>
+    </details>
+    <dialog
+      class="mega-menu mega-menu--public"
+      id="public-menu"
+      aria-labelledby="public-menu-title"
+    >
+      <div class="mega-menu-panel">
+        <header class="mega-menu-head">
+          <h2 id="public-menu-title" data-i18n="menu.title">Explore Hushkeibo</h2>
+          <button type="button" class="mega-menu-control" data-mega-close data-i18n="menu.close">
+            Close
+          </button>
+        </header>
+      </div>
+    </dialog>
+    <main id="content" class="wrap page">
+      <header class="page-head">
+        <h1 data-i18n="legal.heading" data-animate="fade-up" data-animate-on="load">{{title}}</h1>
+        <p data-i18n="legal.updated">{{updated}}</p>
+      </header>
+      <div class="legal" data-i18n="legal.body">{{body}}</div>
+    </main>
+    <footer class="footer">
+      <a class="brand" href="index.html"
+        ><svg class="seal" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+          <rect width="32" height="32" rx="5" fill="var(--accent)" />
+          <path
+            d="M9.6 6.8v18.4M9.6 18.2a6.4 6.4 0 0 1 12.8 0v7"
+            fill="none"
+            stroke="var(--accent-contrast)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+          <circle cx="16" cy="20.6" r="2.3" fill="var(--accent-contrast)" /></svg
+        ><span>Hushkeibo</span></a
+      >
+      <nav aria-label="Footer" data-i18n-aria-label="footer.label">
+        <a href="offers.html" data-i18n="menu.offers">Support Hushkeibo</a>
+        <a href="services.html" data-i18n="menu.services">Commercial &amp; self-hosting</a>
+        <a href="https://github.com/NightfuryEquinn/Hushkeibo" data-i18n="menu.source"
+          >Source &amp; license</a
+        >
+        <a href="terms.html" data-i18n="menu.terms">Terms &amp; conditions</a>
+        <a href="privacy.html" data-i18n="menu.policy">Privacy policy</a>
+      </nav>
+      <p data-i18n="footer.legal">
+        &copy; 2026 Yip Zi Xian. Hushkeibo v11.1.0 is free on the official host. The source is
+        public for transparency under the
+        <a href="https://github.com/NightfuryEquinn/Hushkeibo/blob/develop/LICENSE"
+          >Hushkeibo Proprietary License</a
+        >. Licensing: <a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>.
+      </p>
+      <p data-i18n="footer.disclaimer">
+        This website is free and open to the public. Its background music was made with Suno and is
+        for non-commercial listening only. It is not sold, licensed or part of any paid service.
+      </p>
+    </footer>
+    <div
+      class="music"
+      role="group"
+      aria-label="Background music"
+      data-i18n-aria-label="music.label"
+      hidden
+    >
+      <button
+        type="button"
+        aria-label="Play music"
+        data-play="Play music"
+        data-pause="Pause music"
+        data-i18n-aria-label="music.play"
+        data-i18n-data-play="music.play"
+        data-i18n-data-pause="music.pause"
+      >
+        <svg class="play" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
+          <path
+            d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"
+          />
+        </svg>
+        <svg class="pause" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor">
+          <path
+            d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"
+          />
+        </svg>
+      </button>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        step="5"
+        value="35"
+        autocomplete="off"
+        aria-label="Music volume"
+        data-i18n-aria-label="music.volume"
+      />
+    </div>
+    <script type="module" src="generated/journal-motion.js"></script>
+  </body>
+</html>

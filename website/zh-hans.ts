@@ -29,20 +29,22 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "menu.privacy": "隐私",
     "menu.questions": "常见问题",
     "menu.more": "更多",
-    "menu.offers": "支持与优惠",
+    "menu.offers": "支持 Hushkeibo",
     "menu.services": "商业服务与自托管",
     "menu.source": "源代码与许可",
+    "menu.terms": "条款与条件",
+    "menu.policy": "隐私政策",
     "footer.label": "页脚",
-    "footer.legal": `&copy; 2026 Yip Zi Xian。Hushkeibo（原名 Custos）v11.0.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Hushkeibo Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
+    "footer.legal": `&copy; 2026 Yip Zi Xian。Hushkeibo v11.1.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Hushkeibo Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
     "footer.disclaimer":
       "本网站免费向公众开放。背景音乐使用 Suno 制作，仅供非商业欣赏，不出售、不授权，也不属于任何付费服务。",
     "og.alt": "静水之上的水墨山景，旁边写着：少一点纷扰，多一点生活。",
     sample: "图中为示例数据。",
 
     // Homepage
-    "home.title": "Hushkeibo | 私密的记账、日程与日常习惯手账",
+    "home.title": "Hushkeibo：私密的记账、预算与习惯打卡应用",
     "home.description":
-      "在一个私密的应用里记录收支、安排日程、养成习惯。可搜索所有记账钱包和历史记录，内容在设备上加密，完成设置后可离线使用。",
+      "在一个私密的应用里管理收支、预算、账单、待办事项和日常习惯。记录会在你的设备上加密。免费使用，支持离线，无需邮箱或密码。",
     "home.social":
       "把收支、日程和日常习惯放在一个安静的地方。提供英文和简体中文，在官方托管站点免费使用。",
     "hero.heading":
@@ -134,15 +136,13 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
       "不能。要在另一台设备上恢复身份，只能使用助记词，Hushkeibo 无法重设。请把助记词和加密备份存放在安全的地方。",
     "closing.heading": "给重要的事多留一点空间。",
 
-    // Support & offers
-    "offers.title": "Hushkeibo | 支持与优惠",
+    // Support
+    "offers.title": "打赏支持 Hushkeibo | Hushkeibo",
     "offers.description":
-      "自愿支持 Hushkeibo 的方式：打赏，以及几项已披露的联盟推荐。免费功能不会因此受到任何影响。",
-    "offers.heading": "支持与优惠",
+      "通过 Ko-fi 或 GitHub Sponsors 一次性或每月打赏，支持免费又私密的记账与习惯打卡应用 Hushkeibo。打赏不会解锁任何功能。",
+    "offers.heading": "支持 Hushkeibo",
     "offers.lead":
-      "Hushkeibo 在官方托管站点提供全部功能，现在免费，以后也免费。本页内容全属自愿，不会限制任何功能。打赏用来维持运作，下面的联盟推荐则用来支持免费网站的开支。",
-    "offers.disclosure":
-      "<strong>披露：</strong>本页的推荐均为联盟链接。如果你通过链接购买，Hushkeibo 可能获得佣金，你无需额外付费。这些推荐不针对个人，也不是根据你的账本挑选的；账本采用端到端加密，本来就无法这样做。",
+      "在官方托管站点，所有功能都免费。打赏完全自愿，不会解锁任何功能，只用来支付托管费用。",
     "offers.tips": "打赏支持",
     "offers.tips.text": "一次性或定期打赏都可以，随你心意。",
     "offers.kofi": "Ko-fi",
@@ -151,21 +151,13 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "offers.github": "GitHub Sponsors",
     "offers.github.text": "直接在 GitHub 上赞助这个项目。",
     "offers.github.link": "在 GitHub 赞助",
-    "offers.affiliate": "联盟推荐",
-    "offers.affiliate.text": "如果你已经认真记账，这些工具值得了解。上面的披露适用于以下推荐。",
-    "offers.wallet": "硬件钱包",
-    "offers.wallet.text":
-      "适合持有加密货币，又想要一个只用于登录账本、从不接触热钱包的签名设备的人。",
-    "offers.passwords": "密码管理器",
-    "offers.passwords.text": "用来保管与助记词相关、而 Hushkeibo 刻意不存储的资料。",
-    "offers.recommend": "查看推荐",
     "offers.services":
       '需要付费的自托管、私有部署或定制隐私服务？请看<a href="services.html">商业服务与自托管</a>。',
 
     // Commercial & self-hosting
-    "services.title": "Hushkeibo | 商业服务与自托管",
+    "services.title": "自托管与私有部署 | Hushkeibo",
     "services.description":
-      "为需要商业使用 Hushkeibo 的团队提供付费自托管设置、私有部署、端到端加密与钱包登录工作坊，以及定制隐私服务。",
+      "为团队提供 Hushkeibo 付费服务：自托管设置、私有部署、端到端加密工作坊和定制隐私服务，并列明起步价格。",
     "services.heading": "商业服务与自托管",
     "services.lead":
       "在官方托管站点，所有功能都免费。自托管、更换品牌和提供竞争服务，都需要签订书面商业协议。以下价格为起步费用，不是按小时计费；开始工作前，会先通过邮件确认范围和价格。",

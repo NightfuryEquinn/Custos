@@ -11,6 +11,9 @@ on:
       - "src/frontend/styles/fonts-zh.css"
       - "src/lib/mega-menu.ts"
       - "src/lib/motion.ts"
+      - "src/lib/legal.ts"
+      - "src/lib/account-retention.ts"
+      - "src/lib/i18n/**"
       - "src/lib/animation.ts"
       - "bun.lock"
       - ".nvmrc"
@@ -47,11 +50,11 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Build website scripts and Chinese pages
+      - name: Build website scripts, legal pages and Chinese pages
         run: bun scripts/build-website.ts
 
       - name: Drop website source files from the artifact
-        run: rm website/motion.ts website/music.ts website/theme.ts website/zh-hans.ts
+        run: rm website/motion.ts website/music.ts website/theme.ts website/zh-hans.ts website/legal.html
 
       - name: Upload website folder as Pages artifact
         uses: actions/upload-pages-artifact@v3

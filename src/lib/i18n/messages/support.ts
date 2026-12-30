@@ -83,10 +83,6 @@ export const support = {
     "Wallet “{label}” not found. Importing into “{wallet}”.",
     "找不到记账钱包“{label}”，将导入“{wallet}”。",
   ],
-  "legal.sharingBody": [
-    "Hushkeibo never sells your data. Outside services see only what they need to do their part. For example, Vercel hosts the app, and reminders you turn on travel through an email service and your browser’s notification service. Visit and speed statistics from Vercel are off until you turn them on under Account → Data & privacy, and stop as soon as you turn them off. They cover that Hushkeibo was opened, how fast it loaded, and general details such as country, browser and device type. They never include what you enter or which page you are on, and they set no cookies. Transaction amounts, titles, and notes stay end-to-end encrypted either way. Hushkeibo is free on the official host with full features. Optional tips help fund it, and never gate anything in the core ledger.",
-    "Hushkeibo 绝不会出售你的数据。外部服务只会接触到履行其职责所需的内容。例如，Vercel 负责托管应用；你开启的提醒会通过邮件服务和浏览器的通知服务送达。Vercel 的访问和速度统计默认关闭，只有你在“账户 → 隐私设置”中开启后才会发送，关闭后立即停止。统计内容包括 Hushkeibo 被打开、加载速度，以及国家或地区、浏览器和设备类型等一般信息，绝不包含你输入的内容或你正在查看的页面，也不会设置 Cookie。无论如何选择，收支金额、标题和备注都会保持端到端加密。官方托管的 Hushkeibo 可免费使用全部功能。自愿打赏有助于维持运作，但不会影响核心记账功能的使用。",
-  ],
   "legal.shareTitle": ["Help Improve Hushkeibo with Statistics", "用统计数据帮助改进 Hushkeibo"],
   "legal.shareBody": [
     "Lets Vercel, which hosts Hushkeibo, count visits and measure loading speed, with general details such as country, browser and device type. Never what you enter, your wallet address, or which page you are on.",
@@ -226,67 +222,8 @@ export const support = {
   ],
   "privacy.clearTitle": ["Clear Local Data", "清除本地数据"],
   "privacy.clearConfirm": ["Clear data", "清除数据"],
-  "legal.terms": ["Terms & Conditions", "条款与条件"],
-  "legal.updated": [
-    "Last updated {TERMS_UPDATED}. By using Hushkeibo you agree to these terms.",
-    "更新日期：{TERMS_UPDATED}。使用 Hushkeibo 即表示你同意这些条款。",
-  ],
-  "legal.service": ["Service", "服务"],
-  "legal.serviceBody": [
-    "Hushkeibo is a private app for expenses and schedules and, if you turn them on, meals and exercise. You sign in with a Web3 wallet identity. We do not require an email or password. You are responsible for safeguarding your wallet keys and recovery phrase. Prefer creating a ledger-only identity in the app rather than reconnecting a funded exchange or hot wallet, so the login address is less likely to be correlated with on-chain activity.",
-    "Hushkeibo 是私密的记账和日程应用；如果你启用，也可以记录饮食和运动。你使用 Web3 钱包身份登录，无需邮箱或密码。你需要自行妥善保管钱包密钥和助记词。建议在应用中创建记账专用身份，不要连接存有资金的交易所钱包或热钱包，以减少登录地址与链上活动的关联。",
-  ],
-  "legal.hosted": ["Hosted Service", "托管服务"],
-  "legal.hostedBody": [
-    "The public may use the Licensor’s official hosted app free of charge with full features. That free path applies only to the official host. Self-hosting, rebranding, claiming Hushkeibo as your product, or offering a competing product or hosted service requires a written commercial agreement with the Licensor (monthly fee, collaboration, or copyright buyout). Contact <a>xianzyip8@gmail.com</a>.",
-    "公众可以免费使用许可方的官方托管应用及其全部功能。此免费许可仅适用于官方托管版本。自行托管、更换品牌、声称 Hushkeibo 为自己的产品，或提供竞争产品或托管服务，均须与许可方签订书面商业协议（月费、合作或版权买断）。请联系 <a>xianzyip8@gmail.com</a>。",
-  ],
-  "legal.data": ["Your Data", "你的数据"],
-  "legal.dataBody": [
-    "What you enter in Hushkeibo stays yours. Ledger data you create (transactions, budgets, events, categories, and related preferences) is stored with your account. Health data has its own section below. You can download an encrypted backup or CSV copies from Account → Exports & imports. An encrypted backup opens only with the Hushkeibo identity that made it. CSV files are not encrypted, so keep them somewhere safe. You can manage sessions, reminder preferences, and statistics from Account → Data & privacy. Clearing local browser data does not delete your server-side ledger. To delete your account and everything in it, use Delete Account on the same screen; this cannot be undone. The Hushkeibo database is hosted in Singapore. Accounts inactive for over {ACCOUNT_STALE_DAYS} days may be deleted along with their associated data.",
-    "你在 Hushkeibo 输入的内容归你所有。你创建的账本数据（收支记录、预算、日程、分类和相关偏好）会保存在你的账户中。健康数据请见下方的专门章节。你可以在“账户 → 导出与导入”下载加密备份或 CSV 副本。加密备份只能用创建它的 Hushkeibo 身份打开。CSV 文件没有加密，请妥善保管。你可以在“账户 → 隐私设置”中管理登录设备、提醒偏好和使用统计。清除浏览器的本地数据不会删除服务器上的账本。如需删除账户及其中所有内容，请使用同一页面的“删除账户”；此操作无法撤销。Hushkeibo 数据库托管在新加坡。超过 {ACCOUNT_STALE_DAYS} 天未使用的账户及其相关数据可能会被删除。",
-  ],
-  "legal.reminders": ["Reminders", "提醒"],
-  "legal.remindersBody": [
-    "Email and push reminders are optional. To send one while Hushkeibo is closed, the server keeps a readable copy of its text: an event’s title with any included comments or reserved budget amount, a Nudge’s title, goal, and description, or the words of a quest in Reflections and whether it is sent in the morning, at night or both. Turning that reminder off, or achieving the quest, removes the copy. The two times you choose for Reflections are readable too, and stay until your account is deleted. Daily routine reminders use general wording without your routine titles. Meal and workout reminders do too: while one is on, the server can read its days and times, whether it is for a meal or a workout, and which of that day’s reminders are already logged. A budget alert email contains the category name, budget and spending totals, and the wallet name if included. Email and push reminders are delivered through outside email and browser notification services.",
-    "邮件提醒和推送提醒都由你自愿开启。为了在 Hushkeibo 关闭时发送提醒，服务器会保存一份可读取的提醒内容：日程标题，以及其中包含的评论或预留预算金额；习惯提醒的名称、目标和说明；或“自省”中人生目标的文字，以及在早晨、夜晚还是两个时段发送。关闭该提醒或达成人生目标后，这份内容会被删除。你为“自省”选择的两个时间同样可读取，并会保留至账户删除。日常习惯提醒只使用通用文字，不包含习惯名称。饮食和训练提醒也是如此：提醒开启时，服务器可读取提醒的日期和时间、属于饮食还是训练，以及当天哪些提醒已有记录。预算提醒邮件包含分类名称、预算和支出总额，以及钱包名称（如有）。邮件和推送提醒会通过外部的邮件服务和浏览器通知服务送达。",
-  ],
-  "legal.sharing": ["Free Use & Your Data Elsewhere", "免费使用与外部服务"],
-  "legal.use": ["Acceptable Use", "使用规范"],
-  "legal.useBody": [
-    "Use the service only for lawful purposes. Do not attempt to disrupt the service, circumvent security controls, or access another person’s account.",
-    "请仅将本服务用于合法用途。不得干扰服务、规避安全措施，或访问他人的账户。",
-  ],
-  "legal.health": ["Health Data", "健康数据"],
-  "legal.healthBody": [
-    "Meals and Exercise are optional and for adults aged 18 and over. They stay off until you agree to a separate notice covering what is kept, why, who handles it, and for how long. Agreeing to these terms does not turn them on. Your entries are encrypted on your device, and are never sold, shared, used for advertising, or sent to analytics. You can withdraw at any time under Account → Data & privacy, which deletes your health data and leaves everything else in place.",
-    "“饮食记录”和“运动记录”由你自愿启用，仅供年满 18 岁的成年人使用。在你同意单独的说明之前，这两项功能保持关闭；该说明列明保存的内容、用途、处理方和保存期限。同意这些条款并不会启用它们。你的记录会先在设备上加密，绝不会出售、共享、用于广告或发送至分析服务。你可以随时在“账户 → 隐私设置”撤回同意，届时健康数据会被删除，其他内容不受影响。",
-  ],
-  "legal.disclaimer": ["Health Disclaimer", "健康免责声明"],
-  "legal.disclaimerBody": [
-    "Hushkeibo is for general wellness. It is not a medical device and does not diagnose, treat, prevent, or monitor any condition. Calories, nutrients, BMI, targets, and calories burned are estimates based on what you type, so check your own food labels. See a doctor or dietitian before changing your diet or training, especially if you are pregnant or breastfeeding, unwell, taking medication, or have had an eating disorder. Stop exercising and get help if you feel chest pain, dizziness, or an injury. Reminders can be late or missed, so never rely on them for medicine or treatment.",
-    "Hushkeibo 仅供日常健康参考，并非医疗器械，也不用于诊断、治疗、预防或监测任何疾病。热量、营养素、BMI、目标和运动消耗均根据你输入的内容估算，请自行核对食品标签。改变饮食或训练前，请先咨询医生或营养师，尤其是怀孕或哺乳期间、身体不适、正在服药或曾患进食障碍的人士。如感到胸痛、头晕或受伤，请立即停止运动并寻求帮助。提醒可能延迟或未送达，切勿依赖提醒来服药或接受治疗。",
-  ],
-  "legal.sources": ["Third-Party Sources", "第三方资料来源"],
-  "legal.sourcesBody": [
-    "Activity values: 2024 Adult Compendium of Physical Activities (Herrmann et al., pacompendium.com). Resting energy: Mifflin-St Jeor equation (1990). Nutrient targets: Dietary Reference Intakes, US National Academies. Sodium, sugar, and saturated fat limits: World Health Organization. BMI cut-offs for Asian adults: WHO Expert Consultation (2004). These sources do not endorse Hushkeibo.",
-    "活动数值：2024 Adult Compendium of Physical Activities（Herrmann 等，pacompendium.com）。静息能量：Mifflin-St Jeor 公式（1990）。营养素目标：美国国家科学院 Dietary Reference Intakes。钠、糖和饱和脂肪上限：世界卫生组织。亚洲成人 BMI 标准：世界卫生组织专家咨询会（2004）。以上来源并未为 Hushkeibo 背书。",
-  ],
-  "legal.license": ["Software License", "软件许可"],
-  "legal.licenseBody": [
-    "The Hushkeibo source code is proprietary (Hushkeibo Proprietary License). The repository is public for transparency and evaluation. Using this hosted service does not grant you rights to copy, modify, redistribute, self-host, rebrand, or offer Hushkeibo as a competing commercial product or hosted service except under a separate written commercial agreement with the Licensor. See the project LICENSE file and Copyright notice.",
-    "Hushkeibo 源代码为专有代码（Hushkeibo Proprietary License）。代码仓库公开，是为了透明度和供人评估。除非与许可方另有书面商业协议，使用本托管服务并不授予你复制、修改、再分发、自行托管、更换品牌，或将 Hushkeibo 作为竞争性商业产品或托管服务提供的权利。请参阅项目的 LICENSE 文件和版权声明。",
-  ],
-  "legal.availability": ["Availability & Disclaimer", "可用性与免责声明"],
-  "legal.availabilityBody": [
-    "The service is provided as-is. We may change or discontinue features. Hushkeibo is not financial, tax, legal, or medical advice. Reminder emails and push notifications may be delayed or skipped depending on your settings, your device, and scheduling infrastructure. Nothing in these terms removes a right or limits a liability that the law does not allow us to remove or limit.",
-    "本服务按现状提供。我们可能会更改或停止部分功能。Hushkeibo 不提供财务、税务、法律或医疗建议。提醒邮件和推送通知可能会因你的设置、设备和定时系统而延迟或未发送。凡法律不允许排除的权利或不允许限制的责任，均不受这些条款影响。",
-  ],
-  "legal.changes": ["Changes", "条款变更"],
-  "legal.changesBody": [
-    "We may update these terms from time to time. Continued use after an update means you accept the revised terms. Health data is the exception: if that notice changes, Hushkeibo asks for your agreement again. Questions about these terms: <a>xianzyip8@gmail.com</a> or the project repository.",
-    "我们可能会不时更新这些条款。更新后继续使用，即表示你接受修订后的条款。健康数据除外：如果健康数据说明有变更，Hushkeibo 会再次征求你的同意。如对条款有疑问，请联系 <a>xianzyip8@gmail.com</a> 或通过项目仓库提出。",
-  ],
+  "legal.updated": ["Last updated {TERMS_UPDATED}.", "更新日期：{TERMS_UPDATED}。"],
+  "legal.onWebsite": ["Read this on the website", "在网站上阅读"],
   "legal.rights": [
     "© 2026 Yip Zi Xian / Hushkeibo. All rights reserved except where a written agreement grants otherwise.",
     "© 2026 Yip Zi Xian / Hushkeibo。除书面协议另有授权外，保留所有权利。",

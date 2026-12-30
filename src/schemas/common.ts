@@ -44,9 +44,6 @@ export const deleteScopeQuerySchema = z.object({
     .optional(),
 });
 
-/**
- * Shown by an app too old to know the current Terms or questions. Copies older than 11.0.0 still
- * call themselves Custos and translate this exact text; use the new name at the next Terms change.
- */
+/** Shown by an app too old to know the current Terms or questions. */
 export const APP_OUTDATED =
-  "Custos has been updated. Close every Custos tab, reopen it, then accept again.";
+  "Hushkeibo has been updated. Close every Hushkeibo tab, reopen it, then accept again.";

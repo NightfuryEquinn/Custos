@@ -1,8 +1,4 @@
-# Hushkeibo — promotional site
-# Note: on a GitHub Pages *project* site this file lives under /Hushkeibo/ and is
-# therefore ignored by crawlers (robots.txt is only honoured at the host root). It is
-# kept here so it takes effect immediately if a custom domain is configured.
-
+# Hushkeibo — public website
 User-agent: *
 Allow: /
 

@@ -5,14 +5,13 @@ import { navLabel, type resolveNav, type NavItem } from "@/frontend/lib/nav";
 import { getStoredSidebarCollapsed, setStoredSidebarCollapsed } from "@/frontend/lib/theme";
 import { dismissActiveTour } from "@/frontend/lib/tour";
 import { bindMegaMenu } from "@/lib/mega-menu";
+import { WEBSITE } from "@/lib/legal";
 import type { ViewId } from "@/lib/views";
 import { List, SidebarSimple } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 
 type Group = ReturnType<typeof resolveNav>["groups"][number];
 type NavProps = { view: ViewId; favorites: readonly NavItem[]; setView: (view: ViewId) => void };
-
-const WEBSITE = "https://hushkeibo.nightfuryequinn.app/";
 
 /** Follow a view link in place, leaving modified clicks to the browser. */
 function followLink(event: MouseEvent, id: ViewId, setView: NavProps["setView"]) {

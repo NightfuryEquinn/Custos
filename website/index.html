@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-i18n="home.title">Hushkeibo | Private money, plans and routines</title>
+    <title data-i18n="home.title">Hushkeibo: Private Budget, Expense &amp; Habit Tracker</title>
     <meta
       name="description"
-      content="Track spending, plan your days and build routines in one private app. Search across wallets and history, with on-device encryption and offline access after setup."
+      content="Track spending, budgets, bills, tasks and habits in one private app. Records are encrypted on your device. Free, works offline, no email or password needed."
       data-i18n-content="home.description"
     />
     <link rel="canonical" href="https://hushkeibo.nightfuryequinn.app/" />
@@ -29,10 +29,11 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Hushkeibo" />
     <meta property="og:locale" content="en_MY" />
+    <meta property="og:locale:alternate" content="zh_MY" />
     <meta property="og:url" content="https://hushkeibo.nightfuryequinn.app/" />
     <meta
       property="og:title"
-      content="Hushkeibo | Private money, plans and routines"
+      content="Hushkeibo: Private Budget, Expense &amp; Habit Tracker"
       data-i18n-content="home.title"
     />
     <meta
@@ -55,7 +56,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Hushkeibo | Private money, plans and routines"
+      content="Hushkeibo: Private Budget, Expense &amp; Habit Tracker"
       data-i18n-content="home.title"
     />
     <meta
@@ -115,11 +116,12 @@
             "applicationSubCategory": "Personal budgeting and expense tracking",
             "operatingSystem": "Web browser, Android, iOS",
             "browserRequirements": "Requires a modern browser with WebCrypto support",
-            "softwareVersion": "11.0.0",
+            "softwareVersion": "11.1.0",
             "description": "Hushkeibo brings spending, budgets, savings, schedules, tasks and routines together. Search across wallets and saved history, with financial content encrypted on your device.",
             "image": "https://hushkeibo.nightfuryequinn.app/og-image.png",
             "inLanguage": ["en", "zh-Hans"],
             "isAccessibleForFree": true,
+            "usageInfo": "https://hushkeibo.nightfuryequinn.app/terms.html",
             "author": {
               "@id": "https://hushkeibo.nightfuryequinn.app/#author"
             },
@@ -163,7 +165,7 @@
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "How do I get started?",
+                "name": "How Do I Get Started?",
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "Open Hushkeibo and create an identity or restore your recovery phrase. Save the phrase safely, protect this device with a passphrase, and set up your wallet. No email address is required for sign-in."
@@ -171,7 +173,7 @@
               },
               {
                 "@type": "Question",
-                "name": "What works offline?",
+                "name": "What Works Offline?",
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "After the app and records finish downloading, daily expense entries, tasks, events, budget edits, and supported savings and vehicle workflows work offline. Check the Ready offline status before disconnecting. Uncached history and server-dependent actions require a connection."
@@ -179,7 +181,7 @@
               },
               {
                 "@type": "Question",
-                "name": "Is it free?",
+                "name": "Is It Free?",
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "All features are free on the official host. Optional tips never gate a feature. The source is public for transparency under the Hushkeibo Proprietary License; self-hosting or rebranding requires a written commercial agreement."
@@ -187,7 +189,7 @@
               },
               {
                 "@type": "Question",
-                "name": "Can you recover my key?",
+                "name": "Can You Recover My Key?",
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "No. Your recovery phrase is the way to restore your identity on another device. Hushkeibo cannot reset it. Keep your phrase and encrypted backups somewhere safe."
@@ -292,12 +294,22 @@
           <ul>
             <li>
               <a class="mega-menu-link" href="offers.html" data-i18n="menu.offers"
-                >Support &amp; offers</a
+                >Support Hushkeibo</a
               >
             </li>
             <li>
               <a class="mega-menu-link" href="services.html" data-i18n="menu.services"
                 >Commercial &amp; self-hosting</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="terms.html" data-i18n="menu.terms"
+                >Terms &amp; conditions</a
+              >
+            </li>
+            <li>
+              <a class="mega-menu-link" href="privacy.html" data-i18n="menu.policy"
+                >Privacy policy</a
               >
             </li>
             <li>
@@ -834,15 +846,17 @@
         ><span>Hushkeibo</span></a
       >
       <nav aria-label="Footer" data-i18n-aria-label="footer.label">
-        <a href="offers.html" data-i18n="menu.offers">Support &amp; offers</a>
+        <a href="offers.html" data-i18n="menu.offers">Support Hushkeibo</a>
         <a href="services.html" data-i18n="menu.services">Commercial &amp; self-hosting</a>
         <a href="https://github.com/NightfuryEquinn/Hushkeibo" data-i18n="menu.source"
           >Source &amp; license</a
         >
+        <a href="terms.html" data-i18n="menu.terms">Terms &amp; conditions</a>
+        <a href="privacy.html" data-i18n="menu.policy">Privacy policy</a>
       </nav>
       <p data-i18n="footer.legal">
-        &copy; 2026 Yip Zi Xian. Hushkeibo (formerly Custos) v11.0.0 is free on the official host.
-        The source is public for transparency under the
+        &copy; 2026 Yip Zi Xian. Hushkeibo v11.1.0 is free on the official host. The source is
+        public for transparency under the
         <a href="https://github.com/NightfuryEquinn/Hushkeibo/blob/develop/LICENSE"
           >Hushkeibo Proprietary License</a
         >. Licensing: <a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>.

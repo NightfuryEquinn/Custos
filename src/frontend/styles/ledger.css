@@ -151,7 +151,7 @@
  * on <html>. Must come after the :root[data-theme] blocks above: [data-accent]
  * has the same specificity (0,2,0) as :root[data-theme="light"], so the light
  * case is decided by source order and silently no-ops if moved earlier.
- * Keep in sync by hand with the ACCENTS map in @/lib/accents.ts.
+ * Matches the ACCENTS map in @/lib/accents.ts; colors.test.ts checks both.
  */
 :root[data-accent="clay"] {
   --accent: #a44935;
@@ -217,6 +217,38 @@
   --accent: #b1c1c8;
   --accent-contrast: #191c19;
 }
+:root[data-accent="sakura"] {
+  --accent: #9c3f63;
+  --accent-contrast: #ffffff;
+}
+:root[data-theme="dark"][data-accent="sakura"] {
+  --accent: #f0a6bf;
+  --accent-contrast: #191c19;
+}
+:root[data-accent="wisteria"] {
+  --accent: #5a4a8a;
+  --accent-contrast: #ffffff;
+}
+:root[data-theme="dark"][data-accent="wisteria"] {
+  --accent: #bdb2ea;
+  --accent-contrast: #191c19;
+}
+:root[data-accent="matcha"] {
+  --accent: #5a6120;
+  --accent-contrast: #ffffff;
+}
+:root[data-theme="dark"][data-accent="matcha"] {
+  --accent: #cdd08a;
+  --accent-contrast: #191c19;
+}
+:root[data-accent="lagoon"] {
+  --accent: #1f5f73;
+  --accent-contrast: #ffffff;
+}
+:root[data-theme="dark"][data-accent="lagoon"] {
+  --accent: #8fcbdc;
+  --accent-contrast: #191c19;
+}
 
 /*
  * Base surface pick — swaps the neutral ground, keyed off [data-surface] on
@@ -224,8 +256,8 @@
  * Each variant needs both a light and dark twin — [data-theme][data-surface]
  * beats a bare [data-theme] block on specificity regardless of source order,
  * so these aren't order-sensitive the way the accent blocks are.
- * Keep in sync by hand with the SURFACES map in @/lib/surfaces.ts, and keep
- * text contrast at 4.5:1 or more.
+ * Matches the SURFACES map in @/lib/surfaces.ts. colors.test.ts checks that and
+ * keeps text contrast at 4.5:1 or more.
  * ponytail: --shadow/--scrim aren't overridden per surface — they're
  * translucent black and read fine over any of these grounds; add per-surface
  * values if a specific surface ever needs a tinted shadow.
@@ -301,6 +333,102 @@
   --hair: #343934;
   --border: #464c46;
   --border-strong: #6f756e;
+}
+:root[data-theme="light"][data-surface="sand"] {
+  --bg: #f7f1e6;
+  --surface: #fefaf2;
+  --surface-2: #f3ecdf;
+  --surface-3: #ece3d4;
+  --ink: #2b261e;
+  --ink-soft: #5b5142;
+  --ink-faint: #62584a;
+  --hair: #e2d9c8;
+  --border: #d2c7b3;
+  --border-strong: #87795f;
+}
+:root[data-theme="dark"][data-surface="sand"] {
+  --bg: #1f1a14;
+  --surface: #28221b;
+  --surface-2: #322b22;
+  --surface-3: #3d352a;
+  --ink: #f0e9dc;
+  --ink-soft: #cbbfac;
+  --ink-faint: #b8ab96;
+  --hair: #443b2f;
+  --border: #564b3d;
+  --border-strong: #8c7f6b;
+}
+:root[data-theme="light"][data-surface="blush"] {
+  --bg: #f9f0ef;
+  --surface: #fffafa;
+  --surface-2: #f5e9e8;
+  --surface-3: #eee0df;
+  --ink: #2e2425;
+  --ink-soft: #604c4e;
+  --ink-faint: #675456;
+  --hair: #e6d6d5;
+  --border: #d8c4c4;
+  --border-strong: #8f7577;
+}
+:root[data-theme="dark"][data-surface="blush"] {
+  --bg: #201819;
+  --surface: #2a2021;
+  --surface-2: #34292a;
+  --surface-3: #403334;
+  --ink: #f3e8e8;
+  --ink-soft: #d0bdbe;
+  --ink-faint: #bda8aa;
+  --hair: #48393b;
+  --border: #5b494b;
+  --border-strong: #917c7e;
+}
+:root[data-theme="light"][data-surface="mist"] {
+  --bg: #f3f1f7;
+  --surface: #fcfbfe;
+  --surface-2: #eeebf3;
+  --surface-3: #e5e1ec;
+  --ink: #28252f;
+  --ink-soft: #534e60;
+  --ink-faint: #5b5668;
+  --hair: #dbd6e3;
+  --border: #c9c3d5;
+  --border-strong: #807990;
+}
+:root[data-theme="dark"][data-surface="mist"] {
+  --bg: #1a1822;
+  --surface: #23202c;
+  --surface-2: #2c2937;
+  --surface-3: #373343;
+  --ink: #eceaf3;
+  --ink-soft: #c5c0d3;
+  --ink-faint: #b0aac0;
+  --hair: #3d394a;
+  --border: #4e495e;
+  --border-strong: #837c95;
+}
+:root[data-theme="light"][data-surface="snow"] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f4f4f4;
+  --surface-3: #e9e9e9;
+  --ink: #1c1c1c;
+  --ink-soft: #4f4f4f;
+  --ink-faint: #595959;
+  --hair: #e0e0e0;
+  --border: #cccccc;
+  --border-strong: #808080;
+}
+:root[data-theme="dark"][data-surface="snow"] {
+  --bg: #000000;
+  --surface: #0e0e0e;
+  --surface-2: #1a1a1a;
+  --surface-3: #262626;
+  --ink: #f0f0f0;
+  --ink-soft: #c4c4c4;
+  --ink-faint: #a8a8a8;
+  --hair: #2b2b2b;
+  --border: #3d3d3d;
+  --border-strong: #757575;
 }
 
 /* ── 2. Base & reset ──────────────────────────────────────────────── */
@@ -1378,6 +1506,7 @@ textarea::placeholder {
 
 .accent-swatches {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--sp-3);
   margin-top: var(--sp-2);
 }
@@ -7024,12 +7153,14 @@ ul.allocation-confirm-subs {
 }
 
 .auth-terms-line > span:not(.toggle-ui) {
+  display: block;
   min-width: 0;
 }
 
-.auth-terms-link {
+.auth-terms-line .auth-terms-link {
   display: inline;
-  padding: 0;
+  min-height: 0;
+  padding: var(--sp-2) 0;
   font: inherit;
   vertical-align: baseline;
 }

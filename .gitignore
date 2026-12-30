@@ -40,3 +40,7 @@ website/generated/
 
 # Chinese pages of the public site (built by scripts/build-website.ts).
 website/zh-hans/
+
+# Terms and Privacy Policy pages (built from website/legal.html by scripts/build-website.ts).
+website/terms.html
+website/privacy.html

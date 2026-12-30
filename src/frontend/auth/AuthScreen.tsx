@@ -45,7 +45,7 @@ import { writeCachedBudgetAlertsEnabled } from "@/frontend/lib/hooks/useBudgetAl
 import { markSessionVerified } from "@/frontend/auth/lib/session-trust";
 import { hasAnalyticsChoiceMade, markAnalyticsChoiceMade, setConsent } from "./lib/consent";
 import { walletClient } from "./lib/wallet";
-import { TermsModal } from "./components/LegalModals";
+import { PrivacyModal, TermsModal } from "./components/LegalModals";
 import { PassphraseReset } from "./components/PassphraseReset";
 import type { ResetIdentity } from "./lib/passphrase-reset";
 import { writeCachedNotifyChannel } from "@/frontend/lib/notify-channel-cache";
@@ -183,6 +183,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
   const [analyticsChoice, setAnalyticsChoice] = useState<AnalyticsChoice | null>(null);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const identities = identityStorage.list();
   const cardRef = useRef<HTMLDivElement>(null);
   const biometricAbort = useRef<AbortController | null>(null);
@@ -218,6 +219,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
     setAnalyticsChoice(null);
     setTermsAccepted(false);
     setTermsOpen(false);
+    setPrivacyOpen(false);
   };
 
   /**
@@ -921,6 +923,15 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
                     {text}
                   </button>
                 ),
+                p: (text) => (
+                  <button
+                    type="button"
+                    className="link-btn auth-terms-link"
+                    onClick={() => setPrivacyOpen(true)}
+                  >
+                    {text}
+                  </button>
+                ),
               })}
             </span>
           </label>
@@ -936,6 +947,7 @@ export function AuthScreen({ onAuth }: AuthScreenProps) {
           </button>
         </AuthShell>
         {termsOpen ? <TermsModal onClose={() => setTermsOpen(false)} /> : null}
+        {privacyOpen ? <PrivacyModal onClose={() => setPrivacyOpen(false)} /> : null}
       </>
     );
   }

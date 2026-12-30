@@ -34,7 +34,7 @@ Read the repository instructions, README and package scripts. Follow the Pane wo
 
 ## 3. Promotional website
 
-Redesign the homepage, Support & Offers, and Commercial & Self-Hosting. Use a minimal header with the Hushkeibo identity, language selector, theme control, menu and a visible way to open the app. Give the menu clear groups, keyboard navigation, Escape handling and focus restoration.
+Redesign the homepage, Support, Commercial & Self-Hosting, Terms & Conditions and Privacy Policy. Use a minimal header with the Hushkeibo identity, language selector, theme control, menu and a visible way to open the app. Give the menu clear groups, keyboard navigation, Escape handling and focus restoration.
 
 ### Homepage sequence
 
@@ -54,7 +54,8 @@ Use **Open Hushkeibo / 打开 Hushkeibo** as the primary action. Alternate text 
 ### Secondary pages
 
 - **Commercial & Self-Hosting / 商业服务与自托管**. Present the current services in a clean editorial catalogue with clear descriptions and the existing contact action.
-- **Support & Offers / 支持与优惠**. Present tips, supporter information and affiliate offers in a compact directory. Retain commercial disclosures and existing destinations.
+- **Support Hushkeibo / 支持 Hushkeibo**. Present the tip links in a compact directory. Say that tips unlock nothing. List an affiliate offer only when the link is real, with a disclosure beside it.
+- **Terms & Conditions / 条款与条件** and **Privacy Policy / 隐私政策**. Set the shared legal text in one narrow column with plain headings.
 - Keep existing English URLs and meaningful anchor links. Preserve public contact destinations, disclosures and product claims. Confirm privacy wording against current behavior before changing it.
 
 ## 4. Application
@@ -148,7 +149,7 @@ Use **马来西亚令吉**, **雇员公积金（EPF）**, **社会保险（SOCSO
 
 - Define typed English and Chinese message catalogs with matching keys and interpolation parameters. Use semantic keys such as `nav.transactions`, `transaction.add` and `routine.streak`. Translate full messages with named placeholders and use locale-aware date, time and number formatters. Retain the existing money formatter's sign, currency and precision behavior. Use English fallback for a missing translation and test catalog completeness.
 - Resolve the app language in this order. Use a supported explicit `lang` query value, then the saved choice, then a supported browser language preference, then English. Normalize Simplified Chinese preferences to `zh-Hans`. Store the app choice locally, set document `lang`, and consume the query parameter without disturbing other parameters or the fragment. Preserve current routes, form values, editors, wallet, filters and focus during an in-app language switch.
-- Render complete static translations of the three public pages using `scripts/build-website.ts`. Keep English at the existing URLs and publish Chinese equivalents at `/zh-hans/`, `/zh-hans/offers.html` and `/zh-hans/services.html`. Make the switch link to the equivalent page and preserve equivalent anchors. Update localized metadata, canonicals, alternate language links and sitemap. Keep direct page loads and navigation usable without JavaScript.
+- Render complete static translations of the five public pages using `scripts/build-website.ts`. Keep English at the existing URLs and publish Chinese equivalents at the same paths under `/zh-hans/`. Make the switch link to the equivalent page and preserve equivalent anchors. Update localized metadata, canonicals, alternate language links and sitemap. Keep direct page loads and navigation usable without JavaScript.
 - Offer **English / 简体中文** on public pages, before sign-in and in app preferences. The site and app use separate origins. Pass `?lang=en` or `?lang=zh-Hans` on Open Hushkeibo links. Validate the value in the app and preserve other URL parameters.
 - Localize all first-party UI text, including accessibility labels, validation, error messages, tooltips, charts, empty states, terms and privacy explanations, release notes, search destinations and locally generated notifications. Map recognized API errors to translated messages. For server-generated reminders and emails, use the user's supported locale where the existing delivery path has it. Keep English as the default when it does not and document the resulting coverage.
 - Translate system labels at render time. Preserve user-entered notes, custom categories, encrypted content, identifiers, addresses and stored settings. Keep export and backup wire formats stable.
@@ -171,4 +172,4 @@ bun run build
 bun scripts/build-website.ts
 ```
 
-Delivery is complete when all three promotional pages and all 18 app destinations plus account and supporting surfaces are redesigned, both locales are usable end to end, existing behavior passes regression checks, and desktop and mobile Chrome captures demonstrate the result. Deliver the implementation and verification summary for review before production deployment.
+Delivery is complete when all five promotional pages and all 18 app destinations plus account and supporting surfaces are redesigned, both locales are usable end to end, existing behavior passes regression checks, and desktop and mobile Chrome captures demonstrate the result. Deliver the implementation and verification summary for review before production deployment.

@@ -6,7 +6,7 @@ import { api, ApiError } from "@/frontend/lib/api";
 import { updateApp } from "@/frontend/lib/pwa/update";
 import { TERMS_VERSION, termsUpdated } from "@/lib/legal";
 import { useRef, useState } from "react";
-import { TermsModal } from "./LegalModals";
+import { PrivacyModal, TermsModal } from "./LegalModals";
 
 type TermsGateProps = {
   /** Called with the accepted version straight from the PATCH response —
@@ -33,6 +33,7 @@ export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGa
   const [outdated, setOutdated] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   useEnter(cardRef);
 
@@ -71,6 +72,9 @@ export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGa
           <p className="auth-lead">{t("terms.changedNote", { TERMS_UPDATED: termsUpdated() })}</p>
           <button type="button" className="link-btn u-gap-top" onClick={() => setTermsOpen(true)}>
             {t("terms.readFull")}
+          </button>
+          <button type="button" className="link-btn u-gap-top" onClick={() => setPrivacyOpen(true)}>
+            {t("terms.readPrivacy")}
           </button>
           <label className="toggle-line auth-terms-line u-gap-top">
             <input
@@ -117,6 +121,7 @@ export function TermsGate({ onAccepted, onSignOut, signingOut = false }: TermsGa
         </div>
       </div>
       {termsOpen ? <TermsModal onClose={() => setTermsOpen(false)} /> : null}
+      {privacyOpen ? <PrivacyModal onClose={() => setPrivacyOpen(false)} /> : null}
     </>
   );
 }

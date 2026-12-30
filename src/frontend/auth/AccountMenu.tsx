@@ -16,7 +16,7 @@ import type { ComponentProps } from "react";
 import { DataPrivacyModal } from "./components/DataPrivacyModal";
 import { ImportExportModal } from "./components/ImportExportModal";
 import { Identicon } from "./components/Identicon";
-import { CopyrightModal, TermsModal } from "./components/LegalModals";
+import { CopyrightModal, PrivacyModal, TermsModal } from "./components/LegalModals";
 import { NavigationModal } from "./components/NavigationModal";
 import { PreferencesModal } from "./components/PreferencesModal";
 import { RecoveryReveal } from "./components/RecoveryReveal";
@@ -93,6 +93,7 @@ export function AccountMenu({
       recovery: () => setReveal(true),
       support: () => setSupportOpen(true),
       terms: () => setTermsOpen(true),
+      "privacy-policy": () => setPrivacyOpen(true),
       copyright: () => setCopyrightOpen(true),
       tour: () => onTakeTour?.(),
       timezone: () => {
@@ -121,6 +122,7 @@ export function AccountMenu({
   const [navOpen, setNavOpen] = useState(false);
   const [csvOpen, setCsvOpen] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [copyrightOpen, setCopyrightOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const [supporterSince, setSupporterSince] = useState<string | undefined>(undefined);
@@ -345,6 +347,16 @@ export function AccountMenu({
             className="am-item"
             type="button"
             onClick={() => {
+              setPrivacyOpen(true);
+              setOpen(false);
+            }}
+          >
+            <Icon name="shield" size={16} /> {t("account.privacyPolicy")}
+          </button>
+          <button
+            className="am-item"
+            type="button"
+            onClick={() => {
               setCopyrightOpen(true);
               setOpen(false);
             }}
@@ -426,6 +438,7 @@ export function AccountMenu({
         />
       ) : null}
       {termsOpen ? <TermsModal onClose={() => setTermsOpen(false)} /> : null}
+      {privacyOpen ? <PrivacyModal onClose={() => setPrivacyOpen(false)} /> : null}
       {copyrightOpen ? <CopyrightModal onClose={() => setCopyrightOpen(false)} /> : null}
       {supportOpen ? <SupportModal onClose={() => setSupportOpen(false)} /> : null}
     </div>

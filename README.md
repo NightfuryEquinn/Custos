@@ -60,7 +60,7 @@ Off until the user turns it on. General wellness only, not medical advice, and f
 - **Device passphrase vault** — recovery-phrase quiz on create; keys wrapped locally with PBKDF2 + AES-GCM instead of plaintext `localStorage`. A forgotten passphrase can be reset on the unlock screen with the recovery phrase; this happens on the device and turns Face ID off.
 - **Face ID / Touch ID unlock** — optional WebAuthn PRF biometric unlock per device; auto-prompts on open once enrolled, with the passphrase/button as fallback. An explicit sign-out turns auto-prompt off until next sign-in.
 - **Delete account** — **Account → Data & privacy → Delete Account** removes the account and everything it owns. It asks for the device passphrase and the recovery phrase, then confirms once more. The server also needs a fresh challenge signed by the account key, so a session cookie alone cannot delete anything. This device is wiped of that identity; other devices are signed out but keep their local copy until cleared.
-- **Theming** — system-aware dark mode meeting **WCAG 2.1 AA** contrast; eight accents and four surface palettes. New profiles start with vermilion on paper. Existing profiles keep their selected preset and receive its updated colors across devices.
+- **Theming** — system-aware dark mode meeting **WCAG 2.1 AA** contrast; twelve accents and eight base colors. `src/lib/colors.test.ts` checks that every pair stays readable and that the lists match `ledger.css`. New profiles start with vermilion on paper. Existing profiles keep their selected preset and receive its updated colors across devices.
 - **English and Simplified Chinese** — switch under **Account → Preferences**, or open the app with `?lang=en` or `?lang=zh-Hans`. The choice is stored on the device and works offline. Without a saved choice, the app follows the browser language and falls back to English. Names, notes and other text you enter are never translated. Reminder emails and pushes sent by the server stay in English; budget alerts shown by the open app use the selected language.
 - **Sessions & privacy** — HttpOnly cookies with sliding rotation, per-device revoke, local-data clear, and opt-in statistics under **Account → Data & privacy**.
 - **Encrypted backup** — one pack covering ledger data (the full schedule, not only the viewed month) and account/profile settings (notify email, timezone, Reflections times, theme, accent and base color, nav layout), encrypted with your ledger key, download/restore via **Account → Exports & imports**. Restore keeps the original document ids so linked rows stay connected.
@@ -123,7 +123,7 @@ src/
 ├── schemas/              # Zod schemas (shared API validation)
 ├── lib/                  # i18n (messages in both languages), glyphs, recurring, schedule, timezone, budget-alerts, security-headers,
 │                         # delete-scope, account-retention, nudge, level, health, version, accents, surfaces,
-│                         # auth-message, legal, support-links (shared)
+│                         # auth-message, legal, support-links (shared); i18n/legal-text holds the Terms and Privacy Policy
 └── frontend/
     ├── app/              # Root, LedgerApp
     ├── auth/             # wallet sign-in, device vault, backups, account menu, session UI
@@ -304,7 +304,7 @@ The user-facing version lives in [`src/lib/version.ts`](src/lib/version.ts) as `
 
 Release notes are a newest-first list in [`src/frontend/lib/whats-new/release-notes.ts`](src/frontend/lib/whats-new/release-notes.ts). Prepend an entry, add its Chinese text to `release-notes-zh.ts`, and bump `APP_VERSION` to re-announce: seen-state is stored per version in `localStorage`, so any device that hasn't seen the new version gets the modal on next load.
 
-A version bump also needs `"softwareVersion"` in the JSON-LD of [`website/index.html`](website/index.html), the footer line of the three pages in `website/`, and `footer.legal` in [`website/zh-hans.ts`](website/zh-hans.ts). Nothing checks that these match `APP_VERSION`, so search for the old version before releasing. Set `<lastmod>` to the release date in [`public/sitemap.xml`](public/sitemap.xml) and in [`website/sitemap.xml`](website/sitemap.xml) for the pages that changed. `public/sw.js`'s cache-bust string is derived automatically by `build.ts` at build time.
+A version bump also needs `"softwareVersion"` in the JSON-LD of [`website/index.html`](website/index.html), the footer line of the three pages and `legal.html` in `website/`, and `footer.legal` in [`website/zh-hans.ts`](website/zh-hans.ts). Nothing checks that these match `APP_VERSION`, so search for the old version before releasing. Set `<lastmod>` to the release date in [`public/sitemap.xml`](public/sitemap.xml) and in [`website/sitemap.xml`](website/sitemap.xml) for the pages that changed. `public/sw.js`'s cache-bust string is derived automatically by `build.ts` at build time.
 
 New accounts get the notes too, after the welcome modal and any guided tour finish (welcome → tour → What's New), so they never overlap. To preview during development, delete `ledger:whatsnew:v1` in DevTools → Application → Local Storage and reload, or open **Account → What's New**.
 
@@ -498,35 +498,27 @@ curl -sS -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/j
 The official hosted app is free with full features, and always will be — nothing below gates the ledger, encryption, exports, or backups. Theming (accent + base colors) is free for every account. **Account → Support Hushkeibo** links to:
 
 - **Tips** — Ko-fi or GitHub Sponsors, one-off or recurring. Supporters can be marked with `bun run db:grant-supporter`, which shows a gradient "Since MM/YY" chip beside their name in the account menu — cosmetic only, it unlocks nothing.
-- Disclosed, non-personalized affiliate offers and B2B services on the [website](https://hushkeibo.nightfuryequinn.app/offers.html) — never inside the app, never near ledger content.
+
+The website has the same tip links on its [Support page](https://hushkeibo.nightfuryequinn.app/offers.html), and paid work on [Commercial & self-hosting](https://hushkeibo.nightfuryequinn.app/services.html). There are no ads or affiliate links.
 
 ## License
 
 Hushkeibo is proprietary ([LICENSE](LICENSE)). The repository is public for **transparency and evaluation**.
 
-- **Free to use** on the Licensor's official hosted app (full features), under the in-app Terms. Your ledger is never shared. Visit and speed statistics (Vercel) are sent only after you turn them on under Data & privacy.
+- **Free to use** on the Licensor's official hosted app (full features), under the [Terms & Conditions](https://hushkeibo.nightfuryequinn.app/terms.html) and [Privacy Policy](https://hushkeibo.nightfuryequinn.app/privacy.html). Your ledger is never shared. Visit and speed statistics (Vercel) are sent only after you turn them on under Data & privacy.
 - **Not free to self-host, rebrand, claim as your product, or offer as a competing service.** Those uses need a written commercial agreement (monthly fee, collaboration, or copyright buyout) — see [Commercial and self-hosting](https://hushkeibo.nightfuryequinn.app/services.html) for fixed-price options.
 - Contact: [xianzyip8@gmail.com](mailto:xianzyip8@gmail.com)
 - Published figures used for Health (2024 Adult Compendium of Physical Activities and others) and food data from Open Food Facts (ODbL) are credited in [NOTICE](NOTICE).
-
-### 7.0.2
-
-Patch release: backup identity, cron reliability, reminder email quota, and mermaid 12 for Transparency. No database or backup format migration. Update the app and public site together so both read 7.0.2.
-
-- Encrypted backup restore keeps document ids; export pages every schedule event.
-- Recurring cron stamps `lastScannedAt` only after a series is considered; `insertMany` is unordered and treats duplicate-key races as non-fatal.
-- Cron reminder emails use the same per-account hourly quota as confirmations and budget alerts; push is unchanged.
-- Default-wallet PATCH loads the owned wallet first; fill PATCH checks `vehicleId` ownership; first `PUT /categories` retries unique-index races.
-- Transparency uses mermaid 12.3.0 with `layout: "dagre"` (mermaid 12 defaults to ELK).
-- `engines.node` stays out of `package.json` so Vercel uses `bunVersion` from `vercel.json`.
 
 ### Public website development
 
 The English pages in `website/` are the source. `bun scripts/build-website.ts` writes the Chinese pages to `website/zh-hans/` from the copy in [`website/zh-hans.ts`](website/zh-hans.ts). Every visible string carries a `data-i18n` key (or `data-i18n-alt`, `data-i18n-content` and so on for an attribute), and the build stops when a string has no key or no translation. Links, anchors and prices must match in both languages; check them by hand.
 
+`terms.html` and `privacy.html` are built, not edited. The same script fills [`website/legal.html`](website/legal.html) from [`src/lib/i18n/legal-text.ts`](src/lib/i18n/legal-text.ts), which the app also shows in its Terms and Privacy Policy dialogs. When the meaning changes, bump `TERMS_VERSION` in [`src/lib/legal.ts`](src/lib/legal.ts); every account is then asked to accept again. The Privacy Policy names each outside service, the cookies and how long data is kept, so update it when any of those change.
+
 The pictures in `website/previews/` are captures of the app with sample data, one per language and theme. The ink-wash scenes in `website/art/` are original drawings made for Hushkeibo.
 
-On the homepage, Offers, and Services, open **Menu** by clicking, tapping, or pressing Enter or Space while it has focus. Escape closes the menu and returns focus to the button. With JavaScript disabled, **Menu** expands inline.
+On every public page, open **Menu** by clicking, tapping, or pressing Enter or Space while it has focus. Escape closes the menu and returns focus to the button. With JavaScript disabled, **Menu** expands inline.
 
 `website/music.ts` plays `website/audio.mp3` with Howler.js on every public page. It starts at 35% on the visitor's first click or key press, because browsers block sound before one, and continues from the same position on the next page. The volume and a pause are remembered.
 
@@ -549,7 +541,7 @@ The app and public site share Anime.js 4 presets and timing in `src/lib/motion.t
 
 Animate opacity and small transforms. Entrances use Anime.js's Web Animations integration where available. Keep content visible until motion starts and usable throughout. Reuse the shared cleanup and reduced-motion handling so a reveal settles on focus, unmount, or a preference change. App route transitions leave the masthead in place and fall back to an incoming animation when a snapshot is unavailable.
 
-Run `bun scripts/build-website.ts` before previewing `website/`. The GitHub Pages workflow builds the site's scripts and Chinese pages, and copies the shared fonts and the SIL Open Font License. The PWA precaches Latin and extended Latin fonts and caches other subsets as they are used. Both sites serve the fonts from their own origin.
+Run `bun scripts/build-website.ts` before previewing `website/`. The GitHub Pages workflow builds the site's scripts, legal pages and Chinese pages, and copies the shared fonts and the SIL Open Font License. The PWA precaches Latin and extended Latin fonts and caches other subsets as they are used. Both sites serve the fonts from their own origin.
 
 ### 6.6.2 interface update
 
