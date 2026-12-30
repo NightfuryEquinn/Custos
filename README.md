@@ -1,6 +1,6 @@
 # Hushkeibo
 
-Formerly **Custos**. The text that encryption keys are made from keeps the old name, because changing it would make every existing ledger unreadable. Data and backups saved under the old name still open. The old app address, `custos.nightfuryequinn.app`, must stay online **without a redirect** until everyone has moved: installed copies start from their own cache, and a redirect would stop them from updating or syncing.
+Formerly **Custos**. The text that encryption keys are made from keeps the old name, because changing it would make every existing ledger unreadable. Data and backups saved under the old name still open. The old app address, `custos.nightfuryequinn.app`, was retired in December 2026. Copies installed from it no longer sync or update; open the app at its new address instead.
 
 **[Website](https://hushkeibo.nightfuryequinn.app/)** · **[Open the app](https://hushkeiboapp.nightfuryequinn.app)**
 
@@ -390,20 +390,20 @@ The API is bundled into `api/handler.js` during `bun run build` so Vercel can re
 
 ### Environment variables
 
-Set these in **Vercel → Project → Settings → Environment Variables** for Production and Preview:
+Set these in **Vercel → Project → Settings → Environment Variables** for Production and Preview. Both use the same values, so a preview works on the **live database** and its build syncs indexes there. Anything you add, change or delete in a preview is real. To separate them, give Preview its own `MONGODB_DB`.
 
-| Variable                                                   | Description                                                                                        |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `MONGODB_URI`                                              | Atlas `mongodb+srv://…` connection string                                                          |
-| `MONGODB_DB`                                               | Database name (default: `ledger`)                                                                  |
-| `APP_ORIGIN`                                               | **Required** public app URL, e.g. `https://your-project.vercel.app` (embedded in sign-in messages) |
-| `APP_TIMEZONE`                                             | Optional — server default IANA timezone for cron/reminders (fallback: `Asia/Kuala_Lumpur`)         |
-| `NODE_ENV`                                                 | `production` (Vercel usually sets this; enables `Secure` session cookies)                          |
-| `CRON_SECRET`                                              | Secret for the cron handler (used by cron-job.org)                                                 |
-| `RESEND_API_KEY`                                           | Optional — enable schedule reminder emails and budget-alert emails                                 |
-| `EMAIL_FROM`                                               | Optional — verified sender in Resend                                                               |
-| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Optional — enable Web Push reminders alongside email                                               |
-| `EXCHANGE_RATE_API_KEY`                                    | Optional — enable FX conversion in Insights                                                        |
+| Variable                                                   | Description                                                                                                 |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `MONGODB_URI`                                              | Atlas `mongodb+srv://…` connection string                                                                   |
+| `MONGODB_DB`                                               | Database name (default: `ledger`)                                                                           |
+| `APP_ORIGIN`                                               | **Required** public app URL, e.g. `https://hushkeiboapp.nightfuryequinn.app` (embedded in sign-in messages) |
+| `APP_TIMEZONE`                                             | Optional — server default IANA timezone for cron/reminders (fallback: `Asia/Kuala_Lumpur`)                  |
+| `NODE_ENV`                                                 | `production` (Vercel usually sets this; enables `Secure` session cookies)                                   |
+| `CRON_SECRET`                                              | Secret for the cron handler (used by cron-job.org)                                                          |
+| `RESEND_API_KEY`                                           | Optional — enable schedule reminder emails and budget-alert emails                                          |
+| `EMAIL_FROM`                                               | Optional — verified sender in Resend                                                                        |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Optional — enable Web Push reminders alongside email                                                        |
+| `EXCHANGE_RATE_API_KEY`                                    | Optional — enable FX conversion in Insights                                                                 |
 
 **Region:** the API runs in Singapore (`"regions": ["sin1"]` in [`vercel.json`](vercel.json)), beside the MongoDB cluster. If the cluster moves, change both together, along with the location named in the health notice, Terms, Transparency page and website.
 
@@ -436,26 +436,26 @@ The reminder handler polls on each run and delivers when the current time falls 
 1. Create a free account at [cron-job.org](https://console.cron-job.org/signup).
 2. **Create cronjob** with:
    - **Title:** e.g. `Hushkeibo reminders`
-   - **URL:** `https://<your-app>.vercel.app/api/cron/reminders`
+   - **URL:** `https://hushkeiboapp.nightfuryequinn.app/api/cron/reminders`
    - **Schedule:** every **15 minutes** (cron expression `*/15 * * * *`)
    - **Request method:** `GET`
-   - **Request headers:** add `Authorization` with value `Bearer <CRON_SECRET>` (same secret as in Vercel env vars)
+   - **Request headers:** add `Authorization` with value `Bearer <CRON_SECRET>` (same secret as in Vercel env vars). The header must be named `Authorization`; any other name, or a missing `Bearer `, returns `401`
 3. Save and enable the job.
 
 Manual test:
 
 ```bash
 curl -sS -H "Authorization: Bearer $CRON_SECRET" \
-  "https://<your-app>.vercel.app/api/cron/reminders"
+  "https://hushkeiboapp.nightfuryequinn.app/api/cron/reminders"
 ```
 
 Expect `{ "ok": true, "reminders": { ... }, "recurring": { ... } }`.
 
 ### Release-update push (CI, not cron-job.org)
 
-`.github/workflows/notify-release.yml` listens for GitHub's `deployment_status` event (posted automatically by Vercel's GitHub integration) and, on a successful **Production** deploy, calls `POST /api/cron/notify-release` with the version from `package.json`, broadcasting an "app updated" push to every subscribed device (needs the `VAPID_*` keys; no-ops silently if unset).
+`.github/workflows/notify-release.yml` listens for GitHub's `deployment_status` event (sent by Vercel once **Settings → Git → `deployment_status` Events** is on) and, on a successful **Production** deploy, calls `POST /api/cron/notify-release` with the version from `package.json`, broadcasting an "app updated" push to every subscribed device (needs the `VAPID_*` keys; no-ops silently if unset).
 
-Add the same `CRON_SECRET` as a **GitHub Actions repository secret** and set `environment: Production` on the job (already set) so it can read a `CRON_SECRET` scoped to that environment.
+Add the same `CRON_SECRET` as a secret of the **Production** environment in GitHub (**Settings → Environments → Production**). The job already sets `environment: Production`, so it can read it.
 
 `github.event.deployment_status.target_url` is Vercel's per-deployment URL, not the production alias — if Vercel Authentication (Deployment Protection) is enabled it 401s before reaching the app. Generate a **Protection Bypass for Automation** token under Vercel Project Settings and add it as `VERCEL_AUTOMATION_BYPASS_SECRET` so the workflow's `x-vercel-protection-bypass` header can get past it.
 
@@ -464,12 +464,12 @@ Manual test:
 ```bash
 curl -sS -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" \
   -d '{"version":"3.0.0"}' \
-  "https://<your-app>.vercel.app/api/cron/notify-release"
+  "https://hushkeiboapp.nightfuryequinn.app/api/cron/notify-release"
 ```
 
 ### Verify after deploy
 
-1. **Liveness check** — `GET https://<your-app>.vercel.app/` should return `200` and serve the app shell.
+1. **Liveness check** — `GET https://hushkeiboapp.nightfuryequinn.app/` should return `200` and serve the app shell.
 2. **Sign-in** — open the app, create or restore a wallet, complete the sign-in challenge, and confirm you land in the main UI.
 3. **CRUD** — add an expense and a schedule event; refresh and confirm data persists.
 4. **Wallets** — create a second wallet, switch between them, confirm transactions stay scoped.
