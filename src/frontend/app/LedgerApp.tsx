@@ -24,6 +24,7 @@ import { armSyncTriggers, drainOutbox } from "@/frontend/lib/sync/engine";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { OfflineBanner } from "@/frontend/components/OfflineBanner";
 import { toast } from "@/frontend/lib/feedback";
+import { renewPush } from "@/frontend/lib/push/subscribe";
 import { useLifeScore } from "@/frontend/lib/hooks/useLifeScore";
 import { BrandLink, MegaMenu, Sidebar, TabBar } from "@/frontend/components/Navigation";
 import { LevelPanel } from "@/frontend/components/LevelPanel";
@@ -204,6 +205,10 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
+
+  useEffect(() => {
+    void renewPush();
+  }, [account.address]);
 
   const ledger = useLedger(account.address);
   const lifeScore = useLifeScore(

@@ -55,6 +55,8 @@ After each production deploy, `notify-release.yml` tells every subscribed device
 2. In GitHub, add `CRON_SECRET` to the **Production** environment.
 3. If Vercel Deployment Protection covers the live address, also add `VERCEL_AUTOMATION_BYPASS_SECRET`.
 
+Keep the VAPID keys the same. If they change, a device gets no pushes until the app is next opened on it.
+
 ## Database scripts
 
 These change the database in `.env`. Check which one it points to first.

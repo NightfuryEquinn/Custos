@@ -49,6 +49,16 @@ function urlBase64ToBuffer(base64: string): ArrayBuffer {
   return buffer;
 }
 
+/** Whether a subscription was made with another key; push services refuse every send to those. */
+function hasOldKey(sub: PushSubscription, key: ArrayBuffer): boolean {
+  const used = sub.options.applicationServerKey;
+  if (!used) return false;
+  const now = new Uint8Array(key);
+  const old = new Uint8Array(used);
+
+  return old.length !== now.length || old.some((byte, i) => byte !== now[i]);
+}
+
 /** Current push state for this device. */
 export async function pushStatus(): Promise<PushStatus> {
   if (!pushSupported()) {
@@ -68,7 +78,8 @@ type EnablePushResult =
 export async function enablePush(): Promise<EnablePushResult> {
   if (!pushSupported()) return { ok: false, reason: "unsupported" };
 
-  const permission = await Notification.requestPermission();
+  const permission =
+    Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
   /* "denied" is a dead end — only the browser's site settings can undo it. */
   if (permission !== "granted") return { ok: false, reason: "denied" };
 
@@ -78,12 +89,17 @@ export async function enablePush(): Promise<EnablePushResult> {
   try {
     const reg = await workerReady();
     if (!reg) return { ok: false, reason: "failed" };
-    const existing = await reg.pushManager.getSubscription();
+    const serverKey = urlBase64ToBuffer(key);
+    let existing = await reg.pushManager.getSubscription();
+    if (existing && hasOldKey(existing, serverKey)) {
+      await disablePush();
+      existing = null;
+    }
     const sub =
       existing ??
       (await reg.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToBuffer(key),
+        applicationServerKey: serverKey,
       }));
 
     const { endpoint, keys } = sub.toJSON() as {
@@ -95,6 +111,20 @@ export async function enablePush(): Promise<EnablePushResult> {
     return { ok: true };
   } catch {
     return { ok: false, reason: "failed" };
+  }
+}
+
+/**
+ * Repair push on a device that already has it on: renew a subscription made with an old server
+ * key, and register it again in case the server lost it. Never asks for permission or turns push
+ * on by itself. If the server cannot be reached, the next start tries again.
+ */
+export async function renewPush(): Promise<void> {
+  try {
+    const { permission, subscribed } = await pushStatus();
+    if (subscribed && permission === "granted") await enablePush();
+  } catch {
+    /* Offline or signed out. */
   }
 }
 
