@@ -129,6 +129,27 @@ function prefersReducedMotion() {
   return window.matchMedia(REDUCED_MOTION).matches;
 }
 
+/** Whether the main pointer is a finger, so focusing a text field opens the on-screen keyboard. */
+export function touchScreen() {
+  return window.matchMedia("(pointer: coarse)").matches;
+}
+
+/** Whether focusing this now would open a keyboard nobody asked for. */
+function opensKeyboard(element: HTMLElement) {
+  return (
+    touchScreen() &&
+    element.matches(
+      'textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])',
+    )
+  );
+}
+
+/** Move focus to a dialog itself, not to anything in it. */
+function focusPanel(panel: HTMLElement) {
+  panel.tabIndex = -1;
+  panel.focus();
+}
+
 /** Cancel a running anime.js instance. */
 function cancelAnim(anim: JSAnimation | null | undefined) {
   anim?.cancel();
@@ -288,16 +309,14 @@ export function useModalMotion(
       if (dialogStack.at(-1) !== entry) return;
       // Respect an autoFocus the modal already set; otherwise prefer a field,
       // then the safe footer action (Cancel), never the header close button.
+      // On touch a field waits for a tap, so the keyboard stays closed.
       if (document.activeElement !== panel && panel.contains(document.activeElement)) return;
       const initial =
         panel.querySelector<HTMLElement>(
           '[data-autofocus], input:not([type="hidden"]):not(:disabled), textarea:not(:disabled)',
         ) ?? panel.querySelector<HTMLElement>(".modal-foot button:not(:disabled)");
-      if (initial) initial.focus();
-      else {
-        panel.tabIndex = -1;
-        panel.focus();
-      }
+      if (initial && !opensKeyboard(initial)) initial.focus();
+      else focusPanel(panel);
     });
     const trap = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || dialogStack.at(-1) !== entry) return;
@@ -310,8 +329,7 @@ export function useModalMotion(
       const last = elements.at(-1);
       if (!first) {
         event.preventDefault();
-        panel.tabIndex = -1;
-        panel.focus();
+        focusPanel(panel);
         return;
       }
       if (
@@ -344,7 +362,12 @@ export function useModalMotion(
           (element) =>
             element?.isConnected && !panel.contains(element) && !element.closest("[inert]"),
         );
-        target?.focus({ preventScroll: true });
+        if (!target) return;
+        if (!opensKeyboard(target)) target.focus({ preventScroll: true });
+        else {
+          const around = target.closest<HTMLElement>('[role="dialog"]');
+          if (around) focusPanel(around);
+        }
       }
     };
   }, [active, panelRef, scrimRef]);

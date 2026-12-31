@@ -1,3 +1,4 @@
+import { touchScreen } from "@/frontend/lib/animate";
 import { errorText } from "@/frontend/lib/error-text";
 import { Icon } from "@/frontend/components/ui";
 import { fmtNumber } from "@/frontend/lib/data";
@@ -369,7 +370,7 @@ export function ItemsEditor({
             type="search"
             autoComplete="off"
             maxLength={80}
-            autoFocus
+            autoFocus={!touchScreen()}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);

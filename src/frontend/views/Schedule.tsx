@@ -603,11 +603,6 @@ export function EventModal({
     if (endDate < next) setEndDate(shiftIso(next, span - 1));
   };
 
-  const titleRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (titleRef.current) titleRef.current.focus();
-  }, []);
-
   /** Toggle all-day: clear the end time, or seed it one hour after start. */
   const handleAllDayChange = (checked: boolean) => {
     setAllDay(checked);
@@ -747,7 +742,6 @@ export function EventModal({
 
         <div className="modal-body modal-scroll">
           <input
-            ref={titleRef}
             className="ev-title-in"
             type="text"
             placeholder={t("event.titleHint")}

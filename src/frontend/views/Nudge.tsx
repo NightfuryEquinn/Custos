@@ -610,7 +610,6 @@ export const Nudge = forwardRef<
                         className="text-in wallet-field"
                         value={title}
                         maxLength={60}
-                        autoFocus
                         placeholder={t("nudge.titleHint")}
                         onChange={(e) => setTitle(e.target.value)}
                       />

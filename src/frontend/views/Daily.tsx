@@ -630,7 +630,6 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
                           className="text-in wallet-field"
                           value={title}
                           maxLength={120}
-                          autoFocus
                           onChange={(e) => setTitle(e.target.value)}
                         />
                       </div>

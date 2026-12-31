@@ -236,7 +236,6 @@ function PlanEditor({
               className="text-in wallet-field"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              autoFocus
               placeholder={t("plan.nameHint")}
             />
 

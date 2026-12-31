@@ -1101,7 +1101,6 @@ function AddExpenseModal({
   const visibleCategories = kind === "income" ? incomeCategories : expenseCategories;
   const showCapitalPicker =
     !locked && kind === "expense" && isSavingsCategory(catById[catId]) && capitalPlans.length > 0;
-  const amtRef = useRef<HTMLInputElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLFormElement>(null);
   const { dismiss } = useModalMotion(scrimRef, panelRef, {
@@ -1109,10 +1108,6 @@ function AddExpenseModal({
     onDismiss: busy ? false : onClose,
     dirty: fields !== baseline,
   });
-
-  useEffect(() => {
-    if (amtRef.current) amtRef.current.focus();
-  }, []);
 
   const switchKind = (next: "expense" | "income") => {
     setKind(next);
@@ -1274,7 +1269,6 @@ function AddExpenseModal({
               {cur.symbol}
             </span>
             <input
-              ref={amtRef}
               type="text"
               inputMode="text"
               placeholder="0.00"

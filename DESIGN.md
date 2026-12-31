@@ -63,6 +63,7 @@ More in [docs/website.md](docs/website.md#motion).
 
 - Dialogs are centered on large screens and sheets on phones.
 - Escape closes, Enter saves, and focus returns to where it was.
+- On phones and tablets no form opens the keyboard by itself. A dialog focuses its first field on computers only, so leave out `autoFocus`. Tapping a value to edit it may open the keyboard.
 - **No focus outline.** This is the owner's decision and a known exception to WCAG 2.4.7. Every control must still work by keyboard.
 - Delete dialogs put Cancel on the left and the red action on the right. **Delete Account is swapped**: plain Delete on the left, red Cancel on the right, so the usual press backs out.
 

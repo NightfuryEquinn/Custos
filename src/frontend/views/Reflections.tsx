@@ -431,7 +431,6 @@ function QuestDialog({
           className="text-in wallet-field"
           value={title}
           maxLength={120}
-          autoFocus
           placeholder={t("quest.titleHint")}
           onChange={(event) => setTitle(event.target.value)}
         />

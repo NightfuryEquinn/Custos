@@ -156,7 +156,6 @@ function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
           <div className="journal-search">
             <Icon name="search" />
             <input
-              autoFocus
               role="combobox"
               aria-label={t("search.title")}
               aria-autocomplete="list"

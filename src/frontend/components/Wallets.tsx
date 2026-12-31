@@ -3,7 +3,7 @@ import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { evaluateExpression, isPlainNumber } from "@/frontend/lib/arithmetic";
 import { useSearchReveal } from "@/frontend/lib/search/reveal";
-import { useModalMotion } from "@/frontend/lib/animate";
+import { touchScreen, useModalMotion } from "@/frontend/lib/animate";
 import { fmtMoney, fmtNumber, getCurrency, roundMoney } from "@/frontend/lib/data";
 import type { FinancialWallet } from "@/frontend/lib/types";
 import { toast } from "@/frontend/lib/feedback";
@@ -274,7 +274,7 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
                 placeholder={t("wallet.nameHint")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                autoFocus
+                autoFocus={!touchScreen()}
               />
 
               <label className="fld-label" htmlFor="wallet-currency">

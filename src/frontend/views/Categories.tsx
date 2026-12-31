@@ -301,7 +301,6 @@ function CategoryEditor({
               className="text-in wallet-field"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              autoFocus
               placeholder={isSub ? t("category.subName") : t("category.name")}
             />
 
