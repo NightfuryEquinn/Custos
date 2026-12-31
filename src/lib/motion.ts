@@ -5,7 +5,7 @@ const entranceCurve = [0.16, 1, 0.3, 1] as const;
 export const MOTION = {
   /* The app stays within 150–220ms; reveals on the website run a little longer. */
   app: { duration: 200, stagger: 25, travel: 6 },
-  public: { duration: 400, stagger: 60, travel: 12 },
+  public: { duration: 800, stagger: 90, travel: 28 },
   staggerLimit: 5,
   page: 220,
   hover: 180,

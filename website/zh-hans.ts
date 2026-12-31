@@ -17,6 +17,8 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "music.play": "开启音乐",
     "music.pause": "暂停音乐",
     "music.volume": "音乐音量",
+    "scene.play": "开启动画",
+    "scene.pause": "暂停动画",
     menu: "菜单",
     "menu.title": "了解 Hushkeibo",
     "menu.close": "关闭",

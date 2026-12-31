@@ -3,6 +3,7 @@ import { bindMegaMenu } from "../src/lib/mega-menu";
 import { bindRevealMotion, playPageEntrance } from "../src/lib/animation";
 import { REDUCED_MOTION } from "../src/lib/motion";
 import "./music";
+import { bindScenes, playMenuScene } from "./scene";
 
 const lenis = new Lenis({
   autoRaf: true,
@@ -34,6 +35,8 @@ window.addEventListener("pagehide", (event) => {
   if (!event.persisted) disposeReveals();
 });
 
+bindScenes(document.querySelector<HTMLButtonElement>(".scene-toggle"));
+
 /* Keep the reader at the same section when they switch language. */
 for (const link of document.querySelectorAll<HTMLAnchorElement>(".langs a"))
   link.addEventListener("click", () => (link.hash = window.location.hash));
@@ -49,7 +52,7 @@ if (menuTrigger && menuDialog?.showModal && fallback && menuLinks && menuPanel) 
   fallback.hidden = true;
   menuTrigger.hidden = false;
 
-  bindMegaMenu(menuTrigger, menuDialog, (link) => {
+  const follow = (link: HTMLAnchorElement) => {
     const destination = new URL(link.href);
     const current = new URL(window.location.href);
     // The host can serve the journal at / as well as /index.html.
@@ -72,5 +75,10 @@ if (menuTrigger && menuDialog?.showModal && fallback && menuLinks && menuPanel) 
       section.focus({ preventScroll: true });
       lenis.scrollTo(section);
     }
+  };
+
+  bindMegaMenu(menuTrigger, menuDialog, follow, {
+    onOpen: () => playMenuScene(menuDialog),
+    links: { duration: 620, stagger: 45, travel: 28, opacity: 0, limit: 16 },
   });
 }

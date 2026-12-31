@@ -339,11 +339,22 @@
             Close
           </button>
         </header>
+        <div class="menu-art" aria-hidden="true">
+          <div class="ink">
+            <span class="mist"></span><span class="mist"></span><span class="birds"></span
+            ><span class="boat"><span></span></span>
+          </div>
+        </div>
       </div>
     </dialog>
     <main id="journal">
       <section class="hero">
-        <div class="hero-art" aria-hidden="true"></div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="ink">
+            <span class="mist"></span><span class="mist"></span><span class="birds"></span
+            ><span class="boat"><span></span></span>
+          </div>
+        </div>
         <div class="hero-copy">
           <h1 data-i18n="hero.heading">
             <span data-animate="fade-up" data-animate-on="load">A Little Less Noise.</span>
@@ -358,12 +369,26 @@
             >
           </div>
         </div>
+        <button
+          type="button"
+          class="scene-toggle"
+          data-play="Play motion"
+          data-pause="Pause motion"
+          data-i18n="scene.pause"
+          data-i18n-data-play="scene.play"
+          data-i18n-data-pause="scene.pause"
+          hidden
+        >
+          Pause motion
+        </button>
       </section>
 
       <section class="wrap philosophy" id="a-day">
-        <div class="philosophy-art" aria-hidden="true" data-animate="fade-up"></div>
+        <div class="philosophy-art" aria-hidden="true" data-animate="fade-in">
+          <div class="ink"></div>
+        </div>
         <div class="philosophy-copy">
-          <h2 data-animate="fade-up" data-i18n="philosophy.heading">
+          <h2 data-animate="words" data-i18n="philosophy.heading">
             Life Needs Room. So Do the Things That Matter.
           </h2>
           <p data-animate="fade-up" data-i18n="philosophy.text">
@@ -378,14 +403,12 @@
 
       <section class="wrap money" id="features">
         <div class="chapter-copy">
-          <h2 data-animate="fade-up" data-i18n="money.heading">
-            Understand Where Your Money Goes.
-          </h2>
+          <h2 data-animate="words" data-i18n="money.heading">Understand Where Your Money Goes.</h2>
           <p data-animate="fade-up" data-i18n="money.text">
             Write down what you spend and earn, and see how much is left this month.
           </p>
         </div>
-        <figure class="shots shots--money" data-animate="fade-up">
+        <figure class="shots shots--money">
           <div class="shot shot--wide">
             <img
               class="shot-light"
@@ -433,19 +456,19 @@
           <figcaption data-i18n="sample">Shown with sample data.</figcaption>
         </figure>
         <dl class="points">
-          <div>
+          <div data-animate="fade-up">
             <dt data-i18n="money.wallets">Wallets</dt>
             <dd data-i18n="money.wallets.text">
               Keep separate wallets, each in its own currency. Hushkeibo supports 29.
             </dd>
           </div>
-          <div>
+          <div data-animate="fade-up">
             <dt data-i18n="money.budgets">Budgets</dt>
             <dd data-i18n="money.budgets.text">
               Give a category a limit, then see what is spent, reserved and still available.
             </dd>
           </div>
-          <div>
+          <div data-animate="fade-up">
             <dt data-i18n="money.insights">Insights</dt>
             <dd data-i18n="money.insights.text">
               Compare months and find the habits that cost you most.
@@ -456,13 +479,13 @@
 
       <section class="wrap time" id="schedule">
         <div class="chapter-copy">
-          <h2 data-animate="fade-up" data-i18n="time.heading">Make Time for What Matters.</h2>
+          <h2 data-animate="words" data-i18n="time.heading">Make Time for What Matters.</h2>
           <p data-animate="fade-up" data-i18n="time.text">
             Bills, appointments and plans share one calendar. Reserve money for a bill before it is
             due, then link the payment when you make it.
           </p>
         </div>
-        <figure class="shots shots--time" data-animate="fade-up">
+        <figure class="shots shots--time">
           <div class="shot shot--wide">
             <img
               class="shot-light"
@@ -510,19 +533,19 @@
           <figcaption data-i18n="sample">Shown with sample data.</figcaption>
         </figure>
         <dl class="points">
-          <div>
+          <div data-animate="fade-up">
             <dt data-i18n="time.tasks">Tasks</dt>
             <dd data-i18n="time.tasks.text">
               Keep a list for the week, another for groceries, and as many more as you need.
             </dd>
           </div>
-          <div id="routines">
+          <div id="routines" data-animate="fade-up">
             <dt data-i18n="time.routines">Routines</dt>
             <dd data-i18n="time.routines.text">
               Check off daily and weekly habits, follow your streaks and look back at past weeks.
             </dd>
           </div>
-          <div>
+          <div data-animate="fade-up">
             <dt data-i18n="time.reminders">Reminders</dt>
             <dd data-i18n="time.reminders.text">
               Get event reminders by email or push. Routines and habits can remind you by push.
@@ -533,7 +556,7 @@
 
       <section class="wrap savings" id="goals">
         <div class="chapter-copy">
-          <h2 data-animate="fade-up" data-i18n="savings.heading">
+          <h2 data-animate="words" data-i18n="savings.heading">
             Small Steps, Meaningful Progress.
           </h2>
           <p data-animate="fade-up" data-i18n="savings.text">
@@ -544,7 +567,7 @@
             to save each month.
           </p>
         </div>
-        <figure class="shots shots--savings" data-animate="fade-up">
+        <figure class="shots shots--savings">
           <div class="shot shot--phone">
             <img
               class="shot-light"
@@ -595,8 +618,8 @@
 
       <section class="band" id="tools">
         <div class="wrap tools">
-          <h2 data-animate="fade-up" data-i18n="tools.heading">Tools for Everyday Life.</h2>
-          <figure class="tool" data-animate="fade-up">
+          <h2 data-animate="words" data-i18n="tools.heading">Tools for Everyday Life.</h2>
+          <figure class="tool">
             <div class="shot shot--crop">
               <img
                 class="shot-light"
@@ -619,14 +642,14 @@
                 data-i18n-alt="tools.alt.vehicle"
               />
             </div>
-            <figcaption>
+            <figcaption data-animate="fade-up">
               <h3 data-i18n="tools.vehicles">Vehicle Records</h3>
               <p data-i18n="tools.vehicles.text">
                 Log fuel or charging and see what each vehicle costs to run.
               </p>
             </figcaption>
           </figure>
-          <figure class="tool" data-animate="fade-up">
+          <figure class="tool">
             <div class="shot shot--crop">
               <img
                 class="shot-light"
@@ -649,7 +672,7 @@
                 data-i18n-alt="tools.alt.calculator"
               />
             </div>
-            <figcaption>
+            <figcaption data-animate="fade-up">
               <h3 data-i18n="tools.calculator">Budget Calculator</h3>
               <p data-i18n="tools.calculator.text">
                 Estimate deductions such as EPF, SOCSO, EIS and PCB, then divide what is left
@@ -669,7 +692,7 @@
 
       <section class="wrap savings" id="health">
         <div class="chapter-copy">
-          <h2 data-animate="fade-up" data-i18n="health.heading">Eat and Move with Care.</h2>
+          <h2 data-animate="words" data-i18n="health.heading">Eat and Move with Care.</h2>
           <p data-animate="fade-up" data-i18n="health.text">
             Log your meals and see calories and nutrients for the day. Track water against a daily
             goal, with reminders if you want them. Save a day you like as a template, and see
@@ -683,7 +706,7 @@
             general wellness, not medical advice.
           </p>
         </div>
-        <figure class="shots shots--savings" data-animate="fade-up">
+        <figure class="shots shots--savings">
           <div class="shot shot--phone">
             <img
               class="shot-light"
@@ -734,13 +757,13 @@
 
       <section class="wrap privacy" id="privacy">
         <div class="chapter-copy">
-          <h2 data-animate="fade-up" data-i18n="privacy.heading">Your Life Is Yours.</h2>
+          <h2 data-animate="words" data-i18n="privacy.heading">Your Life Is Yours.</h2>
           <p data-animate="fade-up" data-i18n="privacy.text">
             You sign in with a key that you hold. Hushkeibo has no copy of it and cannot reset it.
           </p>
         </div>
         <dl class="points points--stack">
-          <div>
+          <div data-animate="fade-up">
             <dt data-i18n="privacy.encrypted">What Is Encrypted</dt>
             <dd data-i18n="privacy.encrypted.text">
               Your device encrypts transaction amounts and notes, wallet names, to-do text, meals,
@@ -748,7 +771,7 @@
               was added may still have readable fields.
             </dd>
           </div>
-          <div>
+          <div data-animate="fade-up">
             <dt data-i18n="privacy.visible">What Hushkeibo Can See</dt>
             <dd data-i18n="privacy.visible.text">
               Your sign-in address, and a notification email if you add one. Record dates, whether
@@ -758,7 +781,7 @@
               Accounts inactive for over 90 days may be deleted along with their data.
             </dd>
           </div>
-          <div>
+          <div data-animate="fade-up">
             <dt data-i18n="privacy.reminders">What Reminders Share</dt>
             <dd data-i18n="privacy.reminders.text">
               A reminder needs readable text to reach you, such as an event’s title, a Nudge’s
@@ -768,7 +791,7 @@
               and totals.
             </dd>
           </div>
-          <div>
+          <div data-animate="fade-up">
             <dt data-i18n="privacy.offline">What Works Offline</dt>
             <dd data-i18n="privacy.offline.text">
               Once your records are downloaded, keep adding entries, tasks and events. Changes sync
@@ -777,15 +800,15 @@
             </dd>
           </div>
         </dl>
-        <p class="aside" data-i18n="privacy.more">
+        <p class="aside" data-animate="fade-up" data-i18n="privacy.more">
           The Transparency page in the app lists every stored field.
         </p>
       </section>
 
       <section class="wrap faq" id="faq">
-        <h2 data-animate="fade-up" data-i18n="faq.heading">Questions</h2>
+        <h2 data-animate="words" data-i18n="faq.heading">Questions</h2>
         <div>
-          <details>
+          <details data-animate="fade-up">
             <summary data-i18n="faq.start">How Do I Get Started?</summary>
             <p data-i18n="faq.start.text">
               Open Hushkeibo and create an identity or restore your recovery phrase. Save the phrase
@@ -793,7 +816,7 @@
               address is required for sign-in.
             </p>
           </details>
-          <details>
+          <details data-animate="fade-up">
             <summary data-i18n="faq.offline">What Works Offline?</summary>
             <p data-i18n="faq.offline.text">
               After the app and records finish downloading, daily expense entries, tasks, events,
@@ -802,7 +825,7 @@
               actions require a connection.
             </p>
           </details>
-          <details>
+          <details data-animate="fade-up">
             <summary data-i18n="faq.free">Is It Free?</summary>
             <p data-i18n="faq.free.text">
               All features are free on the official host. Optional tips never gate a feature. The
@@ -810,7 +833,7 @@
               self-hosting or rebranding requires a written commercial agreement.
             </p>
           </details>
-          <details>
+          <details data-animate="fade-up">
             <summary data-i18n="faq.key">Can You Recover My Key?</summary>
             <p data-i18n="faq.key.text">
               No. Your recovery phrase is the way to restore your identity on another device.
@@ -822,14 +845,19 @@
 
       <section class="closing">
         <div class="closing-copy">
-          <h2 data-animate="fade-up" data-i18n="closing.heading">
+          <h2 data-animate="words" data-i18n="closing.heading">
             Give the Things That Matter a Little More Room.
           </h2>
           <a class="btn" href="https://hushkeiboapp.nightfuryequinn.app/?lang=en" data-i18n="open"
             >Open Hushkeibo</a
           >
         </div>
-        <div class="closing-art" aria-hidden="true"></div>
+        <div class="closing-art" aria-hidden="true">
+          <div class="ink">
+            <span class="mist"></span><span class="mist"></span><span class="birds"></span
+            ><span class="boat"><span></span></span>
+          </div>
+        </div>
       </section>
     </main>
     <footer class="footer">

@@ -14,10 +14,10 @@ Before finishing UI work, verify (or adjust CSS for) roughly:
 
 | Class | Width | Expectations |
 | --- | --- | --- |
-| Desktop | ?1280px | Sidebar, full content width, multi-column layouts |
-| Laptop | 1024?1279px | Sidebar, fluid columns without overflow |
-| Tablet | 640?1023px | Bottom navigation and More sheet; touch targets ?44px |
-| Phone | ?639px | Single column, readable type, no page overflow |
+| Desktop | ≥1280px | Sidebar, full content width, multi-column layouts |
+| Laptop | 1024–1279px | Sidebar, fluid columns without overflow |
+| Tablet | 640–1023px | Bottom navigation and More sheet; touch targets ≥44px |
+| Phone | ≤639px | Single column, readable type, no page overflow |
 
 Use the current 639px, 1023px and 1279px tiers in `journal.css` and `website/site.css`.
 Also verify 360px phones, tablet landscape and 200% zoom. Update the stylesheet that

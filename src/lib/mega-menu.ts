@@ -1,5 +1,5 @@
 import { animate } from "animejs";
-import { staggerChildren } from "./animation";
+import { staggerChildren, type StaggerOptions } from "./animation";
 import { MOTION, REDUCED_MOTION } from "./motion";
 
 /** Enhance a native dialog with the shared journal menu motion and link behavior. */
@@ -7,7 +7,7 @@ export function bindMegaMenu(
   trigger: HTMLButtonElement,
   dialog: HTMLDialogElement,
   navigate: (link: HTMLAnchorElement) => void,
-  { onOpen }: { onOpen?: () => void } = {},
+  { onOpen, links: linkMotion }: { onOpen?: () => void; links?: StaggerOptions } = {},
 ) {
   const panel = dialog.querySelector<HTMLElement>(".mega-menu-panel")!;
   const nav = panel.querySelector<HTMLElement>(".mega-menu-body")!;
@@ -78,6 +78,7 @@ export function bindMegaMenu(
         stagger: MOTION.megaMenu.stagger,
         travel: 6,
         opacity: 0.65,
+        ...linkMotion,
       },
     );
   }

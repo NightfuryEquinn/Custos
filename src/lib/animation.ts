@@ -1,4 +1,4 @@
-import { animate, waapi } from "animejs";
+import { animate, splitText, stagger as staggerBy, waapi } from "animejs";
 import { createRevealObserver, MOTION, REDUCED_MOTION } from "./motion";
 
 const presets = {
@@ -23,6 +23,8 @@ type EntranceOptions = {
   ease?: "enter" | "exit";
   settled?: () => void;
 };
+
+export type StaggerOptions = EntranceOptions & { stagger?: number; limit?: number };
 
 const active = new WeakMap<HTMLElement, () => void>();
 
@@ -122,17 +124,44 @@ export function playEntrance(element: HTMLElement, options: EntranceOptions = {}
   );
 }
 
-export function staggerChildren(
-  children: Iterable<HTMLElement>,
-  options: EntranceOptions & { stagger?: number } = {},
-) {
-  const { stagger = MOTION[options.surface ?? "app"].stagger, ...entrance } = options;
+export function staggerChildren(children: Iterable<HTMLElement>, options: StaggerOptions = {}) {
+  const {
+    stagger = MOTION[options.surface ?? "app"].stagger,
+    limit = MOTION.staggerLimit,
+    ...entrance
+  } = options;
   const stops = Array.from(children)
-    .slice(0, MOTION.staggerLimit)
+    .slice(0, limit)
     .map((element, index) =>
       playEntrance(element, { ...entrance, delay: (options.delay ?? 0) + index * stagger }),
     );
   return () => stops.forEach((stop) => stop?.());
+}
+
+/** Bring a heading in word by word, then put its plain text back. */
+function wordsEntrance(
+  element: HTMLElement,
+  { duration, delay, opacity }: { duration: number; delay: number; opacity: number },
+  settled?: () => void,
+) {
+  let split: ReturnType<typeof splitText> | undefined;
+
+  return play(
+    element,
+    (onComplete) => {
+      split = splitText(element, { words: true });
+      return animate(split.words, {
+        opacity: [opacity, 1],
+        translateY: ["0.45em", 0],
+        duration,
+        delay: staggerBy(MOTION.public.stagger, { start: delay }),
+        ease: MOTION.enterEase,
+        onComplete,
+      });
+    },
+    () => split?.revert(),
+    settled,
+  );
 }
 
 /** Animate an aria-hidden visual value beside its equivalent static accessible text. */
@@ -200,12 +229,17 @@ function animateElement(
   const key = settings.animate ?? "fade-up";
   const preset = Object.hasOwn(presets, key) ? (key as Preset) : "fade-up";
   const stagger = number(settings.animateStagger, timing.stagger, 200);
+  const delay = number(settings.animateDelay, 0, 500) + order * stagger;
+  const opacity = settings.animateOn === "load" || surface === "app" || alreadyVisible ? 0.72 : 0;
+  /* Chinese has no spaces, so split words would wrap at different places than the plain line. */
+  if (key === "words" && !target.closest(":lang(zh)"))
+    return wordsEntrance(target, { duration, delay, opacity }, settled);
   return playEntrance(target, {
     preset,
     surface,
     duration,
-    delay: number(settings.animateDelay, 0, 500) + order * stagger,
-    opacity: settings.animateOn === "load" || surface === "app" || alreadyVisible ? 0.72 : 0,
+    delay,
+    opacity,
     ease: settings.animateEasing === "exit" ? "exit" : "enter",
     settled,
   });

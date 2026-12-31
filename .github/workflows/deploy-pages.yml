@@ -54,7 +54,7 @@ jobs:
         run: bun scripts/build-website.ts
 
       - name: Drop website source files from the artifact
-        run: rm website/motion.ts website/music.ts website/theme.ts website/zh-hans.ts website/legal.html
+        run: rm website/motion.ts website/music.ts website/scene.ts website/theme.ts website/zh-hans.ts website/legal.html
 
       - name: Upload website folder as Pages artifact
         uses: actions/upload-pages-artifact@v3

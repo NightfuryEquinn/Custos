@@ -1,0 +1,92 @@
+# Features
+
+What each page does, and the rules that are easy to miss.
+
+## Money
+
+**Home.** The month at a glance, today's schedule, to-dos, life level and the five latest transactions.
+
+**Transactions.** Search, filter and edit. Recurring entries repeat monthly, quarterly or yearly. You can delete one, this and later ones, or the whole series.
+
+**Budgets.** Shows spent, left and **Reserved**. Reserved money comes from schedule holds on active categories.
+
+**Savings (Piggies).** Balance is deposits minus withdrawals. Money assigned to a big expense is not counted. Goals and deadlines are optional.
+
+**Big Expenses (Capitals).**
+
+- Shows Total, Saved, Paid and Unspent.
+- **Save/mo** is the need at the start of the month divided by the months left, so it stays steady when you deposit mid-month.
+- **Log** records a real payment. Deleting a plan returns its deposits to savings.
+
+**Insights.** Four questions, after the Japanese Kakeibo method: what came in, what you kept, where it went, what could change. The spending profile needs 5 active days.
+
+**Calculator.** Gross pay, minus deductions, then split between budgets. Has Malaysian presets (EPF, SOCSO, EIS, PCB, SST). **Apply to Budgets** shows a preview first, then replaces the wallet's budgets. Blank and zero amounts clear a budget.
+
+**Wallets.** 29 currencies. Each is funded by monthly income or a starting balance.
+
+**Categories.** Unused ones can be deleted. Used ones are archived, so history stays correct, or moved into another category.
+
+**Vehicles.** Fuel or charging, odometer and service records. A log can link to a transaction, and a service can link to the schedule.
+
+## Plans
+
+**Schedule.** Calendar and agenda, repeats from daily to yearly, multi-day events.
+
+- A **budget hold** reserves money for a bill. It ends when you log the payment, release it, or the date passes.
+- **Log payment** links the event and the expense.
+
+**To-Do.** As many named lists as you like.
+
+**Reminders.** By email, push or both, for events and budget alerts. Nudge, Daily, Reflections and Health use push only. Email goes only to an address confirmed by code.
+
+## Habits
+
+**Daily.** Routines for every day, chosen days or once a week.
+
+- Each tick gives 10 points. Each routine has its own streak.
+- Past days can be corrected. Future days and paused periods cannot.
+- Archive keeps points and history. Delete removes them.
+- Default reminder is 7 PM. Weekly ones go out on Monday.
+
+**Nudge.** Small repeating habits, such as drinking water.
+
+- Repeats every 30 minutes to 12 hours, or at up to 12 set times.
+- Goes quiet once the day's goal is met.
+- Turning reminders off does not stop check-ins.
+
+**Reflections.** Personal quests. Reflect once a day for 10 points, or mark one achieved for 100. Morning and night pushes default to 08:00 and 21:00.
+
+**Life level.** Worked out on the device and never sent. Level _L_ starts at `50 × L × (L − 1)` points. Meals and workouts give 10 points a day in total, however many are logged.
+
+## Health
+
+Off until turned on. For adults 18 and over. General wellness, not medical advice.
+
+**Meals.** Add foods by hand, or look them up by name or barcode in [Open Food Facts](https://world.openfoodfacts.org). Lookups go straight from the browser, only when asked. A blank nutrient means unknown, never zero.
+
+**Water.** Daily goal from the body profile. Can link to a Nudge. The notification never shows the goal, because the goal would reveal the person's sex.
+
+**Body.** BMI uses Asian adult ranges. Daily energy uses the 2023 US National Academies equations. Any target can be typed over. Automatic targets are off during pregnancy and breastfeeding.
+
+**Exercise.** Burn is `(MET − 1) × weight × hours`. It never changes the food target. A workout can link to a Daily routine.
+
+**Turning it off** deletes every health record, reminder and linked nudge.
+
+## Account and privacy
+
+- **Sign in** with a 12 or 24-word phrase made in the browser, or with a Web3 wallet.
+- **Unlock** with a device passphrase, or Face ID / Touch ID. A forgotten passphrase can be reset with the recovery phrase.
+- **Stay unlocked** is optional, per device, and lasts 12 hours.
+- **Backup** is one encrypted file with everything. CSV leaves out skipped dates, repeat end dates and holds.
+- **Offline**: daily edits queue and sync later. Wallet admin and recurring-series edits need a connection.
+- **Delete account** needs the passphrase and the recovery phrase.
+- **Statistics** are sent only if you turn them on.
+- **Transparency** lists every stored field.
+
+## Everywhere in the app
+
+- `Ctrl/Cmd + K` opens Search across wallets, records, pages and settings.
+- Every delete asks twice. Large ones ask you to type the name.
+- Escape closes and Enter saves. Unsaved edits ask before closing.
+- Switch language under **Account → Preferences**, or open with `?lang=en` or `?lang=zh-Hans`. Text you typed is never translated.
+- Reminder emails and server pushes are in English only.

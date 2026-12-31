@@ -15,6 +15,7 @@
   --border-strong: #808277;
   --accent: #a44935;
   --accent-contrast: #ffffff;
+  --wash: #343834;
   --shadow: 0 24px 60px -32px rgba(36, 38, 34, 0.4);
   --font-latin-display: "Shippori Mincho";
   --font-latin-body: "Zen Kaku Gothic Antique";
@@ -44,6 +45,7 @@
   --border-strong: #7f877b;
   --accent: #db927e;
   --accent-contrast: #191c19;
+  --wash: #747f76;
   --shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.7);
 }
 
@@ -318,6 +320,86 @@ main > section {
   cursor: pointer;
 }
 
+/* ── Ink-wash scenes ──────────────────────────────────────────────────
+ * The hills are pictures; the mist, birds and boat are laid over them and moved by scene.ts.
+ * `.ink` always keeps its picture's proportions, so the boat's percentages stay on the water.
+ */
+.ink {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: center / 100% 100% no-repeat;
+}
+.ink > * {
+  position: absolute;
+}
+.closing-art .ink,
+.menu-art .ink {
+  aspect-ratio: 12 / 5;
+  background-image: url("art/shore-light.webp");
+}
+:root[data-theme="dark"] :is(.closing-art, .menu-art) .ink {
+  background-image: url("art/shore-dark.webp");
+}
+.boat {
+  left: 24.9%;
+  top: 76.5%;
+  width: 4.43%;
+  aspect-ratio: 108 / 66;
+}
+.boat span {
+  display: block;
+  height: 100%;
+  background: var(--wash);
+  mask: url("art/boat.svg") center / contain no-repeat;
+  transform-origin: 45% 70%;
+}
+.birds {
+  left: 70%;
+  top: 34%;
+  width: 4%;
+  aspect-ratio: 2;
+  background: var(--wash);
+  mask: url("art/birds.svg") center / contain no-repeat;
+  opacity: 0.55;
+}
+.mist {
+  left: 0;
+  top: 52%;
+  width: 80%;
+  height: 24%;
+  background: radial-gradient(closest-side, var(--bg), transparent);
+  opacity: 0.85;
+}
+.mist + .mist {
+  left: 30%;
+  top: 36%;
+  width: 70%;
+  height: 18%;
+  opacity: 0.7;
+}
+.scene-toggle {
+  position: absolute;
+  bottom: 16px;
+  left: var(--gutter);
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.scene-toggle[hidden] {
+  display: none;
+}
+.scene-toggle:hover {
+  color: var(--accent);
+}
+
 /* ── Opening ──────────────────────────────────────────────────────── */
 .hero {
   position: relative;
@@ -325,20 +407,28 @@ main > section {
   min-height: max(640px, min(100svh, 1100px));
   overflow: clip;
 }
-.hero-art,
-.closing-art,
-.philosophy-art {
-  background: center bottom / cover no-repeat;
-}
 .hero-art {
   position: absolute;
-  inset: auto 0 0;
+  /* Lifted so the boat clears the motion button and the music player. */
+  inset: auto 0 64px;
   z-index: -1;
   aspect-ratio: 1080 / 1240;
-  max-height: 78%;
+  max-height: 70%;
   width: 100%;
+  mask-image: linear-gradient(transparent, #000 18%, #000 92%, transparent);
+}
+.hero-art .ink {
+  aspect-ratio: 1080 / 1240;
   background-image: url("art/hills-tall-light.webp");
-  mask-image: linear-gradient(transparent, #000 18%);
+}
+.hero-art .boat {
+  left: 59.07%;
+  top: 85.3%;
+  width: 8.2%;
+}
+.hero-art .birds {
+  top: 26%;
+  width: 8%;
 }
 .hero-copy {
   padding: 128px var(--gutter) 48px;
@@ -372,10 +462,14 @@ main > section {
   padding-top: var(--section);
 }
 .philosophy-art {
+  position: relative;
   width: 64%;
   aspect-ratio: 4 / 5;
-  background-image: url("art/islet-light.webp");
   mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+}
+.philosophy-art .ink {
+  height: 100%;
+  background-image: url("art/islet-light.webp");
 }
 .philosophy-copy {
   margin-top: 48px;
@@ -509,20 +603,24 @@ main > section {
   margin-top: 32px;
 }
 .closing-art {
+  position: relative;
   aspect-ratio: 12 / 7;
   margin-top: -8%;
-  background-image: url("art/shore-light.webp");
+  overflow: clip;
   mask-image: linear-gradient(transparent, #000 30%);
   pointer-events: none;
 }
-:root[data-theme="dark"] .hero-art {
+.closing-art .ink {
+  left: 50%;
+  width: auto;
+  height: 100%;
+  translate: -50%;
+}
+:root[data-theme="dark"] .hero-art .ink {
   background-image: url("art/hills-tall-dark.webp");
 }
-:root[data-theme="dark"] .philosophy-art {
+:root[data-theme="dark"] .philosophy-art .ink {
   background-image: url("art/islet-dark.webp");
-}
-:root[data-theme="dark"] .closing-art {
-  background-image: url("art/shore-dark.webp");
 }
 
 /* ── Support, Commercial & self-hosting, Legal ──────────────────── */
@@ -644,10 +742,22 @@ main > section {
     bottom: -2.5vw;
     max-height: 68%;
     mask-image: linear-gradient(transparent, #000 36%, #000 89%, transparent 95%);
+  }
+  .hero-art .ink {
+    aspect-ratio: 2 / 1;
     background-image: url("art/hills-light.webp");
   }
-  :root[data-theme="dark"] .hero-art {
+  :root[data-theme="dark"] .hero-art .ink {
     background-image: url("art/hills-dark.webp");
+  }
+  .hero-art .boat {
+    left: 63.33%;
+    top: 86.2%;
+    width: 4.5%;
+  }
+  .hero-art .birds {
+    top: 30%;
+    width: 4%;
   }
   .hero-copy {
     padding-top: clamp(104px, 13svh, 168px);
