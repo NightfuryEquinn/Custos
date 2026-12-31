@@ -1,6 +1,13 @@
 /** Simplified Chinese release notes: version → [lead, [title, body] per highlight, in RELEASE_NOTES order]. */
 export const RELEASE_NOTES_ZH: Record<string, readonly [string, ...(readonly [string, string])[]]> =
   {
+    "11.2.0": [
+      "存钱现在也能提升等级。",
+      [
+        "储蓄获得积分",
+        "每存 100（按钱包的货币计算），首页上的等级就增加 1 积分。以前的储蓄和大额支出计划的存款也计算在内，因此你的等级可能会一下子提高。取出储蓄时，相应的积分也会扣除。",
+      ],
+    ],
     "11.1.0": [
       "饮食记录新增饮水、更新健康目标、更多颜色、更清楚的条款，以及隐私政策。使用条款和健康数据说明已更新，因此 Hushkeibo 会请你重新同意。",
       [

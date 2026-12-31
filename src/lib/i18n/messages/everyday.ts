@@ -455,8 +455,8 @@ export const everyday = {
   "level.streak": ["Streak", "连续天数"],
   "level.best": ["Best", "最佳"],
   "level.start": [
-    "Add a quest, tick a routine or reach a goal to earn your first points.",
-    "添加人生目标、完成日常打卡或达成每日目标，即可获得第一笔积分。",
+    "Add a quest, tick a routine, reach a goal or save money to earn your first points.",
+    "添加人生目标、完成日常打卡、达成每日目标或存钱，即可获得第一笔积分。",
   ],
   "level.unavailable": ["Your Level Isn’t Available Offline Yet", "等级尚未下载到这台设备"],
   "level.up": ["You reached level {n}", "你已升到 {n} 级"],

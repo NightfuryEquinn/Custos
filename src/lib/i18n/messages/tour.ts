@@ -42,8 +42,8 @@ export const tour = {
   ],
   "tour.overview-level": ["Your Level", "你的等级"],
   "tour.overview-level.text": [
-    "Points from Reflections, Daily, Nudge, Exercise and Meals add up to one level. Select a row to open its page.",
-    "自省、日常打卡、习惯提醒、运动记录和饮食记录的积分合成一个等级。点按任意一行可打开对应页面。",
+    "Points from Reflections, Daily, Nudge, Savings, Exercise and Meals add up to one level. Every 100 saved is 1 point. Select a row to open its page.",
+    "自省、日常打卡、习惯提醒、储蓄、运动记录和饮食记录的积分合成一个等级。每存 100 得 1 积分。点按任意一行可打开对应页面。",
   ],
   "tour.overview-oldest-todo": ["To-Do", "待办事项"],
   "tour.overview-oldest-todo.text": [

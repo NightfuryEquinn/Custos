@@ -53,7 +53,7 @@ export function LevelPanel({
             strong: (text) => <strong>{text}</strong>,
           })}
         </span>
-        {today ? <span>{t("level.today", { points: count.format(today) })}</span> : null}
+        {today > 0 ? <span>{t("level.today", { points: count.format(today) })}</span> : null}
         <progress value={points - from} max={next - from} aria-label={t("level.progress")} />
         <span>{t("level.next", { points: count.format(next - points), n: level + 1 })}</span>
       </div>
@@ -77,7 +77,7 @@ export function LevelPanel({
                 </span>
                 <span className="rr-main">
                   <span className="rr-note">{navLabel(id)}</span>
-                  {sources[id].today ? (
+                  {sources[id].today > 0 ? (
                     <span className="rr-sub">
                       {t("level.today", { points: count.format(sources[id].today) })}
                     </span>

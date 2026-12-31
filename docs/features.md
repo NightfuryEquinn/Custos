@@ -58,6 +58,8 @@ What each page does, and the rules that are easy to miss.
 
 **Life level.** Worked out on the device and never sent. Level _L_ starts at `50 × L × (L − 1)` points. Meals and workouts give 10 points a day in total, however many are logged.
 
+Every 100 saved gives 1 point, in the wallet's own currency. It follows each wallet's savings balance, Big Expenses deposits included, so a withdrawal takes points back.
+
 ## Health
 
 Off until turned on. For adults 18 and over. General wellness, not medical advice.

@@ -10,6 +10,7 @@ const none: LifeInput = {
   quests: [],
   questCompletions: [],
   nudges: [],
+  savings: [],
   health: [],
 };
 /** A finished check-in. */
@@ -24,7 +25,7 @@ const tick = (routineId: string, period: string, at = `${period}T04:00:00Z`) => 
 test("a level starts exactly at its border", () => {
   for (let level = 1; level < 200; level++) {
     expect(levelOf(levelStart(level))).toBe(level);
-    expect(levelOf(levelStart(level + 1) - 10)).toBe(level);
+    expect(levelOf(levelStart(level + 1) - 1)).toBe(level);
   }
 });
 
@@ -97,4 +98,24 @@ test("achieving a quest pays 100 and bringing it back takes that away, keeping i
   expect(run(achieved)).toMatchObject({ points: 120, level: 2, today: 110 });
   expect(run(back).points).toBe(20);
   expect(back.quest).toEqual({ slots: ["morning"] });
+});
+
+test("every 100 saved is a point, following each wallet's balance", () => {
+  /** Score a list of [day, amount, wallet]. */
+  const run = (...rows: [day: string, amount: number, wallet?: string][]) =>
+    lifeScore(
+      { ...none, savings: rows.map(([day, amount, wallet = "a"]) => ({ day, amount, wallet })) },
+      TODAY,
+      ZONE,
+    );
+  const before = "2026-12-29";
+
+  expect(run([before, 99.99]).points).toBe(0);
+  expect(run([TODAY, 50], [before, 50])).toMatchObject({ points: 1, today: 1, streak: 1 });
+  expect(run([before, 33.33], [TODAY, 66.67]).points).toBe(1);
+  expect(run([before, 1000], [TODAY, -400])).toMatchObject({ points: 6, today: -4, best: 1 });
+  expect(run([TODAY, 500], [TODAY, -500])).toMatchObject({ points: 0, today: 0, streak: 0 });
+  expect(run([TODAY, 50, "a"], [TODAY, 50, "b"]).points).toBe(0);
+  expect(run([before, -900, "a"], [TODAY, 200, "b"]).points).toBe(2);
+  expect(run(["2026-12-31", 1000])).toMatchObject({ points: 0, best: 0 });
 });

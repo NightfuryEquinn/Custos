@@ -37,7 +37,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "menu.terms": "条款与条件",
     "menu.policy": "隐私政策",
     "footer.label": "页脚",
-    "footer.legal": `&copy; 2026 Yip Zi Xian。Hushkeibo v11.1.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Hushkeibo Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
+    "footer.legal": `&copy; 2026 Yip Zi Xian。Hushkeibo v11.2.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Hushkeibo Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
     "footer.disclaimer":
       "本网站免费向公众开放。背景音乐使用 Suno 制作，仅供非商业欣赏，不出售、不授权，也不属于任何付费服务。",
     "og.alt": "静水之上的水墨山景，旁边写着：少一点纷扰，多一点生活。",

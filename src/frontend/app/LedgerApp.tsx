@@ -206,7 +206,14 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
   }, []);
 
   const ledger = useLedger(account.address);
-  const lifeScore = useLifeScore(account.address, ledger.daily, ledger.nudges, ledger.health);
+  const lifeScore = useLifeScore(
+    account.address,
+    ledger.daily,
+    ledger.nudges,
+    ledger.health,
+    ledger.isLoading || ledger.usedSubIds === null ? null : ledger.accountExpenses,
+    ledger.categoryIndex,
+  );
   const liveExpenseIds = useMemo(
     () => new Set([...ledger.allExpenses, ...ledger.accountExpenses].map((e) => e.id)),
     [ledger.allExpenses, ledger.accountExpenses],
@@ -1267,7 +1274,10 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                       <LevelPanel
                         score={lifeScore}
                         loading={
-                          ledger.daily.loading || ledger.nudges.loading || ledger.health.loading
+                          ledger.daily.loading ||
+                          ledger.nudges.loading ||
+                          ledger.health.loading ||
+                          ledger.savingsLoading
                         }
                         healthOn={ledger.health.allowed}
                         setView={setView}

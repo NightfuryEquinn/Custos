@@ -41,6 +41,18 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "11.2.0",
+    date: "December 2026",
+    lead: "Saving money now raises your level.",
+    highlights: [
+      {
+        icon: "piggy",
+        title: "Savings Earn Points",
+        body: "Every 100 you save is 1 point toward your level on Home, in your wallet's own currency. Past savings and Big Expenses deposits count too, so your level may jump. Taking money out takes its points back.",
+      },
+    ],
+  },
+  {
     version: "11.1.0",
     date: "December 2026",
     lead: "Water in Meals, updated health targets, new colors, clearer Terms and a Privacy Policy. The Terms and the health data notice have changed, so Hushkeibo asks you to accept them again.",

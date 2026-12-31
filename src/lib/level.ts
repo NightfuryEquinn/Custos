@@ -1,5 +1,5 @@
 /**
- * Life level: points from Reflections, Daily, Nudge, Exercise and Meals added into one score.
+ * Life level: points from Reflections, Daily, Nudge, Savings, Exercise and Meals in one score.
  * Always worked out from the records on this device; nothing here is stored or sent.
  */
 import {
@@ -17,8 +17,18 @@ import { shiftIso } from "@/lib/schedule";
 /** Every daily act is worth the same as a Daily tick; achieving a quest is worth ten of them. */
 export const ACHIEVED_POINTS = 100;
 
+/** Cents saved for one point: 100 in the wallet's own currency. */
+const CENTS_PER_POINT = 100 * 100;
+
 /** Each source is the page its points come from. */
-export const LEVEL_SOURCES = ["reflections", "daily", "nudge", "exercise", "meals"] as const;
+export const LEVEL_SOURCES = [
+  "reflections",
+  "daily",
+  "nudge",
+  "piggies",
+  "exercise",
+  "meals",
+] as const;
 export type LevelSource = (typeof LEVEL_SOURCES)[number];
 
 export type LifeInput = {
@@ -27,6 +37,8 @@ export type LifeInput = {
   quests: DailyRoutine[];
   questCompletions: DailyCompletion[];
   nudges: Pick<Nudge, "target" | "progress" | "history">[];
+  /** Deposits, with withdrawals as negative amounts. */
+  savings: { wallet: string; day: string; amount: number }[];
   /** Empty until health data is turned on. */
   health: HealthRecord[];
 };
@@ -75,6 +87,9 @@ function tickDay(completion: DailyCompletion, routine: DailyRoutine | undefined,
   return weekStart(day) === period ? day : period;
 }
 
+/** Points a wallet's savings balance is worth. An overdrawn one is worth none. */
+const savedPoints = (cents: number) => Math.max(0, Math.floor(cents / CENTS_PER_POINT));
+
 /**
  * Add everything up. Meals and workouts count once a day however many are logged, so eating or
  * training more never pays more.
@@ -97,6 +112,23 @@ export function lifeScore(input: LifeInput, today: string, zone: string): LifeSc
   for (const { history, progress, target } of input.nudges)
     for (const [day, count] of Object.entries({ ...history, [progress.day]: progress.count }))
       if (count >= target) add("nudge", day);
+
+  /* Points follow each wallet's balance, so moving the same money in and out earns nothing. */
+  const saved = new Map<string, number>();
+  for (const { wallet, day, amount } of input.savings) {
+    if (day > today) continue;
+    const key = `${day} ${wallet}`;
+    saved.set(key, (saved.get(key) ?? 0) + Math.round(amount * 100));
+  }
+  const balances = new Map<string, number>();
+  for (const key of [...saved.keys()].sort()) {
+    const [day, wallet] = key.split(" ") as [string, string];
+    const from = balances.get(wallet) ?? 0;
+    const to = from + saved.get(key)!;
+    balances.set(wallet, to);
+    const points = savedPoints(to) - savedPoints(from);
+    if (points) add("piggies", day, points);
+  }
 
   for (const [kind, source] of [
     ["session", "exercise"],
@@ -127,7 +159,7 @@ export function lifeScore(input: LifeInput, today: string, zone: string): LifeSc
     from: levelStart(level),
     next: levelStart(level + 1),
     ...dayStreak(
-      earned.map((award) => award.day),
+      earned.flatMap((award) => (award.points > 0 ? award.day : [])),
       today,
     ),
     sources,
