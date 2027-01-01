@@ -22,7 +22,7 @@ import {
   reminderRule,
 } from "@/frontend/components/health/ReminderFields";
 import { WaterPanel } from "@/frontend/components/health/Water";
-import { EmptyState, Icon, Segmented } from "@/frontend/components/ui";
+import { EmptyState, Icon, IconButton, Segmented } from "@/frontend/components/ui";
 import { dayLabel, fmtNumber, fmtTime } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
@@ -782,13 +782,12 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
           <section className="panel">
             <div className="panel-head">
               <h2>{t("health.templates")}</h2>
-              <button
-                type="button"
+              <IconButton
+                icon="plus"
+                label={t("health.addTemplate")}
                 className="link-btn"
                 onClick={() => setOpen({ kind: "template" })}
-              >
-                <Icon name="plus" size={15} /> {t("health.addTemplate")}
-              </button>
+              />
             </div>
             {templates.length ? (
               <ul className="health-rows">

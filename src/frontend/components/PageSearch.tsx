@@ -1,5 +1,5 @@
 import { useT } from "@/frontend/lib/hooks/useT";
-import { Icon } from "@/frontend/components/ui";
+import { Icon, IconButton } from "@/frontend/components/ui";
 import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { useSearchData } from "@/frontend/lib/search/useSearchData";
@@ -217,9 +217,12 @@ function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
         {!loading && unavailable.length > 0 && (
           <div className="global-search-status">
             {t("search.unavailable", { value: unavailable.join(t("common.listSeparator")) })}
-            <button className="link-btn" onClick={retry}>
-              {t("action.retry")}
-            </button>
+            <IconButton
+              icon="recurring"
+              label={t("action.retry")}
+              className="link-btn"
+              onClick={retry}
+            />
           </div>
         )}
         <div

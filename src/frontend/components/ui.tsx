@@ -25,6 +25,7 @@ import {
 import type { Insight } from "@/frontend/lib/insights/types";
 import {
   Archive,
+  ArrowCounterClockwise,
   ArrowsClockwise,
   Barbell,
   Barcode,
@@ -56,6 +57,7 @@ import {
   ListChecks,
   Lock,
   MagnifyingGlass,
+  Minus,
   Moon,
   PaperPlaneTilt,
   PencilSimple,
@@ -88,7 +90,7 @@ import type {
 import { displayGlyph } from "@/lib/glyphs";
 import type { DeleteScope } from "@/lib/delete-scope";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode, RefObject } from "react";
+import type { ComponentProps, ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
 
 /*
@@ -388,6 +390,8 @@ const ICON_MAP: Record<string, PhosphorIcon> = {
   insights: ChartBar,
   recurring: ArrowsClockwise,
   plus: Plus,
+  minus: Minus,
+  restore: ArrowCounterClockwise,
   close: X,
   chevL: CaretLeft,
   chevR: CaretRight,
@@ -437,6 +441,33 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
   const Glyph = ICON_MAP[name];
   if (!Glyph) return null;
   return <Glyph size={size} />;
+}
+
+/**
+ * A familiar action shown as its icon alone. The label is still read aloud and shows on hover.
+ * While busy the icon turns and the label says what is happening.
+ */
+function IconButton({
+  icon,
+  label,
+  busy = false,
+  className = "ghost-btn",
+  ...props
+}: Omit<ComponentProps<"button">, "children"> & { icon: string; label: string; busy?: boolean }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={className + " icon-only"}
+      aria-label={label}
+      aria-busy={busy || undefined}
+      title={label}
+    >
+      <span className={busy ? "refresh-spinning" : undefined} aria-hidden="true">
+        <Icon name={busy ? "recurring" : icon} size={18} />
+      </span>
+    </button>
+  );
 }
 
 // ── CatGlyph: category / type emoji marker ──────────────────────────
@@ -1406,21 +1437,19 @@ function AddExpenseModal({
 
         <div className="modal-foot">
           {editing ? (
-            <button
+            <IconButton
+              icon="trash"
+              label={deleting ? t("state.deleting") : t("action.delete")}
+              busy={deleting}
               className="ghost-btn danger"
-              type="button"
               onClick={requestDelete}
               disabled={busy}
-            >
-              {deleting ? t("state.deleting") : t("action.delete")}
-            </button>
+            />
           ) : (
             <span />
           )}
           <div className="mf-right">
-            <button className="ghost-btn" type="button" onClick={dismiss} disabled={busy}>
-              {t("action.cancel")}
-            </button>
+            <IconButton icon="close" label={t("action.cancel")} onClick={dismiss} disabled={busy} />
             <button className="primary-btn" type="submit" disabled={!valid || busy}>
               {saving
                 ? t("state.saving")
@@ -1481,6 +1510,7 @@ export {
   DeleteScopeDialog,
   EmptyState,
   Icon,
+  IconButton,
   InsightFeed,
   MonthSwitcher,
   Segmented,

@@ -194,7 +194,7 @@ export function Piggies({
                     disabled={!piggy.piglets.some((p) => p.balance > 0)}
                     onClick={() => onWithdraw(piggy)}
                   >
-                    {t("piggy.withdraw")}
+                    <Icon name="minus" size={15} /> {t("piggy.withdraw")}
                   </button>
                 </div>
               ) : null}

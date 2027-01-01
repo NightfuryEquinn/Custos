@@ -10,7 +10,14 @@ import {
 } from "@/frontend/lib/category-name";
 import { useSearchReveal } from "@/frontend/lib/search/reveal";
 import { useModalMotion } from "@/frontend/lib/animate";
-import { ConfirmDialog, EmptyState, Icon, Segmented, glyphTint } from "@/frontend/components/ui";
+import {
+  ConfirmDialog,
+  EmptyState,
+  glyphTint,
+  Icon,
+  IconButton,
+  Segmented,
+} from "@/frontend/components/ui";
 import { CategoryColorPicker } from "@/frontend/components/CategoryColorPicker";
 import { DatePicker } from "@/frontend/components/DateTimePicker";
 import { isPlainNumber } from "@/frontend/lib/arithmetic";
@@ -363,9 +370,12 @@ function CategoryEditor({
         <div className="modal-foot">
           <span />
           <div className="mf-right">
-            <button className="ghost-btn" type="button" onClick={dismiss} disabled={saving}>
-              {t("action.cancel")}
-            </button>
+            <IconButton
+              icon="close"
+              label={t("action.cancel")}
+              onClick={dismiss}
+              disabled={saving}
+            />
             <button className="primary-btn" type="submit" disabled={saving || !valid}>
               {saving
                 ? t("state.saving")
@@ -909,9 +919,14 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                     </div>
                   </div>
                   <div className="cat-archived-actions">
-                    <button
-                      type="button"
-                      className="ghost-btn"
+                    <IconButton
+                      icon="restore"
+                      label={
+                        restoringId === `cat:${cat.id}`
+                          ? t("state.restoring")
+                          : t("common.restoreNamed", { title: categoryName(cat) })
+                      }
+                      busy={restoringId === `cat:${cat.id}`}
                       disabled={busy || !!progress}
                       onClick={() =>
                         void restore(
@@ -920,9 +935,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                           t("category.one"),
                         )
                       }
-                    >
-                      {restoringId === `cat:${cat.id}` ? t("state.restoring") : t("action.restore")}
-                    </button>
+                    />
                     <button
                       type="button"
                       className="ghost-btn"
@@ -974,9 +987,14 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                   </div>
                 </div>
                 <div className="cat-archived-actions">
-                  <button
-                    type="button"
-                    className="ghost-btn"
+                  <IconButton
+                    icon="restore"
+                    label={
+                      restoringId === `sub:${sub.id}`
+                        ? t("state.restoring")
+                        : t("common.restoreNamed", { title: subcategoryName(sub) })
+                    }
+                    busy={restoringId === `sub:${sub.id}`}
                     disabled={busy || !!progress}
                     onClick={() =>
                       void restore(
@@ -985,9 +1003,7 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                         t("category.sub"),
                       )
                     }
-                  >
-                    {restoringId === `sub:${sub.id}` ? t("state.restoring") : t("action.restore")}
-                  </button>
+                  />
                   <button
                     type="button"
                     className="ghost-btn"
@@ -1088,9 +1104,11 @@ export const Categories = forwardRef<CategoriesHandle, CategoriesViewProps>(func
                       </p>
                     ) : null}
                     <div className="wallet-form-actions">
-                      <button className="ghost-btn full" type="button" onClick={dismissTransfer}>
-                        {t("action.cancel")}
-                      </button>
+                      <IconButton
+                        icon="close"
+                        label={t("action.cancel")}
+                        onClick={dismissTransfer}
+                      />
                       <button
                         className="primary-btn full"
                         type="button"

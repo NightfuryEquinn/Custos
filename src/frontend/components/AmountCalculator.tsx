@@ -1,3 +1,4 @@
+import { IconButton } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { evaluateExpression, isPlainNumber } from "@/frontend/lib/arithmetic";
 import { useT } from "@/frontend/lib/hooks/useT";
@@ -212,9 +213,7 @@ function CalculatorPopup({
           </div>
         </div>
         <div className="modal-foot">
-          <button className="ghost-btn" type="button" onClick={dismiss}>
-            {t("action.cancel")}
-          </button>
+          <IconButton icon="close" label={t("action.cancel")} onClick={dismiss} />
           <button className="primary-btn" type="button" disabled={result === null} onClick={use}>
             {t("amountCalc.use")}
           </button>

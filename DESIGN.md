@@ -41,6 +41,11 @@ How Hushkeibo looks, moves and speaks. Applies to the website and the app, in En
 - Flat surfaces, thin lines, 4–10px corners. Shadows only on things that float.
 - Touch targets are 44px where practical.
 
+## Buttons
+
+- Familiar actions are a Phosphor icon alone, through `IconButton`: trash, ×, pencil, back, restore, retry, archive, and + beside a heading or field. Give each a label; in a repeated row, name the item.
+- Keep words on the main action, on anything unusual (Log, Transfer, Withdraw), and on sign-in, privacy, legal and confirmation dialogs.
+
 | Screen  | Width       |
 | ------- | ----------- |
 | Phone   | up to 639px |

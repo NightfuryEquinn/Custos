@@ -2,7 +2,7 @@ import { errorText } from "@/frontend/lib/error-text";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
 import { useModalMotion } from "@/frontend/lib/animate";
-import { ConfirmDialog, EmptyState, Icon } from "@/frontend/components/ui";
+import { ConfirmDialog, EmptyState, Icon, IconButton } from "@/frontend/components/ui";
 import { slugId } from "@/frontend/lib/categories";
 import { toast } from "@/frontend/lib/feedback";
 import type { TodoList, TodoTask } from "@/frontend/lib/types";
@@ -350,27 +350,27 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                         ) : (
                           <span className="todo-task-title">{task.title}</span>
                         )}
-                        <button
-                          type="button"
+                        <IconButton
+                          icon="edit"
+                          label={t("common.editNamed", { title: task.title })}
                           className="ghost-btn sm"
                           disabled={busy}
                           onClick={() => setEditingTask({ id: task.id, draft: task.title })}
-                          aria-label={t("common.editNamed", { title: task.title })}
-                        >
-                          <Icon name="edit" size={14} />
-                        </button>
-                        <button
-                          type="button"
+                        />
+                        <IconButton
+                          icon="trash"
+                          label={
+                            taskPending?.kind === "remove" && taskPending.id === task.id
+                              ? t("state.removing")
+                              : t("common.deleteNamed", { title: task.title })
+                          }
+                          busy={taskPending?.kind === "remove" && taskPending.id === task.id}
                           className="ghost-btn sm danger"
                           disabled={busy}
                           onClick={() =>
                             setConfirmDelete({ type: "task", listId: active.id, taskId: task.id })
                           }
-                        >
-                          {taskPending?.kind === "remove" && taskPending.id === task.id
-                            ? t("state.removing")
-                            : t("action.remove")}
-                        </button>
+                        />
                       </div>
                     ))
                 ) : (
@@ -388,14 +388,14 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                     if (e.key === "Enter") void addTask();
                   }}
                 />
-                <button
+                <IconButton
+                  icon="plus"
+                  label={taskPending?.kind === "add" ? t("state.adding") : t("action.add")}
+                  busy={taskPending?.kind === "add"}
                   className="primary-btn"
-                  type="button"
                   disabled={busy || !taskDraft.trim()}
                   onClick={() => void addTask()}
-                >
-                  {taskPending?.kind === "add" ? t("state.adding") : t("action.add")}
-                </button>
+                />
               </div>
 
               {error ? (
@@ -482,26 +482,24 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
                 </div>
                 <div className="modal-foot">
                   {editor.type === "edit-list" ? (
-                    <button
+                    <IconButton
+                      icon="trash"
+                      label={deletingList ? t("state.deleting") : t("action.delete")}
+                      busy={deletingList}
                       className="ghost-btn danger"
-                      type="button"
                       disabled={savingList || deletingList}
                       onClick={() => setConfirmDelete({ type: "list", id: editor.listId })}
-                    >
-                      {deletingList ? t("state.deleting") : t("action.delete")}
-                    </button>
+                    />
                   ) : (
                     <span />
                   )}
                   <div className="mf-right">
-                    <button
-                      className="ghost-btn"
-                      type="button"
+                    <IconButton
+                      icon="close"
+                      label={t("action.cancel")}
                       onClick={dismiss}
                       disabled={savingList || deletingList}
-                    >
-                      {t("action.cancel")}
-                    </button>
+                    />
                     <button
                       className="primary-btn"
                       type="submit"

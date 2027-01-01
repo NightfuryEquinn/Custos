@@ -1,5 +1,5 @@
 import { errorText } from "@/frontend/lib/error-text";
-import { ConfirmDialog, Icon } from "@/frontend/components/ui";
+import { ConfirmDialog, Icon, IconButton } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
@@ -108,9 +108,12 @@ export function HealthDialog({
         <div className="modal-foot">
           {aside ?? <span />}
           <div className="mf-right">
-            <button className="ghost-btn" type="button" onClick={() => dismiss()} disabled={saving}>
-              {t("action.cancel")}
-            </button>
+            <IconButton
+              icon="close"
+              label={t("action.cancel")}
+              onClick={() => dismiss()}
+              disabled={saving}
+            />
             <button className="primary-btn" type="submit" disabled={saving || !!blocked}>
               {saving ? t("state.saving") : (submitLabel ?? t("action.save"))}
             </button>
@@ -139,9 +142,12 @@ export function DeleteButton({
 
   return (
     <>
-      <button type="button" className="ghost-btn danger" onClick={() => setAsking(true)}>
-        {t("action.delete")}
-      </button>
+      <IconButton
+        icon="trash"
+        label={t("action.delete")}
+        className="ghost-btn danger"
+        onClick={() => setAsking(true)}
+      />
       {asking ? (
         <ConfirmDialog
           title={t("health.deleteTitle", { name })}

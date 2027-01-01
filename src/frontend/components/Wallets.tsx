@@ -11,7 +11,7 @@ import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CurrencyPicker } from "./CurrencyPicker";
 import { FadeIn } from "@/frontend/components/FadeIn";
-import { ConfirmDialog, Icon, Segmented, WalletPicker } from "./ui";
+import { ConfirmDialog, Icon, IconButton, Segmented, WalletPicker } from "./ui";
 
 /*
  * Wallets
@@ -249,9 +249,11 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
                               })}
                         </div>
                       </div>
-                      <button className="ghost-btn" type="button" onClick={() => startEdit(w)}>
-                        {t("action.edit")}
-                      </button>
+                      <IconButton
+                        icon="edit"
+                        label={t("common.editNamed", { title: w.name })}
+                        onClick={() => startEdit(w)}
+                      />
                     </div>
                   );
                 })}
@@ -372,21 +374,24 @@ export function WalletManageModal({ wallets, onSave, onDelete, onClose }: Wallet
         {mode !== "list" ? (
           <div className="modal-foot">
             {canDelete ? (
-              <button
+              <IconButton
+                icon="trash"
+                label={deleting ? t("state.deleting") : t("action.delete")}
+                busy={deleting}
                 className="ghost-btn danger"
-                type="button"
                 disabled={busy}
                 onClick={() => setConfirmDelete(true)}
-              >
-                {deleting ? t("state.deleting") : t("action.delete")}
-              </button>
+              />
             ) : (
               <span />
             )}
             <div className="mf-right">
-              <button className="ghost-btn" type="button" onClick={backToList} disabled={busy}>
-                {t("action.back")}
-              </button>
+              <IconButton
+                icon="chevL"
+                label={t("action.back")}
+                onClick={backToList}
+                disabled={busy}
+              />
               <button
                 className="primary-btn"
                 type="submit"

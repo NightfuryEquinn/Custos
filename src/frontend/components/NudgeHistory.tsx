@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { monthLog, type Nudge } from "@/lib/nudge";
 import { monthLabel, weekdayLabels } from "@/frontend/lib/data";
 import { weekdayOf } from "@/lib/daily";
-import { Icon } from "./ui";
+import { Icon, IconButton } from "./ui";
 
 export function NudgeBloom({ count, target }: { count: number; target: number }) {
   const petals = Math.min(8, Math.floor((count / target) * 8));
@@ -184,15 +184,13 @@ export function NudgeHistory({
             {counts[day] ?? 0} {row.unit}
           </span>
           {day <= today ? (
-            <button
-              ref={editRef}
-              type="button"
+            <IconButton
+              icon="edit"
+              label={t("nudge.editDay", { title: row.title, day })}
               className="ghost-btn sm"
-              aria-label={t("nudge.editDay", { title: row.title, day })}
+              ref={editRef}
               onClick={() => setDraft(String(counts[day] ?? 0))}
-            >
-              {t("action.edit")}
-            </button>
+            />
           ) : null}
         </div>
       ) : (
@@ -222,9 +220,12 @@ export function NudgeHistory({
               if (e.key === "Escape") finishEditor();
             }}
           />
-          <button type="button" className="ghost-btn sm" onClick={finishEditor}>
-            {t("action.cancel")}
-          </button>
+          <IconButton
+            icon="close"
+            label={t("action.cancel")}
+            className="ghost-btn sm"
+            onClick={finishEditor}
+          />
           <button type="submit" className="primary-btn">
             {t("action.save")}
           </button>

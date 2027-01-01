@@ -10,9 +10,10 @@ import {
   ConfirmDialog,
   DeleteScopeDialog,
   EmptyState,
-  Icon,
-  SummaryCard,
   glyphTint,
+  Icon,
+  IconButton,
+  SummaryCard,
 } from "@/frontend/components/ui";
 import {
   CURRENT_MONTH_KEY,
@@ -1068,16 +1069,14 @@ export function EventModal({
         <div className={"modal-foot" + (showLogPayment ? " modal-foot-stacked" : "")}>
           {showLogPayment ? (
             <div className="mf-row mf-row-full">
-              <button
+              <IconButton
+                icon="trash"
+                label={deleting ? t("state.deleting") : t("action.delete")}
+                busy={deleting}
                 className="ghost-btn danger"
-                type="button"
                 disabled={deleting}
                 onClick={requestDelete}
-              >
-                <span className="btn-label">
-                  {deleting ? t("state.deleting") : t("action.delete")}
-                </span>
-              </button>
+              />
               <button
                 className="ghost-btn"
                 type="button"
@@ -1097,21 +1096,19 @@ export function EventModal({
               </button>
             </div>
           ) : editing ? (
-            <button
+            <IconButton
+              icon="trash"
+              label={deleting ? t("state.deleting") : t("action.delete")}
+              busy={deleting}
               className="ghost-btn danger"
-              type="button"
               disabled={deleting}
               onClick={requestDelete}
-            >
-              {deleting ? t("state.deleting") : t("action.delete")}
-            </button>
+            />
           ) : (
             <span />
           )}
           <div className="mf-right">
-            <button className="ghost-btn" type="button" onClick={dismiss} disabled={busy}>
-              {t("action.cancel")}
-            </button>
+            <IconButton icon="close" label={t("action.cancel")} onClick={dismiss} disabled={busy} />
             <button className="primary-btn" type="submit" disabled={!valid || saving}>
               {saving ? t("state.saving") : editing ? t("action.saveChanges") : t("event.add")}
             </button>

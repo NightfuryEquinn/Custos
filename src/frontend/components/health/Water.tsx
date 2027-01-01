@@ -105,7 +105,7 @@ export function WaterPanel({
             aria-label={t("water.remove", { n: step })}
             onClick={() => void add(-step)}
           >
-            <span aria-hidden="true">−</span> {step}
+            <Icon name="minus" size={16} /> {step}
           </button>
           <button
             type="button"
@@ -114,7 +114,7 @@ export function WaterPanel({
             aria-label={t("water.add", { n: step })}
             onClick={() => void add(step)}
           >
-            <span aria-hidden="true">+</span> {step}
+            <Icon name="plus" size={16} /> {step}
           </button>
         </div>
       </div>

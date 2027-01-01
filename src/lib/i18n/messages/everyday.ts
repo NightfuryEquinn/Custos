@@ -416,7 +416,6 @@ export const everyday = {
   "quest.achieveNamed": ["{title}: mark as achieved", "{title}：标为已达成"],
   "quest.achievedToast": ["Quest achieved. +{points} points", "目标已达成，+{points} 积分"],
   "quest.achievedCount": ["Achieved ({count})", "已达成（{count}）"],
-  "quest.bringBack": ["Bring back", "重新开始"],
   "quest.bringBackNamed": ["{title}: bring back", "{title}：重新开始"],
   "quest.broughtBack": ["Quest brought back", "已重新开始这个目标"],
   "quest.delete": ["Delete Quest", "删除人生目标"],

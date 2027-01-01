@@ -7,7 +7,7 @@ import { categoryName, subcategoryName } from "@/frontend/lib/category-name";
 import { liveSubs } from "@/frontend/lib/categories";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
-import { CatGlyph, EmptyState, Icon, Segmented } from "@/frontend/components/ui";
+import { CatGlyph, EmptyState, Icon, IconButton, Segmented } from "@/frontend/components/ui";
 import {
   computeTax,
   isValidAllocationAmounts,
@@ -448,7 +448,7 @@ export function Calculator({
               addTax();
             }}
           >
-            {t("calc.addLine")}
+            <Icon name="plus" size={14} /> {t("calc.addLine")}
           </button>
         </div>
 
@@ -685,9 +685,12 @@ export function Calculator({
                 <div className="modal-foot">
                   <span />
                   <div className="mf-right">
-                    <button type="button" className="ghost-btn" disabled={busy} onClick={dismiss}>
-                      {t("action.cancel")}
-                    </button>
+                    <IconButton
+                      icon="close"
+                      label={t("action.cancel")}
+                      disabled={busy}
+                      onClick={dismiss}
+                    />
                     <button
                       type="button"
                       className="primary-btn"

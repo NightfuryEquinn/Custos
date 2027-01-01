@@ -7,7 +7,7 @@ import { pushStatus } from "@/frontend/lib/push/subscribe";
 import { DailyActivity } from "@/frontend/components/DailyActivity";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
 import { OptionPicker } from "@/frontend/components/OptionPicker";
-import { ConfirmDialog, EmptyState, Icon, Segmented } from "@/frontend/components/ui";
+import { ConfirmDialog, EmptyState, Icon, IconButton, Segmented } from "@/frontend/components/ui";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
@@ -536,15 +536,17 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
                           })}
                         </span>
                         <div className="daily-archive-actions">
-                          <button
-                            type="button"
-                            className="ghost-btn"
+                          <IconButton
+                            icon="restore"
+                            label={
+                              restoring === routine.id
+                                ? t("state.restoring")
+                                : t("common.restoreNamed", { title: routine.title })
+                            }
+                            busy={restoring === routine.id}
                             disabled={restoring !== null}
-                            aria-label={t("common.restoreNamed", { title: routine.title })}
                             onClick={() => void restore(routine, doneSet)}
-                          >
-                            {restoring === routine.id ? t("state.restoring") : t("action.restore")}
-                          </button>
+                          />
                           <button
                             type="button"
                             className="icon-btn"
@@ -773,14 +775,12 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
                       <span />
                     )}
                     <div className="mf-right">
-                      <button
-                        className="ghost-btn"
-                        type="button"
+                      <IconButton
+                        icon="close"
+                        label={t("action.cancel")}
                         onClick={dismiss}
                         disabled={saving || archiving}
-                      >
-                        {t("action.cancel")}
-                      </button>
+                      />
                       <button
                         className="primary-btn"
                         type="submit"
@@ -834,14 +834,12 @@ function ArchiveButton({
 
   return (
     <>
-      <button
-        className="ghost-btn"
-        type="button"
+      <IconButton
+        icon="archive"
+        label={t("action.archive")}
         disabled={disabled}
         onClick={() => setAsking(true)}
-      >
-        {t("action.archive")}
-      </button>
+      />
       {asking ? (
         <ConfirmDialog
           title={t("daily.archive")}

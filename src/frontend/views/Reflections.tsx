@@ -2,7 +2,7 @@ import { errorText } from "@/frontend/lib/error-text";
 import { TimePicker } from "@/frontend/components/DateTimePicker";
 import { HealthDialog } from "@/frontend/components/health/HealthDialog";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
-import { ConfirmDialog, EmptyState, Icon } from "@/frontend/components/ui";
+import { ConfirmDialog, EmptyState, Icon, IconButton } from "@/frontend/components/ui";
 import { api } from "@/frontend/lib/api";
 import { dayLabel, fmtTime } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
@@ -171,9 +171,12 @@ export const Reflections = forwardRef<ReflectionsHandle, { address: string; dail
                 </div>
               ))}
             </dl>
-            <button type="button" className="link-btn" onClick={() => setOpen({ kind: "times" })}>
-              {t("quest.changeTimes")}
-            </button>
+            <IconButton
+              icon="edit"
+              label={t("quest.changeTimes")}
+              className="link-btn"
+              onClick={() => setOpen({ kind: "times" })}
+            />
           </div>
         </section>
 
@@ -287,15 +290,12 @@ export const Reflections = forwardRef<ReflectionsHandle, { address: string; dail
                     </span>
                     <span className="daily-streak">{dayLabel(quest.archivedOn!, true)}</span>
                     <div className="daily-archive-actions">
-                      <button
-                        type="button"
-                        className="ghost-btn"
+                      <IconButton
+                        icon="restore"
+                        label={t("quest.bringBackNamed", { title: quest.title })}
                         disabled={busy}
-                        aria-label={t("quest.bringBackNamed", { title: quest.title })}
                         onClick={() => void bringBack(quest)}
-                      >
-                        {t("quest.bringBack")}
-                      </button>
+                      />
                       <button
                         type="button"
                         className="icon-btn"
@@ -406,9 +406,12 @@ function QuestDialog({
       onClose={onClose}
       aside={
         quest ? (
-          <button type="button" className="ghost-btn danger" onClick={() => onDelete(quest)}>
-            {t("action.delete")}
-          </button>
+          <IconButton
+            icon="trash"
+            label={t("action.delete")}
+            className="ghost-btn danger"
+            onClick={() => onDelete(quest)}
+          />
         ) : undefined
       }
       onSubmit={async () => {

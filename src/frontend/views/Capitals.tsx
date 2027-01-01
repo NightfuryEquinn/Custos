@@ -5,7 +5,7 @@ import { formatLocale } from "@/lib/i18n";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { DatePicker } from "@/frontend/components/DateTimePicker";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
-import { ConfirmDialog, EmptyState, Icon } from "@/frontend/components/ui";
+import { ConfirmDialog, EmptyState, Icon, IconButton } from "@/frontend/components/ui";
 import { isPlainNumber } from "@/frontend/lib/arithmetic";
 import { openConfirm, toast } from "@/frontend/lib/feedback";
 import {
@@ -284,9 +284,12 @@ function PlanEditor({
         <div className="modal-foot">
           <span />
           <div className="mf-right">
-            <button className="ghost-btn" type="button" onClick={dismiss} disabled={saving}>
-              {t("action.cancel")}
-            </button>
+            <IconButton
+              icon="close"
+              label={t("action.cancel")}
+              onClick={dismiss}
+              disabled={saving}
+            />
             <button className="primary-btn" type="submit" disabled={saving || !valid}>
               {saving ? t("state.saving") : editing ? t("action.saveChanges") : t("plan.add")}
             </button>
@@ -839,14 +842,14 @@ export const Capitals = forwardRef<CapitalsHandle, CapitalsProps>(function Capit
                         }}
                       />
                     </span>
-                    <button
+                    <IconButton
+                      icon="plus"
+                      label={addingItem ? t("state.adding") : t("action.add")}
+                      busy={addingItem}
                       className="primary-btn"
-                      type="button"
                       disabled={itemBusy || !itemName.trim()}
                       onClick={() => void submitAddItem(plan)}
-                    >
-                      {addingItem ? t("state.adding") : t("action.add")}
-                    </button>
+                    />
                   </div>
                   {itemError ? (
                     <p className="fld-error" role="alert">

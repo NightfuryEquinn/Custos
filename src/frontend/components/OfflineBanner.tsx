@@ -1,6 +1,6 @@
 import { useT } from "@/frontend/lib/hooks/useT";
 import { t } from "@/lib/i18n";
-import { Icon } from "@/frontend/components/ui";
+import { Icon, IconButton } from "@/frontend/components/ui";
 import { openConfirm } from "@/frontend/lib/feedback";
 import { useNetworkStatus } from "@/frontend/lib/hooks/useNetworkStatus";
 import { discardOutbox, retryOutbox } from "@/frontend/lib/sync/outbox";
@@ -151,21 +151,19 @@ export function OfflineBanner({
                   </span>
                   {(entry.status === "failed" || entry.status === "blocked") && (
                     <span className="offline-failed-actions">
-                      <button
-                        type="button"
+                      <IconButton
+                        icon="recurring"
+                        label={t("action.retry")}
                         className="mini-btn"
                         disabled={status === "offline" || entry.status === "blocked"}
                         onClick={() => void retry(entry.opId)}
-                      >
-                        {t("action.retry")}
-                      </button>
-                      <button
-                        type="button"
+                      />
+                      <IconButton
+                        icon="trash"
+                        label={t("action.discard")}
                         className="mini-btn"
                         onClick={() => confirmDiscard(entry)}
-                      >
-                        {t("action.discard")}
-                      </button>
+                      />
                     </span>
                   )}
                 </li>

@@ -1,5 +1,5 @@
 import { rich, useT } from "@/frontend/lib/hooks/useT";
-import { Icon } from "@/frontend/components/ui";
+import { Icon, IconButton } from "@/frontend/components/ui";
 import type { ImportRowError, ImportRowNotice } from "@/frontend/auth/lib/csv";
 import { useEffect, useRef, useState } from "react";
 
@@ -174,9 +174,12 @@ export function CsvImportPanel({
             >
               {importBusy ? t("state.importing") : preview.importButtonLabel}
             </button>
-            <button className="ghost-btn" type="button" disabled={importBusy} onClick={clear}>
-              {t("action.clear")}
-            </button>
+            <IconButton
+              icon="close"
+              label={t("action.clear")}
+              disabled={importBusy}
+              onClick={clear}
+            />
           </div>
         </div>
       ) : null}

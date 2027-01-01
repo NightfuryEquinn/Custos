@@ -1,6 +1,6 @@
 import { errorText } from "@/frontend/lib/error-text";
 import { useT } from "@/frontend/lib/hooks/useT";
-import { Icon } from "@/frontend/components/ui";
+import { Icon, IconButton } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
 import {
@@ -266,9 +266,7 @@ export function NavigationModal({
             {t("action.resetDefaults")}
           </button>
           <div className="mf-right">
-            <button className="ghost-btn" type="button" disabled={busy} onClick={dismiss}>
-              {t("action.cancel")}
-            </button>
+            <IconButton icon="close" label={t("action.cancel")} disabled={busy} onClick={dismiss} />
             <button className="primary-btn" type="submit" disabled={busy || !canSave}>
               {busy ? t("state.saving") : t("action.saveChanges")}
             </button>

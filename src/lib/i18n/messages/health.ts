@@ -400,7 +400,6 @@ export const health = {
   "ex.add": ["Add exercise", "添加动作"],
   "ex.list": ["Exercises", "动作"],
   "ex.count": ["{n} {n#exercise|exercises}", "{n} 个动作"],
-  "ex.remove": ["Remove", "移除"],
   "ex.removeNamed": ["Remove {name}", "移除“{name}”"],
   "ex.wrong": ["{name}: {message}", "{name}：{message}"],
   "ex.activity": ["Type", "类型"],

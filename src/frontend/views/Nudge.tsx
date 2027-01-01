@@ -5,7 +5,7 @@ import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal
 import { NudgeHistory, NudgeBloom } from "@/frontend/components/NudgeHistory";
 import { TimePicker } from "@/frontend/components/DateTimePicker";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
-import { ConfirmDialog, EmptyState, Icon, Segmented } from "@/frontend/components/ui";
+import { ConfirmDialog, EmptyState, Icon, IconButton, Segmented } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { fmtTime } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
@@ -456,7 +456,7 @@ export const Nudge = forwardRef<
                         })}
                         onClick={() => void step(row, -1)}
                       >
-                        <span aria-hidden="true">−</span> {row.step ?? 1}
+                        <Icon name="minus" size={16} /> {row.step ?? 1}
                       </button>
                       <button
                         className="primary-btn"
@@ -469,7 +469,7 @@ export const Nudge = forwardRef<
                         })}
                         onClick={() => void step(row, 1)}
                       >
-                        <span aria-hidden="true">+</span> {row.step ?? 1}
+                        <Icon name="plus" size={16} /> {row.step ?? 1}
                       </button>
                     </div>
                   </div>
@@ -808,21 +808,23 @@ export const Nudge = forwardRef<
                 </div>
                 <div className="modal-foot">
                   {editing ? (
-                    <button
+                    <IconButton
+                      icon="trash"
+                      label={t("action.delete")}
                       className="ghost-btn danger"
-                      type="button"
                       disabled={saving}
                       onClick={() => setDeleting(editing)}
-                    >
-                      {t("action.delete")}
-                    </button>
+                    />
                   ) : (
                     <span />
                   )}
                   <div className="mf-right">
-                    <button className="ghost-btn" type="button" onClick={dismiss} disabled={saving}>
-                      {t("action.cancel")}
-                    </button>
+                    <IconButton
+                      icon="close"
+                      label={t("action.cancel")}
+                      onClick={dismiss}
+                      disabled={saving}
+                    />
                     <button
                       className="primary-btn"
                       type="submit"

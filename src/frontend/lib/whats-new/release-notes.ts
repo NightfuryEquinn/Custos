@@ -66,6 +66,11 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
         title: "How Figures Are Worked Out",
         body: "Transparency now lists every calculation in the app, one short line each.",
       },
+      {
+        icon: "sparkle",
+        title: "Fewer Words on Buttons",
+        body: "Edit, delete, cancel, restore and other familiar actions are now icons. On a computer, rest the pointer on one to see its name.",
+      },
     ],
   },
   {

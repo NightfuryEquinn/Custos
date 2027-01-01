@@ -818,6 +818,19 @@ html.modal-open .scroll {
   cursor: default;
 }
 
+/* A familiar action shown as its icon alone. The double class outranks the row and width rules. */
+.icon-only.icon-only {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.icon-only > span {
+  display: grid;
+}
+
 /* A bare text node in a flex button is an anonymous flex item, which cannot
    take min-width or text-overflow — so a long label spills out or is clipped
    mid-word. Wrapping it in this span gives the text something to ellipsise. */
@@ -6771,7 +6784,7 @@ ul.allocation-confirm-subs {
 }
 
 @media (max-width: 379px) {
-  .mf-row-full {
+  .mf-row-full:not(:has(.icon-only)) {
     flex-direction: column;
     align-items: stretch;
   }
@@ -6783,8 +6796,7 @@ ul.allocation-confirm-subs {
 
 /* Size by content, not an even split: a short Delete beside a long
    "View Linked Payment" left the latter with half a row it never fit in. */
-.mf-row-full > .ghost-btn,
-.mf-row-full > .primary-btn {
+.mf-row-full > :is(.ghost-btn, .primary-btn):not(.icon-only) {
   flex: 1 1 auto;
   justify-content: center;
   min-width: 0;
@@ -8847,23 +8859,19 @@ select.text-in {
 
 /* Very small phones: footer actions stack full-width, primary action first. */
 @media (max-width: 379px) {
-  .modal-foot,
-  .modal.sm .modal-foot,
-  .mf-right {
+  /* Word buttons stack. An icon leaves room for the main action beside it. */
+  :is(.modal-foot, .mf-right):not(:has(.icon-only)) {
     flex-direction: column-reverse;
     align-items: stretch;
   }
 
-  .mf-right {
+  .mf-right:not(:has(.icon-only)) {
     width: 100%;
     margin-left: 0;
     min-width: 0;
   }
 
-  .modal-foot > .ghost-btn,
-  .modal-foot > .primary-btn,
-  .mf-right > .ghost-btn,
-  .mf-right > .primary-btn {
+  :is(.modal-foot, .mf-right):not(:has(.icon-only)) > :is(.ghost-btn, .primary-btn) {
     width: 100%;
   }
 }

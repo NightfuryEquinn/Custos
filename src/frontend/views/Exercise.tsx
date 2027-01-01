@@ -17,7 +17,7 @@ import {
   reminderRule,
 } from "@/frontend/components/health/ReminderFields";
 import { OptionPicker } from "@/frontend/components/OptionPicker";
-import { EmptyState, Icon, Segmented } from "@/frontend/components/ui";
+import { EmptyState, Icon, IconButton, Segmented } from "@/frontend/components/ui";
 import { exerciseFigures, exerciseName, kmTotal, speedText } from "@/frontend/lib/exercise-text";
 import { dayLabel, fmtNumber, fmtTime } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
@@ -455,14 +455,12 @@ function ExercisesEditor({
                 </div>
               )}
               {drafts.length > 1 ? (
-                <button
-                  type="button"
+                <IconButton
+                  icon="trash"
+                  label={t("ex.removeNamed", { name: exerciseName(draft) })}
                   className="link-btn"
-                  aria-label={t("ex.removeNamed", { name: exerciseName(draft) })}
                   onClick={() => onChange(drafts.filter((row) => row.key !== draft.key))}
-                >
-                  {t("ex.remove")}
-                </button>
+                />
               ) : null}
             </div>
           </details>
@@ -880,13 +878,12 @@ export const Exercise = forwardRef<
           <section className="panel">
             <div className="panel-head">
               <h2>{t("health.templates")}</h2>
-              <button
-                type="button"
+              <IconButton
+                icon="plus"
+                label={t("health.addTemplate")}
                 className="link-btn"
                 onClick={() => setOpen({ kind: "template" })}
-              >
-                <Icon name="plus" size={15} /> {t("health.addTemplate")}
-              </button>
+              />
             </div>
             {templates.length ? (
               <ul className="health-rows">

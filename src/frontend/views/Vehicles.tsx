@@ -3,7 +3,7 @@ import { AmountCalculator } from "@/frontend/components/AmountCalculator";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { ReadableValue } from "@/frontend/components/ReadableValue";
 import { DatePicker } from "@/frontend/components/DateTimePicker";
-import { ConfirmDialog, EmptyState, Icon, InsightFeed } from "@/frontend/components/ui";
+import { ConfirmDialog, EmptyState, Icon, IconButton, InsightFeed } from "@/frontend/components/ui";
 import { dayLabel, fmtMoney, fmtNumber, monthLabel, TODAY_ISO } from "@/frontend/lib/data";
 import { useSearchReveal } from "@/frontend/lib/search/reveal";
 import { useModalMotion } from "@/frontend/lib/animate";
@@ -301,16 +301,19 @@ function VehicleEditor({
         </div>
         <div className="modal-foot">
           {editing ? (
-            <button className="ghost-btn danger" type="button" onClick={onDelete} disabled={busy}>
-              {deleting ? t("state.deleting") : t("action.delete")}
-            </button>
+            <IconButton
+              icon="trash"
+              label={deleting ? t("state.deleting") : t("action.delete")}
+              busy={deleting}
+              className="ghost-btn danger"
+              onClick={onDelete}
+              disabled={busy}
+            />
           ) : (
             <span />
           )}
           <div className="mf-right">
-            <button className="ghost-btn" type="button" onClick={dismiss} disabled={busy}>
-              {t("action.cancel")}
-            </button>
+            <IconButton icon="close" label={t("action.cancel")} onClick={dismiss} disabled={busy} />
             <button className="primary-btn" type="submit" disabled={!valid || busy}>
               {saving ? t("state.saving") : editing ? t("action.saveChanges") : t("vehicle.add")}
             </button>
@@ -530,16 +533,19 @@ function FillEditor({
         </div>
         <div className="modal-foot">
           {editing ? (
-            <button className="ghost-btn danger" type="button" onClick={onDelete} disabled={busy}>
-              {deleting ? t("state.deleting") : t("action.delete")}
-            </button>
+            <IconButton
+              icon="trash"
+              label={deleting ? t("state.deleting") : t("action.delete")}
+              busy={deleting}
+              className="ghost-btn danger"
+              onClick={onDelete}
+              disabled={busy}
+            />
           ) : (
             <span />
           )}
           <div className="mf-right">
-            <button className="ghost-btn" type="button" onClick={dismiss} disabled={busy}>
-              {t("action.cancel")}
-            </button>
+            <IconButton icon="close" label={t("action.cancel")} onClick={dismiss} disabled={busy} />
             <button className="primary-btn" type="submit" disabled={!valid || busy}>
               {saving
                 ? t("state.saving")
@@ -782,16 +788,19 @@ function ServiceEditor({
         </div>
         <div className="modal-foot">
           {editing ? (
-            <button className="ghost-btn danger" type="button" onClick={onDelete} disabled={busy}>
-              {deleting ? t("state.deleting") : t("action.delete")}
-            </button>
+            <IconButton
+              icon="trash"
+              label={deleting ? t("state.deleting") : t("action.delete")}
+              busy={deleting}
+              className="ghost-btn danger"
+              onClick={onDelete}
+              disabled={busy}
+            />
           ) : (
             <span />
           )}
           <div className="mf-right">
-            <button className="ghost-btn" type="button" onClick={dismiss} disabled={busy}>
-              {t("action.cancel")}
-            </button>
+            <IconButton icon="close" label={t("action.cancel")} onClick={dismiss} disabled={busy} />
             <button className="primary-btn" type="submit" disabled={!valid || busy}>
               {saving
                 ? t("state.saving")
@@ -1313,13 +1322,11 @@ export const Vehicles = forwardRef<VehiclesHandle, VehiclesProps>(function Vehic
         <section className="panel">
           <div className="panel-head panel-head--row" data-animate="fade-up">
             <h2>{t("vehicle.serviceLog", { name: selectedVehicle.name })}</h2>
-            <button
-              type="button"
-              className="ghost-btn"
+            <IconButton
+              icon="plus"
+              label={t("vehicle.serviceAdd")}
               onClick={() => setEditor({ type: "add-service", vehicleId: selectedVehicle.id })}
-            >
-              <Icon name="plus" size={15} /> {t("vehicle.serviceAdd")}
-            </button>
+            />
           </div>
           {selectedServices.length ? (
             <div className="capital-item-list">

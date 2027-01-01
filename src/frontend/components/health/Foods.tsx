@@ -1,6 +1,6 @@
 import { touchScreen } from "@/frontend/lib/animate";
 import { errorText } from "@/frontend/lib/error-text";
-import { Icon } from "@/frontend/components/ui";
+import { Icon, IconButton } from "@/frontend/components/ui";
 import { fmtNumber } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
@@ -344,16 +344,14 @@ export function ItemsEditor({
             </p>
           ) : null}
           <div className="health-choice">
-            <button
-              className="ghost-btn"
-              type="button"
+            <IconButton
+              icon="chevL"
+              label={t("action.back")}
               onClick={() => {
                 setDraft(null);
                 setError("");
               }}
-            >
-              {t("action.back")}
-            </button>
+            />
             <button className="primary-btn" type="button" onClick={() => void saveNew()}>
               {t("food.addToMeal")}
             </button>
