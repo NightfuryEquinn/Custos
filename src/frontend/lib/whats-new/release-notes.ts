@@ -42,6 +42,18 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "11.6.1",
+    date: "January 2027",
+    lead: "Nudges now earn points on the way to your goal.",
+    highlights: [
+      {
+        icon: "bell",
+        title: "Points Along the Way",
+        body: "A nudge earns 5 points at 25%, 50% and 75% of its goal, then 10 at 100%. Small goals have fewer steps. Past days count too, so your level may go up.",
+      },
+    ],
+  },
+  {
     version: "11.6.0",
     date: "January 2027",
     lead: "The same search, dates and folds on every page, with safer notifications and less to download.",

@@ -1,6 +1,13 @@
 /** Simplified Chinese release notes: version → [lead, [title, body] per highlight, in RELEASE_NOTES order]. */
 export const RELEASE_NOTES_ZH: Record<string, readonly [string, ...(readonly [string, string])[]]> =
   {
+    "11.6.1": [
+      "习惯提醒在达成目标的途中也能获得积分。",
+      [
+        "途中也有积分",
+        "达到目标的 25%、50%、75% 时各得 5 分，达到 100% 再得 10 分。较小的目标步骤较少。过去的日子也会计算，所以等级可能会上升。",
+      ],
+    ],
     "11.6.0": [
       "各页面的搜索、日期和折叠方式已统一，通知更安全，下载量也更少。",
       [
