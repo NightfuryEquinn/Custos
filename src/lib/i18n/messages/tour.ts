@@ -165,6 +165,21 @@ export const tour = {
     "Add each exercise with its sets, weight or minutes.",
     "逐项添加动作，并填写组数、重量或时长。",
   ],
+  "tour.progress-nav": ["Progress", "进展"],
+  "tour.progress-nav.text": [
+    "See how your meals and exercise change over time.",
+    "查看饮食和运动随时间的变化。",
+  ],
+  "tour.progress-period": ["Period", "时间范围"],
+  "tour.progress-period.text": [
+    "Each choice is compared with the same length of time just before it.",
+    "每个范围都会与之前同样长的一段时间比较。",
+  ],
+  "tour.progress-changes": ["What Changed", "有何变化"],
+  "tour.progress-changes.text": [
+    "The main changes in plain words. Averages count only the days you logged.",
+    "用简单的文字列出主要变化。平均值只计算有记录的日子。",
+  ],
   "tour.todos-nav": ["To-Do", "待办事项"],
   "tour.todos-nav.text": [
     "Organize tasks into separate lists, groceries, work, travel, and more.",

@@ -18,6 +18,7 @@ import {
 } from "@/frontend/components/health/ReminderFields";
 import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { EmptyState, Icon, Segmented } from "@/frontend/components/ui";
+import { exerciseFigures, exerciseName, kmTotal, speedText } from "@/frontend/lib/exercise-text";
 import { dayLabel, fmtNumber, fmtTime } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
@@ -30,10 +31,16 @@ import {
   activityOf,
   burnOf,
   byDay,
+  kmhOf,
+  kmOf,
+  MAX_INCLINE,
   minutesForSets,
   minutesOf,
+  paceOf,
   recordsOf,
+  RETIRED_ACTIVITIES,
   sessionBurn,
+  speedRules,
   weightFor,
   type ActivityId,
   type Exercise as ExerciseEntry,
@@ -44,7 +51,7 @@ import type { DailyRoutine } from "@/lib/daily";
 import { t } from "@/lib/i18n";
 import { shiftIso } from "@/lib/schedule";
 import { sessionFrom } from "@/lib/workout-link";
-import { forwardRef, useId, useImperativeHandle, useMemo, useState } from "react";
+import { forwardRef, useId, useImperativeHandle, useMemo, useState, type ReactNode } from "react";
 
 const GROUPS = ["strength", "dynamic", "aerobic"] as const;
 const MAX_EXERCISES = 30;
@@ -69,9 +76,24 @@ type ExerciseDraft = {
   minutes: string;
   /** Minutes follow the number of sets until the person types their own. */
   timed: boolean;
+  /** Speed is typed as a pace, in `min` and `sec`, instead of km/h. */
+  pace: boolean;
+  kmh: string;
+  min: string;
+  sec: string;
+  incline: string;
 };
 
-const exerciseDraft = (exercise?: ExerciseEntry): ExerciseDraft => ({
+/** A speed as the text of its boxes, in both units. */
+function speedBoxes(activity: ActivityId, kmh: number | undefined) {
+  if (!kmh) return { kmh: "", min: "", sec: "" };
+  const { min, sec } = paceOf(kmh, speedRules(activity)?.per);
+
+  return { kmh: asText(kmh), min: String(min), sec: String(sec) };
+}
+
+/** An exercise as form text, or a blank one. `pace` is the speed unit a blank one starts in. */
+const exerciseDraft = (exercise?: ExerciseEntry, pace = false): ExerciseDraft => ({
   key: clientObjectId(),
   activity: exercise?.activity ?? "weights",
   name: exercise?.name ?? "",
@@ -80,61 +102,220 @@ const exerciseDraft = (exercise?: ExerciseEntry): ExerciseDraft => ({
   kg: asText(exercise?.kg),
   minutes: asText(exercise?.minutes),
   timed: !!exercise,
+  pace: exercise ? !!exercise.pace : pace,
+  ...speedBoxes(exercise?.activity ?? "weights", exercise?.kmh),
+  incline: asText(exercise?.incline),
 });
 
 /** An unknown id comes from a newer version of the app; show it with strength work. */
 const groupOf = (id: ActivityId): ExerciseGroup => activityOf(id)?.group ?? "strength";
 
+/** The typed speed in km/h: undefined when left blank, NaN when it cannot be read. */
+function speedOf({ activity, pace, kmh, min, sec }: ExerciseDraft): number | undefined {
+  const rules = speedRules(activity);
+  if (!rules) return undefined;
+  if (rules.units && !pace) return kmh.trim() ? parseNumber(kmh) : undefined;
+  if (!min.trim() && !sec.trim()) return undefined;
+  const seconds = sec.trim() ? parseNumber(sec) : 0;
+
+  return seconds < 60 ? kmhOf(min.trim() ? parseNumber(min) : 0, seconds, rules.per) : NaN;
+}
+
+/** Speed and incline of an exercise to save, or an error saying what is wrong with them. */
+function readSpeed(draft: ExerciseDraft): Pick<ExerciseEntry, "kmh" | "incline" | "pace"> {
+  const rules = speedRules(draft.activity);
+  if (!rules) return {};
+  const kmh = speedOf(draft);
+  const incline = rules.hill
+    ? readNumber(t("ex.incline"), draft.incline, 0, MAX_INCLINE)
+    : undefined;
+  if (kmh === undefined) {
+    if (incline) throw new Error(t("ex.inclineNeedsSpeed"));
+
+    return {};
+  }
+  const pace = draft.pace || !rules.units;
+  const [slow, fast] = rules.range;
+  /* A hundredth of slack, because a pace at the limit is not a round speed. */
+  if (!(kmh >= slow - 0.01 && kmh <= fast + 0.01)) {
+    const [min, max] = (pace ? [fast, slow] : [slow, fast]).map((n) =>
+      speedText({ activity: draft.activity, kmh: n, ...(pace ? { pace: true } : {}) }),
+    );
+    throw new Error(t("ex.speedRange", { min: min!, max: max! }));
+  }
+
+  return { kmh, ...(pace ? { pace: true } : {}), ...(incline ? { incline } : {}) };
+}
+
 /** Exercises as typed so far, for the live estimate. */
 const liveExercises = (drafts: ExerciseDraft[]): ExerciseEntry[] =>
-  drafts.map(({ activity, minutes }) => ({
-    activity,
-    minutes: parseNumber(minutes) || 0,
+  drafts.map((draft) => ({
+    activity: draft.activity,
+    minutes: parseNumber(draft.minutes) || 0,
+    kmh: speedOf(draft) || undefined,
+    incline: parseNumber(draft.incline) || undefined,
   }));
 
-/** Exercises to save, or an error naming the box that is wrong. */
-function readExercises(drafts: ExerciseDraft[]): ExerciseEntry[] {
+/** One exercise to save, or an error naming the box that is wrong. */
+function readExercise(draft: ExerciseDraft): ExerciseEntry {
+  const group = groupOf(draft.activity);
+  const name = draft.name.trim();
+  const sets = group === "aerobic" ? undefined : readNumber(t("ex.sets"), draft.sets, 1, 100);
+  const reps = group === "aerobic" ? undefined : readNumber(t("ex.reps"), draft.reps, 1, 1000);
+  const kg = group === "strength" ? readNumber(t("ex.kg"), draft.kg, 0, 1000) : undefined;
+
+  return {
+    activity: draft.activity,
+    minutes: needNumber(t("ex.minutes"), draft.minutes, 1, 1440),
+    ...(name ? { name } : {}),
+    ...(sets ? { sets } : {}),
+    ...(reps ? { reps } : {}),
+    ...(kg ? { kg } : {}),
+    ...readSpeed(draft),
+  };
+}
+
+/** Exercises to save. A mistake opens the exercise it is in and says which one that is. */
+function readExercises(drafts: ExerciseDraft[], onWrong: (key: string) => void): ExerciseEntry[] {
   if (!drafts.length) throw new Error(t("ex.need"));
 
   return drafts.map((draft) => {
-    const group = groupOf(draft.activity);
-    const name = draft.name.trim();
-    const sets = group === "aerobic" ? undefined : readNumber(t("ex.sets"), draft.sets, 1, 100);
-    const reps = group === "aerobic" ? undefined : readNumber(t("ex.reps"), draft.reps, 1, 1000);
-    const kg = group === "strength" ? readNumber(t("ex.kg"), draft.kg, 0, 1000) : undefined;
-
-    return {
-      activity: draft.activity,
-      minutes: needNumber(t("ex.minutes"), draft.minutes, 1, 1440),
-      ...(name ? { name } : {}),
-      ...(sets ? { sets } : {}),
-      ...(reps ? { reps } : {}),
-      ...(kg ? { kg } : {}),
-    };
+    try {
+      return readExercise(draft);
+    } catch (err) {
+      onWrong(draft.key);
+      const message = errorText(err, t("health.saveFailed"));
+      throw new Error(
+        drafts.length > 1 ? t("ex.wrong", { name: exerciseName(draft), message }) : message,
+        { cause: err },
+      );
+    }
   });
 }
 
-/** One exercise as a short line: its name, then sets, weight and time. */
-function exerciseLine(e: ExerciseEntry): string {
-  const known = activityOf(e.activity);
+/** Exercises of a saved workout or template, each with its figures at the end of the line. */
+function ExerciseLines({ exercises }: { exercises: ExerciseEntry[] }) {
+  return exercises.map((e, i) => (
+    <span key={i} className="ex-line">
+      <span>{exerciseName(e)}</span>
+      <span className="ex-figures">
+        {exerciseFigures(e).map((figure) => (
+          <span key={figure}>{figure}</span>
+        ))}
+      </span>
+    </span>
+  ));
+}
 
-  return [
-    e.name ?? (known ? t(`act.${e.activity}`) : e.activity),
-    e.sets && e.reps ? t("ex.setsReps", { sets: e.sets, reps: e.reps }) : null,
-    e.kg ? t("body.kg", { n: fmtNumber(e.kg) }) : null,
-    t("health.minutes", { n: fmtNumber(e.minutes) }),
+/** "5 exercises · 26 min", and the distance when there is one. */
+const totalText = (exercises: ExerciseEntry[]) =>
+  [
+    t("ex.count", { n: exercises.length }),
+    t("health.minutes", { n: asText(minutesOf(exercises)) }),
+    kmTotal(exercises),
   ]
     .filter(Boolean)
     .join(" · ");
+
+/** Speed as km/h or as a pace, with the other one under it, then the incline. */
+function SpeedFields({
+  draft,
+  onEdit,
+}: {
+  draft: ExerciseDraft;
+  onEdit: (patch: Partial<ExerciseDraft>) => void;
+}) {
+  const t = useT();
+  const id = useId();
+  const rules = speedRules(draft.activity);
+  if (!rules) return null;
+  const pace = draft.pace || !rules.units;
+  const kmh = speedOf(draft);
+  const label = t(rules.units ? "ex.speed" : "ex.pace");
+
+  return (
+    <div className="editor-field">
+      <div className="ex-speed-head">
+        <label className="fld-label" htmlFor={id}>
+          {`${label} · ${t("state.optional")}`}
+        </label>
+        {rules.units ? (
+          <Segmented
+            label={t("ex.speedUnit")}
+            value={pace ? "pace" : "kmh"}
+            onChange={(next) =>
+              onEdit({
+                pace: next === "pace",
+                ...(kmh ? speedBoxes(draft.activity, kmh) : {}),
+              })
+            }
+            options={[
+              { v: "kmh", label: t("ex.kmh") },
+              { v: "pace", label: t("ex.per.1000") },
+            ]}
+          />
+        ) : null}
+      </div>
+      {pace ? (
+        <div className="ex-pace">
+          <input
+            id={id}
+            className="text-in"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={2}
+            aria-label={t("ex.paceMin")}
+            value={draft.min}
+            onChange={(event) => onEdit({ min: event.target.value })}
+          />
+          <span>{t("ex.min")}</span>
+          <input
+            className="text-in"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={2}
+            aria-label={t("ex.paceSec")}
+            value={draft.sec}
+            onChange={(event) => onEdit({ sec: event.target.value })}
+          />
+          <span>{t("ex.sec")}</span>
+        </div>
+      ) : (
+        <input
+          id={id}
+          className="text-in"
+          inputMode="decimal"
+          autoComplete="off"
+          maxLength={6}
+          value={draft.kmh}
+          onChange={(event) => onEdit({ kmh: event.target.value })}
+        />
+      )}
+      <p className="fld-hint">
+        {!kmh
+          ? rules.units
+            ? t("ex.speedHint")
+            : `${t(`ex.per.${rules.per}`)}. ${t("ex.speedHint")}`
+          : rules.units
+            ? speedText({ activity: draft.activity, kmh, ...(pace ? {} : { pace: true }) })
+            : t(`ex.per.${rules.per}`)}
+      </p>
+    </div>
+  );
 }
 
-/** The list of exercises shared by the workout form and the template form. */
+/** The exercises of the workout and template forms: one line each, and one open at a time. */
 function ExercisesEditor({
   drafts,
   onChange,
+  open,
+  onOpen,
 }: {
   drafts: ExerciseDraft[];
   onChange: (drafts: ExerciseDraft[]) => void;
+  /** Key of the open exercise. */
+  open: string | null;
+  onOpen: (key: string | null) => void;
 }) {
   const t = useT();
   const uid = useId();
@@ -148,66 +329,111 @@ function ExercisesEditor({
         const sets = Math.round(parseNumber(next.sets));
         if (patch.sets !== undefined && !next.timed)
           next.minutes = sets > 0 && sets <= 100 ? String(minutesForSets(sets)) : "";
+        /* A running pace means nothing in a pool, so another kind of moving starts blank. */
+        if (speedRules(next.activity)?.kind !== speedRules(row.activity)?.kind)
+          Object.assign(next, { kmh: "", min: "", sec: "", incline: "" });
 
         return next;
       }),
     );
+  /** Add a blank exercise and open it, in the speed unit last used here. */
+  const add = () => {
+    const draft = exerciseDraft(undefined, drafts.at(-1)?.pace);
+    onChange([...drafts, draft]);
+    onOpen(draft.key);
+  };
 
   return (
-    <>
-      {drafts.map((draft, i) => {
+    <div className="ex-editor">
+      <h4 className="editor-section-title">{t("ex.list")}</h4>
+      {drafts.map((draft) => {
         const group = groupOf(draft.activity);
+        const rules = speedRules(draft.activity);
         const id = `${uid}-${draft.key}`;
+        const isOpen = open === draft.key;
+        const [live] = liveExercises([draft]);
+        const summary = exerciseFigures(
+          {
+            ...live!,
+            ...(draft.pace ? { pace: true } : {}),
+            sets: parseNumber(draft.sets) || undefined,
+            reps: parseNumber(draft.reps) || undefined,
+            kg: group === "strength" ? parseNumber(draft.kg) || undefined : undefined,
+          },
+          true,
+        );
+        const minutes = (
+          <NumberField
+            label={t("ex.minutes")}
+            value={draft.minutes}
+            onChange={(next) => edit(draft.key, { minutes: next, timed: true })}
+          />
+        );
 
         return (
-          <fieldset key={draft.key} className="health-exercise">
-            <legend>{t("ex.exerciseN", { n: i + 1 })}</legend>
-            {drafts.length > 1 ? (
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label={t("ex.removeN", { n: i + 1 })}
-                onClick={() => onChange(drafts.filter((row) => row.key !== draft.key))}
-              >
-                <Icon name="close" size={16} />
-              </button>
-            ) : null}
-            <div className="editor-field">
-              <span className="fld-label">{t("ex.activity")}</span>
-              <Segmented<ExerciseGroup>
-                label={t("ex.activity")}
-                value={group}
-                onChange={(next) =>
-                  edit(draft.key, { activity: ACTIVITIES.find((row) => row[1] === next)![0] })
-                }
-                options={GROUPS.map((v) => ({ v, label: t(`ex.group.${v}`) }))}
-              />
-              <OptionPicker
-                label={t("ex.activity")}
-                value={draft.activity}
-                onChange={(next) => edit(draft.key, { activity: next as ActivityId })}
-                options={ACTIVITIES.filter((row) => row[1] === group).map(([value]) => ({
-                  id: value,
-                  label: t(`act.${value}`),
-                }))}
-              />
-            </div>
-            <div className="editor-field">
-              <label className="fld-label" htmlFor={id}>
-                {`${t("ex.ownName")} · ${t("state.optional")}`}
-              </label>
-              <input
-                id={id}
-                className="text-in"
-                maxLength={60}
-                placeholder={t("ex.ownNameHint")}
-                value={draft.name}
-                onChange={(event) => edit(draft.key, { name: event.target.value })}
-              />
-            </div>
-            <div className="health-pair">
-              {group === "aerobic" ? null : (
+          <details key={draft.key} className="health-exercise" open={isOpen}>
+            <summary
+              onClick={(event) => {
+                event.preventDefault();
+                onOpen(isOpen ? null : draft.key);
+              }}
+            >
+              <span>
+                {exerciseName(draft)}
+                {isOpen || !summary.length ? null : <small>{summary.join(" · ")}</small>}
+              </span>
+              <Icon name="chevD" size={16} />
+            </summary>
+            <div className="ex-fields">
+              <div className="editor-field">
+                <Segmented<ExerciseGroup>
+                  label={t("ex.activity")}
+                  value={group}
+                  onChange={(next) =>
+                    edit(draft.key, { activity: ACTIVITIES.find((row) => row[1] === next)![0] })
+                  }
+                  options={GROUPS.map((v) => ({ v, label: t(`ex.group.${v}`) }))}
+                />
+                <OptionPicker
+                  label={t("ex.activity")}
+                  value={draft.activity}
+                  onChange={(next) => edit(draft.key, { activity: next as ActivityId })}
+                  options={ACTIVITIES.filter(
+                    ([value, of]) =>
+                      of === group &&
+                      (value === draft.activity || !RETIRED_ACTIVITIES.includes(value)),
+                  ).map(([value]) => ({ id: value, label: t(`act.${value}`) }))}
+                />
+              </div>
+              <div className="editor-field">
+                <label className="fld-label" htmlFor={id}>
+                  {`${t("ex.ownName")} · ${t("state.optional")}`}
+                </label>
+                <input
+                  id={id}
+                  className="text-in"
+                  maxLength={60}
+                  placeholder={t("ex.ownNameHint")}
+                  value={draft.name}
+                  onChange={(event) => edit(draft.key, { name: event.target.value })}
+                />
+              </div>
+              {group === "aerobic" ? (
                 <>
+                  <SpeedFields draft={draft} onEdit={(patch) => edit(draft.key, patch)} />
+                  <div className="health-pair">
+                    {rules?.hill ? (
+                      <NumberField
+                        label={t("ex.incline")}
+                        value={draft.incline}
+                        onChange={(incline) => edit(draft.key, { incline })}
+                      />
+                    ) : null}
+                    {minutes}
+                  </div>
+                </>
+              ) : (
+                <div className="health-pair ex-numbers">
                   <NumberField
                     label={t("ex.sets")}
                     value={draft.sets}
@@ -218,48 +444,62 @@ function ExercisesEditor({
                     value={draft.reps}
                     onChange={(reps) => edit(draft.key, { reps })}
                   />
-                </>
+                  {group === "strength" ? (
+                    <NumberField
+                      label={t("ex.kg")}
+                      value={draft.kg}
+                      onChange={(kg) => edit(draft.key, { kg })}
+                    />
+                  ) : null}
+                  {minutes}
+                </div>
               )}
-              {group === "strength" ? (
-                <NumberField
-                  label={t("ex.kg")}
-                  value={draft.kg}
-                  onChange={(kg) => edit(draft.key, { kg })}
-                />
+              {drafts.length > 1 ? (
+                <button
+                  type="button"
+                  className="link-btn"
+                  aria-label={t("ex.removeNamed", { name: exerciseName(draft) })}
+                  onClick={() => onChange(drafts.filter((row) => row.key !== draft.key))}
+                >
+                  {t("ex.remove")}
+                </button>
               ) : null}
-              <NumberField
-                label={t("ex.minutes")}
-                value={draft.minutes}
-                onChange={(minutes) => edit(draft.key, { minutes, timed: true })}
-              />
             </div>
-          </fieldset>
+          </details>
         );
       })}
       {drafts.length < MAX_EXERCISES ? (
-        <button
-          type="button"
-          className="link-btn"
-          onClick={() => onChange([...drafts, exerciseDraft()])}
-        >
+        <button type="button" className="link-btn" onClick={add}>
           <Icon name="plus" size={15} /> {t("ex.add")}
         </button>
       ) : null}
-    </>
+    </div>
   );
 }
 
-/** Total minutes and estimated burn, or a prompt for the weight the estimate needs. */
+/** Drafts and which one is open. A lone exercise starts open, a longer list starts folded. */
+function useExercises(saved?: ExerciseEntry[]) {
+  const [drafts, setDrafts] = useState(() =>
+    saved ? saved.map((e) => exerciseDraft(e)) : [exerciseDraft()],
+  );
+  const [open, setOpen] = useState(drafts.length === 1 ? drafts[0]!.key : null);
+
+  return { drafts, setDrafts, open, setOpen };
+}
+
+/** Total minutes, distance and estimated burn, or a prompt for the weight the estimate needs. */
 function Estimate({ exercises, kg }: { exercises: ExerciseEntry[]; kg?: number }) {
   const t = useT();
-  const minutes = fmtNumber(minutesOf(exercises));
   const kcal = burnOf(exercises, kg);
+  const parts: ReactNode[] = [
+    t("health.minutes", { n: asText(minutesOf(exercises)) }),
+    kmTotal(exercises),
+    kcal === undefined ? t("ex.noWeight") : t("ex.aboutKcal", { kcal: fmtNumber(kcal) }),
+  ];
 
   return (
     <p className="health-total" role="status">
-      {kcal === undefined
-        ? `${t("health.minutes", { n: minutes })} · ${t("ex.noWeight")}`
-        : t("ex.estimate", { minutes, kcal: fmtNumber(kcal) })}
+      {parts.filter(Boolean).join(" · ")}
     </p>
   );
 }
@@ -278,15 +518,13 @@ function SessionDialog({
   const today = health.today!;
   const [name, setName] = useState(session?.data.name ?? "");
   const [day, setDay] = useState(session?.day ?? today);
-  const [drafts, setDrafts] = useState(() =>
-    session ? session.data.exercises.map(exerciseDraft) : [exerciseDraft()],
-  );
+  const { drafts, setDrafts, open, setOpen } = useExercises(session?.data.exercises);
   const kg = weightFor(health.records, day);
 
   /** Check the form and save it with that day's weight. */
   const submit = async () => {
     if (day > today) throw new Error(t("ex.dateFuture"));
-    const exercises = readExercises(drafts);
+    const exercises = readExercises(drafts, setOpen);
     await health.change({
       save: [
         {
@@ -342,7 +580,7 @@ function SessionDialog({
           <DatePicker value={day} onChange={setDay} />
         </div>
       </div>
-      <ExercisesEditor drafts={drafts} onChange={setDrafts} />
+      <ExercisesEditor drafts={drafts} onChange={setDrafts} open={open} onOpen={setOpen} />
       <Estimate exercises={liveExercises(drafts)} kg={kg} />
       <p className="fld-hint">{t("ex.burnNote")}</p>
     </HealthDialog>
@@ -362,9 +600,7 @@ function TemplateDialog({
   const t = useT();
   const today = health.today!;
   const [name, setName] = useState(template?.data.name ?? "");
-  const [drafts, setDrafts] = useState(() =>
-    template ? template.data.exercises.map(exerciseDraft) : [exerciseDraft()],
-  );
+  const { drafts, setDrafts, open, setOpen } = useExercises(template?.data.exercises);
   const [reminder, setReminder] = useState(() => reminderDraft(template?.data.reminder));
   const [time, setTime] = useState(template?.data.time ?? "18:00");
 
@@ -381,7 +617,7 @@ function TemplateDialog({
           data: {
             k: "workoutTemplate",
             name: title,
-            exercises: readExercises(drafts),
+            exercises: readExercises(drafts, setOpen),
             ...(rule ? { time, reminder: rule } : {}),
           },
         },
@@ -420,7 +656,7 @@ function TemplateDialog({
           onChange={(event) => setName(event.target.value)}
         />
       </div>
-      <ExercisesEditor drafts={drafts} onChange={setDrafts} />
+      <ExercisesEditor drafts={drafts} onChange={setDrafts} open={open} onOpen={setOpen} />
       <Estimate exercises={liveExercises(drafts)} kg={weightFor(health.records, today)} />
       <ReminderFields
         value={reminder}
@@ -434,15 +670,8 @@ function TemplateDialog({
 }
 
 /** A workout's own name, or what it was made of. */
-function titleOf({ data }: RecordOf<"session">): string {
-  const [first] = data.exercises;
-
-  return (
-    data.name ||
-    (first && (first.name ?? (activityOf(first.activity) ? t(`act.${first.activity}`) : ""))) ||
-    t("ex.log")
-  );
-}
+const titleOf = ({ data }: RecordOf<"session">): string =>
+  data.name || (data.exercises[0] ? exerciseName(data.exercises[0]) : t("ex.log"));
 
 /** Exercise: today's estimated burn, workout templates and the month's log. */
 export const Exercise = forwardRef<
@@ -469,11 +698,12 @@ export const Exercise = forwardRef<
       count: rows.length,
       burned: rows.reduce((sum, r) => sum + (burnFor(r) ?? 0), 0),
       minutes: rows.reduce((sum, r) => sum + minutesOf(r.data.exercises), 0),
+      km: rows.reduce((sum, r) => sum + r.data.exercises.reduce((n, e) => n + kmOf(e), 0), 0),
     };
   };
   /** Burn of a workout, at the nearest weight when it was logged without one. */
   const burnFor = (r: RecordOf<"session">) => sessionBurn(r.data, weightFor(records, r.day!));
-  const { count, burned, minutes } = totals(today);
+  const { count, burned, minutes, km } = totals(today);
   const week = Array.from({ length: 7 }, (_, i) => shiftIso(today, i - 6)).map((day) => ({
     day,
     ...totals(day),
@@ -549,6 +779,12 @@ export const Exercise = forwardRef<
                 <dt>{t("ex.sessions")}</dt>
                 <dd>{count}</dd>
               </div>
+              {km ? (
+                <div>
+                  <dt>{t("ex.distance")}</dt>
+                  <dd>{t("ex.km", { n: fmtNumber(km) })}</dd>
+                </div>
+              ) : null}
               {kg ? (
                 <div>
                   <dt>{t("body.weight")}</dt>
@@ -593,7 +829,7 @@ export const Exercise = forwardRef<
                     label={week
                       .map(
                         (d) =>
-                          `${dayLabel(d.day)} ${t("ex.estimate", { minutes: fmtNumber(d.minutes), kcal: fmtNumber(d.burned) })}`,
+                          `${dayLabel(d.day)} ${t("health.minutes", { n: fmtNumber(d.minutes) })} · ${t("ex.aboutKcal", { kcal: fmtNumber(d.burned) })}`,
                       )
                       .join(t("common.listSeparator"))}
                   />
@@ -614,20 +850,19 @@ export const Exercise = forwardRef<
                         <li data-animate="fade-up" key={session.id} data-search-id={session.id}>
                           <button
                             type="button"
-                            className="health-row"
+                            className="health-row ex-row"
                             onClick={() => setOpen({ kind: "session", session })}
                           >
-                            <span className="health-row-name">
-                              {titleOf(session)}
-                              {session.data.exercises.map((e, i) => (
-                                <small key={i}>{exerciseLine(e)}</small>
-                              ))}
+                            <span className="ex-head">
+                              <span className="health-row-name">{titleOf(session)}</span>
+                              {burnFor(session) === undefined ? null : (
+                                <span className="health-row-value">
+                                  {t("health.kcal", { n: fmtNumber(burnFor(session)!) })}
+                                </span>
+                              )}
                             </span>
-                            {burnFor(session) === undefined ? null : (
-                              <span className="health-row-value">
-                                {t("health.kcal", { n: fmtNumber(burnFor(session)!) })}
-                              </span>
-                            )}
+                            <small>{totalText(session.data.exercises)}</small>
+                            <ExerciseLines exercises={session.data.exercises} />
                           </button>
                         </li>
                       ))}
@@ -659,32 +894,32 @@ export const Exercise = forwardRef<
                   <li
                     data-animate="fade-up"
                     key={template.id}
-                    className="health-template"
+                    className="ex-template"
                     data-search-id={template.id}
                   >
                     <button
                       type="button"
-                      className="health-row"
+                      className="health-row ex-row"
                       onClick={() => setOpen({ kind: "template", template })}
                     >
-                      <span className="health-row-name">
-                        {template.data.name}
-                        {template.data.exercises.map((e, i) => (
-                          <small key={i}>{exerciseLine(e)}</small>
-                        ))}
+                      <span className="health-row-name">{template.data.name}</span>
+                      <small>
+                        {totalText(template.data.exercises)}
                         {template.data.reminder?.enabled && template.data.time ? (
-                          <small>
+                          <>
+                            {" · "}
                             <Icon name="bell" size={13} /> {fmtTime(template.data.time)}
-                          </small>
+                          </>
                         ) : null}
-                        {linkedTo(template.id).length ? (
-                          <small>
-                            {t("link.linkedTo", {
-                              list: linkedTo(template.id).join(t("common.listSeparator")),
-                            })}
-                          </small>
-                        ) : null}
-                      </span>
+                      </small>
+                      {linkedTo(template.id).length ? (
+                        <small>
+                          {t("link.linkedTo", {
+                            list: linkedTo(template.id).join(t("common.listSeparator")),
+                          })}
+                        </small>
+                      ) : null}
+                      <ExerciseLines exercises={template.data.exercises} />
                     </button>
                     <button
                       type="button"

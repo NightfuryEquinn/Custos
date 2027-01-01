@@ -17,6 +17,10 @@
  * - Activity values: Herrmann SD et al., 2024 Adult Compendium of Physical Activities,
  *   J Sport Health Sci 2024;13(1):6-12, https://pacompendium.com. Its terms ask that values
  *   are not changed and activities are not merged, so each entry keeps its own code.
+ * - Walking and running at a typed speed and incline: the metabolic equations in the American
+ *   College of Sports Medicine's Guidelines for Exercise Testing and Prescription. Cycling,
+ *   rowing and swimming at a typed speed use the Compendium entry for that speed or power.
+ *   Rowing pace becomes watts by Concept2's formula, 2.80 / (seconds per metre)^3.
  */
 import type { DailySchedule } from "@/lib/daily";
 
@@ -92,6 +96,12 @@ export type Exercise = {
   sets?: number;
   reps?: number;
   kg?: number;
+  /** Speed, kept unrounded so a pace typed as 6:30 reads back as 6:30. */
+  kmh?: number;
+  /** Uphill slope in percent. Counts only together with a speed. */
+  incline?: number;
+  /** The speed was typed as minutes per km, so it is shown that way. */
+  pace?: true;
 };
 
 export type ReminderRule = {
@@ -451,6 +461,7 @@ export const ACTIVITIES = [
   ["walkBrisk", "aerobic", "17200", 4.8],
   ["hike", "aerobic", "17080", 6],
   ["jog", "aerobic", "12020", 7.5],
+  ["run", "aerobic", "12150", 8],
   ["run8", "aerobic", "12030", 8.5],
   ["run10", "aerobic", "12050", 9.3],
   ["cycle", "aerobic", "01015", 4.3],
@@ -485,6 +496,107 @@ export function activityOf(id: string) {
   return row && { group: row[1] as ExerciseGroup, met: row[3] as number };
 }
 
+/** Named by a speed, from before speed could be typed. Kept for old records, not offered anew. */
+export const RETIRED_ACTIVITIES: readonly string[] = ["run8", "run10"];
+
+/** How each way of covering ground is typed: km/h limits, metres in its pace, and what else fits. */
+const SPEED = {
+  walk: { range: [1, 8], per: 1000, hill: true, units: true },
+  run: { range: [5, 25], per: 1000, hill: true, units: true },
+  cycle: { range: [5, 60], per: 1000, hill: false, units: true },
+  /* Rowing machines and pools only ever speak in pace, so there is no km/h to switch to. */
+  row: { range: [6, 24], per: 500, hill: false, units: false },
+  swim: { range: [1, 8], per: 100, hill: false, units: false },
+} as const;
+export type SpeedKind = keyof typeof SPEED;
+export const SPEED_KINDS = Object.keys(SPEED) as SpeedKind[];
+
+/** Activities with a published figure for each speed. */
+const SPEED_KIND: Partial<Record<ActivityId, SpeedKind>> = {
+  walk: "walk",
+  walkBrisk: "walk",
+  hike: "walk",
+  jog: "run",
+  run: "run",
+  cycle: "cycle",
+  cycleFast: "cycle",
+  row: "row",
+  rowHard: "row",
+  swim: "swim",
+  swimFast: "swim",
+};
+export const MAX_INCLINE = 40;
+
+/** What can be typed about the speed of an activity, or undefined when nothing can. */
+export function speedRules(id: ActivityId) {
+  const kind = SPEED_KIND[id];
+
+  return kind && { kind, ...SPEED[kind] };
+}
+
+/** Oxygen used per metre on the flat, and per metre climbed. */
+const MOVING = { walk: [0.1, 1.8], run: [0.2, 0.9] } as const;
+
+/** 2024 Adult Compendium entries that name a speed or a power: [from, code, MET], fastest first. */
+export const SPEED_BANDS = {
+  /** Cycling on the road, from km/h. */
+  cycle: [
+    [32.2, "01060", 16.8],
+    [25.7, "01050", 12],
+    [22.5, "01040", 10],
+    [19.3, "01030", 8],
+    [16.1, "01020", 6.8],
+    [12, "01019", 5.8],
+    [0, "01018", 3.5],
+  ],
+  /** Rowing machine, from watts. */
+  row: [
+    [200, "02074", 14],
+    [150, "02073", 11],
+    [100, "02072", 7.5],
+    [0, "02071", 5],
+  ],
+  /** Front crawl, from km/h. */
+  swim: [
+    [4.94, "18294", 14.5],
+    [3.43, "18280", 10.5],
+    [2.6, "18290", 8],
+    [0, "18292", 5.8],
+  ],
+} as const;
+
+/** Power on a rowing machine at a speed, by Concept2's formula. */
+const rowingWatts = (kmh: number) => 2.8 / (3.6 / kmh) ** 3;
+
+/** MET of an exercise: from its speed and incline when a speed was typed, else the usual value. */
+export function metOf({ activity, kmh, incline = 0 }: Exercise): number {
+  const kind = SPEED_KIND[activity];
+  if (!kind || !kmh) return activityOf(activity)?.met ?? 0;
+  if (kind === "walk" || kind === "run") {
+    const [flat, climb] = MOVING[kind];
+    const perMinute = (kmh * 1000) / 60;
+
+    return (flat * perMinute + climb * perMinute * (incline / 100) + 3.5) / 3.5;
+  }
+  const effort = kind === "row" ? rowingWatts(kmh) : kmh;
+
+  return SPEED_BANDS[kind].find(([from]) => effort >= from)![2];
+}
+
+/** Minutes and seconds to cover `per` metres. */
+export function paceOf(kmh: number, per = 1000): { min: number; sec: number } {
+  const seconds = Math.round((3.6 * per) / kmh);
+
+  return { min: Math.floor(seconds / 60), sec: seconds % 60 };
+}
+
+/** Speed for a pace per `per` metres, or NaN when it is zero. */
+export const kmhOf = (min: number, sec: number, per = 1000) =>
+  (3.6 * per) / (min * 60 + sec || NaN);
+
+/** Distance in km, or 0 when no speed was typed. */
+export const kmOf = ({ kmh = 0, minutes }: Exercise) => (kmh * minutes) / 60;
+
 /** Minutes to suggest for a number of strength sets, rest included. */
 export const minutesForSets = (sets: number) => sets * 2;
 
@@ -500,10 +612,7 @@ export function burnOf(exercises: Exercise[], kg: number | undefined): number | 
   if (!kg) return undefined;
 
   return round2(
-    exercises.reduce(
-      (sum, e) => sum + (Math.max(0, (activityOf(e.activity)?.met ?? 0) - 1) * kg * e.minutes) / 60,
-      0,
-    ),
+    exercises.reduce((sum, e) => sum + (Math.max(0, metOf(e) - 1) * kg * e.minutes) / 60, 0),
   );
 }
 
@@ -519,10 +628,7 @@ export function sessionBurn(
   fallbackKg: number | undefined,
 ): number | undefined {
   if (kg || kcal === undefined) return burnOf(exercises, kg ?? fallbackKg);
-  const metHours = exercises.reduce(
-    (sum, e) => sum + ((activityOf(e.activity)?.met ?? 0) * e.minutes) / 60,
-    0,
-  );
+  const metHours = exercises.reduce((sum, e) => sum + (metOf(e) * e.minutes) / 60, 0);
 
   return metHours ? burnOf(exercises, kcal / metHours) : kcal;
 }

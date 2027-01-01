@@ -120,6 +120,9 @@ const MealsView = lazy(() => import("@/frontend/views/Meals").then((m) => ({ def
 const ExerciseView = lazy(() =>
   import("@/frontend/views/Exercise").then((m) => ({ default: m.Exercise })),
 );
+const ProgressView = lazy(() =>
+  import("@/frontend/views/Progress").then((m) => ({ default: m.Progress })),
+);
 const HealthGate = lazy(() =>
   import("@/frontend/components/health/HealthGate").then((m) => ({ default: m.HealthGate })),
 );
@@ -412,12 +415,12 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     [setTourState],
   );
 
-  /** Meals and Exercise show only the notice until it is agreed to: no tour, no add button. */
+  /** The Health pages show only the notice until it is agreed to: no tour, no add button. */
+  const healthView = view === "meals" || view === "exercise" || view === "progress";
   const healthOpen = ledger.health.ready && ledger.health.allowed;
   const { startViewTour } = useLedgerTour({
     view,
-    ready:
-      tourReady && setup === "done" && (healthOpen || (view !== "meals" && view !== "exercise")),
+    ready: tourReady && setup === "done" && (healthOpen || !healthView),
     preference: tourPreference,
     seen: toursSeen,
     onSeen: markTourSeen,
@@ -1242,7 +1245,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                     daily={ledger.daily}
                   />
                 )}
-                {landed && (view === "meals" || view === "exercise") && (
+                {landed && healthView && (
                   <HealthGate health={ledger.health} onDecline={() => setView("overview")}>
                     {view === "meals" ? (
                       <MealsView
@@ -1258,13 +1261,15 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                           });
                         }}
                       />
-                    ) : (
+                    ) : view === "exercise" ? (
                       <ExerciseView
                         ref={exerciseRef}
                         health={ledger.health}
                         routines={ledger.daily.routines}
                         month={month}
                       />
+                    ) : (
+                      <ProgressView health={ledger.health} />
                     )}
                   </HealthGate>
                 )}

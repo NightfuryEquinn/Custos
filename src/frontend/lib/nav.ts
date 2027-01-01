@@ -14,6 +14,7 @@ export const NAV_ITEMS = [
   ["schedule", "calendar"],
   ["meals", "meals"],
   ["exercise", "exercise"],
+  ["progress", "progress"],
   ["transactions", "list"],
   ["budgets", "budget"],
   ["recurring", "recurring"],
@@ -74,7 +75,7 @@ export const NAV_GROUPS: ReadonlyArray<
   readonly [id: "everyday" | "health" | "money" | "tools", ids: readonly string[]]
 > = [
   ["everyday", ["overview", "daily", "nudge", "reflections", "todos", "schedule"]],
-  ["health", ["meals", "exercise"]],
+  ["health", ["meals", "exercise", "progress"]],
   ["money", ["transactions", "budgets", "recurring", "piggies", "capitals", "insights"]],
   ["tools", ["vehicles", "calculator", "categories", "transparency"]],
 ];

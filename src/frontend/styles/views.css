@@ -625,7 +625,7 @@
   }
 }
 
-/* ── Meals and Exercise ───────────────────────────────────────────── */
+/* ── Meals, Exercise and Progress ───────────────────────────────────────────── */
 /* One open figure leads the page; everything under it is a ruled row. Groups sit 48px apart on
    phones and 64px on anything wider, so the panels inside add no padding of their own. */
 .journal-app .health-view {
@@ -799,6 +799,123 @@
   align-items: center;
   column-gap: var(--sp-4);
 }
+/* A workout: title and action first, its totals, then one exercise to a line with the figures
+   at the end. Figures wrap between each other, never inside one. */
+.ex-row {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding-block: var(--sp-4);
+}
+.ex-row > small {
+  display: block;
+}
+.ex-row > small > svg {
+  display: inline-block;
+  vertical-align: -2px;
+}
+.ex-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+.ex-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--sp-4);
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ex-row small + .ex-line {
+  margin-top: var(--sp-3);
+}
+.ex-line + .ex-line {
+  margin-top: var(--sp-1);
+}
+.ex-figures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.ex-figures > span {
+  white-space: nowrap;
+}
+.ex-figures > span + span::before {
+  content: "·";
+  margin-inline: 6px;
+  color: var(--ink-soft);
+}
+.ex-template {
+  position: relative;
+}
+.ex-template > .ghost-btn {
+  position: absolute;
+  top: var(--sp-3);
+  right: 0;
+}
+.ex-template .health-row-name {
+  padding-right: 96px;
+}
+/* Progress: changes in sentences, then training and eating side by side where there is room. */
+.pg-columns,
+.pg-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--vgap);
+}
+@media (min-width: 1024px) {
+  .pg-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pg-columns .health-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .pg-columns .health-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.pg-changes {
+  display: grid;
+  gap: var(--sp-2);
+  max-width: 62ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.pg-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--sp-4);
+  padding-block: var(--sp-3);
+  overflow-wrap: anywhere;
+}
+.pg-row > :last-child {
+  margin-left: auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.health-view .panel > :is(.chart-hoverable, .health-facts) + :is(.health-facts, .health-rows) {
+  margin-top: var(--sp-6);
+}
+.pg-line {
+  margin: var(--sp-3) 0 0;
+  font-variant-numeric: tabular-nums;
+}
 .health-verdict {
   grid-column: 1 / -1;
   color: var(--ink-soft);
@@ -934,7 +1051,7 @@
 .modal .health-pair .seg {
   padding-block: 2px;
 }
-.modal :is(.editor-fields, .health-exercise, .health-items) > .link-btn {
+.modal :is(.editor-fields, .health-items) > .link-btn {
   align-self: flex-start;
 }
 .health-check {
@@ -1018,8 +1135,7 @@
   align-items: center;
   gap: var(--sp-2);
 }
-:is(.health-new-food, .health-exercise) {
-  position: relative;
+.health-new-food {
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
@@ -1029,19 +1145,84 @@
   border: 0;
   border-top: 1px solid var(--hair);
 }
-:is(.health-new-food, .health-exercise) > legend {
+.health-new-food > legend {
   float: left;
   padding: 0;
   font: 500 16px / 1.6 var(--font-display);
 }
-.health-exercise {
-  padding-top: var(--sp-6);
+/* Exercises fold to one line each; the open one gets the room. */
+.ex-editor .link-btn {
+  align-self: flex-start;
+  margin-left: -6px;
 }
-.health-exercise > .icon-btn {
-  position: absolute;
-  top: var(--sp-4);
-  right: 0;
-  width: 44px;
+.ex-editor > .link-btn {
+  margin-top: var(--sp-2);
+}
+.ex-editor > .editor-section-title {
+  margin-bottom: var(--sp-3);
+}
+.health-exercise {
+  border-bottom: 1px solid var(--hair);
+}
+.health-exercise > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  min-height: 60px;
+  padding-block: var(--sp-3);
+  font-size: 16px;
+  list-style: none;
+  cursor: pointer;
+}
+.health-exercise > summary::-webkit-details-marker {
+  display: none;
+}
+.health-exercise > summary > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.health-exercise > summary small {
+  display: block;
+  color: var(--ink-soft);
+  font: 400 13px / 1.6 var(--font-body);
+}
+.health-exercise > summary > svg {
+  flex: none;
+  color: var(--ink-soft);
+  transition: transform 180ms var(--motion-ease);
+}
+.health-exercise[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.ex-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  padding-block: var(--sp-2) var(--sp-4);
+}
+.ex-speed-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+}
+.modal .ex-speed-head > :is(.fld-label, .seg) {
+  width: auto;
+  margin: 0;
+}
+.ex-pace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--ink-soft);
+}
+@media (min-width: 380px) {
+  .ex-numbers {
+    grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+  }
 }
 .health-total {
   margin: 0;

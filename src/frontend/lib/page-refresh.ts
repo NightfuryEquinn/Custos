@@ -35,6 +35,7 @@ export const PAGE_REFRESH_RESOURCES: Record<ViewId, readonly RefreshResource[]> 
   reflections: ["daily"],
   meals: ["daily", "health"],
   exercise: ["daily", "health"],
+  progress: ["health"],
   transactions: ["wallets", "categories", "expenses", "capitalPlans"],
   recurring: ["wallets", "categories", "expenses", "capitalPlans"],
   budgets: ["wallets", "categories", "expenses", "capitalPlans", "events"],

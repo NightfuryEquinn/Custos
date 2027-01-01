@@ -14,6 +14,7 @@ export const VIEW_IDS = [
   "schedule",
   "meals",
   "exercise",
+  "progress",
   "transactions",
   "budgets",
   "recurring",

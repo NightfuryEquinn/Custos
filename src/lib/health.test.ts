@@ -1,9 +1,14 @@
 import {
+  burnOf,
   dailyKcal,
+  kmhOf,
+  metOf,
+  paceOf,
   readNutrients,
   sumFoods,
   targetsFor,
   type Activity,
+  type Exercise,
   type HealthProfile,
   type Sex,
 } from "@/lib/health";
@@ -73,4 +78,54 @@ test("a water notification never says the goal", () => {
   expect(nudgeBody(nudge)).toContain("2200");
   expect(nudgeBody({ ...nudge, water: true })).not.toMatch(/\d/);
   expect(nudgeBody({ ...nudge, water: true, description: "A glass" })).toBe("A glass");
+});
+
+test("speed and incline change the burn, and nothing else does", () => {
+  const met = (e: Partial<Exercise>) =>
+    Math.round(metOf({ activity: "walk", minutes: 30, ...e }) * 100) / 100;
+  /* No speed typed: the plain value, so workouts from before 11.3.0 keep their burn. */
+  expect(met({})).toBe(3.8);
+  expect(met({ incline: 12 })).toBe(3.8);
+  expect(burnOf([{ activity: "weights", minutes: 30, sets: 3, reps: 12, kg: 15 }], 70)).toBe(87.5);
+  /* Worked by hand: 80 m/min flat is 8, the climb 17.28, resting 3.5, all over 3.5. */
+  expect(met({ kmh: 4.8, incline: 12 })).toBe(8.22);
+  expect(met({ kmh: 4.8 })).toBe(3.29);
+  expect(met({ activity: "run", kmh: 9.7 })).toBe(10.24);
+  expect(met({ activity: "run", kmh: 9.7, incline: 5 })).toBe(12.32);
+  for (const [kmh, value] of [
+    [11.99, 3.5],
+    [12, 5.8],
+    [16.1, 6.8],
+    [19.3, 8],
+    [22.5, 10],
+    [25.7, 12],
+    [32.2, 16.8],
+  ] as const)
+    expect(met({ activity: "cycle", kmh, incline: 10 })).toBe(value);
+  /* A 2:00 split is 202 W by Concept2's own calculator, and 2:31 just clears 100 W. */
+  for (const [min, sec, value] of [
+    [2, 0, 14],
+    [2, 1, 11],
+    [2, 31, 7.5],
+    [2, 32, 5],
+  ] as const)
+    expect(met({ activity: "row", kmh: kmhOf(min, sec, 500) })).toBe(value);
+  for (const [min, sec, value] of [
+    [1, 12, 14.5],
+    [1, 44, 10.5],
+    [2, 18, 8],
+    [2, 20, 5.8],
+  ] as const)
+    expect(met({ activity: "swim", kmh: kmhOf(min, sec, 100) })).toBe(value);
+  /* An activity without a speed formula ignores one. */
+  expect(met({ activity: "spin", kmh: 30 })).toBe(9);
+});
+
+test("a pace reads back exactly as it was typed", () => {
+  for (const per of [100, 500, 1000])
+    for (let seconds = 45; seconds <= 3600; seconds++) {
+      const typed = { min: Math.floor(seconds / 60), sec: seconds % 60 };
+      expect(paceOf(kmhOf(typed.min, typed.sec, per), per)).toEqual(typed);
+    }
+  expect(kmhOf(0, 0)).toBeNaN();
 });

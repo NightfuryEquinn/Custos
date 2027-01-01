@@ -38,6 +38,7 @@ import {
   CaretRight,
   CaretUp,
   ChartBar,
+  ChartLineUp,
   ChartPieSlice,
   Check,
   ChatCircle,
@@ -427,6 +428,7 @@ const ICON_MAP: Record<string, PhosphorIcon> = {
   car: Car,
   meals: ForkKnife,
   exercise: Barbell,
+  progress: ChartLineUp,
   "wifi-on": WifiHigh,
   "wifi-off": WifiSlash,
 };

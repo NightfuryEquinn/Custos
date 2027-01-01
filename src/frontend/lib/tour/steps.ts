@@ -119,6 +119,11 @@ const VIEW_STEPS: Record<ViewId, TourStep[]> = {
     step("exercise-templates", '[data-tour="tour-exercise-tabs"]'),
     lastStep("exercise-add", '[data-tour="tour-exercise-add"]'),
   ],
+  progress: [
+    step("progress-nav", navTarget("progress"), "right"),
+    step("progress-period", '[data-tour="tour-progress-period"]'),
+    lastStep("progress-changes", '[data-tour="tour-progress-changes"]'),
+  ],
   todos: [
     step("todos-nav", navTarget("todos"), "right"),
     step("todos-tabs", '[data-tour="tour-todos-tabs"]'),

@@ -594,7 +594,8 @@ function MoMBars({
             months.length > 24 ? 5 : months.length > 14 ? 3 : months.length > 8 ? 2 : 1,
             Math.ceil(44 / slot),
           );
-          const showLabel = i % labelEvery === 0 || i === months.length - 1;
+          /* Counted back from the last bar, so its label never lands on its neighbour's. */
+          const showLabel = (months.length - 1 - i) % labelEvery === 0;
           return (
             <g
               key={m.key}
