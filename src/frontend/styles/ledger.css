@@ -6599,7 +6599,7 @@ ul.allocation-confirm-subs {
 }
 
 .modal.sm .seg {
-  display: flex;
+  display: grid;
   width: 100%;
 }
 
@@ -8032,13 +8032,11 @@ select.text-in {
 }
 
 @media (max-width: 639px) {
-  /* Each choice takes its label's width, and the row wraps when they do not all fit. */
   .seg {
-    display: flex;
+    display: grid;
     width: fit-content;
   }
   .seg-btn {
-    flex: 1 1 auto;
     padding-inline: var(--sp-2);
   }
   .modal {
@@ -8046,6 +8044,15 @@ select.text-in {
   }
   .modal.sm {
     border-radius: var(--r-xl);
+  }
+}
+/* Too narrow for equal choices: each takes its label's width, and the row wraps. */
+@media (max-width: 359px) {
+  .seg {
+    display: flex;
+  }
+  .seg-btn {
+    flex: 1 1 auto;
   }
 }
 
