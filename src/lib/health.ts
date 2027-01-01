@@ -27,27 +27,28 @@ export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 10
 
 /** `reach` nutrients have a daily target; `limit` ones have a cap to stay under. */
 export const NUTRIENTS = [
-  { key: "protein", unit: "g", kind: "reach", macro: true },
-  { key: "carbs", unit: "g", kind: "reach", macro: true },
-  { key: "fat", unit: "g", kind: "reach", macro: true },
-  { key: "fibre", unit: "g", kind: "reach" },
-  { key: "sugar", unit: "g", kind: "limit" },
-  { key: "satFat", unit: "g", kind: "limit" },
-  { key: "sodium", unit: "mg", kind: "limit" },
-  { key: "potassium", unit: "mg", kind: "reach" },
-  { key: "calcium", unit: "mg", kind: "reach" },
-  { key: "iron", unit: "mg", kind: "reach" },
-  { key: "magnesium", unit: "mg", kind: "reach" },
-  { key: "zinc", unit: "mg", kind: "reach" },
-  { key: "vitA", unit: "µg", kind: "reach" },
-  { key: "vitC", unit: "mg", kind: "reach" },
-  { key: "vitD", unit: "µg", kind: "reach" },
-  { key: "vitB12", unit: "µg", kind: "reach" },
-  { key: "folate", unit: "µg", kind: "reach" },
+  { key: "protein", unit: "g", kind: "reach", group: "main", macro: true },
+  { key: "carbs", unit: "g", kind: "reach", group: "main", macro: true },
+  { key: "fat", unit: "g", kind: "reach", group: "main", macro: true },
+  { key: "fibre", unit: "g", kind: "reach", group: "main" },
+  { key: "sugar", unit: "g", kind: "limit", group: "limits" },
+  { key: "satFat", unit: "g", kind: "limit", group: "limits" },
+  { key: "sodium", unit: "mg", kind: "limit", group: "limits" },
+  { key: "potassium", unit: "mg", kind: "reach", group: "minerals" },
+  { key: "calcium", unit: "mg", kind: "reach", group: "minerals" },
+  { key: "iron", unit: "mg", kind: "reach", group: "minerals" },
+  { key: "magnesium", unit: "mg", kind: "reach", group: "minerals" },
+  { key: "zinc", unit: "mg", kind: "reach", group: "minerals" },
+  { key: "vitA", unit: "µg", kind: "reach", group: "vitamins" },
+  { key: "vitC", unit: "mg", kind: "reach", group: "vitamins" },
+  { key: "vitD", unit: "µg", kind: "reach", group: "vitamins" },
+  { key: "vitB12", unit: "µg", kind: "reach", group: "vitamins" },
+  { key: "folate", unit: "µg", kind: "reach", group: "vitamins" },
 ] as const satisfies ReadonlyArray<{
   key: string;
   unit: string;
   kind: "reach" | "limit";
+  group: "main" | "limits" | "minerals" | "vitamins";
   macro?: boolean;
 }>;
 

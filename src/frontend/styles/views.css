@@ -813,10 +813,12 @@
 .health-verdict .health-clash {
   color: var(--danger);
 }
-.health-log-day + .health-log-day {
+.health-log-day + .health-log-day,
+.nutrient-group + .nutrient-group {
   margin-top: var(--sp-7);
 }
-.health-log-day h3 {
+.health-log-day h3,
+.nutrient-group h3 {
   margin: 0 0 var(--sp-2);
   color: var(--ink-soft);
   font: 500 14px / 1.6 var(--font-body);
@@ -856,12 +858,8 @@
   align-content: start;
   gap: var(--sp-1) var(--sp-3);
 }
-.nutrient small,
-.nutrient strong {
-  margin-left: var(--sp-2);
-}
-.nutrient-name {
-  overflow-wrap: anywhere;
+.nutrient small {
+  grid-column: 1 / -1;
 }
 .nutrient-value {
   color: var(--ink-soft);
@@ -869,6 +867,7 @@
   text-align: right;
 }
 .nutrient-value strong {
+  margin-left: var(--sp-2);
   color: var(--ink);
   font-weight: 600;
 }

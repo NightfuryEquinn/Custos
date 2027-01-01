@@ -175,7 +175,11 @@ export const health = {
   "meals.nutrients": ["Nutrients", "营养素"],
   "meals.moreNutrients": ["More nutrients", "更多营养素"],
   "meals.fewerNutrients": ["Fewer nutrients", "收起营养素"],
-  "meals.atLeast": ["at least {amount}", "至少 {amount}"],
+  "meals.group.main": ["Main", "主要"],
+  "meals.group.limits": ["Limits", "需控制"],
+  "meals.group.minerals": ["Minerals", "矿物质"],
+  "meals.group.vitamins": ["Vitamins", "维生素"],
+  "meals.atLeast": ["At least this much", "至少有这么多"],
   "meals.ofGoal": ["{amount} / {goal} {unit}", "{amount} / {goal} {unit}"],
   "meals.high": ["High", "偏高"],
   "meals.low": ["Low", "偏低"],
@@ -183,8 +187,8 @@ export const health = {
   "meals.markedLow": ["Marked Low", "已标记：偏低"],
   "meals.markedHigh": ["Marked High", "已标记：偏高"],
   "meals.partialNote": [
-    "“At least” and “—” mean a food you logged has that nutrient left blank.",
-    "“至少”和“—”表示所记录的食物中，有的未填写该营养素。",
+    "“At least this much” and “—” mean a food you logged has that nutrient left blank.",
+    "“至少有这么多”和“—”表示所记录的食物中，有的未填写该营养素。",
   ],
   "meals.sugarNote": [
     "The sugar limit is meant for added sugar. Labels count all sugar, so fruit and milk raise this figure too.",

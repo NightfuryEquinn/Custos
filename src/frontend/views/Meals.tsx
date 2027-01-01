@@ -55,7 +55,8 @@ import { shiftIso } from "@/lib/schedule";
 import { forwardRef, useImperativeHandle, useMemo, useState } from "react";
 
 const UNIT = Object.fromEntries(NUTRIENTS.map(({ key, unit }) => [key, unit]));
-const MACROS = new Set<string>(NUTRIENTS.filter((n) => "macro" in n).map(({ key }) => key));
+const GROUP = Object.fromEntries(NUTRIENTS.map(({ key, group }) => [key, group]));
+const GROUPS = ["main", "limits", "minerals", "vitamins"] as const;
 const REMINDER_TIMES: Record<MealSlot, string> = {
   breakfast: "08:00",
   brunch: "10:30",
@@ -151,30 +152,30 @@ function Verdict({ readings }: { readings: Reading[] }) {
   );
 }
 
-/** One nutrient: name, amount against its goal, a thin line and its status in words. */
+/** One nutrient: name and amount against its goal, a thin line, then anything worth noting. */
 function NutrientRow({ reading }: { reading: Reading }) {
   const t = useT();
   const { key, amount, partial, level, goal, status } = reading;
-  const shown = fmtNumber(amount);
   /* Blank on every food is not zero, so no figure is shown at all. */
-  const value = !partial ? shown : amount ? t("meals.atLeast", { amount: shown }) : "—";
+  const value = partial && !amount ? "—" : fmtNumber(amount);
+  const notes = [
+    level && t(level === "low" ? "meals.markedLow" : "meals.markedHigh"),
+    partial && amount
+      ? t("meals.atLeast")
+      : level && status === "unknown"
+        ? t("meals.unknown")
+        : null,
+  ].filter(Boolean);
 
   return (
     <li className="nutrient" data-animate="fade-in">
-      <span className="nutrient-name">
-        {t(`health.n.${key}`)}
-        {level ? (
-          <small>{t(level === "low" ? "meals.markedLow" : "meals.markedHigh")}</small>
-        ) : null}
-      </span>
+      <span>{t(`health.n.${key}`)}</span>
       <span className="nutrient-value">
         {goal
           ? t("meals.ofGoal", { amount: value, goal: fmtNumber(goal), unit: UNIT[key]! })
           : `${value} ${UNIT[key]}`}
         {status === "high" || status === "low" ? (
           <strong className={status}>{t(`meals.${status}`)}</strong>
-        ) : level && status === "unknown" ? (
-          <small>{t("meals.unknown")}</small>
         ) : null}
       </span>
       {goal ? (
@@ -182,6 +183,7 @@ function NutrientRow({ reading }: { reading: Reading }) {
           <i style={{ width: `${Math.min(100, (amount / goal) * 100)}%` }} />
         </span>
       ) : null}
+      {notes.length ? <small>{notes.join(" · ")}</small> : null}
     </li>
   );
 }
@@ -519,8 +521,9 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
   const target = targets.kcal?.target;
   const left = target === undefined ? undefined : target - kcal;
   const readings = read(eaten, day === today);
-  const first = readings.filter((r) => MACROS.has(r.key) || r.level);
-  const rest = readings.filter((r) => !MACROS.has(r.key) && !r.level);
+  const first = readings.filter((r) => GROUP[r.key] === "main" || r.level);
+  const rest = readings.filter((r) => !first.includes(r));
+  const shown = more ? readings : first;
   const templates = recordsOf(records, "mealTemplate");
   const foods = recordsOf(records, "food").sort((a, b) => a.data.name.localeCompare(b.data.name));
   const loggedSlots = MEAL_SLOTS.filter((slot) => itemsIn(meals, slot).length);
@@ -688,14 +691,20 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
                 <div className="panel-head">
                   <h2>{t("meals.nutrients")}</h2>
                 </div>
-                <ul className="nutrients">
-                  {first.map((reading) => (
-                    <NutrientRow key={reading.key} reading={reading} />
-                  ))}
-                  {more
-                    ? rest.map((reading) => <NutrientRow key={reading.key} reading={reading} />)
-                    : null}
-                </ul>
+                {GROUPS.map((group) => {
+                  const rows = shown.filter((r) => GROUP[r.key] === group);
+
+                  return rows.length ? (
+                    <div key={group} className="nutrient-group">
+                      <h3>{t(`meals.group.${group}`)}</h3>
+                      <ul className="nutrients">
+                        {rows.map((reading) => (
+                          <NutrientRow key={reading.key} reading={reading} />
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null;
+                })}
                 <button
                   type="button"
                   className="disclosure-btn"
@@ -717,10 +726,10 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
                   </span>
                   <Icon name={more ? "chevU" : "chevD"} size={15} />
                 </button>
-                {targets.sugar && (more || first.some((r) => r.key === "sugar")) ? (
+                {targets.sugar && shown.some((r) => r.key === "sugar") ? (
                   <p className="fld-hint">{t("meals.sugarNote")}</p>
                 ) : null}
-                {(more ? readings : first).some((r) => r.partial) ? (
+                {shown.some((r) => r.partial) ? (
                   <p className="fld-hint">{t("meals.partialNote")}</p>
                 ) : null}
               </section>
