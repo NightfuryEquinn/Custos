@@ -113,6 +113,11 @@ const VIEW_STEPS: Record<ViewId, TourStep[]> = {
     step("meals-body", '[data-tour="tour-meals-tabs"]'),
     lastStep("meals-add", '[data-tour="tour-meals-add"]'),
   ],
+  foods: [
+    step("foods-nav", navTarget("foods"), "right"),
+    step("foods-find", '[data-tour="tour-foods-find"]'),
+    lastStep("foods-add", '[data-tour="tour-foods-add"]'),
+  ],
   exercise: [
     step("exercise-nav", navTarget("exercise"), "right", firstTab("tour-exercise-tabs")),
     step("exercise-day", '[data-tour="tour-exercise-day"]'),

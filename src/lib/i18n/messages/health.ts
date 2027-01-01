@@ -1,6 +1,7 @@
-/** Meals, Exercise and Progress. Words describe food logs and what the person marked, never a condition. */
+/** Meals, Saved Foods, Exercise and Progress. Words describe food logs and what the person marked, never a condition. */
 export const health = {
   "nav.meals": ["Meals", "饮食记录"],
+  "nav.foods": ["Saved Foods", "食物库"],
   "nav.exercise": ["Exercise", "运动记录"],
   "nav.progress": ["Progress", "进展"],
   "nav.group.health": ["Health", "健康"],
@@ -38,7 +39,6 @@ export const health = {
   "health.log": ["Log", "记录"],
   "health.logNamed": ["Log {name}", "记录“{name}”"],
   "health.logged": ["Logged", "已记录"],
-  "health.week": ["Last 7 Days", "最近 7 天"],
   "health.weekShown": ["Last of the 7 days shown", "所示 7 天的最后一天"],
   "health.prevWeek": ["Previous 7 days", "前 7 天"],
   "health.nextWeek": ["Next 7 days", "后 7 天"],
@@ -139,8 +139,8 @@ export const health = {
 
   "privacy.health": ["Health Data", "健康数据"],
   "privacy.healthOn": [
-    "On: Meals and Exercise can store your health data, and Progress can read it.",
-    "已启用：“饮食记录”和“运动记录”可以保存健康数据，“进展”可以读取。",
+    "On: Meals, Saved Foods and Exercise can store your health data, and Progress can read it.",
+    "已启用：“饮食记录”“食物库”和“运动记录”可以保存健康数据，“进展”可以读取。",
   ],
   "privacy.healthOff": [
     "Off: no health data is stored. Open Meals or Exercise to turn it on.",
@@ -200,6 +200,7 @@ export const health = {
     "The sugar limit is meant for added sugar. Labels count all sugar, so fruit and milk raise this figure too.",
     "糖的上限针对添加糖。包装标示的是总糖量，因此水果和乳制品也会使数值增加。",
   ],
+  "meals.chart": ["Calories Over Time", "热量变化"],
   "meals.weekNote": ["The dashed line is your target.", "图中的横线为目标。"],
   "meals.listHigh": ["High: {list}", "偏高：{list}"],
   "meals.listLow": ["Low: {list}", "偏低：{list}"],
@@ -276,7 +277,13 @@ export const health = {
   "food.less": ["Less {name}", "减少“{name}”"],
   "food.more": ["More {name}", "增加“{name}”"],
   "food.remove": ["Remove {name}", "移除“{name}”"],
-  "food.saved": ["Saved Foods ({count})", "已保存的食物（{count}）"],
+  "food.search": ["Find a Food", "查找食物"],
+  "food.log": ["Log {name}", "记录“{name}”"],
+  "food.none": ["No Saved Foods Yet", "还没有保存的食物"],
+  "food.noneHint": [
+    "Search, scan a barcode or add one yourself. Foods you add in Meals are kept here too.",
+    "可以搜索、扫描条码或自行添加。在“饮食记录”中添加的食物也会保存在这里。",
+  ],
   "food.savedNote": [
     "Editing or deleting a saved food does not change meals you already logged.",
     "编辑或删除已保存的食物，不会影响已有的饮食记录。",
@@ -405,6 +412,7 @@ export const health = {
   "ex.minutesLabel": ["Minutes", "分钟"],
   "ex.sessions": ["Sessions", "训练次数"],
   "ex.noWeight": ["Add your weight to see calories burned.", "填写体重后，即可查看热量消耗。"],
+  "ex.chart": ["Exercise Over Time", "运动变化"],
   "ex.history": ["Workouts", "训练记录"],
   "ex.none": ["No workouts yet", "尚无训练记录"],
   "ex.workouts": ["{n} {n#workout|workouts}", "{n} 次训练"],
@@ -466,14 +474,35 @@ export const health = {
     "热量消耗是指静息消耗以外的额外热量，根据各项活动的一般数值和体重估算，实际消耗会有所不同。各项数值列于“数据与隐私”。",
   ],
 
-  "pg.period": ["Period", "时间范围"],
-  "pg.weeks4": ["4 Weeks", "4 周"],
-  "pg.weeks12": ["12 Weeks", "12 周"],
-  "pg.months12": ["12 Months", "12 个月"],
+  "range.choose": ["Choose dates", "选择日期范围"],
+  "range.quick": ["Quick choices", "快速选择"],
+  "range.days7": ["7 Days", "7 天"],
+  "range.weeks4": ["4 Weeks", "4 周"],
+  "range.weeks12": ["12 Weeks", "12 周"],
+  "range.months12": ["12 Months", "12 个月"],
+  "range.custom": ["Custom", "自定义"],
+  "range.days": ["{n} {n#day|days}", "{n} 天"],
+  "range.pickEnd": ["Now tap the last day", "再点选最后一天"],
+  "range.show": ["Show", "显示"],
+  "range.none": ["Nothing logged in these dates.", "这段时间没有记录。"],
+  "range.fewWeights": [
+    "These dates have fewer than 2 weights. Choose more days to see a line.",
+    "这段时间的体重记录少于 2 次。请选择更长的时间。",
+  ],
+  "range.average.week": [
+    "Each bar is a week: the average of the days you logged, without today.",
+    "每条代表一周：有记录日子的平均值，不含今天。",
+  ],
+  "range.average.month": [
+    "Each bar is a month: the average of the days you logged, without today.",
+    "每条代表一个月：有记录日子的平均值，不含今天。",
+  ],
+  "range.total.week": ["Each bar is the total for a week.", "每条为一周的总量。"],
+  "range.total.month": ["Each bar is the total for a month.", "每条为一个月的总量。"],
+
   "pg.before.weeks4": ["4 weeks", "4 周"],
   "pg.before.weeks12": ["12 weeks", "12 周"],
   "pg.before.months12": ["12 months", "12 个月"],
-  "pg.weekFrom": ["Week from {day}", "{day}起的一周"],
   "pg.changes": ["What Changed", "有何变化"],
   "pg.workouts.more": [
     "{n} {n#workout|workouts}, {by} more than the {length} before.",

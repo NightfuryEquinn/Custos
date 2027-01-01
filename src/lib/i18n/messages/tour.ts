@@ -145,6 +145,21 @@ export const tour = {
     "Type a food, search Open Food Facts or scan a barcode. It is saved for next time.",
     "输入食物、在 Open Food Facts 搜索，或扫描条码。食物会保存下来，下次即可直接选用。",
   ],
+  "tour.foods-nav": ["Saved Foods", "食物库"],
+  "tour.foods-nav.text": [
+    "Every food you have saved, the ones eaten most recently first.",
+    "你保存过的所有食物，最近吃过的排在前面。",
+  ],
+  "tour.foods-find": ["Find a Food", "查找食物"],
+  "tour.foods-find.text": [
+    "Type a name or scan a barcode. Tap a food to edit it, or + to log it in a meal.",
+    "输入名称或扫描条码。点按食物即可编辑，点按 + 即可记录到一餐中。",
+  ],
+  "tour.foods-add": ["Add a Food", "添加食物"],
+  "tour.foods-add.text": [
+    "Type in a food from its label. It is then ready whenever you log a meal.",
+    "按照包装标签输入食物，之后记录饮食时即可直接选用。",
+  ],
   "tour.exercise-nav": ["Exercise", "运动记录"],
   "tour.exercise-nav.text": [
     "Log gym, dynamic and aerobic workouts.",

@@ -17,7 +17,7 @@ type LegalDoc = {
 export const LEGAL_EMAIL = "xianzyip8@gmail.com";
 const MAIL = `<a>${LEGAL_EMAIL}</a>`;
 
-/** Published figures behind Meals, Exercise and Progress; also shown in the Copyright dialog. */
+/** Published figures behind Meals, Saved Foods, Exercise and Progress; also shown in the Copyright dialog. */
 export const HEALTH_SOURCES: Record<Locale, string> = {
   en: "Activity values: 2024 Adult Compendium of Physical Activities (Herrmann et al., pacompendium.com). Walking and running with a speed: American College of Sports Medicine equations. Rowing pace to power: Concept2. Daily calories: Estimated Energy Requirement, Dietary Reference Intakes for Energy (2023), US National Academies. Nutrient and water targets: Dietary Reference Intakes, US National Academies. Calorie deficit and lowest targets: AHA/ACC/TOS guideline (2013). Sodium, sugar, and saturated fat limits: World Health Organization. BMI cut-offs for Asian adults: WHO Expert Consultation (2004). Food data: Open Food Facts, under the Open Database License. These sources do not endorse Hushkeibo.",
   "zh-Hans":
@@ -37,7 +37,7 @@ export const TERMS: Record<Locale, LegalDoc> = {
       ],
       [
         "Who Can Use It",
-        "You must be 18 or older, or have permission from a parent or guardian who accepts these terms for you. Meals, Exercise and Progress are only for adults aged 18 and over.",
+        "You must be 18 or older, or have permission from a parent or guardian who accepts these terms for you. Meals, Saved Foods, Exercise and Progress are only for adults aged 18 and over.",
       ],
       [
         "Your Identity and Recovery Phrase",
@@ -57,7 +57,7 @@ export const TERMS: Record<Locale, LegalDoc> = {
       ],
       [
         "Health Disclaimer",
-        "Hushkeibo is for general wellness. It is not a medical device and does not diagnose, treat, prevent, or monitor any condition. Calories, nutrients, BMI, targets, and calories burned are estimates based on what you type, so check your own food labels. See a doctor or dietitian before changing your diet or training, especially if you are pregnant or breastfeeding, unwell, taking medication, or have had an eating disorder. Stop exercising and get help if you feel chest pain, dizziness, or an injury. Meals, Exercise and Progress stay off until you agree to a separate notice about your health data.",
+        "Hushkeibo is for general wellness. It is not a medical device and does not diagnose, treat, prevent, or monitor any condition. Calories, nutrients, BMI, targets, and calories burned are estimates based on what you type, so check your own food labels. See a doctor or dietitian before changing your diet or training, especially if you are pregnant or breastfeeding, unwell, taking medication, or have had an eating disorder. Stop exercising and get help if you feel chest pain, dizziness, or an injury. Meals, Saved Foods, Exercise and Progress stay off until you agree to a separate notice about your health data.",
       ],
       [
         "Reminders",
@@ -111,7 +111,7 @@ export const TERMS: Record<Locale, LegalDoc> = {
       ],
       [
         "谁可以使用",
-        "你必须年满 18 岁，或已获得父母或监护人的许可，并由他们代你接受这些条款。“饮食记录”“运动记录”和“进展”仅供年满 18 岁的成年人使用。",
+        "你必须年满 18 岁，或已获得父母或监护人的许可，并由他们代你接受这些条款。“饮食记录”“食物库”“运动记录”和“进展”仅供年满 18 岁的成年人使用。",
       ],
       [
         "你的身份和助记词",
@@ -131,7 +131,7 @@ export const TERMS: Record<Locale, LegalDoc> = {
       ],
       [
         "健康免责声明",
-        "Hushkeibo 仅供日常健康参考，并非医疗器械，也不用于诊断、治疗、预防或监测任何疾病。热量、营养素、BMI、目标和运动消耗均根据你输入的内容估算，请自行核对食品标签。改变饮食或训练前，请先咨询医生或营养师，尤其是怀孕或哺乳期间、身体不适、正在服药或曾患进食障碍的人士。如感到胸痛、头晕或受伤，请立即停止运动并寻求帮助。在你同意单独的健康数据说明之前，“饮食记录”“运动记录”和“进展”会保持关闭。",
+        "Hushkeibo 仅供日常健康参考，并非医疗器械，也不用于诊断、治疗、预防或监测任何疾病。热量、营养素、BMI、目标和运动消耗均根据你输入的内容估算，请自行核对食品标签。改变饮食或训练前，请先咨询医生或营养师，尤其是怀孕或哺乳期间、身体不适、正在服药或曾患进食障碍的人士。如感到胸痛、头晕或受伤，请立即停止运动并寻求帮助。在你同意单独的健康数据说明之前，“饮食记录”“食物库”“运动记录”和“进展”会保持关闭。",
       ],
       [
         "提醒",
@@ -196,7 +196,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       ],
       [
         "Health Data",
-        "Meals, Exercise and Progress stay off until you agree to a separate notice that explains exactly what is kept and why. You can withdraw at any time under Account → Data & privacy, which deletes your health data and nothing else.",
+        "Meals, Saved Foods, Exercise and Progress stay off until you agree to a separate notice that explains exactly what is kept and why. You can withdraw at any time under Account → Data & privacy, which deletes your health data and nothing else.",
       ],
       [
         "Why We Use It",
@@ -228,7 +228,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       ],
       [
         "Children",
-        "Hushkeibo is not aimed at children. Anyone under 18 needs permission from a parent or guardian, and cannot use Meals, Exercise or Progress. If you think a child is using it without permission, email us and we will delete the account.",
+        "Hushkeibo is not aimed at children. Anyone under 18 needs permission from a parent or guardian, and cannot use Meals, Saved Foods, Exercise or Progress. If you think a child is using it without permission, email us and we will delete the account.",
       ],
       [
         "Security",
@@ -264,7 +264,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       ],
       [
         "健康数据",
-        "在你同意单独的说明之前，“饮食记录”“运动记录”和“进展”会保持关闭。该说明列明具体保存哪些内容和用途。你可以随时在“账户 → 隐私设置”撤回同意，此操作只会删除健康数据。",
+        "在你同意单独的说明之前，“饮食记录”“食物库”“运动记录”和“进展”会保持关闭。该说明列明具体保存哪些内容和用途。你可以随时在“账户 → 隐私设置”撤回同意，此操作只会删除健康数据。",
       ],
       [
         "用途",
@@ -296,7 +296,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       ],
       [
         "儿童",
-        "Hushkeibo 并非为儿童设计。未满 18 岁的人士须获得父母或监护人的许可，且不能使用“饮食记录”“运动记录”或“进展”。如果你认为有儿童未经许可使用，请发邮件告知我们，我们会删除该账户。",
+        "Hushkeibo 并非为儿童设计。未满 18 岁的人士须获得父母或监护人的许可，且不能使用“饮食记录”“食物库”“运动记录”或“进展”。如果你认为有儿童未经许可使用，请发邮件告知我们，我们会删除该账户。",
       ],
       [
         "安全",

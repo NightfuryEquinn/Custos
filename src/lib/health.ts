@@ -133,7 +133,8 @@ export type HealthProfile = {
 
 export type HealthData =
   | HealthProfile
-  | ({ k: "food" } & FoodFacts)
+  /** A scanned food keeps its barcode, so scanning it again finds this record. */
+  | ({ k: "food"; code?: string } & FoodFacts)
   | { k: "meal"; slot: MealSlot; items: FoodItem[] }
   | { k: "weight"; kg: number }
   /** Everything drunk in one day. */

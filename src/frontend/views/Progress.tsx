@@ -1,15 +1,18 @@
-import { AreaTrend, MoMBars, TipLine } from "@/frontend/charts";
+import { AreaTrend, TipLine } from "@/frontend/charts";
+import { RangePicker, rangeText } from "@/frontend/components/DateTimePicker";
 import { profileOf } from "@/frontend/components/health/Body";
 import { asText } from "@/frontend/components/health/HealthDialog";
-import { EmptyState, Segmented } from "@/frontend/components/ui";
-import { dayLabel, fmtNumber, monthLabel } from "@/frontend/lib/data";
+import { ExerciseBars, MealBars, useRange } from "@/frontend/components/health/RangeChart";
+import { EmptyState } from "@/frontend/components/ui";
+import { dayLabel, fmtNumber } from "@/frontend/lib/data";
 import { exerciseName, speedText } from "@/frontend/lib/exercise-text";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { round2, targetsFor, weightFor, type ExerciseGroup } from "@/lib/health";
 import { t } from "@/lib/i18n";
-import { healthProgress, PERIODS, type Mark, type Period } from "@/lib/progress";
-import { useMemo, useState, type ReactNode } from "react";
+import { healthProgress, type Mark } from "@/lib/progress";
+import { spanDays } from "@/lib/schedule";
+import { useMemo, type ReactNode } from "react";
 
 const GROUPS: ExerciseGroup[] = ["strength", "dynamic", "aerobic"];
 
@@ -61,16 +64,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Progress: how meals and exercise changed, each period against the one before it. */
+/** Progress: how meals and exercise changed, any dates against the same number of days before. */
 export function Progress({ health }: { health: HealthState }) {
   const t = useT();
   const { records } = health;
   const today = health.today!;
-  const [period, setPeriod] = useState<Period>("weeks4");
-  const { days, now, before, trainedBefore, bars, lifts, weights } = useMemo(
-    () => healthProgress(records, period, today),
-    [records, period, today],
-  );
+  const [range, setRange] = useRange("progress", "weeks4");
+  const progress = useMemo(() => healthProgress(records, range, today), [records, range, today]);
+  const { from, to, days, now, before, trainedBefore, lifts, weights } = progress;
   const target = targetsFor(
     profileOf(records)?.data,
     weightFor(records, today),
@@ -79,44 +80,10 @@ export function Progress({ health }: { health: HealthState }) {
   /** A workout figure of the period before, or undefined when none were logged back then. */
   const earlier = (n: number | undefined) => (trainedBefore ? (n ?? 0) : undefined);
   const byKcal = now.burned !== undefined;
-  const length = t(`pg.before.${period}`);
-
-  /** Name of a bar: its month, its day, or in full the week it starts. */
-  const barName = (key: string, full = false) => {
-    if (period === "months12") return monthLabel(key.slice(0, 7), full);
-
-    return full && period === "weeks12" ? t("pg.weekFrom", { day: dayLabel(key) }) : dayLabel(key);
-  };
-  /** Bars of one figure, with the figure in words for a hover and a screen reader. */
-  const chart = (
-    figure: (bar: (typeof bars)[number]) => number | undefined,
-    name: string,
-    format: (n: number) => string,
-    budget?: number,
-  ) => {
-    const text = (bar: (typeof bars)[number]) => {
-      const n = figure(bar);
-
-      return n === undefined ? t("pg.nothing") : format(n);
-    };
-
-    return (
-      <MoMBars
-        months={bars.map((bar) => ({
-          key: bar.key,
-          label: barName(bar.key),
-          spent: figure(bar) ?? 0,
-        }))}
-        accent="var(--accent)"
-        activeKey={bars.at(-1)!.key}
-        budget={budget}
-        tip={(key) => <TipLine name={name} value={text(bars.find((bar) => bar.key === key)!)} />}
-        label={bars
-          .map((bar) => `${barName(bar.key, true)} ${text(bar)}`)
-          .join(t("common.listSeparator"))}
-      />
-    );
-  };
+  const length =
+    typeof range === "string" && range !== "days7"
+      ? t(`pg.before.${range}`)
+      : t("range.days", { n: spanDays({ date: from, endDate: to }) });
 
   const workouts = changeOf({ now: now.workouts, before: earlier(before.workouts) });
   const eaten =
@@ -152,13 +119,9 @@ export function Progress({ health }: { health: HealthState }) {
 
   return (
     <div className="view health-view">
-      <div className="daily-top" data-tour="tour-progress-period">
-        <Segmented<Period>
-          label={t("pg.period")}
-          value={period}
-          onChange={setPeriod}
-          options={PERIODS.map((v) => ({ v, label: t(`pg.${v}`) }))}
-        />
+      <div className="daily-top pg-range" data-tour="tour-progress-period">
+        <RangePicker value={range} today={today} onChange={setRange} />
+        <p className="fld-hint">{rangeText(from, to)}</p>
       </div>
 
       <section className="panel" data-tour="tour-progress-changes">
@@ -181,17 +144,7 @@ export function Progress({ health }: { health: HealthState }) {
           <div className="pg-column">
             {now.workouts ? (
               <Section title={t("nav.exercise")}>
-                {byKcal
-                  ? chart(
-                      (bar) => bar.burned,
-                      t("meals.burned"),
-                      (n) => t("health.kcal", { n: fmtNumber(n) }),
-                    )
-                  : chart(
-                      (bar) => bar.minutes || undefined,
-                      t("ex.minutesLabel"),
-                      (n) => t("health.minutes", { n: fmtNumber(n) }),
-                    )}
+                <ExerciseBars progress={progress} />
                 <dl className="health-facts">
                   <Fact
                     label={t("ex.sessions")}
@@ -259,12 +212,7 @@ export function Progress({ health }: { health: HealthState }) {
           <div className="pg-column">
             {now.eaten === undefined ? null : (
               <Section title={t("nav.meals")}>
-                {chart(
-                  (bar) => bar.eaten,
-                  t("meals.eaten"),
-                  (n) => t("health.kcal", { n: fmtNumber(n) }),
-                  target,
-                )}
+                <MealBars progress={progress} target={target} />
                 <dl className="health-facts">
                   <Fact
                     label={t("pg.perDay")}

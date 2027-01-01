@@ -10,15 +10,19 @@ import {
   type ExerciseGroup,
   type HealthRecord,
 } from "@/lib/health";
-import { shiftIso } from "@/lib/schedule";
+import { shiftIso, spanDays } from "@/lib/schedule";
 
 /**
  * How eating and training change over time, worked out on the device from health records. A day
  * with nothing logged is unknown, so it never counts as zero in an average.
  */
 
-export const PERIODS = ["weeks4", "weeks12", "months12"] as const;
-export type Period = (typeof PERIODS)[number];
+export const PRESETS = ["days7", "weeks4", "weeks12", "months12"] as const;
+export type Preset = (typeof PRESETS)[number];
+/** The dates a graph covers: a length that ends today, or two days someone picked. */
+export type Range = Preset | { from: string; to: string };
+
+const LENGTHS = { days7: 7, weeks4: 28, weeks12: 84 };
 
 /** Everything logged on one day. A figure is absent when nothing was logged to work it out from. */
 export type DayFacts = {
@@ -78,17 +82,21 @@ export function dayFacts(records: HealthRecord[]): DayFacts[] {
 const yearBefore = (day: string) =>
   shiftIso(`${Number(day.slice(0, 4)) - 1}${day.slice(4, 8)}01`, Number(day.slice(8)) - 1);
 
-/** First day of a period, and the days of the equally long one it is compared with. */
-export function periodDays(period: Period, today: string) {
-  if (period === "months12") {
-    const from = `${shiftIso(`${yearBefore(today).slice(0, 8)}01`, 31).slice(0, 7)}-01`;
+/** The 1st of the month after this day. */
+const nextMonth = (day: string) => `${shiftIso(`${day.slice(0, 8)}01`, 31).slice(0, 7)}-01`;
 
-    return { from, before: { from: yearBefore(from), to: yearBefore(today) } };
+/** First and last day of a range, and the equally long one just before it that it is compared with. */
+export function rangeDays(range: Range, today: string) {
+  if (range === "months12") {
+    const from = nextMonth(yearBefore(today));
+
+    return { from, to: today, before: { from: yearBefore(from), to: yearBefore(today) } };
   }
-  const length = period === "weeks4" ? 28 : 84;
-  const from = shiftIso(today, 1 - length);
+  const { from, to } =
+    typeof range === "string" ? { from: shiftIso(today, 1 - LENGTHS[range]), to: today } : range;
+  const length = spanDays({ date: from, endDate: to });
 
-  return { from, before: { from: shiftIso(from, -length), to: shiftIso(from, -1) } };
+  return { from, to, before: { from: shiftIso(from, -length), to: shiftIso(from, -1) } };
 }
 
 /** Mean of the days that have a figure. */
@@ -120,17 +128,21 @@ function summed(rows: DayFacts[], today: string) {
   };
 }
 
-/** The bars of a period: every day, every 7 days up to today, or every month. */
-function barsOf(period: Period, from: string, today: string) {
+/** What one bar stands for. Longer ranges use wider steps, so the bars stay readable. */
+function unitOf(from: string, to: string): "day" | "week" | "month" {
+  const days = spanDays({ date: from, endDate: to });
+
+  return days <= 31 ? "day" : days <= 26 * 7 ? "week" : "month";
+}
+
+/** The bars of a range: every day, every 7 days or every month. The last one stops at `to`. */
+function barsOf(from: string, to: string) {
+  const unit = unitOf(from, to);
   const bars: { key: string; to: string }[] = [];
-  for (let key = from; key <= today;) {
-    const next =
-      period === "weeks4"
-        ? shiftIso(key, 1)
-        : period === "weeks12"
-          ? shiftIso(key, 7)
-          : `${shiftIso(key, 31).slice(0, 7)}-01`;
-    bars.push({ key, to: shiftIso(next, -1) });
+  for (let key = from; key <= to;) {
+    const next = unit === "month" ? nextMonth(key) : shiftIso(key, unit === "week" ? 7 : 1);
+    const last = shiftIso(next, -1);
+    bars.push({ key, to: last < to ? last : to });
     key = next;
   }
 
@@ -142,10 +154,10 @@ export type Mark = Pick<Exercise, "activity" | "kg" | "kmh" | "incline" | "pace"
 export type Lift = { name?: string; activity: ActivityId; days: number; first: Mark; last: Mark };
 
 /** Each exercise done on two or more days with a weight or a speed: its best then and now. */
-function liftsOf(records: HealthRecord[], from: string, today: string): Lift[] {
+function liftsOf(records: HealthRecord[], from: string, to: string): Lift[] {
   const found = new Map<string, Map<string, Exercise>>();
   for (const { day, data } of records) {
-    if (data.k !== "session" || !day || day < from || day > today) continue;
+    if (data.k !== "session" || !day || day < from || day > to) continue;
     for (const e of data.exercises) {
       if (!e.kg && !e.kmh) continue;
       const id = `${e.activity}|${e.name?.trim().toLowerCase() ?? ""}`;
@@ -175,26 +187,29 @@ function liftsOf(records: HealthRecord[], from: string, today: string): Lift[] {
     .sort((a, b) => b.days - a.days);
 }
 
-/** A period, the one before it, and what to draw for both. */
-export function healthProgress(records: HealthRecord[], period: Period, today: string) {
-  const { from, before } = periodDays(period, today);
+/** A range, the one before it, and what to draw for both. */
+export function healthProgress(records: HealthRecord[], range: Range, today: string) {
+  const { from, to, before } = rangeDays(range, today);
   const all = dayFacts(records);
   const between = (start: string, end: string) =>
     all.filter(({ day }) => day >= start && day <= end);
-  const days = between(from, today);
+  const days = between(from, to);
 
   return {
     from,
+    to,
+    unit: unitOf(from, to),
     days,
     now: summed(days, today),
     before: summed(between(before.from, before.to), today),
     /** Workouts were being logged before this period, so none then really means none. */
     trainedBefore: all.some((row) => row.day < from && row.workouts > 0),
-    bars: barsOf(period, from, today).map(({ key, to }) => ({
-      key,
-      ...summed(between(key, to), today),
+    bars: barsOf(from, to).map((bar) => ({
+      ...bar,
+      /* A bar for today alone shows today so far; an average would leave it out. */
+      ...summed(between(bar.key, bar.to), bar.key === bar.to ? "" : today),
     })),
-    lifts: liftsOf(records, from, today),
+    lifts: liftsOf(records, from, to),
     weights: days.flatMap(({ day, weight }) => (weight ? [{ day, kg: weight }] : [])),
   };
 }

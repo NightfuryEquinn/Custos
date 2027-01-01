@@ -1,6 +1,6 @@
 import { errorText } from "@/frontend/lib/error-text";
 import { DatePicker } from "@/frontend/components/DateTimePicker";
-import { MoMBars, TipLine } from "@/frontend/charts";
+import { ExerciseBars, RangeHead, useRange } from "@/frontend/components/health/RangeChart";
 import { WeightDialog } from "@/frontend/components/health/Body";
 import {
   asText,
@@ -20,7 +20,7 @@ import { DayStepper, WeekLog } from "@/frontend/components/health/WeekLog";
 import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { EmptyState, Icon, IconButton, Segmented } from "@/frontend/components/ui";
 import { exerciseFigures, exerciseName, kmTotal, speedText } from "@/frontend/lib/exercise-text";
-import { dayLabel, fmtNumber, fmtTime } from "@/frontend/lib/data";
+import { fmtNumber, fmtTime } from "@/frontend/lib/data";
 import { openConfirm, toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
 import { useT } from "@/frontend/lib/hooks/useT";
@@ -50,7 +50,7 @@ import {
 } from "@/lib/health";
 import type { DailyRoutine } from "@/lib/daily";
 import { t } from "@/lib/i18n";
-import { shiftIso } from "@/lib/schedule";
+import { healthProgress } from "@/lib/progress";
 import { sessionFrom } from "@/lib/workout-link";
 import { forwardRef, useId, useImperativeHandle, useMemo, useState, type ReactNode } from "react";
 
@@ -706,10 +706,8 @@ export const Exercise = forwardRef<
   /** Burn of a workout, at the nearest weight when it was logged without one. */
   const burnFor = (r: RecordOf<"session">) => sessionBurn(r.data, weightFor(records, r.day!));
   const { count, burned, minutes, km } = totals(today);
-  const week = Array.from({ length: 7 }, (_, i) => shiftIso(today, i - 6)).map((day) => ({
-    day,
-    ...totals(day),
-  }));
+  const [range, setRange] = useRange("exercise", "days7");
+  const progress = useMemo(() => healthProgress(records, range, today), [records, range, today]);
   /** "2 workouts · 75 min · 320 kcal"; no calories when there was no weight to work them out. */
   const dayText = (day: ReturnType<typeof totals>) =>
     [
@@ -818,43 +816,16 @@ export const Exercise = forwardRef<
           </section>
 
           <div className="journal-columns">
-            {kg && week.some((d) => d.count) ? (
+            {sessions.length ? (
               <div className="health-aside">
                 <section className="panel">
-                  <div className="panel-head">
-                    <h2>{t("health.week")}</h2>
-                  </div>
-                  <MoMBars
-                    months={week.map((d) => ({
-                      key: d.day,
-                      label: dayLabel(d.day),
-                      spent: d.burned,
-                    }))}
-                    accent="var(--accent)"
-                    activeKey={today}
-                    tip={(key) => {
-                      const d = week.find((row) => row.day === key)!;
-
-                      return (
-                        <>
-                          <TipLine
-                            name={t("meals.burned")}
-                            value={t("health.kcal", { n: fmtNumber(d.burned) })}
-                          />
-                          <TipLine
-                            name={t("ex.minutesLabel")}
-                            value={t("health.minutes", { n: fmtNumber(d.minutes) })}
-                          />
-                        </>
-                      );
-                    }}
-                    label={week
-                      .map(
-                        (d) =>
-                          `${dayLabel(d.day)} ${t("health.minutes", { n: fmtNumber(d.minutes) })} · ${t("ex.aboutKcal", { kcal: fmtNumber(d.burned) })}`,
-                      )
-                      .join(t("common.listSeparator"))}
+                  <RangeHead
+                    title={t("ex.chart")}
+                    range={range}
+                    today={today}
+                    onChange={setRange}
                   />
+                  <ExerciseBars progress={progress} />
                 </section>
               </div>
             ) : null}

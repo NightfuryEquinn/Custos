@@ -64,17 +64,21 @@ Every 100 saved gives 1 point, in the wallet's own currency. It follows each wal
 
 Off until turned on. For adults 18 and over. General wellness, not medical advice.
 
-**Meals.** Add foods by hand, or look them up by name or barcode in [Open Food Facts](https://world.openfoodfacts.org). Lookups go straight from the browser, only when asked. Amounts are for one serving, and the number of servings multiplies them all. A blank nutrient means unknown, never zero. History lists the logged days, 7 at a time, each one folded.
+**Meals.** Add foods by hand, or look them up by name or barcode in [Open Food Facts](https://world.openfoodfacts.org). Lookups go straight from the browser, only when asked. A scanned food keeps its barcode, so scanning it again finds the saved one. Amounts are for one serving, and the number of servings multiplies them all. A blank nutrient means unknown, never zero. History lists the logged days, 7 at a time, each one folded.
 
 **Water.** Daily goal from the body profile. Can link to a Nudge. The notification never shows the goal, because the goal would reveal the person's sex.
 
 **Body.** BMI uses Asian adult ranges. Daily energy uses the 2023 US National Academies equations. Any target can be typed over. Automatic targets are off during pregnancy and breastfeeding.
 
+**Saved Foods.** Every food kept for next time, last eaten first. Search or scan to find one, tap it to edit, or tap + to log it in a meal.
+
 **Exercise.** Burn is `(MET − 1) × weight × hours`. It never changes the food target. Sets, reps and kg do not change it. A workout can link to a Daily routine. Workouts are listed 7 days at a time, one fold per day. Logging a template asks first.
 
 Speed is optional and makes the burn closer. Walking, hiking, jogging and running use the ACSM equations, with an incline of up to 40%. Cycling, rowing and swimming use the Compendium entry for the speed. Walking, running and cycling take km/h or min/km. Rowing takes time per 500 m, swimming per 100 m. Distance is speed × time. Records without a speed keep their old burn.
 
-**Progress.** Compares 4 weeks, 12 weeks or 12 months with the same length of time before. Shows workouts, minutes, distance, burn, each exercise from first to latest, average food and water, and weight. Averages count only logged days and leave out today. Worked out on the device.
+**Progress.** Compares any dates you choose with the same number of days before. Shows workouts, minutes, distance, burn, each exercise from first to latest, average food and water, and weight. Averages count only logged days and leave out today. Worked out on the device.
+
+**Dates on graphs.** Meals, Exercise, Weight and Progress each have a date button: 7 days, 4 weeks, 12 weeks, 12 months, or two days picked on a calendar. Each choice is remembered on the device. Up to 31 days shows a bar a day, up to 26 weeks a bar a week, and longer a bar a month.
 
 **Turning it off** deletes every health record, reminder and linked nudge.
 

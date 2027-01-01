@@ -34,6 +34,7 @@ export const PAGE_REFRESH_RESOURCES: Record<ViewId, readonly RefreshResource[]> 
   nudge: ["daily", "nudges"],
   reflections: ["daily"],
   meals: ["daily", "health"],
+  foods: ["health"],
   exercise: ["daily", "health"],
   progress: ["health"],
   transactions: ["wallets", "categories", "expenses", "capitalPlans"],

@@ -21,6 +21,10 @@
 .journal-app .panel-head {
   margin-bottom: var(--sp-4);
 }
+/* One icon beside a heading stays beside it when the column is narrow. */
+.journal-app .panel-head--row {
+  flex-wrap: nowrap;
+}
 
 /* ── Home ─────────────────────────────────────────────────────────── */
 .journal-app .journal-summary {
@@ -702,6 +706,33 @@
   border-color: transparent;
   background: none;
 }
+/* A graph's heading and its dates on the left, the button that changes them on the right. */
+.range-picker {
+  flex: none;
+  width: auto;
+}
+.range-picker .picker-trigger {
+  min-height: 44px;
+  padding-block: var(--sp-2);
+}
+.health-view .range-head {
+  align-items: flex-start;
+  gap: var(--sp-4);
+}
+.health-view :is(.range-head, .pg-range) .fld-hint {
+  margin: var(--sp-1) 0 0;
+  font-size: 13px;
+}
+.health-view .pg-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--sp-2) var(--sp-4);
+}
+.health-view .pg-range .fld-hint {
+  margin: 0;
+}
 .health-figure {
   display: flex;
   flex-wrap: wrap;
@@ -1137,7 +1168,7 @@
   grid-template-columns: minmax(0, 1fr) 50px;
   gap: var(--sp-2);
 }
-.modal .health-search > * {
+.health-search > :is(.text-in, .icon-only) {
   width: 100%;
   height: 50px;
   margin: 0;
@@ -1172,6 +1203,30 @@
 .health-found .health-added {
   flex: none;
   color: var(--accent);
+}
+/* Saved Foods: the name opens the food, the + at the page edge logs it. */
+.health-food {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--hair);
+}
+.health-found .health-food button {
+  border: 0;
+}
+.health-food .icon-btn {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  margin-right: -13px;
+  place-content: center;
+  color: var(--ink-soft);
+}
+.health-foods .editor-field {
+  gap: var(--sp-2);
+}
+.health-foods .fld-label,
+.health-foods .editor-field > .fld-hint {
+  margin: 0;
 }
 .health-ways {
   display: flex;

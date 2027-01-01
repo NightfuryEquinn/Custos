@@ -2198,6 +2198,48 @@ textarea::placeholder {
   font-weight: 600;
 }
 
+/* Days inside a chosen range, and days that cannot be chosen. */
+.picker-cal-day.between {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--ink);
+}
+
+.picker-cal-day:disabled {
+  background: transparent;
+  color: var(--ink-faint);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.range-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-top: var(--sp-3);
+}
+
+.range-foot p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.range-foot small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.picker-menu--date .seg {
+  justify-content: space-between;
+  gap: 0 var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.picker-menu--date .seg-btn {
+  font-size: 15px;
+}
+
 .picker-cal-day.today:not(.active) {
   color: var(--accent);
   font-weight: 600;
@@ -7843,55 +7885,78 @@ ul.allocation-confirm-subs {
   color: var(--ink-soft);
 }
 
-/* Navigation customization modal */
-.nav-tab-preview {
+/* Navigation settings: the favorites as the tab bar shows them, then every page once. */
+.nav-prefs {
   display: flex;
-  gap: var(--sp-2);
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.nav-prefs .fld-label,
+.nav-prefs .fld-hint {
+  margin: 0;
+}
+
+.nav-prefs .editor-section-title {
+  margin-bottom: var(--sp-2);
+}
+
+.nav-favorites ol {
+  display: flex;
   flex-wrap: wrap;
-  margin-bottom: var(--sp-4);
+  justify-content: space-around;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0;
+  padding: var(--sp-3) 0;
+  border-block: 1px solid var(--hair);
+  list-style: none;
 }
 
-.nav-tab-preview-item {
+.nav-favorites li {
   display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--sp-1);
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-full);
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  font-size: 13px;
-  font-weight: 600;
+  min-height: 48px;
   color: var(--ink);
-}
-
-.nav-tab-preview-empty {
-  color: var(--ink-faint);
-  border-style: dashed;
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .nav-order-list {
-  list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
+  list-style: none;
 }
 
-.nav-order-row {
+.nav-order-list li {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
-  background: var(--surface);
+  min-height: 48px;
+  border-bottom: 1px solid var(--hair);
 }
 
-.nav-order-label {
+.nav-order-list li > span {
   flex: 1;
   min-width: 0;
-  font-size: 14px;
-  font-weight: 500;
+  padding-inline: var(--sp-3);
+  overflow-wrap: anywhere;
+}
+
+.nav-order-list .icon-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.nav-order-list .icon-btn[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.nav-order-list .icon-btn:disabled {
+  opacity: 0.3;
 }
 
 /* ── 14. Utilities & loading states ───────────────────────────────── */

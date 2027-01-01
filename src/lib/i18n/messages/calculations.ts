@@ -15,13 +15,13 @@ export const calculations = {
     "Starting balance + income + withdrawals − spending − savings.",
     "起始余额 + 收入 + 取出 − 支出 − 储蓄。",
   ],
-  "calc.left": ["Left this month", "本月剩余"],
-  "calc.left.text": [
+  "calc.monthLeft": ["Left this month", "本月剩余"],
+  "calc.monthLeft.text": [
     "Monthly income + earned + withdrawn − spent − saved.",
     "每月收入 + 所得 + 取出 − 支出 − 储蓄。",
   ],
-  "calc.budget": ["Budget left", "预算剩余"],
-  "calc.budget.text": [
+  "calc.budgetLeft": ["Budget left", "预算剩余"],
+  "calc.budgetLeft.text": [
     "Budget − spent in that category this month − reserved.",
     "预算 − 该分类本月支出 − 预留金额。",
   ],

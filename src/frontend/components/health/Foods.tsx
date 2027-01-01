@@ -25,7 +25,7 @@ import {
   type RecordOf,
 } from "@/lib/health";
 import { t } from "@/lib/i18n";
-import { lazy, Suspense, useId, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   asText,
   DeleteButton,
@@ -201,23 +201,29 @@ function Credit({ code }: { code?: string }) {
 }
 
 /** What one serving is. Blank and a bare "1", which some labels give, both read as "1 serving". */
-const servingText = ({ serving }: FoodFacts) =>
+export const servingText = ({ serving }: FoodFacts) =>
   /^1?$/.test(serving.trim()) ? t("food.oneServing") : serving;
 
 /** The same food with the same figures, so picking it again adds a serving, not a second row. */
 const sameFood = (a: FoodFacts, b: FoodFacts) =>
   a.name === b.name && a.serving === b.serving && a.kcal === b.kcal;
 
-/** Type a food once: it is saved for next time and added to the meal. */
-function NewFoodDialog({
+/** Barcodes of one product can differ by leading zeros: a 12 digit code is a 13 digit one with a 0. */
+const sameCode = (a: string | undefined, b: string) =>
+  a?.replace(/^0+/, "") === b.replace(/^0+/, "");
+
+/** Type a food once, and it is saved for next time. */
+export function NewFoodDialog({
   health,
-  start,
-  onAdd,
+  start = foodDraft(),
+  submitLabel,
+  onSaved,
   onClose,
 }: {
   health: HealthState;
-  start: FoodDraft;
-  onAdd: (food: FoodFacts) => void;
+  start?: FoodDraft;
+  submitLabel?: string;
+  onSaved: (food: RecordOf<"food">) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -227,19 +233,20 @@ function NewFoodDialog({
     <HealthDialog
       title={t("food.newTitle")}
       value={draft}
-      submitLabel={t("food.addToMeal")}
+      submitLabel={submitLabel}
       onClose={onClose}
       onSubmit={async () => {
-        const food = readFood(draft);
-        await health.change({
-          save: [
-            { id: clientObjectId(), at: new Date().toISOString(), data: { k: "food", ...food } },
-          ],
-        });
-        onAdd(food);
+        const { code } = draft;
+        const food: RecordOf<"food"> = {
+          id: clientObjectId(),
+          at: new Date().toISOString(),
+          data: { k: "food", ...readFood(draft), ...(code ? { code } : {}) },
+        };
+        await health.change({ save: [food] });
+        onSaved(food);
       }}
     >
-      {start.code ? <Credit code={start.code} /> : null}
+      {draft.code ? <Credit code={draft.code} /> : null}
       <FoodFields draft={draft} onChange={setDraft} />
     </HealthDialog>
   );
@@ -298,32 +305,45 @@ function ItemRow({
   );
 }
 
-/** Foods in one meal with their servings, and under them one search box that adds more. */
-export function ItemsEditor({
+/**
+ * One search box over saved foods, a barcode scanner and Open Food Facts. Meals use it to add food,
+ * Saved Foods to manage it.
+ */
+export function FoodFinder({
   health,
-  items,
-  onChange,
-  addLabel,
-  listLabel,
-  startOpen = false,
+  label,
+  limit,
+  autoFocus = false,
+  submitLabel,
+  row,
+  onPick,
+  onSaved,
+  blank = true,
+  children,
 }: {
   health: HealthState;
-  items: ItemDraft[];
-  onChange: (items: ItemDraft[]) => void;
-  /** Names the meal for a screen reader when a form holds several of these. */
-  addLabel: string;
-  /** Heading over the foods already added, where the dialog's title does not say it. */
-  listLabel?: string;
-  /** Keep the search open, for a form whose whole point is adding food. */
-  startOpen?: boolean;
+  label: string;
+  /** Most saved foods to list. */
+  limit?: number;
+  autoFocus?: boolean;
+  /** Save button of the new food form. */
+  submitLabel?: string;
+  /** What one saved food looks like. */
+  row: (food: RecordOf<"food">, pick: (food: RecordOf<"food">) => void) => ReactNode;
+  /** A saved food was chosen: tapped, scanned or the first match on Enter. */
+  onPick: (food: RecordOf<"food">) => void;
+  /** A new food was typed or looked up, and saved. */
+  onSaved: (food: RecordOf<"food">) => void;
+  /** Offer a blank new food too, where the page has no button for it. */
+  blank?: boolean;
+  /** More actions after "New food". */
+  children?: ReactNode;
 }) {
   const t = useT();
   const uid = useId();
-  const [finding, setFinding] = useState(startOpen);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState<FoodDraft | null>(null);
   const [error, setError] = useState("");
-
   const [scanning, setScanning] = useState(false);
   const [looking, setLooking] = useState(false);
   const [matches, setMatches] = useState<FoodMatch[] | null>(null);
@@ -334,8 +354,10 @@ export function ItemsEditor({
   const code = barcodeOf(query);
   const saved = useSavedFoods(health);
   const foods = saved
-    .filter((r) => normalizeSearch(r.data.name).includes(wanted))
-    .slice(0, SUGGESTIONS);
+    .filter(
+      (r) => normalizeSearch(r.data.name).includes(wanted) || (code && sameCode(r.data.code, code)),
+    )
+    .slice(0, limit);
 
   /** Forget the last lookup and whatever it is still waiting for. */
   const resetLookup = () => {
@@ -360,18 +382,181 @@ export function ItemsEditor({
     }
   };
 
-  /** Fill the food form from a product, to check before saving. */
-  const openProduct = (barcode: string) =>
-    look(
+  /** Use the saved food with this barcode, or fill the food form from the product to check first. */
+  const openProduct = async (barcode: string) => {
+    const known = saved.find((r) => sameCode(r.data.code, barcode));
+    if (known) return pick(known);
+    await look(
       () => foodByBarcode(barcode),
       (food) => setDraft({ ...foodDraft(food), code: barcode }),
     );
+  };
 
   /** Look up whatever was typed: a barcode reads one product, a name searches. */
   const lookUp = () => (code ? openProduct(code) : look(() => searchFoods(query), setMatches));
 
+  /** Start over, ready for the next food. */
+  const reset = () => {
+    setQuery("");
+    setDraft(null);
+    setScanning(false);
+    resetLookup();
+  };
+
+  /** Hand over a saved food. */
+  const pick = (food: RecordOf<"food">) => {
+    reset();
+    onPick(food);
+  };
+
+  /** Open the new food form, starting from whatever was typed. */
+  const startNew = () => setDraft(foodDraft(undefined, code ? "" : query.trim()));
+
+  return (
+    <div className="editor-field">
+      <label className="fld-label" htmlFor={`${uid}-find`}>
+        {label}
+      </label>
+      <div className="health-search">
+        <input
+          id={`${uid}-find`}
+          className="text-in"
+          type="search"
+          autoComplete="off"
+          maxLength={80}
+          placeholder={t("food.find")}
+          autoFocus={autoFocus && !touchScreen()}
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            resetLookup();
+          }}
+          onKeyDown={(event) => {
+            /* Enter here means "this food", not "save the form". */
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            if (code) void openProduct(code);
+            else if (wanted && foods[0]) pick(foods[0]);
+            else if (wanted) startNew();
+          }}
+        />
+        <IconButton
+          icon={scanning ? "close" : "barcode"}
+          label={t(scanning ? "off.stopScan" : "off.scan")}
+          aria-expanded={scanning}
+          onClick={() => {
+            resetLookup();
+            setScanning((open) => !open);
+          }}
+        />
+      </div>
+      {scanning ? (
+        <Suspense fallback={<p className="fld-hint">{t("off.openingCamera")}</p>}>
+          <BarcodeScanner
+            onFound={(found) => {
+              setScanning(false);
+              setQuery(found);
+              void openProduct(found);
+            }}
+          />
+        </Suspense>
+      ) : null}
+      {error ? (
+        <p className="auth-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {foods.length ? (
+        <ul className="health-found" aria-label={t("food.yours")}>
+          {foods.map((r) => (
+            <li key={r.id}>{row(r, pick)}</li>
+          ))}
+        </ul>
+      ) : wanted && !code ? (
+        <p className="fld-hint">{t("food.noneSaved")}</p>
+      ) : null}
+      {matches ? (
+        <div role="status">
+          {matches.length ? <Credit /> : <p className="fld-hint">{t("off.none")}</p>}
+          <ul className="health-found">
+            {matches.map((match) => (
+              <li key={match.code}>
+                <button
+                  type="button"
+                  disabled={looking}
+                  onClick={() => void openProduct(match.code)}
+                >
+                  <span>
+                    {match.name}
+                    <small>{match.brand}</small>
+                  </span>
+                  <Icon name="chevR" size={16} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <div className="health-ways">
+        {wanted && !matches ? (
+          <button
+            type="button"
+            className="link-btn"
+            disabled={looking}
+            onClick={() => void lookUp()}
+          >
+            <Icon name="search" size={15} />{" "}
+            {looking ? t("off.looking") : t(code ? "off.lookUp" : "off.search")}
+          </button>
+        ) : null}
+        {blank || wanted ? (
+          <button type="button" className="link-btn" onClick={startNew}>
+            <Icon name="plus" size={15} />{" "}
+            {wanted && !code ? t("food.new", { name: query.trim() }) : t("food.newBlank")}
+          </button>
+        ) : null}
+        {children}
+      </div>
+      {draft ? (
+        <NewFoodDialog
+          health={health}
+          start={draft}
+          submitLabel={submitLabel}
+          onSaved={(food) => {
+            reset();
+            onSaved(food);
+          }}
+          onClose={() => setDraft(null)}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** Foods in one meal with their servings, and under them one search box that adds more. */
+export function ItemsEditor({
+  health,
+  items,
+  onChange,
+  addLabel,
+  listLabel,
+  startOpen = false,
+}: {
+  health: HealthState;
+  items: ItemDraft[];
+  onChange: (items: ItemDraft[]) => void;
+  /** Names the meal for a screen reader when a form holds several of these. */
+  addLabel: string;
+  /** Heading over the foods already added, where the dialog's title does not say it. */
+  listLabel?: string;
+  /** Keep the search open, for a form whose whole point is adding food. */
+  startOpen?: boolean;
+}) {
+  const t = useT();
+  const [finding, setFinding] = useState(startOpen);
+
   /** Put one serving in the meal. The search stays open where adding is the whole point. */
-  const add = ({ name, serving, kcal, n }: FoodFacts) => {
+  const add = ({ data: { name, serving, kcal, n } }: RecordOf<"food">) => {
     const food = { name, serving, kcal, n };
     const here = items.find((row) => sameFood(row.food, food));
     onChange(
@@ -384,18 +569,11 @@ export function ItemsEditor({
         : [...items, { key: clientObjectId(), food, qty: "1" }],
     );
     setFinding(startOpen);
-    setQuery("");
-    setDraft(null);
-    setScanning(false);
-    resetLookup();
   };
 
   /** Servings of a saved food already in this meal. */
   const added = (food: FoodFacts) =>
     parseNumber(items.find((row) => sameFood(row.food, food))?.qty ?? "") || 0;
-
-  /** Open the new food form, starting from whatever was typed. */
-  const startNew = () => setDraft(foodDraft(undefined, code ? "" : query.trim()));
 
   return (
     <div className="health-items">
@@ -423,137 +601,37 @@ export function ItemsEditor({
       {items.length >= MAX_ITEMS ? (
         <p className="fld-hint">{t("meals.tooMany", { max: MAX_ITEMS })}</p>
       ) : finding ? (
-        <div className="editor-field">
-          <label className="fld-label" htmlFor={`${uid}-find`}>
-            {t("food.add")}
-          </label>
-          <div className="health-search">
-            <input
-              id={`${uid}-find`}
-              className="text-in"
-              type="search"
-              autoComplete="off"
-              maxLength={80}
-              placeholder={t("food.find")}
-              autoFocus={!touchScreen()}
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                resetLookup();
-              }}
-              onKeyDown={(event) => {
-                /* Enter here means "this food", not "save the meal". */
-                if (event.key !== "Enter") return;
-                event.preventDefault();
-                if (code) void openProduct(code);
-                else if (wanted && foods[0]) add(foods[0].data);
-                else if (wanted) startNew();
-              }}
-            />
-            <IconButton
-              icon={scanning ? "close" : "barcode"}
-              label={t(scanning ? "off.stopScan" : "off.scan")}
-              aria-expanded={scanning}
-              onClick={() => {
-                resetLookup();
-                setScanning((open) => !open);
-              }}
-            />
-          </div>
-          {scanning ? (
-            <Suspense fallback={<p className="fld-hint">{t("off.openingCamera")}</p>}>
-              <BarcodeScanner
-                onFound={(found) => {
-                  setScanning(false);
-                  setQuery(found);
-                  void openProduct(found);
-                }}
-              />
-            </Suspense>
-          ) : null}
-          {error ? (
-            <p className="auth-error" role="alert">
-              {error}
-            </p>
-          ) : null}
-          {foods.length ? (
-            <ul className="health-found" aria-label={t("food.yours")}>
-              {foods.map((r) => (
-                <li key={r.id}>
-                  <button type="button" onClick={() => add(r.data)}>
-                    <span>
-                      {r.data.name}
-                      <small>
-                        {`${servingText(r.data)} · ${t("health.kcal", { n: fmtNumber(r.data.kcal) })}`}
-                      </small>
-                    </span>
-                    {added(r.data) ? (
-                      <small className="health-added">
-                        {t("food.added", { n: asText(added(r.data)) })}
-                      </small>
-                    ) : null}
-                    <Icon name="plus" size={16} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : wanted && !code ? (
-            <p className="fld-hint">{t("food.noneSaved")}</p>
-          ) : null}
-          {matches ? (
-            <div role="status">
-              {matches.length ? <Credit /> : <p className="fld-hint">{t("off.none")}</p>}
-              <ul className="health-found">
-                {matches.map((match) => (
-                  <li key={match.code}>
-                    <button
-                      type="button"
-                      disabled={looking}
-                      onClick={() => void openProduct(match.code)}
-                    >
-                      <span>
-                        {match.name}
-                        <small>{match.brand}</small>
-                      </span>
-                      <Icon name="chevR" size={16} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          <div className="health-ways">
-            {wanted && !matches ? (
-              <button
-                type="button"
-                className="link-btn"
-                disabled={looking}
-                onClick={() => void lookUp()}
-              >
-                <Icon name="search" size={15} />{" "}
-                {looking ? t("off.looking") : t(code ? "off.lookUp" : "off.search")}
-              </button>
-            ) : null}
-            <button type="button" className="link-btn" onClick={startNew}>
-              <Icon name="plus" size={15} />{" "}
-              {wanted && !code ? t("food.new", { name: query.trim() }) : t("food.newBlank")}
+        <FoodFinder
+          health={health}
+          label={t("food.add")}
+          limit={SUGGESTIONS}
+          autoFocus
+          submitLabel={t("food.addToMeal")}
+          onPick={add}
+          onSaved={add}
+          row={(r, pick) => (
+            <button type="button" onClick={() => pick(r)}>
+              <span>
+                {r.data.name}
+                <small>
+                  {`${servingText(r.data)} · ${t("health.kcal", { n: fmtNumber(r.data.kcal) })}`}
+                </small>
+              </span>
+              {added(r.data) ? (
+                <small className="health-added">
+                  {t("food.added", { n: asText(added(r.data)) })}
+                </small>
+              ) : null}
+              <Icon name="plus" size={16} />
             </button>
-            {startOpen ? null : (
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => {
-                  setFinding(false);
-                  setQuery("");
-                  setScanning(false);
-                  resetLookup();
-                }}
-              >
-                <Icon name="close" size={15} /> {t("action.close")}
-              </button>
-            )}
-          </div>
-        </div>
+          )}
+        >
+          {startOpen ? null : (
+            <button type="button" className="link-btn" onClick={() => setFinding(false)}>
+              <Icon name="close" size={15} /> {t("action.close")}
+            </button>
+          )}
+        </FoodFinder>
       ) : (
         <button
           type="button"
@@ -564,9 +642,6 @@ export function ItemsEditor({
           <Icon name="plus" size={15} /> {t("food.add")}
         </button>
       )}
-      {draft ? (
-        <NewFoodDialog health={health} start={draft} onAdd={add} onClose={() => setDraft(null)} />
-      ) : null}
     </div>
   );
 }
@@ -590,7 +665,7 @@ export function FoodDialog({
       value={draft}
       onClose={onClose}
       onSubmit={async () => {
-        await health.change({ save: [{ ...food, data: { k: "food", ...readFood(draft) } }] });
+        await health.change({ save: [{ ...food, data: { ...food.data, ...readFood(draft) } }] });
         toast(t("health.saved"));
       }}
       aside={

@@ -1,19 +1,14 @@
 import { errorText } from "@/frontend/lib/error-text";
 import { useT } from "@/frontend/lib/hooks/useT";
+import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { Icon, IconButton } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { toast } from "@/frontend/lib/feedback";
-import {
-  NAV_GROUPS,
-  NAV_ITEM_BY_ID,
-  NAV_ITEMS,
-  navLabel,
-  resolveNav,
-  type NavItem,
-} from "@/frontend/lib/nav";
+import { NAV_GROUPS, NAV_ITEM_BY_ID, navLabel, resolveNav, type NavItem } from "@/frontend/lib/nav";
 import type { ViewId } from "@/frontend/lib/types";
 import { DEFAULT_TAB_IDS, TAB_SLOTS } from "@/lib/views";
 import { resolveStartView } from "@/frontend/lib/journal-navigation";
+import { Star } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -92,10 +87,10 @@ export function NavigationModal({
     setError("");
   };
 
-  const canSave = tabs.length === TAB_SLOTS;
+  const full = tabs.length === TAB_SLOTS;
 
   const save = async () => {
-    if (!canSave || busy) return;
+    if (!full || busy) return;
     setBusy(true);
     setError("");
     try {
@@ -146,114 +141,92 @@ export function NavigationModal({
           </button>
         </div>
 
-        <div className="modal-body modal-scroll">
-          <div className="dm-sec">
-            <span className="fld-label" id="nav-start-label">
-              {t("navPrefs.start")}
-            </span>
-            <div className="sub-row" role="radiogroup" aria-labelledby="nav-start-label">
-              {sidebarItems.map(([id]) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="radio"
-                  aria-checked={start === id}
-                  className={"sub-chip" + (start === id ? " active" : "")}
-                  onClick={() => {
-                    setStart(id);
-                    setStartTouched(true);
-                  }}
-                >
-                  {navLabel(id)}
-                </button>
-              ))}
-            </div>
+        <div className="modal-body modal-scroll nav-prefs">
+          <div className="editor-field">
+            <span className="fld-label">{t("navPrefs.start")}</span>
+            <OptionPicker
+              label={t("navPrefs.start")}
+              value={start}
+              onChange={(id) => {
+                setStart(id as ViewId);
+                setStartTouched(true);
+              }}
+              options={sidebarItems.map(([id]) => ({ id, label: navLabel(id) }))}
+            />
           </div>
 
-          <div className="dm-div" />
+          <div className="nav-favorites">
+            <span className="fld-label" role="status">
+              {t("navPrefs.favorites", { count: tabs.length, max: TAB_SLOTS })}
+            </span>
+            <ol>
+              {Array.from({ length: TAB_SLOTS }, (_, i) => {
+                const id = tabs[i];
 
-          <div className="dm-sec">
-            <span className="fld-label">{t("nav.favorites")}</span>
-            <p className="dm-lead">{t("navPrefs.favoritesHint")}</p>
-            <div className="nav-tab-preview">
-              {tabs.map((id) => (
-                <span key={id} className="nav-tab-preview-item">
-                  <Icon name={NAV_ITEM_BY_ID.get(id)![1]} size={16} />
-                  {navLabel(id)}
-                </span>
-              ))}
-              {Array.from({ length: TAB_SLOTS - tabs.length }).map((_, i) => (
-                <span key={`empty-${i}`} className="nav-tab-preview-item nav-tab-preview-empty">
-                  {tabs.length + i + 1}
-                </span>
-              ))}
-            </div>
-            <div className="sub-row">
-              {NAV_ITEMS.map(([id]) => {
-                const picked = tabs.indexOf(id);
                 return (
-                  <button
-                    key={id}
-                    type="button"
-                    className={"sub-chip" + (picked >= 0 ? " active" : "")}
-                    disabled={picked < 0 && tabs.length >= TAB_SLOTS}
-                    onClick={() => toggleTab(id)}
-                  >
-                    {picked >= 0 ? `${picked + 1}. ` : ""}
-                    {navLabel(id)}
-                  </button>
+                  <li key={id ?? `empty-${i}`}>
+                    {id ? <Icon name={NAV_ITEM_BY_ID.get(id)![1]} size={20} /> : null}
+                    <span>{id ? navLabel(id) : t("navPrefs.empty")}</span>
+                  </li>
                 );
               })}
-            </div>
+            </ol>
+            <p className="fld-hint">
+              {full ? t("navPrefs.full") : t("navPrefs.pick", { max: TAB_SLOTS })}
+            </p>
           </div>
 
-          <div className="dm-div" />
+          {NAV_GROUPS.map(([groupId, groupIds]) => {
+            const ids = order.filter((id) => groupIds.includes(id));
 
-          <div className="dm-sec">
-            <span className="fld-label">{t("navPrefs.order")}</span>
-            {NAV_GROUPS.map(([groupId, groupIds]) => {
-              const ids = order.filter((id) => groupIds.includes(id));
-              return (
-                <div key={groupId}>
-                  <span className="journal-eyebrow">{t(`nav.group.${groupId}`)}</span>
-                  <ul className="nav-order-list">
-                    {ids.map((id, i) => {
-                      const [, icon] = NAV_ITEM_BY_ID.get(id)!;
-                      const label = navLabel(id);
-                      return (
-                        <li key={id} className="nav-order-row">
-                          <Icon name={icon} size={18} />
-                          <span className="nav-order-label">{label}</span>
-                          <button
-                            type="button"
-                            className="icon-btn"
-                            aria-label={t("navPrefs.moveUp", { name: label })}
-                            disabled={i === 0}
-                            onClick={() => setOrder((prev) => swap(prev, id, ids[i - 1]!))}
-                          >
-                            <Icon name="chevU" size={16} />
-                          </button>
-                          <button
-                            type="button"
-                            className="icon-btn"
-                            aria-label={t("navPrefs.moveDown", { name: label })}
-                            disabled={i === ids.length - 1}
-                            onClick={() => setOrder((prev) => swap(prev, id, ids[i + 1]!))}
-                          >
-                            <Icon name="chevD" size={16} />
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
+            return (
+              <section key={groupId}>
+                <h4 className="editor-section-title">{t(`nav.group.${groupId}`)}</h4>
+                <ul className="nav-order-list">
+                  {ids.map((id, i) => {
+                    const name = navLabel(id);
+                    const favorite = tabs.includes(id);
 
-          {!canSave ? (
-            <p className="fld-hint">{t("navPrefs.pick", { TAB_SLOTS, count: tabs.length })}</p>
-          ) : null}
+                    return (
+                      <li key={id}>
+                        <Icon name={NAV_ITEM_BY_ID.get(id)![1]} size={18} />
+                        <span>{name}</span>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={t("navPrefs.favorite", { name })}
+                          aria-pressed={favorite}
+                          disabled={full && !favorite}
+                          onClick={() => toggleTab(id)}
+                        >
+                          <Star size={18} weight={favorite ? "fill" : "regular"} />
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={t("navPrefs.moveUp", { name })}
+                          disabled={i === 0}
+                          onClick={() => setOrder((prev) => swap(prev, id, ids[i - 1]!))}
+                        >
+                          <Icon name="chevU" size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={t("navPrefs.moveDown", { name })}
+                          disabled={i === ids.length - 1}
+                          onClick={() => setOrder((prev) => swap(prev, id, ids[i + 1]!))}
+                        >
+                          <Icon name="chevD" size={16} />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
+
           {error ? (
             <p className="auth-error auth-error--gap" role="alert">
               {error}
@@ -263,11 +236,11 @@ export function NavigationModal({
 
         <div className="modal-foot">
           <button className="ghost-btn" type="button" disabled={busy} onClick={resetDefaults}>
-            {t("action.resetDefaults")}
+            {t("navPrefs.reset")}
           </button>
           <div className="mf-right">
             <IconButton icon="close" label={t("action.cancel")} disabled={busy} onClick={dismiss} />
-            <button className="primary-btn" type="submit" disabled={busy || !canSave}>
+            <button className="primary-btn" type="submit" disabled={busy || !full}>
               {busy ? t("state.saving") : t("action.saveChanges")}
             </button>
           </div>

@@ -507,7 +507,14 @@ function AreaTrend({
   );
 }
 
-type MoMBar = { key: string; label: string; spent: number; earned?: number };
+type MoMBar = {
+  key: string;
+  label: string;
+  /** Heading of the tooltip, where the label is too short to say which dates it is. */
+  title?: string;
+  spent: number;
+  earned?: number;
+};
 
 type MoMBarsProps = {
   months: MoMBar[];
@@ -637,7 +644,7 @@ function MoMBars({
       </svg>
       {hovered && tip ? (
         <ChartTip className="chart-tip" style={tipAnchor(hoveredX / W)}>
-          <div className="ctip-day">{hovered.label}</div>
+          <div className="ctip-day">{hovered.title ?? hovered.label}</div>
           {tip(hovered.key)}
         </ChartTip>
       ) : hovered ? (

@@ -1,15 +1,19 @@
 import { useT } from "@/frontend/lib/hooks/useT";
 import { t } from "@/lib/i18n";
+import { Segmented } from "@/frontend/components/ui";
 import { useModalMotion } from "@/frontend/lib/animate";
 import {
   MAX_MONTH_KEY,
   MIN_MONTH_KEY,
   TODAY_ISO,
+  dayLabel,
   fmtTime,
   weekdayLabels,
   monthLabel,
   pad,
 } from "@/frontend/lib/data";
+import { PRESETS, rangeDays, type Range } from "@/lib/progress";
+import { spanDays } from "@/lib/schedule";
 import { CalendarBlank, CaretDown, CaretLeft, CaretRight, Clock } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -102,6 +106,91 @@ function parseYearMonth(iso: string) {
   return { y: y ?? new Date().getFullYear(), m: m ?? 1 };
 }
 
+/** One month of days to choose from, opening on the month of `start`. */
+function MonthGrid({
+  start,
+  dayClass,
+  latest,
+  onPick,
+}: {
+  start: string;
+  /** Extra class of a day: `active` when chosen. */
+  dayClass: (iso: string) => string;
+  /** Last day that can be chosen, where later ones make no sense. */
+  latest?: string;
+  onPick: (iso: string) => void;
+}) {
+  const t = useT();
+  const [{ y: viewY, m: viewM }, setView] = useState(() => parseYearMonth(start));
+  const viewKey = monthKey(viewY, viewM);
+  const lastKey = latest ? latest.slice(0, 7) : MAX_MONTH_KEY;
+
+  /** Show the month before or after. */
+  const goMonth = (delta: number) => {
+    const d = new Date(viewY, viewM - 1 + delta, 1);
+    const key = monthKey(d.getFullYear(), d.getMonth() + 1);
+    if (key < MIN_MONTH_KEY || key > lastKey) return;
+    setView({ y: d.getFullYear(), m: d.getMonth() + 1 });
+  };
+
+  const { daysInMonth, startOffset } = getCalendarLayout(viewY, viewM);
+
+  return (
+    <>
+      <div className="picker-cal-head">
+        <button
+          type="button"
+          className="picker-nav-btn"
+          disabled={viewKey <= MIN_MONTH_KEY}
+          onClick={() => goMonth(-1)}
+          aria-label={t("date.prevMonth")}
+        >
+          <PickerIcon name="chevL" />
+        </button>
+        <span className="picker-cal-title">{monthLabel(viewKey, true)}</span>
+        <button
+          type="button"
+          className="picker-nav-btn"
+          disabled={viewKey >= lastKey}
+          onClick={() => goMonth(1)}
+          aria-label={t("date.nextMonth")}
+        >
+          <PickerIcon name="chevR" />
+        </button>
+      </div>
+      <div className="picker-cal-wd">
+        {weekdayLabels().map((d) => (
+          <span key={d}>{d}</span>
+        ))}
+      </div>
+      <div className="picker-cal-grid">
+        {Array.from({ length: daysInMonth }, (_, i) => {
+          const day = i + 1;
+          const pos = startOffset + i;
+          const iso = `${viewKey}-${pad(day)}`;
+          const extra = dayClass(iso);
+
+          return (
+            <button
+              key={day}
+              type="button"
+              className={
+                "picker-cal-day" + (extra ? ` ${extra}` : "") + (iso === TODAY_ISO ? " today" : "")
+              }
+              style={{ gridColumn: (pos % 7) + 1, gridRow: Math.floor(pos / 7) + 1 }}
+              aria-pressed={extra ? true : undefined}
+              disabled={latest ? iso > latest : false}
+              onClick={() => onPick(iso)}
+            >
+              {day}
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 type DatePickerProps = {
   value: string;
   onChange: (iso: string) => void;
@@ -113,36 +202,6 @@ export function DatePicker({ value, onChange, className }: DatePickerProps) {
   const { open, setOpen, rootRef, triggerRef, menuRef } = usePickerPortal();
   const scrimRef = useRef<HTMLDivElement>(null);
   const { requestClose } = useModalMotion(scrimRef, menuRef, { variant: "picker", active: open });
-  const seed = value || TODAY_ISO;
-  const { y, m } = parseYearMonth(seed);
-  const [viewY, setViewY] = useState(y);
-  const [viewM, setViewM] = useState(m);
-
-  useEffect(() => {
-    const next = value || TODAY_ISO;
-    const { y: vy, m: vm } = parseYearMonth(next);
-    setViewY(vy);
-    setViewM(vm);
-  }, [value]);
-
-  const viewKey = monthKey(viewY, viewM);
-  const canPrev = viewKey > MIN_MONTH_KEY;
-  const canNext = viewKey < MAX_MONTH_KEY;
-
-  const goMonth = (delta: number) => {
-    const d = new Date(viewY, viewM - 1 + delta, 1);
-    const key = monthKey(d.getFullYear(), d.getMonth() + 1);
-    if (key < MIN_MONTH_KEY || key > MAX_MONTH_KEY) return;
-    setViewY(d.getFullYear());
-    setViewM(d.getMonth() + 1);
-  };
-
-  const pickDay = (day: number) => {
-    onChange(`${viewY}-${pad(viewM)}-${pad(day)}`);
-    setOpen(false);
-  };
-
-  const { daysInMonth, startOffset } = getCalendarLayout(viewY, viewM);
 
   const menu = open ? (
     <div
@@ -159,52 +218,14 @@ export function DatePicker({ value, onChange, className }: DatePickerProps) {
         aria-modal="true"
         aria-label={t("date.choose")}
       >
-        <div className="picker-cal-head">
-          <button
-            type="button"
-            className="picker-nav-btn"
-            disabled={!canPrev}
-            onClick={() => goMonth(-1)}
-            aria-label={t("date.prevMonth")}
-          >
-            <PickerIcon name="chevL" />
-          </button>
-          <span className="picker-cal-title">{monthLabel(viewKey, true)}</span>
-          <button
-            type="button"
-            className="picker-nav-btn"
-            disabled={!canNext}
-            onClick={() => goMonth(1)}
-            aria-label={t("date.nextMonth")}
-          >
-            <PickerIcon name="chevR" />
-          </button>
-        </div>
-        <div className="picker-cal-wd">
-          {weekdayLabels().map((d) => (
-            <span key={d}>{d}</span>
-          ))}
-        </div>
-        <div className="picker-cal-grid">
-          {Array.from({ length: daysInMonth }, (_, i) => {
-            const day = i + 1;
-            const pos = startOffset + i;
-            const iso = `${viewY}-${pad(viewM)}-${pad(day)}`;
-            const selected = iso === value;
-            const today = iso === TODAY_ISO;
-            return (
-              <button
-                key={day}
-                type="button"
-                className={"picker-cal-day" + (selected ? " active" : "") + (today ? " today" : "")}
-                style={{ gridColumn: (pos % 7) + 1, gridRow: Math.floor(pos / 7) + 1 }}
-                onClick={() => pickDay(day)}
-              >
-                {day}
-              </button>
-            );
-          })}
-        </div>
+        <MonthGrid
+          start={value || TODAY_ISO}
+          dayClass={(iso) => (iso === value ? "active" : "")}
+          onPick={(iso) => {
+            onChange(iso);
+            setOpen(false);
+          }}
+        />
       </div>
     </div>
   ) : null;
@@ -226,6 +247,138 @@ export function DatePicker({ value, onChange, className }: DatePickerProps) {
         <PickerIcon name="chevD" />
       </button>
       {menu ? createPortal(menu, document.body) : null}
+    </div>
+  );
+}
+
+/** Two days as "5 Dec – 18 Dec 2026", with the first year only when it differs. */
+export const rangeText = (from: string, to: string) =>
+  `${dayLabel(from, from.slice(0, 4) !== to.slice(0, 4))} – ${dayLabel(to, true)}`;
+
+/** Quick lengths and a calendar to pick two days on. Mounted on open, so it starts fresh. */
+function RangeMenu({
+  value,
+  today,
+  onPick,
+}: {
+  value: Range;
+  today: string;
+  onPick: (range: Range) => void;
+}) {
+  const t = useT();
+  const [[from, to], setDays] = useState<[string, string | null]>(() => {
+    const now = rangeDays(value, today);
+
+    return [now.from, now.to];
+  });
+
+  /** The first tap starts a new range, the second ends it, whichever day is earlier. */
+  const pickDay = (iso: string) =>
+    setDays(to ? [iso, null] : iso < from ? [iso, from] : [from, iso]);
+
+  return (
+    <>
+      <Segmented<string>
+        label={t("range.quick")}
+        value={typeof value === "string" ? value : ""}
+        onChange={(preset) => onPick(preset as Range)}
+        options={PRESETS.map((v) => ({ v, label: t(`range.${v}`) }))}
+      />
+      <MonthGrid
+        start={to ?? from}
+        latest={today}
+        dayClass={(iso) =>
+          iso === from || iso === to ? "active" : to && iso > from && iso < to ? "between" : ""
+        }
+        onPick={pickDay}
+      />
+      <div className="range-foot">
+        <p role="status">
+          {to ? (
+            <>
+              {rangeText(from, to)}
+              <small>{t("range.days", { n: spanDays({ date: from, endDate: to }) })}</small>
+            </>
+          ) : (
+            <>
+              {dayLabel(from, true)}
+              <small>{t("range.pickEnd")}</small>
+            </>
+          )}
+        </p>
+        <button
+          type="button"
+          className="primary-btn"
+          disabled={!to}
+          onClick={() => to && onPick({ from, to })}
+        >
+          {t("range.show")}
+        </button>
+      </div>
+    </>
+  );
+}
+
+/** One button that names the range and opens the quick lengths and a calendar. Show its dates nearby. */
+export function RangePicker({
+  value,
+  today,
+  onChange,
+}: {
+  value: Range;
+  today: string;
+  onChange: (range: Range) => void;
+}) {
+  const t = useT();
+  const { open, setOpen, rootRef, triggerRef, menuRef } = usePickerPortal();
+  const scrimRef = useRef<HTMLDivElement>(null);
+  const { requestClose } = useModalMotion(scrimRef, menuRef, { variant: "picker", active: open });
+
+  return (
+    <div className="picker-wrap range-picker" ref={rootRef}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="picker-trigger"
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span className="picker-trigger-label">
+          <PickerIcon name="calendar" />
+          {t(typeof value === "string" ? `range.${value}` : "range.custom")}
+        </span>
+        <PickerIcon name="chevD" />
+      </button>
+      {open
+        ? createPortal(
+            <div
+              ref={scrimRef}
+              className="picker-scrim"
+              onMouseDown={(e) => {
+                if (e.target === e.currentTarget) requestClose(() => setOpen(false));
+              }}
+            >
+              <div
+                ref={menuRef}
+                className="picker-menu picker-menu--date"
+                role="dialog"
+                aria-modal="true"
+                aria-label={t("range.choose")}
+              >
+                <RangeMenu
+                  value={value}
+                  today={today}
+                  onPick={(range) => {
+                    onChange(range);
+                    setOpen(false);
+                  }}
+                />
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

@@ -1,4 +1,3 @@
-import { MoMBars, TipLine } from "@/frontend/charts";
 import {
   BodyPanel,
   ProfileDialog,
@@ -6,7 +5,6 @@ import {
   WeightDialog,
 } from "@/frontend/components/health/Body";
 import {
-  FoodDialog,
   itemDrafts,
   ItemsEditor,
   liveItems,
@@ -15,6 +13,7 @@ import {
   type ItemDraft,
 } from "@/frontend/components/health/Foods";
 import { DeleteButton, HealthDialog } from "@/frontend/components/health/HealthDialog";
+import { MealBars, RangeHead, useRange } from "@/frontend/components/health/RangeChart";
 import {
   reminderDraft,
   ReminderFields,
@@ -52,7 +51,7 @@ import {
   type TemplateMeal,
 } from "@/lib/health";
 import { t } from "@/lib/i18n";
-import { shiftIso } from "@/lib/schedule";
+import { healthProgress } from "@/lib/progress";
 import { forwardRef, useImperativeHandle, useMemo, useState } from "react";
 
 const UNIT = Object.fromEntries(NUTRIENTS.map(({ key, unit }) => [key, unit]));
@@ -67,7 +66,7 @@ const REMINDER_TIMES: Record<MealSlot, string> = {
   supper: "22:00",
   snack: "17:00",
 };
-const SEARCH_KINDS: SearchKind[] = ["food", "mealTemplate"];
+const SEARCH_KINDS: SearchKind[] = ["mealTemplate"];
 
 export type MealsHandle = { openAdd: () => void };
 
@@ -75,7 +74,6 @@ type Open =
   | { kind: "meal"; slot: MealSlot; edit: boolean }
   | { kind: "template"; template?: RecordOf<"mealTemplate">; meals?: TemplateMeal[] }
   | { kind: "logTemplate"; template: RecordOf<"mealTemplate"> }
-  | { kind: "food"; food: RecordOf<"food"> }
   | { kind: "weight" }
   | { kind: "profile" }
   | null;
@@ -105,7 +103,7 @@ function mealChange(meals: RecordOf<"meal">[], day: string, slot: MealSlot, item
 }
 
 /** The meal someone is most likely logging at this hour. Late night counts as supper. */
-function slotNow(): MealSlot {
+export function slotNow(): MealSlot {
   const hour = new Date().getHours();
   if (hour < 4 || hour >= 21) return "supper";
   if (hour < 10) return "breakfast";
@@ -190,12 +188,13 @@ function NutrientRow({ reading }: { reading: Reading }) {
 }
 
 /** Add foods to a meal, or edit what a meal already holds. */
-function MealDialog({
+export function MealDialog({
   health,
   day,
   meals,
   slot: firstSlot,
   edit,
+  start = [],
   onClose,
 }: {
   health: HealthState;
@@ -203,12 +202,14 @@ function MealDialog({
   meals: RecordOf<"meal">[];
   slot: MealSlot;
   edit: boolean;
+  /** Foods already put in a new entry. */
+  start?: FoodItem[];
   onClose: () => void;
 }) {
   const t = useT();
   const [slot, setSlot] = useState(firstSlot);
   const [items, setItems] = useState<ItemDraft[]>(() =>
-    edit ? itemDrafts(itemsIn(meals, firstSlot)) : [],
+    itemDrafts(edit ? itemsIn(meals, firstSlot) : start),
   );
   const slotName = t(`health.slot.${slot}`);
 
@@ -524,10 +525,8 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
     (sum, r) => sum + (sessionBurn(r.data, kg) ?? 0),
     0,
   );
-  const week = Array.from({ length: 7 }, (_, i) => shiftIso(day, i - 6)).map((d) => ({
-    day: d,
-    kcal: sumFoods((mealsByDay.get(d) ?? []).flatMap((r) => r.data.items)).kcal,
-  }));
+  const [range, setRange] = useRange("meals", "days7");
+  const progress = useMemo(() => healthProgress(records, range, today), [records, range, today]);
   const target = targets.kcal?.target;
   const left = target === undefined ? undefined : target - kcal;
   const readings = read(eaten, day === today);
@@ -535,7 +534,6 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
   const rest = readings.filter((r) => !first.includes(r));
   const shown = more ? readings : first;
   const templates = recordsOf(records, "mealTemplate");
-  const foods = recordsOf(records, "food").sort((a, b) => a.data.name.localeCompare(b.data.name));
   const loggedSlots = MEAL_SLOTS.filter((slot) => itemsIn(meals, slot).length);
 
   /** Open the form for adding food to a meal. */
@@ -543,13 +541,9 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
   useImperativeHandle(ref, () => ({ openAdd: () => addMeal() }));
 
   useSearchReveal(SEARCH_KINDS, (target) => {
-    const row = [...templates, ...foods].find((r) => r.id === target.id);
-    if (!row) return false;
-    if (row.data.k === "food") setOpen({ kind: "food", food: row as RecordOf<"food"> });
-    else {
-      setTab("more");
-      focusSearchRecord(row.id);
-    }
+    if (!templates.some((r) => r.id === target.id)) return false;
+    setTab("more");
+    focusSearchRecord(target.id);
 
     return true;
   });
@@ -728,42 +722,19 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
                 ) : null}
               </section>
 
-              {week.some((d) => d.kcal) ? (
+              {mealsByDay.size ? (
                 <section className="panel">
-                  <div className="panel-head">
-                    <h2>{t("health.week")}</h2>
-                  </div>
-                  <MoMBars
-                    months={week.map((d) => ({
-                      key: d.day,
-                      label: dayLabel(d.day),
-                      spent: d.kcal,
-                    }))}
-                    accent="var(--accent)"
-                    activeKey={day}
-                    budget={target}
+                  <RangeHead
+                    title={t("meals.chart")}
+                    range={range}
+                    today={today}
+                    onChange={setRange}
+                  />
+                  <MealBars
+                    progress={progress}
+                    target={target}
+                    activeKey={progress.unit === "day" ? day : undefined}
                     onSelect={(next) => setPicked(next < today ? next : null)}
-                    tip={(key) => (
-                      <>
-                        <TipLine
-                          name={t("meals.eaten")}
-                          value={t("health.kcal", {
-                            n: fmtNumber(week.find((d) => d.day === key)!.kcal),
-                          })}
-                        />
-                        {target ? (
-                          <TipLine
-                            name={t("meals.target")}
-                            value={t("health.kcal", { n: fmtNumber(target) })}
-                          />
-                        ) : null}
-                      </>
-                    )}
-                    label={week
-                      .map(
-                        (d) => `${dayLabel(d.day)} ${t("health.kcal", { n: fmtNumber(d.kcal) })}`,
-                      )
-                      .join(t("common.listSeparator"))}
                   />
                   {target ? <p className="fld-hint">{t("meals.weekNote")}</p> : null}
                 </section>
@@ -909,31 +880,6 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
               onProfile={() => setOpen({ kind: "profile" })}
             />
           </div>
-
-          {foods.length ? (
-            <details className="health-more">
-              <summary>{t("food.saved", { count: foods.length })}</summary>
-              <ul className="health-rows">
-                {foods.map((food) => (
-                  <li data-animate="fade-up" key={food.id}>
-                    <button
-                      type="button"
-                      className="health-row"
-                      onClick={() => setOpen({ kind: "food", food })}
-                    >
-                      <span className="health-row-name">
-                        {food.data.name}
-                        {food.data.serving ? <small>{food.data.serving}</small> : null}
-                      </span>
-                      <span className="health-row-value">
-                        {t("health.kcal", { n: fmtNumber(food.data.kcal) })}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ) : null}
         </div>
       )}
 
@@ -957,8 +903,6 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
           meals={meals}
           onClose={close}
         />
-      ) : open?.kind === "food" ? (
-        <FoodDialog health={health} food={open.food} onClose={close} />
       ) : open?.kind === "weight" ? (
         <WeightDialog health={health} day={day} onClose={close} />
       ) : open?.kind === "profile" ? (

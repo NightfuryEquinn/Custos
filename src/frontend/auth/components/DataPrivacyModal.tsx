@@ -35,7 +35,7 @@ import { allowsEmail } from "@/lib/notify-channel";
  *   2. Email reminders   — global opt-out for all reminder emails
  *   3. Budget alerts     — email notifications near category limits
  *   4. Analytics         — visit and speed statistics (server-persisted opt-in)
- *   5. Health data      — consent for Meals, Exercise and Progress, and its withdrawal
+ *   5. Health data      — consent for Meals, Saved Foods, Exercise and Progress, and its withdrawal
  *   6. Local data        — clear sessions, cookies & browser storage
  *   7. Delete account    — remove the account and everything it owns
  */

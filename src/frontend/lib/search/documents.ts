@@ -217,9 +217,9 @@ export function buildSearchDocuments(
     );
   for (const { id, day, data } of ledger.health.allowed ? ledger.health.records : []) {
     if (data.k === "food")
-      add(data.name, t("search.food"), data.serving, t("nav.meals"), {
+      add(data.name, t("search.food"), data.serving, t("nav.foods"), {
         kind: "food",
-        view: "meals",
+        view: "foods",
         id,
       });
     else if (data.k === "mealTemplate")

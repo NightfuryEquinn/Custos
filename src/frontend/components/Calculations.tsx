@@ -12,8 +12,8 @@ import { ACHIEVED_POINTS } from "@/lib/level";
 const GROUPS = {
   money: [
     "balance",
-    "left",
-    "budget",
+    "monthLeft",
+    "budgetLeft",
     "reserved",
     "alerts",
     "line",

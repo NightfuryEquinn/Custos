@@ -26,6 +26,7 @@ import {
   type Sex,
   type TargetKey,
 } from "@/lib/health";
+import { rangeDays } from "@/lib/progress";
 import { useState } from "react";
 import {
   asText,
@@ -36,6 +37,7 @@ import {
   parseNumber,
   readNumber,
 } from "./HealthDialog";
+import { RangeHead, useRange } from "./RangeChart";
 
 const ACTIVITY_LEVELS = ["low", "light", "moderate", "high"] as const;
 const TARGETS: readonly TargetKey[] = ["kcal", "water", ...NUTRIENTS.map(({ key }) => key)];
@@ -45,9 +47,6 @@ const UNIT_OF = new Map<TargetKey, string>([
 ]);
 const MIN_KG = 25;
 const MAX_KG = 350;
-
-/** Weights drawn in the trend. */
-const TREND_WEIGHTS = 30;
 
 /** The body profile in use. Two devices can each make one offline; the newest wins. */
 export const profileOf = (records: HealthRecord[]) => recordsOf(records, "profile").at(-1);
@@ -353,7 +352,10 @@ export function BodyPanel({
   const allWeights = recordsOf(health.records, "weight").sort((a, b) =>
     a.day!.localeCompare(b.day!),
   );
-  const weights = allWeights.slice(-TREND_WEIGHTS);
+  const today = health.today!;
+  const [range, setRange] = useRange("weight", "weeks12");
+  const { from, to } = rangeDays(range, today);
+  const weights = allWeights.filter((r) => r.day! >= from && r.day! <= to);
   const [editDay, setEditDay] = useState<string | null>(null);
   /** One weight in words. */
   const weightText = (i: number) => t("body.kg", { n: fmtNumber(weights[i]!.data.kg) });
@@ -399,24 +401,28 @@ export function BodyPanel({
             <Icon name="edit" size={15} /> {t("body.updateWeight")}
           </button>
           <p className="fld-hint">{t(profile.expecting ? "body.bmiExpecting" : "body.bmiNote")}</p>
-          {weights.length > 1 ? (
+          {allWeights.length > 1 ? (
             <div className="health-chart">
-              <h3>{t("body.trend")}</h3>
-              <AreaTrend
-                points={weights.map((r) => ({ x: dayLabel(r.day!), v: r.data.kg }))}
-                accent="var(--accent)"
-                min={Math.max(0, Math.floor(Math.min(...weights.map((r) => r.data.kg))) - 1)}
-                showDots
-                tip={(i) => (
-                  <>
-                    <div className="ctip-day">{dayLabel(weights[i]!.day!, true)}</div>
-                    <TipLine name={t("body.weight")} value={weightText(i)} />
-                  </>
-                )}
-                label={weights
-                  .map((r, i) => `${dayLabel(r.day!)} ${weightText(i)}`)
-                  .join(t("common.listSeparator"))}
-              />
+              <RangeHead title={t("body.trend")} range={range} today={today} onChange={setRange} />
+              {weights.length > 1 ? (
+                <AreaTrend
+                  points={weights.map((r) => ({ x: dayLabel(r.day!), v: r.data.kg }))}
+                  accent="var(--accent)"
+                  min={Math.max(0, Math.floor(Math.min(...weights.map((r) => r.data.kg))) - 1)}
+                  showDots={weights.length < 20}
+                  tip={(i) => (
+                    <>
+                      <div className="ctip-day">{dayLabel(weights[i]!.day!, true)}</div>
+                      <TipLine name={t("body.weight")} value={weightText(i)} />
+                    </>
+                  )}
+                  label={weights
+                    .map((r, i) => `${dayLabel(r.day!)} ${weightText(i)}`)
+                    .join(t("common.listSeparator"))}
+                />
+              ) : (
+                <p className="dm-lead">{t("range.fewWeights")}</p>
+              )}
             </div>
           ) : null}
         </>

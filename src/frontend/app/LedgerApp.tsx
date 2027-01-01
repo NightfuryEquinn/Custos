@@ -73,6 +73,7 @@ import type { Piggy, Piglet } from "@/frontend/lib/piggies";
 import type { CapitalsHandle } from "@/frontend/views/Capitals";
 import type { DailyHandle } from "@/frontend/views/Daily";
 import type { ExerciseHandle } from "@/frontend/views/Exercise";
+import type { FoodsHandle } from "@/frontend/views/Foods";
 import type { MealsHandle } from "@/frontend/views/Meals";
 import type { NudgeHandle } from "@/frontend/views/Nudge";
 import { NEW_WATER_NUDGE } from "@/lib/nudge";
@@ -118,6 +119,7 @@ const ReflectionsView = lazy(() =>
 );
 const NudgeView = lazy(() => import("@/frontend/views/Nudge").then((m) => ({ default: m.Nudge })));
 const MealsView = lazy(() => import("@/frontend/views/Meals").then((m) => ({ default: m.Meals })));
+const FoodsView = lazy(() => import("@/frontend/views/Foods").then((m) => ({ default: m.Foods })));
 const ExerciseView = lazy(() =>
   import("@/frontend/views/Exercise").then((m) => ({ default: m.Exercise })),
 );
@@ -280,6 +282,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
   const nudgeRef = useRef<NudgeHandle>(null);
   const reflectionsRef = useRef<ReflectionsHandle>(null);
   const mealsRef = useRef<MealsHandle>(null);
+  const foodsRef = useRef<FoodsHandle>(null);
   const exerciseRef = useRef<ExerciseHandle>(null);
   /** The day clicked in Schedule, so the page's Add event action opens on it instead of today. */
   const scheduleDayRef = useRef<string | null>(null);
@@ -417,7 +420,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
   );
 
   /** The Health pages show only the notice until it is agreed to: no tour, no add button. */
-  const healthView = view === "meals" || view === "exercise" || view === "progress";
+  const healthView = ["meals", "foods", "exercise", "progress"].includes(view);
   const healthOpen = ledger.health.ready && ledger.health.allowed;
   const { startViewTour } = useLedgerTour({
     view,
@@ -1031,6 +1034,11 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       run: () => mealsRef.current?.openAdd(),
       disabled: !healthOpen,
     },
+    foods: {
+      label: t("food.newTitle"),
+      run: () => foodsRef.current?.openAdd(),
+      disabled: !healthOpen,
+    },
     exercise: {
       label: t("ex.log"),
       run: () => exerciseRef.current?.openAdd(),
@@ -1270,6 +1278,8 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                           });
                         }}
                       />
+                    ) : view === "foods" ? (
+                      <FoodsView ref={foodsRef} health={ledger.health} />
                     ) : view === "exercise" ? (
                       <ExerciseView
                         ref={exerciseRef}

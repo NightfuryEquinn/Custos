@@ -1,7 +1,7 @@
 import type { Locale } from "@/lib/i18n/locale";
 
 /**
- * The health data notice shown before Meals, Exercise or Progress opens.
+ * The health data notice shown before Meals, Saved Foods, Exercise or Progress opens.
  * Bump HEALTH_NOTICE_VERSION in @/lib/legal when the meaning of either language changes.
  */
 type Notice = {
@@ -17,7 +17,7 @@ type Notice = {
 export const HEALTH_NOTICE: Record<Locale, Notice> = {
   en: {
     title: "Your Health Data",
-    lead: "Meals and Exercise keep information about your health, and Progress shows how it changes. Please read this before you turn them on. They are optional, and everything else in Hushkeibo works without them.",
+    lead: "Meals, Saved Foods and Exercise keep information about your health, and Progress shows how it changes. Please read this before you turn them on. They are optional, and everything else in Hushkeibo works without them.",
     sections: [
       [
         "What Is Kept",
@@ -63,7 +63,7 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
   },
   "zh-Hans": {
     title: "你的健康数据",
-    lead: "“饮食记录”和“运动记录”会保存与你健康有关的信息，“进展”会显示这些信息的变化。启用前请先阅读本说明。这些功能均可自愿选择，不启用也不影响 Hushkeibo 的其他功能。",
+    lead: "“饮食记录”“食物库”和“运动记录”会保存与你健康有关的信息，“进展”会显示这些信息的变化。启用前请先阅读本说明。这些功能均可自愿选择，不启用也不影响 Hushkeibo 的其他功能。",
     sections: [
       [
         "保存哪些信息",

@@ -67,6 +67,7 @@ More in [docs/website.md](docs/website.md#motion).
 ## Controls
 
 - Tabs and small choices are plain words with a thin accent line under the chosen one. No boxes. On a page with a date, the tabs come first.
+- A graph over time has one date button beside its heading, with the dates it covers under the heading. The button opens the quick lengths and a calendar (`RangePicker`).
 - Dialogs are centered on large screens and sheets on phones.
 - Escape closes, Enter saves, and focus returns to where it was.
 - On phones and tablets no form opens the keyboard by itself. A dialog focuses its first field on computers only, so leave out `autoFocus`. Tapping a value to edit it may open the keyboard.
@@ -113,6 +114,7 @@ Short, plain and kind. Keep the name Hushkeibo in both languages.
 | Streak / Activity / Points                             | 连续打卡 / 打卡记录 / 积分              |
 | Meals / Exercise / Template                            | 饮食记录 / 运动记录 / 模板              |
 | Progress / Pace / Incline                              | 进展 / 配速 / 坡度                      |
+| Saved Foods                                            | 食物库                                  |
 | Brunch / Tea Time / Supper / Snack                     | 早午餐 / 下午茶 / 宵夜 / 加餐           |
 | Nutrients / Body levels / Marked Low                   | 营养素 / 身体营养状况 / 已标记：偏低    |
 | Vehicles / Fuel log / Transparency                     | 车辆管理 / 加油记录 / 数据与隐私        |

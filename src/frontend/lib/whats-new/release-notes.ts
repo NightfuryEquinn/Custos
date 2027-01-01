@@ -42,6 +42,33 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "11.5.0",
+    date: "January 2027",
+    lead: "Choose any dates on your health graphs, and find your foods on their own page.",
+    highlights: [
+      {
+        icon: "calendar",
+        title: "Any Dates You Like",
+        body: "Meals, Exercise, Weight and Progress each have a date button. Tap 7 days, 4 weeks, 12 weeks or 12 months, or pick two days on the calendar.",
+      },
+      {
+        icon: "meals",
+        title: "Saved Foods",
+        body: "Your foods have their own page under Health. Search or scan to find one, tap it to edit, or tap + to log it. A scanned food is remembered, so scanning it again finds it.",
+      },
+      {
+        icon: "list",
+        title: "Simpler Navigation Settings",
+        body: "Every page is now listed once. Tap a star to make it a favorite, and use the arrows to move it.",
+      },
+      {
+        icon: "calculator",
+        title: "Calculator Amount Is Back",
+        body: "The bottom of the Calculator again shows how much you have left to allocate.",
+      },
+    ],
+  },
+  {
     version: "11.4.2",
     date: "January 2027",
     lead: "Logging a meal is clearer, from finding a food to setting its servings.",
