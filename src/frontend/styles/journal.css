@@ -1232,8 +1232,11 @@
 .modal .editor-field > :is(.fld-label, .fld-hint, .text-in, .sub-row, .seg) {
   margin: 0;
 }
-.editor-fields > .auth-error {
+.editor-fields :is(.fld-hint, .auth-error) {
   margin: 0;
+}
+.editor-fields :is(input.text-in, .picker-trigger) {
+  min-height: 50px;
 }
 .editor-field :is(input, textarea, .picker-wrap) {
   min-width: 0;

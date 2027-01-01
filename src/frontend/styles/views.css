@@ -622,7 +622,56 @@
 }
 
 /* ── Meals and Exercise ───────────────────────────────────────────── */
-/* One open figure leads the page; everything under it is a ruled row. */
+/* One open figure leads the page; everything under it is a ruled row. Groups sit 48px apart on
+   phones and 64px on anything wider, so the panels inside add no padding of their own. */
+.journal-app .health-view {
+  --vgap: var(--sp-8);
+  gap: var(--vgap);
+}
+@media (min-width: 640px) {
+  .journal-app .health-view {
+    --vgap: var(--sp-9);
+  }
+}
+.journal-app .health-view .panel {
+  padding: 0;
+}
+.health-view .journal-columns {
+  row-gap: var(--vgap);
+}
+.health-view .journal-columns > * {
+  min-width: 0;
+}
+/* Padded text links and the day arrows line up with the column edge by their ink. */
+.health-view .panel > .link-btn,
+.modal .health-items > .link-btn,
+.modal .editor-fields > .link-btn {
+  margin-left: -6px;
+}
+.health-view .panel-head .link-btn {
+  margin-right: -6px;
+}
+.health-stepper > .icon-btn:first-child {
+  margin-left: -12px;
+}
+.health-aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vgap);
+}
+/* The side column starts level with the first group; short pages leave it empty. */
+@media (min-width: 1024px) {
+  .health-view .journal-columns {
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .health-view .health-aside {
+    grid-area: 1 / 2 / span 2;
+  }
+  .health-aside .nutrients {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .health-day {
   display: flex;
   flex-direction: column;
@@ -791,7 +840,7 @@
   display: block;
   width: 100%;
   max-height: 260px;
-  margin-top: var(--sp-3);
+  margin-top: var(--sp-2);
   background: var(--hair);
   object-fit: cover;
 }
@@ -866,12 +915,21 @@
   line-height: 1.7;
 }
 
-/* Forms */
+/* Forms: 8px from label to box, 16px between boxes, 24px between groups. */
+.health-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
 .health-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
   gap: var(--sp-4);
+}
+/* A switch beside a text box is as tall as the box. */
+.modal .health-pair .seg {
+  padding-block: 2px;
 }
 .modal :is(.editor-fields, .health-exercise, .health-items) > .link-btn {
   align-self: flex-start;
@@ -973,9 +1031,12 @@
   padding: 0;
   font: 500 16px / 1.6 var(--font-display);
 }
+.health-exercise {
+  padding-top: var(--sp-6);
+}
 .health-exercise > .icon-btn {
   position: absolute;
-  top: var(--sp-1);
+  top: var(--sp-4);
   right: 0;
   width: 44px;
 }

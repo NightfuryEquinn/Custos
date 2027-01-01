@@ -30,6 +30,7 @@ export const health = {
   "health.name": ["Name", "名称"],
   "health.kcal": ["{n} kcal", "{n} 千卡"],
   "health.minutes": ["{n} min", "{n} 分钟"],
+  "health.view": ["Page section", "页面分区"],
   "health.templates": ["Templates", "模板"],
   "health.addTemplate": ["Add Template", "新增模板"],
   "health.editTemplate": ["Edit Template", "编辑模板"],
@@ -151,6 +152,8 @@ export const health = {
   "privacy.healthDone": ["Health data deleted", "健康数据已删除"],
 
   /* The day */
+  "meals.tabDay": ["Day", "当天"],
+  "meals.tabMore": ["Templates & Body", "模板与身体"],
   "meals.day": ["Day shown", "所示日期"],
   "meals.prevDay": ["Previous day", "前一天"],
   "meals.nextDay": ["Next day", "后一天"],

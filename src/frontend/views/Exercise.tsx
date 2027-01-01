@@ -452,6 +452,7 @@ export const Exercise = forwardRef<
   const t = useT();
   const { records } = health;
   const today = health.today!;
+  const [tab, setTab] = useState<"log" | "templates">("log");
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
   useImperativeHandle(ref, () => ({ openAdd: () => setOpen({ kind: "session" }) }));
@@ -496,7 +497,9 @@ export const Exercise = forwardRef<
   };
 
   useSearchReveal(SEARCH_KINDS, ({ id }) => {
-    if (!sessions.some((r) => r.id === id) && !templates.some((r) => r.id === id)) return false;
+    const isTemplate = templates.some((r) => r.id === id);
+    if (!isTemplate && !sessions.some((r) => r.id === id)) return false;
+    setTab(isTemplate ? "templates" : "log");
     focusSearchRecord(id);
 
     return true;
@@ -504,167 +507,203 @@ export const Exercise = forwardRef<
 
   return (
     <div className="view health-view">
-      <section className="health-day" data-tour="tour-exercise-day">
-        <p className="health-figure">
-          <strong>{kg || burned ? fmtNumber(burned) : "—"}</strong>
-          <span>{t("ex.burnedToday")}</span>
-        </p>
-        {kg ? null : (
-          <p className="dm-lead">
-            {t("ex.noWeight")}{" "}
-            <button type="button" className="link-btn" onClick={() => setOpen({ kind: "weight" })}>
-              {t("body.addWeight")}
-            </button>
-          </p>
-        )}
-        <dl className="health-facts">
-          <div>
-            <dt>{t("ex.minutesLabel")}</dt>
-            <dd>{fmtNumber(minutes)}</dd>
-          </div>
-          <div>
-            <dt>{t("ex.sessions")}</dt>
-            <dd>{count}</dd>
-          </div>
-          {kg ? (
-            <div>
-              <dt>{t("body.weight")}</dt>
-              <dd>{t("body.kg", { n: fmtNumber(kg) })}</dd>
-            </div>
-          ) : null}
-        </dl>
-        <p className="fld-hint">{t("ex.burnNote")}</p>
-      </section>
-
-      {kg && week.some((d) => d.count) ? (
-        <section className="panel">
-          <div className="panel-head">
-            <h2>{t("health.week")}</h2>
-          </div>
-          <MoMBars
-            months={week.map((d) => ({ key: d.day, label: dayLabel(d.day), spent: d.burned }))}
-            accent="var(--accent)"
-            activeKey={today}
-            tip={(key) => {
-              const d = week.find((row) => row.day === key)!;
-
-              return (
-                <>
-                  <TipLine
-                    name={t("meals.burned")}
-                    value={t("health.kcal", { n: fmtNumber(d.burned) })}
-                  />
-                  <TipLine
-                    name={t("ex.minutesLabel")}
-                    value={t("health.minutes", { n: fmtNumber(d.minutes) })}
-                  />
-                </>
-              );
-            }}
-            label={week
-              .map(
-                (d) =>
-                  `${dayLabel(d.day)} ${t("ex.estimate", { minutes: fmtNumber(d.minutes), kcal: fmtNumber(d.burned) })}`,
-              )
-              .join(t("common.listSeparator"))}
+      <div className="daily-top">
+        <div data-tour="tour-exercise-tabs">
+          <Segmented
+            label={t("health.view")}
+            options={[
+              { v: "log", label: t("ex.history") },
+              { v: "templates", label: t("health.templates") },
+            ]}
+            value={tab}
+            onChange={setTab}
           />
-        </section>
-      ) : null}
-
-      <section className="panel" data-tour="tour-exercise-templates">
-        <div className="panel-head">
-          <h2>{t("health.templates")}</h2>
-          <button type="button" className="link-btn" onClick={() => setOpen({ kind: "template" })}>
-            <Icon name="plus" size={15} /> {t("health.addTemplate")}
-          </button>
         </div>
-        {templates.length ? (
-          <ul className="health-rows">
-            {templates.map((template) => (
-              <li
-                data-animate="fade-up"
-                key={template.id}
-                className="health-template"
-                data-search-id={template.id}
+      </div>
+
+      {tab === "log" ? (
+        <>
+          <section className="health-day" data-tour="tour-exercise-day">
+            <p className="health-figure">
+              <strong>{kg || burned ? fmtNumber(burned) : "—"}</strong>
+              <span>{t("ex.burnedToday")}</span>
+            </p>
+            {kg ? null : (
+              <p className="dm-lead">
+                {t("ex.noWeight")}{" "}
+                <button
+                  type="button"
+                  className="link-btn"
+                  onClick={() => setOpen({ kind: "weight" })}
+                >
+                  {t("body.addWeight")}
+                </button>
+              </p>
+            )}
+            <dl className="health-facts">
+              <div>
+                <dt>{t("ex.minutesLabel")}</dt>
+                <dd>{fmtNumber(minutes)}</dd>
+              </div>
+              <div>
+                <dt>{t("ex.sessions")}</dt>
+                <dd>{count}</dd>
+              </div>
+              {kg ? (
+                <div>
+                  <dt>{t("body.weight")}</dt>
+                  <dd>{t("body.kg", { n: fmtNumber(kg) })}</dd>
+                </div>
+              ) : null}
+            </dl>
+            <p className="fld-hint">{t("ex.burnNote")}</p>
+          </section>
+
+          <div className="journal-columns">
+            {kg && week.some((d) => d.count) ? (
+              <div className="health-aside">
+                <section className="panel">
+                  <div className="panel-head">
+                    <h2>{t("health.week")}</h2>
+                  </div>
+                  <MoMBars
+                    months={week.map((d) => ({
+                      key: d.day,
+                      label: dayLabel(d.day),
+                      spent: d.burned,
+                    }))}
+                    accent="var(--accent)"
+                    activeKey={today}
+                    tip={(key) => {
+                      const d = week.find((row) => row.day === key)!;
+
+                      return (
+                        <>
+                          <TipLine
+                            name={t("meals.burned")}
+                            value={t("health.kcal", { n: fmtNumber(d.burned) })}
+                          />
+                          <TipLine
+                            name={t("ex.minutesLabel")}
+                            value={t("health.minutes", { n: fmtNumber(d.minutes) })}
+                          />
+                        </>
+                      );
+                    }}
+                    label={week
+                      .map(
+                        (d) =>
+                          `${dayLabel(d.day)} ${t("ex.estimate", { minutes: fmtNumber(d.minutes), kcal: fmtNumber(d.burned) })}`,
+                      )
+                      .join(t("common.listSeparator"))}
+                  />
+                </section>
+              </div>
+            ) : null}
+
+            <section className="panel" data-tour="tour-exercise-log">
+              <div className="panel-head">
+                <h2>{t("ex.history")}</h2>
+              </div>
+              {days.length ? (
+                days.map(([day, rows]) => (
+                  <div key={day} className="health-log-day">
+                    <h3>{day === today ? t("state.today") : dayLabel(day)}</h3>
+                    <ul className="health-rows">
+                      {[...rows].reverse().map((session) => (
+                        <li data-animate="fade-up" key={session.id} data-search-id={session.id}>
+                          <button
+                            type="button"
+                            className="health-row"
+                            onClick={() => setOpen({ kind: "session", session })}
+                          >
+                            <span className="health-row-name">
+                              {titleOf(session)}
+                              {session.data.exercises.map((e, i) => (
+                                <small key={i}>{exerciseLine(e)}</small>
+                              ))}
+                            </span>
+                            {burnFor(session) === undefined ? null : (
+                              <span className="health-row-value">
+                                {t("health.kcal", { n: fmtNumber(burnFor(session)!) })}
+                              </span>
+                            )}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))
+              ) : (
+                <EmptyState title={t("ex.none")} />
+              )}
+            </section>
+          </div>
+        </>
+      ) : (
+        <div className="journal-columns">
+          <section className="panel">
+            <div className="panel-head">
+              <h2>{t("health.templates")}</h2>
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => setOpen({ kind: "template" })}
               >
-                <button
-                  type="button"
-                  className="health-row"
-                  onClick={() => setOpen({ kind: "template", template })}
-                >
-                  <span className="health-row-name">
-                    {template.data.name}
-                    {template.data.exercises.map((e, i) => (
-                      <small key={i}>{exerciseLine(e)}</small>
-                    ))}
-                    {template.data.reminder?.enabled && template.data.time ? (
-                      <small>
-                        <Icon name="bell" size={13} /> {fmtTime(template.data.time)}
-                      </small>
-                    ) : null}
-                    {linkedTo(template.id).length ? (
-                      <small>
-                        {t("link.linkedTo", {
-                          list: linkedTo(template.id).join(t("common.listSeparator")),
-                        })}
-                      </small>
-                    ) : null}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className="ghost-btn"
-                  aria-label={t("health.logNamed", { name: template.data.name })}
-                  disabled={health.isSaving}
-                  onClick={() => void logTemplate(template)}
-                >
-                  {t("health.log")}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState title={t("ex.noTemplates")} sub={t("ex.noTemplatesHint")} />
-        )}
-      </section>
-
-      <section className="panel" data-tour="tour-exercise-log">
-        <div className="panel-head">
-          <h2>{t("ex.history")}</h2>
-        </div>
-        {days.length ? (
-          days.map(([day, rows]) => (
-            <div key={day} className="health-log-day">
-              <h3>{day === today ? t("state.today") : dayLabel(day)}</h3>
+                <Icon name="plus" size={15} /> {t("health.addTemplate")}
+              </button>
+            </div>
+            {templates.length ? (
               <ul className="health-rows">
-                {[...rows].reverse().map((session) => (
-                  <li data-animate="fade-up" key={session.id} data-search-id={session.id}>
+                {templates.map((template) => (
+                  <li
+                    data-animate="fade-up"
+                    key={template.id}
+                    className="health-template"
+                    data-search-id={template.id}
+                  >
                     <button
                       type="button"
                       className="health-row"
-                      onClick={() => setOpen({ kind: "session", session })}
+                      onClick={() => setOpen({ kind: "template", template })}
                     >
                       <span className="health-row-name">
-                        {titleOf(session)}
-                        {session.data.exercises.map((e, i) => (
+                        {template.data.name}
+                        {template.data.exercises.map((e, i) => (
                           <small key={i}>{exerciseLine(e)}</small>
                         ))}
+                        {template.data.reminder?.enabled && template.data.time ? (
+                          <small>
+                            <Icon name="bell" size={13} /> {fmtTime(template.data.time)}
+                          </small>
+                        ) : null}
+                        {linkedTo(template.id).length ? (
+                          <small>
+                            {t("link.linkedTo", {
+                              list: linkedTo(template.id).join(t("common.listSeparator")),
+                            })}
+                          </small>
+                        ) : null}
                       </span>
-                      {burnFor(session) === undefined ? null : (
-                        <span className="health-row-value">
-                          {t("health.kcal", { n: fmtNumber(burnFor(session)!) })}
-                        </span>
-                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="ghost-btn"
+                      aria-label={t("health.logNamed", { name: template.data.name })}
+                      disabled={health.isSaving}
+                      onClick={() => void logTemplate(template)}
+                    >
+                      {t("health.log")}
                     </button>
                   </li>
                 ))}
               </ul>
-            </div>
-          ))
-        ) : (
-          <EmptyState title={t("ex.none")} />
-        )}
-      </section>
+            ) : (
+              <EmptyState title={t("ex.noTemplates")} sub={t("ex.noTemplatesHint")} />
+            )}
+          </section>
+        </div>
+      )}
 
       <p className="health-disclaimer">
         {t("health.note")} {t("health.stopNote")}

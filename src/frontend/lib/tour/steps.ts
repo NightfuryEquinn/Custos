@@ -37,6 +37,12 @@ function btn(kind: TourButtonKind): TourStepButton {
   };
 }
 
+/** Show a page's first tab, where the steps that follow find their targets. */
+const firstTab = (tabs: string): Partial<TourStep> => ({
+  beforeShowPromise: async () =>
+    document.querySelector<HTMLElement>(`[data-tour="${tabs}"] button`)?.click(),
+});
+
 /** One step. Its wording comes from the `tour.<id>` messages when the tour starts. */
 function step(
   id: TourId,
@@ -99,18 +105,18 @@ const VIEW_STEPS: Record<ViewId, TourStep[]> = {
     lastStep("reflections-add", '[data-tour="tour-reflections-add"]'),
   ],
   meals: [
-    step("meals-nav", navTarget("meals"), "right"),
+    step("meals-nav", navTarget("meals"), "right", firstTab("tour-meals-tabs")),
     step("meals-day", '[data-tour="tour-meals-day"]'),
-    step("meals-nutrients", '[data-tour="tour-meals-nutrients"]'),
     step("meals-water", '[data-tour="tour-meals-water"]'),
-    step("meals-templates", '[data-tour="tour-meals-templates"]'),
-    step("meals-body", '[data-tour="tour-meals-body"]', "top"),
+    step("meals-nutrients", '[data-tour="tour-meals-nutrients"]'),
+    step("meals-templates", '[data-tour="tour-meals-tabs"]'),
+    step("meals-body", '[data-tour="tour-meals-tabs"]'),
     lastStep("meals-add", '[data-tour="tour-meals-add"]'),
   ],
   exercise: [
-    step("exercise-nav", navTarget("exercise"), "right"),
+    step("exercise-nav", navTarget("exercise"), "right", firstTab("tour-exercise-tabs")),
     step("exercise-day", '[data-tour="tour-exercise-day"]'),
-    step("exercise-templates", '[data-tour="tour-exercise-templates"]'),
+    step("exercise-templates", '[data-tour="tour-exercise-tabs"]'),
     lastStep("exercise-add", '[data-tour="tour-exercise-add"]'),
   ],
   todos: [

@@ -359,7 +359,7 @@ export function BodyPanel({
   const weightText = (i: number) => t("body.kg", { n: fmtNumber(weights[i]!.data.kg) });
 
   return (
-    <section className="panel" data-tour="tour-meals-body">
+    <section className="panel">
       <div className="panel-head">
         <h2>{t("body.title")}</h2>
         <button type="button" className="link-btn" onClick={onProfile}>
