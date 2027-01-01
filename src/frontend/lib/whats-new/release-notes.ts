@@ -42,6 +42,28 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "11.4.0",
+    date: "January 2027",
+    lead: "Exports and restores keep more of your data, and your health history is easier to browse.",
+    highlights: [
+      {
+        icon: "download",
+        title: "Safer Exports and Imports",
+        body: "CSV files now keep links between transactions and events, skipped dates, repeat end dates, reserved funds and empty to-do lists. Importing the same file twice adds nothing. Restoring a backup merges your categories and wallets. Download a fresh backup to get the most from this.",
+      },
+      {
+        icon: "list",
+        title: "History, 7 Days at a Time",
+        body: "Workouts and the new History tab in Meals show one week per page, with each day folded.",
+      },
+      {
+        icon: "exercise",
+        title: "Ask Before Logging",
+        body: "Logging a workout template now asks first, and tells you if you already logged it today. The Health CSV has moved to Account → Exports & Imports.",
+      },
+    ],
+  },
+  {
     version: "11.3.1",
     date: "January 2027",
     lead: "Familiar buttons are now icons, so dialogs take less room on a phone.",

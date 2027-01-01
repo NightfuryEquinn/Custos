@@ -1,6 +1,21 @@
 /** Simplified Chinese release notes: version → [lead, [title, body] per highlight, in RELEASE_NOTES order]. */
 export const RELEASE_NOTES_ZH: Record<string, readonly [string, ...(readonly [string, string])[]]> =
   {
+    "11.4.0": [
+      "导出和恢复能保留更多数据，健康记录也更容易查看。",
+      [
+        "更可靠的导出与导入",
+        "CSV 文件现在会保留收支记录与日程的关联、跳过的日期、重复结束日期、预留资金和空的待办清单。重复导入同一个文件不会新增内容。恢复备份时会合并分类和钱包。建议重新下载一份备份。",
+      ],
+      [
+        "每页 7 天的历史记录",
+        "训练记录和“饮食记录”中新增的“历史”每页显示 7 天，每天可以展开或收起。",
+      ],
+      [
+        "记录前先确认",
+        "用训练模板记录前会先询问，今天已记录过时也会提醒你。健康数据 CSV 已移到“账户 → 导出与导入”。",
+      ],
+    ],
     "11.3.1": [
       "常用按钮改为图标，手机上的对话框更省空间。",
       [
