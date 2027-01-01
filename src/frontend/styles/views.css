@@ -403,13 +403,17 @@
   .journal-app .daily-task-row > .daily-task-error {
     grid-column: 2 / -1;
   }
-  /* A quest is a sentence with a wide button, so its details go under it. */
+  /* A quest is a sentence, so its details go under it. */
   .journal-app .quest-row {
     grid-template-columns: 44px minmax(0, 1fr);
+    row-gap: 0;
+    padding-bottom: var(--sp-1);
+  }
+  .journal-app .quest-row > .daily-task-name {
+    padding-bottom: 0;
   }
   .journal-app .quest-row > .daily-task-meta {
     grid-column: 2;
-    justify-content: flex-start;
   }
   .journal-app .journal-page-heading {
     padding-top: var(--sp-4);

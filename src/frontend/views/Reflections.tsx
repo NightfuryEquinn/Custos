@@ -184,6 +184,7 @@ export const Reflections = forwardRef<ReflectionsHandle, { address: string; dail
                 const { routine: quest, done, streak } = row;
                 const sync = syncOf(quest.id);
                 const { title, notes } = quest;
+                const slots = quest.quest?.slots ?? [];
 
                 return (
                   <div
@@ -200,18 +201,37 @@ export const Reflections = forwardRef<ReflectionsHandle, { address: string; dail
                     >
                       {done ? <Icon name="check" size={14} /> : null}
                     </button>
-                    <div className="daily-task-name todo-task-title">
+                    <button
+                      type="button"
+                      className="daily-title daily-task-name todo-task-title"
+                      aria-label={[t("common.editNamed", { title }), notes]
+                        .filter(Boolean)
+                        .join(". ")}
+                      onClick={() => setOpen({ kind: "edit", quest })}
+                    >
                       <span>
                         {title}
                         {notes ? <span className="daily-note">{notes}</span> : null}
                       </span>
-                    </div>
+                    </button>
                     <div className="daily-task-meta">
-                      {quest.quest?.slots.map((slot) => (
-                        <span key={slot} className="daily-streak">
-                          {t(`quest.slot.${slot}`)}
+                      {streak.current ? (
+                        <span
+                          className="daily-streak"
+                          aria-label={t("daily.streakLabel", {
+                            current: t("daily.streak.day", { n: streak.current }),
+                            best: t("daily.streak.day", { n: streak.best }),
+                          })}
+                        >
+                          {t("daily.streak.day", { n: streak.current })}
                         </span>
-                      ))}
+                      ) : null}
+                      {/* Both reminders are the usual choice, so only a different one is worth saying. */}
+                      {slots.length < QUEST_SLOTS.length ? (
+                        <span className="daily-streak">
+                          {t(slots[0] ? `quest.only.${slots[0]}` : "quest.only.none")}
+                        </span>
+                      ) : null}
                       {earned === quest.id ? (
                         <span className="daily-plus" aria-hidden="true">
                           +{DAILY_POINTS}
@@ -222,34 +242,15 @@ export const Reflections = forwardRef<ReflectionsHandle, { address: string; dail
                           {sync === "failed" ? t("sync.cantSave") : t("sync.inProgress")}
                         </span>
                       ) : null}
-                      <span
-                        className="daily-streak"
-                        aria-label={t("daily.streakLabel", {
-                          current: t("daily.streak.day", { n: streak.current }),
-                          best: t("daily.streak.day", { n: streak.best }),
-                        })}
+                      <button
+                        type="button"
+                        className="link-btn"
+                        disabled={busy}
+                        aria-label={t("quest.achieveNamed", { title })}
+                        onClick={() => void achieve(quest)}
                       >
-                        {t("daily.streak.day", { n: streak.current })}
-                      </span>
-                      <span className="daily-archive-actions">
-                        <button
-                          type="button"
-                          className="ghost-btn"
-                          disabled={busy}
-                          aria-label={t("quest.achieveNamed", { title })}
-                          onClick={() => void achieve(quest)}
-                        >
-                          {t("quest.achieve")}
-                        </button>
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          aria-label={t("common.editNamed", { title })}
-                          onClick={() => setOpen({ kind: "edit", quest })}
-                        >
-                          <Icon name="edit" size={14} />
-                        </button>
-                      </span>
+                        {t("quest.achieve")}
+                      </button>
                     </div>
                     {errorFor(quest.id)}
                   </div>

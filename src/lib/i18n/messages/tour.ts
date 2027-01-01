@@ -102,8 +102,8 @@ export const tour = {
   ],
   "tour.reflections-list": ["Your Quests", "你的人生目标"],
   "tour.reflections-list.text": [
-    "Tick a quest on a day you reflected on it for 10 points. Choose Mark achieved when life gets there for 100.",
-    "当天自省过就勾选，可得 10 积分。真正做到时点按“标为已达成”，可得 100 积分。",
+    "Tick a quest on a day you reflected on it for 10 points. Choose Mark achieved when life gets there for 100. Tap a quest to edit it.",
+    "当天自省过就勾选，可得 10 积分。真正做到时点按“标为已达成”，可得 100 积分。点按目标即可编辑。",
   ],
   "tour.reflections-add": ["Add a Quest", "添加人生目标"],
   "tour.reflections-add.text": [

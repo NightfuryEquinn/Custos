@@ -398,6 +398,9 @@ export const everyday = {
   "quest.remindMe": ["Remind me", "提醒我"],
   "quest.slot.morning": ["Morning", "早晨"],
   "quest.slot.night": ["Night", "夜晚"],
+  "quest.only.morning": ["Morning only", "仅早晨"],
+  "quest.only.night": ["Night only", "仅夜晚"],
+  "quest.only.none": ["No reminders", "不提醒"],
   "quest.slotAt": ["{slot} {time}", "{slot} {time}"],
   "quest.privacy": [
     "While Morning or Night is on, the server keeps a readable copy of this quest to send it. Turn both off, or achieve the quest, and the copy is removed.",

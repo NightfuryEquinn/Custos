@@ -838,6 +838,26 @@
   grid-column: 2 / -1;
   margin: 0;
 }
+/* Checkbox, first line and details share one line, however long the quest is. */
+.quest-row > .daily-task-name {
+  align-items: flex-start;
+  padding-block: 10px;
+  line-height: 1.6;
+}
+.quest-row > .daily-task-meta {
+  align-self: start;
+}
+/* The one action ends the line; its text, not its padding, meets the page edge. */
+.quest-row .link-btn {
+  margin-left: auto;
+  color: var(--ink-soft);
+}
+:is(.quest-row, .quest-times) .link-btn {
+  margin-right: -6px;
+}
+.quest-row > .daily-task-error {
+  margin-bottom: var(--sp-3);
+}
 .daily-archived {
   margin-top: 0;
 }
