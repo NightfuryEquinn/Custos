@@ -1,6 +1,17 @@
 /** Simplified Chinese release notes: version → [lead, [title, body] per highlight, in RELEASE_NOTES order]. */
 export const RELEASE_NOTES_ZH: Record<string, readonly [string, ...(readonly [string, string])[]]> =
   {
+    "11.4.2": [
+      "记录饮食更清楚，从查找食物到填写份数都更简单。",
+      [
+        "更轻松地记录饮食",
+        "用一个搜索框查找你的食物，可以连续添加多种。已添加的食物可用 − 和 + 调整份数，热量会一起更新。",
+      ],
+      [
+        "新食物有单独的页面",
+        "添加新食物会打开单独的表单，只有一个保存按钮。先填写每份份量，再填写热量和营养素。",
+      ],
+    ],
     "11.4.1": [
       "各页面的标签更简洁。",
       [

@@ -42,6 +42,23 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "11.4.2",
+    date: "January 2027",
+    lead: "Logging a meal is clearer, from finding a food to setting its servings.",
+    highlights: [
+      {
+        icon: "meals",
+        title: "Easier Meal Logging",
+        body: "One search box finds your foods and stays open while you add several. Foods in the meal show their servings with − and +, and the calories follow.",
+      },
+      {
+        icon: "list",
+        title: "New Food on Its Own Page",
+        body: "Adding a new food opens its own form with a single Save button. Say what one serving is, then its calories and nutrients.",
+      },
+    ],
+  },
+  {
     version: "11.4.1",
     date: "January 2027",
     lead: "Tabs are simpler and lighter on every page.",
