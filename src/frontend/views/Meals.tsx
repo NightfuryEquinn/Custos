@@ -1,5 +1,4 @@
 import { MoMBars, TipLine } from "@/frontend/charts";
-import { DatePicker } from "@/frontend/components/DateTimePicker";
 import {
   BodyPanel,
   ProfileDialog,
@@ -22,6 +21,7 @@ import {
   reminderRule,
 } from "@/frontend/components/health/ReminderFields";
 import { WaterPanel } from "@/frontend/components/health/Water";
+import { DayStepper, WeekLog } from "@/frontend/components/health/WeekLog";
 import { EmptyState, Icon, IconButton, Segmented } from "@/frontend/components/ui";
 import { dayLabel, fmtNumber, fmtTime } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
@@ -492,10 +492,13 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
   const today = health.today!;
   /* Null follows the calendar, so a page left open overnight moves to the new day. */
   const [picked, setPicked] = useState<string | null>(null);
-  const [tab, setTab] = useState<"day" | "more">("day");
+  const [tab, setTab] = useState<"day" | "history" | "more">("day");
+  /* Last of the 7 days in History. Null follows today. */
+  const [pickedEnd, setEnd] = useState<string | null>(null);
   const [open, setOpen] = useState<Open>(null);
   const [more, setMore] = useState(false);
   const day = picked ?? today;
+  const end = pickedEnd ?? today;
   const close = () => setOpen(null);
 
   const profile = profileOf(records)?.data;
@@ -547,39 +550,23 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
   return (
     <div className="view health-view">
       <div className="daily-top">
-        <div className="health-stepper" role="group" aria-label={t("meals.day")}>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={t("meals.prevDay")}
-            onClick={() => setPicked(shiftIso(day, -1))}
-          >
-            <Icon name="chevL" size={18} />
-          </button>
-          <DatePicker value={day} onChange={(next) => setPicked(next < today ? next : null)} />
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={t("meals.nextDay")}
-            disabled={day >= today}
-            onClick={() => {
-              const next = shiftIso(day, 1);
-              setPicked(next < today ? next : null);
-            }}
-          >
-            <Icon name="chevR" size={18} />
-          </button>
-          {day === today ? null : (
-            <button type="button" className="link-btn" onClick={() => setPicked(null)}>
-              {t("state.today")}
-            </button>
-          )}
-        </div>
+        {tab === "history" ? (
+          <DayStepper
+            day={end}
+            today={today}
+            step={7}
+            oldest={[...mealsByDay.keys()].sort()[0]}
+            onChange={setEnd}
+          />
+        ) : (
+          <DayStepper day={day} today={today} step={1} onChange={setPicked} />
+        )}
         <div data-tour="tour-meals-tabs">
           <Segmented
             label={t("health.view")}
             options={[
               { v: "day", label: t("meals.tabDay") },
+              { v: "history", label: t("meals.tabHistory") },
               { v: "more", label: t("meals.tabMore") },
             ]}
             value={tab}
@@ -777,6 +764,50 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
             </div>
           </div>
         </>
+      ) : tab === "history" ? (
+        <section className="panel">
+          <div className="panel-head">
+            <h2>{t("meals.history")}</h2>
+          </div>
+          <WeekLog
+            byDay={mealsByDay}
+            end={end}
+            today={today}
+            summary={(rows) =>
+              t("mt.meals", {
+                n: new Set(rows.map((r) => r.data.slot)).size,
+                kcal: fmtNumber(sumFoods(rows.flatMap((r) => r.data.items)).kcal),
+              })
+            }
+          >
+            {(rows, date) =>
+              MEAL_SLOTS.filter((slot) => itemsIn(rows, slot).length).map((slot) => (
+                <li key={slot}>
+                  <button
+                    type="button"
+                    className="health-row"
+                    onClick={() => {
+                      setPicked(date < today ? date : null);
+                      setOpen({ kind: "meal", slot, edit: true });
+                    }}
+                  >
+                    <span className="health-row-name">
+                      {t(`health.slot.${slot}`)}
+                      <small>
+                        {itemsIn(rows, slot)
+                          .map((item) => item.name)
+                          .join(t("common.listSeparator"))}
+                      </small>
+                    </span>
+                    <span className="health-row-value">
+                      {t("health.kcal", { n: fmtNumber(sumFoods(itemsIn(rows, slot)).kcal) })}
+                    </span>
+                  </button>
+                </li>
+              ))
+            }
+          </WeekLog>
+        </section>
       ) : (
         <div className="journal-columns">
           <section className="panel">

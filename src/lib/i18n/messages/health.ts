@@ -39,6 +39,9 @@ export const health = {
   "health.logNamed": ["Log {name}", "记录“{name}”"],
   "health.logged": ["Logged", "已记录"],
   "health.week": ["Last 7 Days", "最近 7 天"],
+  "health.weekShown": ["Last of the 7 days shown", "所示 7 天的最后一天"],
+  "health.prevWeek": ["Previous 7 days", "前 7 天"],
+  "health.nextWeek": ["Next 7 days", "后 7 天"],
 
   /* Daily routine linked to a workout template */
   "link.workout": ["Linked workout", "关联的训练"],
@@ -154,6 +157,8 @@ export const health = {
 
   /* The day */
   "meals.tabDay": ["Day", "当天"],
+  "meals.tabHistory": ["History", "历史"],
+  "meals.history": ["Meal History", "饮食历史"],
   "meals.tabMore": ["Templates & Body", "模板与身体"],
   "meals.day": ["Day shown", "所示日期"],
   "meals.prevDay": ["Previous day", "前一天"],
@@ -388,7 +393,10 @@ export const health = {
   "ex.sessions": ["Sessions", "训练次数"],
   "ex.noWeight": ["Add your weight to see calories burned.", "填写体重后，即可查看热量消耗。"],
   "ex.history": ["Workouts", "训练记录"],
-  "ex.none": ["No workouts this month", "本月尚无训练记录"],
+  "ex.none": ["No workouts yet", "尚无训练记录"],
+  "ex.workouts": ["{n} {n#workout|workouts}", "{n} 次训练"],
+  "ex.logBody": ["{total}. It goes into today’s log.", "{total}，将记录到今天。"],
+  "ex.logAgain": ["You already logged this template today.", "今天已用这个模板记录过。"],
   "ex.noTemplates": ["No workout templates yet", "尚无训练模板"],
   "ex.noTemplatesHint": [
     "Save a routine you repeat, then log it in one tap.",
@@ -496,11 +504,6 @@ export const health = {
   "pg.noneHint": [
     "Log meals or workouts and their changes show here.",
     "记录饮食或训练后，变化会显示在这里。",
-  ],
-  "pg.csv": ["Export CSV", "导出 CSV"],
-  "pg.csvNote": [
-    "One row for each logged day in this period. The file is not encrypted, so keep it somewhere safe.",
-    "此范围内每个有记录的日子占一行。文件未加密，请妥善保管。",
   ],
   "pg.kcal": ["kcal", "千卡"],
   "pg.km": ["km", "公里"],

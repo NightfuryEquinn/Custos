@@ -1,6 +1,6 @@
 /**
  * Apply a decrypted backup into the live ledger via existing save APIs.
- * Client-only; remaps wallets by name+currency when ids differ.
+ * Client-only; remaps wallets by id, then by name+currency.
  */
 
 import { t } from "@/lib/i18n";
@@ -17,6 +17,8 @@ import type {
 } from "@/frontend/lib/types";
 import type { DailyCompletion, DailyRoutine } from "@/lib/daily";
 import type { HealthRecord } from "@/lib/health";
+import { DEFAULT_CATEGORIES } from "@/lib/default-categories";
+import { isSavingsCategory } from "@/frontend/lib/categories";
 import { TAB_SLOTS, VIEW_IDS, type ViewId } from "@/lib/views";
 import type { BackupSettings, LedgerBackupPlain } from "./encrypted-backup";
 
@@ -26,6 +28,8 @@ type BackupRestoreApi = {
   restoreHealth?: (rows: HealthRecord[]) => Promise<unknown>;
   saveCategories: (categories: Category[]) => Promise<unknown>;
   saveWallet: (wallet: Omit<FinancialWallet, "id"> & { id?: string }) => Promise<FinancialWallet>;
+  /** Put the backup's income, balance and budgets into a wallet that is already here. */
+  fillWallet: (wallet: FinancialWallet) => Promise<unknown>;
   saveExpense: (expense: Omit<Expense, "id"> & { id?: string }) => Promise<unknown>;
   saveEvent: (event: Omit<LedgerEvent, "id"> & { id?: string }) => Promise<unknown>;
   saveTodoList: (list: Omit<TodoList, "id"> & { id?: string }) => Promise<unknown>;
@@ -66,12 +70,64 @@ export type BackupRestoreResult = {
   failed: number;
 };
 
+/**
+ * The backup's categories, plus everything added since it was made. Without those, transactions
+ * filed under a newer category would lose it.
+ */
+export function mergeCategories(backup: Category[], current: Category[]): Category[] {
+  const backupSubs = new Set(backup.flatMap((c) => c.subs.map((s) => s.id)));
+  const newSubs = (cat?: Category) => (cat?.subs ?? []).filter((s) => !backupSubs.has(s.id));
+
+  return [
+    ...backup.map((cat) => {
+      const extra = newSubs(current.find((c) => c.id === cat.id));
+
+      return {
+        ...cat,
+        subs: [
+          ...cat.subs,
+          /* Goals are only valid on savings categories. */
+          ...(isSavingsCategory(cat)
+            ? extra
+            : extra.map(({ target: _t, deadline: _d, ...sub }) => sub)),
+        ],
+      };
+    }),
+    ...current
+      .filter((cat) => !backup.some((c) => c.id === cat.id))
+      .map((cat) => ({ ...cat, subs: newSubs(cat) })),
+  ];
+}
+
+/**
+ * A wallet already here, with what it lacks from the backup. A wallet nobody has set up takes the
+ * backup's figures; one in use keeps its own and gains only the budgets it does not have.
+ */
+export function fillFromBackup(wallet: FinancialWallet, backup: FinancialWallet): FinancialWallet {
+  const unused =
+    !wallet.income &&
+    !wallet.startingBalance &&
+    !Object.values(wallet.budgets).some((amount) => amount > 0);
+  if (unused) {
+    const { income, startingBalance, fundingMode, budgets, subcategoryBudgets } = backup;
+
+    return { ...wallet, income, startingBalance, fundingMode, budgets, subcategoryBudgets };
+  }
+
+  return {
+    ...wallet,
+    budgets: { ...backup.budgets, ...wallet.budgets },
+    subcategoryBudgets: { ...backup.subcategoryBudgets, ...wallet.subcategoryBudgets },
+  };
+}
+
 /** Restore backup rows into the unlocked ledger (batched sequential writes). */
 export async function restoreBackupToLedger(
   plain: LedgerBackupPlain,
   current: {
     address: string;
     wallets: FinancialWallet[];
+    categories: Category[];
     expenses: Expense[];
     events: LedgerEvent[];
     todoLists: TodoList[];
@@ -125,7 +181,14 @@ export async function restoreBackupToLedger(
   };
 
   if (plain.categories?.length) {
-    await api.saveCategories(plain.categories);
+    /* A new account still has the starter categories; mixing those in would bring back ones
+       the person had deleted. */
+    const starter =
+      !current.expenses.length &&
+      JSON.stringify(current.categories) === JSON.stringify(DEFAULT_CATEGORIES);
+    await api.saveCategories(
+      starter ? plain.categories : mergeCategories(plain.categories, current.categories),
+    );
     result.categories = true;
   }
 
@@ -133,13 +196,28 @@ export async function restoreBackupToLedger(
   for (const w of current.wallets) {
     walletIdMap.set(w.id, w.id);
   }
+  /* A wallet keeps its ID when renamed, so an ID match always wins over a name match. */
+  const backupWalletIds = new Set((plain.wallets ?? []).map((w) => w.id));
+  const failedWallets = new Set<string>();
 
   for (const bw of plain.wallets ?? []) {
-    const match = current.wallets.find(
-      (w) => w.name.toLowerCase() === bw.name.toLowerCase() && w.currency === bw.currency,
-    );
+    const match =
+      current.wallets.find((w) => w.id === bw.id) ??
+      current.wallets.find(
+        (w) =>
+          !backupWalletIds.has(w.id) &&
+          w.name.toLowerCase() === bw.name.toLowerCase() &&
+          w.currency === bw.currency,
+      );
     if (match) {
       walletIdMap.set(bw.id, match.id);
+      const filled = fillFromBackup(match, bw);
+      if (JSON.stringify(filled) === JSON.stringify(match)) continue;
+      try {
+        await api.fillWallet(filled);
+      } catch {
+        result.failed++;
+      }
       continue;
     }
     try {
@@ -148,6 +226,7 @@ export async function restoreBackupToLedger(
       walletIdMap.set(bw.id, created.id);
       result.wallets++;
     } catch {
+      failedWallets.add(bw.id);
       result.failed++;
     }
   }
@@ -158,7 +237,8 @@ export async function restoreBackupToLedger(
   for (const row of plain.expenses ?? []) {
     if (existingExpenseIds.has(row.id)) continue;
     const walletId = walletIdMap.get(row.walletId) ?? defaultWalletId;
-    if (!walletId) {
+    /* Its wallet could not be made: leave it for the next try, not in a wallet it never was in. */
+    if (!walletId || failedWallets.has(row.walletId)) {
       result.failed++;
       continue;
     }
@@ -184,8 +264,13 @@ export async function restoreBackupToLedger(
   const existingTodoIds = new Set(current.todoLists.map((t) => t.id));
   for (const row of plain.todoLists ?? []) {
     if (existingTodoIds.has(row.id)) continue;
+    /* List names are unique, so a list made again under the same name takes the backup's tasks. */
+    const same = current.todoLists.find((l) => l.name.toLowerCase() === row.name.toLowerCase());
+    const have = new Set(same?.tasks.map((task) => task.id));
+    const missing = row.tasks.filter((task) => !have.has(task.id));
+    if (same && !missing.length) continue;
     try {
-      await api.saveTodoList(row);
+      await api.saveTodoList(same ? { ...same, tasks: [...same.tasks, ...missing] } : row);
       result.todos++;
     } catch {
       result.failed++;

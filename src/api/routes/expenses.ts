@@ -13,6 +13,7 @@ import { serializeDoc, serializeDocs } from "@/api/lib/serialize";
 import type { SessionVariables } from "@/api/middleware/session";
 import { sessionAuth } from "@/api/middleware/session";
 import { getCollections, getDb } from "@/db";
+import type { ExpenseDocument } from "@/db/collections";
 import { normalizeRecurring } from "@/lib/recurring";
 import { deleteScopeQuerySchema, monthDateBounds, objectIdSchema } from "@/schemas/common";
 import {
@@ -87,7 +88,7 @@ expensesRoutes.post("/", zValidator("json", createExpenseSchema), async (c) => {
     badRequest("seriesKey is required for encrypted recurring expenses");
   }
 
-  const { doc, created } = await insertOwned(expenses, {
+  const row: ExpenseDocument = {
     _id: body.id ? new ObjectId(body.id) : randomObjectId(),
     accountId,
     walletId: new ObjectId(body.walletId),
@@ -99,9 +100,18 @@ expensesRoutes.post("/", zValidator("json", createExpenseSchema), async (c) => {
     seriesKey: body.seriesKey,
     ...(body.eventId ? { eventId: new ObjectId(body.eventId) } : {}),
     ...(body.capitalPlanId ? { capitalPlanId: new ObjectId(body.capitalPlanId) } : {}),
-    createdAt: now,
+    createdAt: body.createdAt ?? now,
     updatedAt: now,
-  });
+  };
+  const { doc: saved, created } = await insertOwned(expenses, row);
+  let doc = saved;
+
+  /* The ID is an occurrence removed with "This Only", kept hidden so the recurring run does not
+     remake it. A restored backup is asking for it back; answering 200 alone would lose it. */
+  if (!created && doc.skipped) {
+    const back = { _id: doc._id, accountId, skipped: true };
+    doc = (await expenses.findOneAndReplace(back, row, { returnDocument: "after" })) ?? doc;
+  }
 
   return c.json({ expense: serializeDoc(doc) }, created ? 201 : 200);
 });

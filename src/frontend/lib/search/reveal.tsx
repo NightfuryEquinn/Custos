@@ -27,6 +27,9 @@ export function focusSearchRecord(id: string) {
     requestAnimationFrame(() => {
       const element = document.querySelector<HTMLElement>(`[data-search-id="${CSS.escape(id)}"]`);
       if (!element) return;
+      /* A row in a folded day cannot be scrolled to. */
+      const fold = element.closest("details");
+      if (fold) fold.open = true;
       element.scrollIntoView({ block: "center", behavior: "instant" });
       if (!element.matches("button, input, select, textarea, a[href], [tabindex]"))
         element.tabIndex = -1;

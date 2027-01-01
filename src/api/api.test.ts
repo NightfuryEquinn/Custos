@@ -198,6 +198,28 @@ describe.skipIf(!uri)("API", () => {
     expect(stored?.expenseId).toBeUndefined();
   });
 
+  test("a restored record keeps its dates, and a removed occurrence comes back", async () => {
+    const { call } = await signIn();
+    const walletId = (await call("GET", "/wallets")).json.wallets[0].id;
+    const id = new ObjectId().toHexString();
+    const createdAt = "2026-01-10T08:30:00.000Z";
+    const seriesKey = "b".repeat(64);
+    const row = { id, walletId, date: "2026-01-10", recurring: "monthly", enc: 1, payload };
+    const body = { ...row, seriesKey, createdAt };
+    expect((await call("POST", "/expenses", body)).json.expense.createdAt).toBe(createdAt);
+
+    await call("DELETE", `/expenses/${id}?scope=this&fromDate=2026-01-10`);
+    const count = async () => (await call("GET", "/expenses")).json.expenses.length;
+    expect(await count()).toBe(0);
+    await call("POST", "/expenses", body);
+    expect(await count()).toBe(1);
+
+    const series = { exceptDates: ["2030-02-01"], until: "2030-06-01" };
+    const repeat = { ...event, notify: false, notifyDetails: undefined, repeat: "monthly" };
+    const made = await call("POST", "/events", { ...repeat, ...series });
+    expect(made.json.event).toMatchObject(series);
+  });
+
   test("the recurring run scans each row once and keeps a series on the 31st", async () => {
     const { processDueRecurringExpenses } = await import("@/api/lib/recurring-expenses");
     const { accountId } = await signIn();

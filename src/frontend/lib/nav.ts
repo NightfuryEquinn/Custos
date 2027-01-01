@@ -62,7 +62,6 @@ export const VIEW_CONTROLS: Partial<Record<ViewId, "w" | "m" | "wm">> = {
   capitals: "w",
   vehicles: "wm",
   nudge: "m",
-  exercise: "m",
   calculator: "w",
 };
 

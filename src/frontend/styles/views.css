@@ -934,11 +934,9 @@
 .health-verdict .health-clash {
   color: var(--danger);
 }
-.health-log-day + .health-log-day,
 .nutrient-group + .nutrient-group {
   margin-top: var(--sp-7);
 }
-.health-log-day h3,
 .nutrient-group h3 {
   margin: 0 0 var(--sp-2);
   color: var(--ink-soft);
@@ -1163,6 +1161,9 @@
 }
 .health-exercise {
   border-bottom: 1px solid var(--hair);
+}
+.health-exercise > .health-rows > li:last-child {
+  border-bottom: 0;
 }
 .health-exercise > summary {
   display: flex;

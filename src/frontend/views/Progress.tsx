@@ -1,56 +1,17 @@
-import { buildCsv, downloadCsv } from "@/frontend/auth/lib/csv";
 import { AreaTrend, MoMBars, TipLine } from "@/frontend/charts";
 import { profileOf } from "@/frontend/components/health/Body";
 import { asText } from "@/frontend/components/health/HealthDialog";
-import { EmptyState, Icon, Segmented } from "@/frontend/components/ui";
+import { EmptyState, Segmented } from "@/frontend/components/ui";
 import { dayLabel, fmtNumber, monthLabel } from "@/frontend/lib/data";
 import { exerciseName, speedText } from "@/frontend/lib/exercise-text";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { round2, targetsFor, weightFor, type ExerciseGroup } from "@/lib/health";
 import { t } from "@/lib/i18n";
-import { healthProgress, PERIODS, type DayFacts, type Mark, type Period } from "@/lib/progress";
+import { healthProgress, PERIODS, type Mark, type Period } from "@/lib/progress";
 import { useMemo, useState, type ReactNode } from "react";
 
 const GROUPS: ExerciseGroup[] = ["strength", "dynamic", "aerobic"];
-const CSV_HEADER = [
-  "Date",
-  "Workouts",
-  "ExerciseMinutes",
-  "StrengthMinutes",
-  "DynamicMinutes",
-  "AerobicMinutes",
-  "DistanceKm",
-  "BurnedKcal",
-  "EatenKcal",
-  "ProteinG",
-  "WaterMl",
-  "WeightKg",
-];
-
-/** Figures rounded for a spreadsheet; a blank cell means nothing was logged. */
-const cells = (values: (number | undefined)[]) =>
-  values.map((n) => (n === undefined ? "" : round2(n)));
-
-/** One row for each day with a log in the period. */
-const csvOf = (days: DayFacts[]) =>
-  buildCsv(
-    CSV_HEADER,
-    days.map((d) => [
-      d.day,
-      ...cells([
-        d.workouts,
-        d.minutes,
-        ...GROUPS.map((group) => d.groups[group]),
-        d.km,
-        d.burned,
-        d.eaten,
-        d.protein,
-        d.water,
-        d.weight,
-      ]),
-    ]),
-  );
 
 /** What an exercise was done at: "15 kg", or "4.8 km/h · 12% incline". */
 const markText = (mark: Mark) =>
@@ -106,7 +67,7 @@ export function Progress({ health }: { health: HealthState }) {
   const { records } = health;
   const today = health.today!;
   const [period, setPeriod] = useState<Period>("weeks4");
-  const { from, days, now, before, trainedBefore, bars, lifts, weights } = useMemo(
+  const { days, now, before, trainedBefore, bars, lifts, weights } = useMemo(
     () => healthProgress(records, period, today),
     [records, period, today],
   );
@@ -371,19 +332,6 @@ export function Progress({ health }: { health: HealthState }) {
             ) : null}
           </div>
         </div>
-      ) : null}
-
-      {days.length ? (
-        <section className="health-day">
-          <button
-            type="button"
-            className="ghost-btn"
-            onClick={() => downloadCsv(`hushkeibo-progress-${from}-${today}.csv`, csvOf(days))}
-          >
-            <Icon name="download" size={16} /> {t("pg.csv")}
-          </button>
-          <p className="fld-hint">{t("pg.csvNote")}</p>
-        </section>
       ) : null}
 
       <p className="health-disclaimer">{t("health.note")}</p>

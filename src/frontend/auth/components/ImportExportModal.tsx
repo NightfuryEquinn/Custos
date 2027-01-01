@@ -4,6 +4,7 @@ import { loadEventsBackup } from "@/frontend/auth/lib/backup-history";
 import { loadNudgeBackup } from "@/frontend/auth/lib/nudge-backup";
 import type { DailyCompletion, DailyRoutine } from "@/lib/daily";
 import type { HealthRecord } from "@/lib/health";
+import { dayFacts } from "@/lib/progress";
 import { CsvImportPanel, type CsvImportPreview } from "@/frontend/auth/components/CsvImportPanel";
 import { Icon } from "@/frontend/components/ui";
 import { api } from "@/frontend/lib/api";
@@ -22,7 +23,7 @@ import type {
 } from "@/frontend/lib/types";
 import { DEFAULT_ACCENT_NAME } from "@/lib/accents";
 import { DEFAULT_SURFACE_NAME } from "@/lib/surfaces";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   buildBackupPlain,
@@ -37,6 +38,7 @@ import { downloadEventsCsv } from "../lib/export-events";
 import { downloadTodosCsv } from "../lib/export-todos";
 import { downloadExpenseCsv } from "../lib/export";
 import { downloadPiggiesCsv } from "../lib/export-piggies";
+import { downloadHealthCsv } from "../lib/export-health";
 import { parseEventsCsv } from "../lib/import-events";
 import { parseTodosCsv, type TodoImportList } from "../lib/import-todos";
 import { parseExpenseCsv, type ExpenseImportRow } from "../lib/import";
@@ -45,7 +47,7 @@ type CsvKey = "txn" | "sched" | "todo";
 
 type ImportExportModalProps = {
   accountAddress: string;
-  /** Every transaction on the account; null until the full history has loaded. */
+  /** Every transaction on the account; null until that and every other list has loaded. */
   expenses: Expense[] | null;
   todoLists?: TodoList[];
   wallets?: FinancialWallet[];
@@ -59,6 +61,8 @@ type ImportExportModalProps = {
   dailyCompletions?: DailyCompletion[];
   /** Undefined until loaded; a backup made before that would leave health records out. */
   health?: HealthRecord[];
+  /** Agreed to the current health notice. Without it the health export is not shown. */
+  healthOn?: boolean;
   onImportExpenses?: (
     rows: ExpenseImportRow[],
     categories?: Category[],
@@ -92,6 +96,7 @@ export function ImportExportModal({
   dailyRoutines = [],
   dailyCompletions = [],
   health,
+  healthOn = false,
   onImportExpenses,
   onImportEvents,
   onImportTodos,
@@ -105,6 +110,7 @@ export function ImportExportModal({
   const [schedExported, setSchedExported] = useState(false);
   const [todoExported, setTodoExported] = useState(false);
   const [piggiesExported, setPiggiesExported] = useState(false);
+  const [healthExported, setHealthExported] = useState(false);
   const [backupExported, setBackupExported] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
   const [schedExporting, setSchedExporting] = useState(false);
@@ -158,6 +164,10 @@ export function ImportExportModal({
   } | null>(null);
 
   const txnCount = expenses.length;
+  const healthDays = useMemo(
+    () => (healthOn && health ? dayFacts(health) : null),
+    [healthOn, health],
+  );
   const todoTaskCount = todoLists.reduce((n, l) => n + l.tasks.length, 0);
 
   const flashTimers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
@@ -282,8 +292,8 @@ export function ImportExportModal({
       return;
     }
     setRestorePhase(null);
-    /* restoreBackupToLedger: categories and account settings are overwritten;
-       every other record is skipped when its id already exists, else added. */
+    /* restoreBackupToLedger: account settings are overwritten, and categories too, except
+       ones added since; every other record is skipped when its id already exists, else added. */
     openConfirm({
       title: t("backup.restoreTitle"),
       message: t("backup.restoreConfirm"),
@@ -305,6 +315,9 @@ export function ImportExportModal({
     });
   };
 
+  /** Lowercase IDs, for finding what a file's links point at. */
+  const idSet = (rows: { id: string }[]) => new Set(rows.map((row) => row.id.toLowerCase()));
+
   const readTxnFile = async (file: File) => {
     if (!categoryIndex || !onImportExpenses) return;
     if (!isCsvFile(file)) {
@@ -318,12 +331,19 @@ export function ImportExportModal({
       setTxnResult(null);
       return;
     }
+    const text = await file.text();
     const parsed = parseExpenseCsv(
-      await file.text(),
+      text,
       wallets,
       categoryIndex.allCategories,
       activeWalletId,
       expenses.map((e) => e.id),
+      {
+        address: accountAddress,
+        /* Only files exported since event links were added need the schedule. */
+        eventIds: /eventid/i.test(text) ? idSet(await loadEventsBackup(accountAddress)) : undefined,
+        planIds: idSet(capitalPlans),
+      },
     );
     setTxnPreview(parsed);
     setTxnResult(null);
@@ -346,6 +366,7 @@ export function ImportExportModal({
       parseEventsCsv(
         await file.text(),
         existing.map((e) => e.id),
+        { address: accountAddress, expenseIds: idSet(expenses) },
       ),
     );
     setSchedResult(null);
@@ -363,7 +384,7 @@ export function ImportExportModal({
       setTodoResult(null);
       return;
     }
-    setTodoPreview(parseTodosCsv(await file.text(), todoLists));
+    setTodoPreview(parseTodosCsv(await file.text(), todoLists, accountAddress));
     setTodoResult(null);
   };
 
@@ -467,8 +488,10 @@ export function ImportExportModal({
         extraStats: todoExtraStats || undefined,
         errors: todoPreview.errors,
         notices: todoPreview.notices,
-        canImport: todoPreview.lists.length > 0 && todoTaskReady > 0,
-        importButtonLabel: t("csv.taskImport", { todoTaskReady: todoTaskReady || "" }),
+        canImport: todoTaskReady > 0 || todoPreview.stats.newLists > 0,
+        importButtonLabel: todoTaskReady
+          ? t("csv.taskImport", { todoTaskReady })
+          : t("csv.listImport", { count: todoPreview.stats.newLists }),
       }
     : null;
 
@@ -642,7 +665,7 @@ export function ImportExportModal({
             {onImportEvents ? (
               <CsvImportPanel
                 importLead={t("csv.eventLead")}
-                disabled={schedExporting}
+                disabled={schedExporting || !ready}
                 exported={schedExported}
                 exportLabel={t("csv.eventExport")}
                 onExport={() => void guard("sched", exportSchedule, t("csv.exportFailed"))}
@@ -678,7 +701,7 @@ export function ImportExportModal({
                 <button
                   className="primary-btn full"
                   type="button"
-                  disabled={schedExporting}
+                  disabled={schedExporting || !ready}
                   onClick={() => void guard("sched", exportSchedule, t("csv.exportFailed"))}
                 >
                   <Icon name={schedExported ? "check" : "download"} size={17} />
@@ -694,6 +717,7 @@ export function ImportExportModal({
             {onImportTodos ? (
               <CsvImportPanel
                 importLead={t("csv.taskLead")}
+                disabled={!ready}
                 exported={todoExported}
                 exportLabel={t("csv.todoExport")}
                 onExport={exportTodos}
@@ -726,7 +750,12 @@ export function ImportExportModal({
               />
             ) : (
               <>
-                <button className="primary-btn full" type="button" onClick={exportTodos}>
+                <button
+                  className="primary-btn full"
+                  type="button"
+                  disabled={!ready}
+                  onClick={exportTodos}
+                >
                   <Icon name={todoExported ? "check" : "download"} size={17} />
                   {todoExported ? t("state.downloaded") : t("csv.todoExport")}
                 </button>
@@ -751,6 +780,27 @@ export function ImportExportModal({
                   {piggiesExported ? t("state.downloaded") : t("csv.savingsExport")}
                 </button>
                 <p className="dm-note">{t("csv.savingsHint")}</p>
+              </>
+            ) : null}
+
+            {healthDays ? (
+              <>
+                <div className="dm-div" />
+
+                <p className="dm-subhead">{t("nav.group.health")}</p>
+                <button
+                  className="primary-btn full"
+                  type="button"
+                  disabled={!healthDays.length}
+                  onClick={() => {
+                    downloadHealthCsv(healthDays);
+                    flash(setHealthExported);
+                  }}
+                >
+                  <Icon name={healthExported ? "check" : "download"} size={17} />
+                  {healthExported ? t("state.downloaded") : t("csv.healthExport")}
+                </button>
+                <p className="dm-note">{t("csv.healthHint", { count: healthDays.length })}</p>
               </>
             ) : null}
           </div>

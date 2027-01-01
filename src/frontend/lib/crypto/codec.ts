@@ -122,6 +122,7 @@ export async function encodeExpenseCreate(
     | "recurring"
     | "eventId"
     | "capitalPlanId"
+    | "createdAt"
   >,
   key: CryptoKey,
   seriesHmacKey: CryptoKey,
@@ -151,6 +152,7 @@ export async function encodeExpenseCreate(
     ...(seriesKey ? { seriesKey } : {}),
     ...(expense.eventId ? { eventId: expense.eventId } : {}),
     ...(expense.capitalPlanId ? { capitalPlanId: expense.capitalPlanId } : {}),
+    ...(expense.createdAt ? { createdAt: expense.createdAt } : {}),
   };
 }
 
@@ -468,6 +470,8 @@ export async function encodeEventCreate(
     time: event.time,
     endTime: event.endTime ?? null,
     repeat: event.repeat,
+    ...(event.exceptDates?.length ? { exceptDates: event.exceptDates } : {}),
+    ...(event.until ? { until: event.until } : {}),
     notify: event.notify,
     lead: event.lead,
     email: event.email ?? "",

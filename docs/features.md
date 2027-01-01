@@ -64,17 +64,17 @@ Every 100 saved gives 1 point, in the wallet's own currency. It follows each wal
 
 Off until turned on. For adults 18 and over. General wellness, not medical advice.
 
-**Meals.** Add foods by hand, or look them up by name or barcode in [Open Food Facts](https://world.openfoodfacts.org). Lookups go straight from the browser, only when asked. A blank nutrient means unknown, never zero.
+**Meals.** Add foods by hand, or look them up by name or barcode in [Open Food Facts](https://world.openfoodfacts.org). Lookups go straight from the browser, only when asked. A blank nutrient means unknown, never zero. History lists the logged days, 7 at a time, each one folded.
 
 **Water.** Daily goal from the body profile. Can link to a Nudge. The notification never shows the goal, because the goal would reveal the person's sex.
 
 **Body.** BMI uses Asian adult ranges. Daily energy uses the 2023 US National Academies equations. Any target can be typed over. Automatic targets are off during pregnancy and breastfeeding.
 
-**Exercise.** Burn is `(MET − 1) × weight × hours`. It never changes the food target. Sets, reps and kg do not change it. A workout can link to a Daily routine.
+**Exercise.** Burn is `(MET − 1) × weight × hours`. It never changes the food target. Sets, reps and kg do not change it. A workout can link to a Daily routine. Workouts are listed 7 days at a time, one fold per day. Logging a template asks first.
 
 Speed is optional and makes the burn closer. Walking, hiking, jogging and running use the ACSM equations, with an incline of up to 40%. Cycling, rowing and swimming use the Compendium entry for the speed. Walking, running and cycling take km/h or min/km. Rowing takes time per 500 m, swimming per 100 m. Distance is speed × time. Records without a speed keep their old burn.
 
-**Progress.** Compares 4 weeks, 12 weeks or 12 months with the same length of time before. Shows workouts, minutes, distance, burn, each exercise from first to latest, average food and water, and weight. Averages count only logged days and leave out today. Worked out on the device. Exports one CSV row per logged day, not encrypted.
+**Progress.** Compares 4 weeks, 12 weeks or 12 months with the same length of time before. Shows workouts, minutes, distance, burn, each exercise from first to latest, average food and water, and weight. Averages count only logged days and leave out today. Worked out on the device.
 
 **Turning it off** deletes every health record, reminder and linked nudge.
 
@@ -83,7 +83,7 @@ Speed is optional and makes the burn closer. Walking, hiking, jogging and runnin
 - **Sign in** with a 12 or 24-word phrase made in the browser, or with a Web3 wallet.
 - **Unlock** with a device passphrase, or Face ID / Touch ID. A forgotten passphrase can be reset with the recovery phrase.
 - **Stay unlocked** is optional, per device, and lasts 12 hours.
-- **Backup** is one encrypted file with everything. CSV leaves out skipped dates, repeat end dates and holds.
+- **Backup** is one encrypted file with everything. Restoring adds what is missing and keeps what is newer. Transactions, schedule and to-do lists also export to CSV and import back whole; importing twice adds nothing. Wallets, budgets, goals, category looks, Big Expenses, Vehicles, Daily, Reflections, Nudges and settings are only in the backup. Savings and health CSVs are reports and cannot be imported. The health CSV has one row per logged day and shows only after the health notice is accepted.
 - **Offline**: daily edits queue and sync later. Wallet admin and recurring-series edits need a connection.
 - **Delete account** needs the passphrase and the recovery phrase.
 - **Statistics** are sent only if you turn them on.

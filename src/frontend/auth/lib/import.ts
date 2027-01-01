@@ -2,9 +2,12 @@ import { t } from "@/lib/i18n";
 import { resolveImportSub } from "@/frontend/auth/lib/category-import";
 import {
   colIndex,
+  importedId,
   isValidIsoDate,
   OBJECT_ID,
+  parseAmount,
   parseCsv,
+  relinkId,
   stripBom,
   type ImportRowError,
   type ImportRowNotice,
@@ -12,7 +15,7 @@ import {
 import { normalizeRecurring } from "@/lib/recurring";
 import type { Category, Expense, FinancialWallet, RecurringInterval } from "@/frontend/lib/types";
 
-export type ExpenseImportRow = Omit<Expense, "id">;
+export type ExpenseImportRow = Omit<Expense, "id"> & { id?: string };
 
 type ParseExpenseCsvResult = {
   rows: ExpenseImportRow[];
@@ -45,7 +48,10 @@ function resolveWallet(
   name: string,
   wallets: FinancialWallet[],
   defaultWalletId?: string,
+  currency = "",
 ): { walletId: string; remapped?: boolean } | { error: string } {
+  /* An amount in one currency must not land in a wallet that counts another. */
+  const fits = (w: FinancialWallet) => !currency || w.currency === currency.toUpperCase();
   const id = walletId.trim();
   const trimmed = name.trim();
 
@@ -55,12 +61,18 @@ function resolveWallet(
   }
 
   if (trimmed) {
-    const byName = wallets.find((w) => w.name.toLowerCase() === trimmed.toLowerCase());
+    const byName = wallets.find((w) => w.name.toLowerCase() === trimmed.toLowerCase() && fits(w));
     if (byName) return { walletId: byName.id };
   }
 
-  const fallbackId = defaultWalletId ?? wallets.find((w) => w.isDefault)?.id ?? wallets[0]?.id;
-  if (!fallbackId) return { error: t("csv.noWallet") };
+  const fallbackId = (
+    wallets.find((w) => w.id === defaultWalletId && fits(w)) ??
+    wallets.find((w) => w.isDefault && fits(w)) ??
+    wallets.find(fits)
+  )?.id;
+  if (!fallbackId) {
+    return { error: currency ? t("csv.noCurrencyWallet", { currency }) : t("csv.noWallet") };
+  }
 
   if (id || trimmed) {
     return { walletId: fallbackId, remapped: true };
@@ -75,6 +87,12 @@ export function parseExpenseCsv(
   categories: Category[],
   defaultWalletId?: string,
   existingIds: Iterable<string> = [],
+  /** This account, and what its links can point at. */
+  {
+    address = "",
+    eventIds = new Set<string>(),
+    planIds = new Set<string>(),
+  }: { address?: string; eventIds?: ReadonlySet<string>; planIds?: ReadonlySet<string> } = {},
 ): ParseExpenseCsvResult {
   const rows: ExpenseImportRow[] = [];
   const errors: ImportRowError[] = [];
@@ -123,6 +141,10 @@ export function parseExpenseCsv(
   const subIdx = colIndex(headerMap, "subcategory", "sub");
   const noteIdx = colIndex(headerMap, "note");
   const recurringIdx = colIndex(headerMap, "recurring");
+  const currencyIdx = colIndex(headerMap, "currency");
+  const createdAtIdx = colIndex(headerMap, "createdat");
+  const eventIdIdx = colIndex(headerMap, "eventid");
+  const planIdIdx = colIndex(headerMap, "capitalplanid");
 
   parsed.slice(1).forEach((cells, i) => {
     const rowNum = i + 2;
@@ -135,7 +157,7 @@ export function parseExpenseCsv(
         return;
       }
       const normalizedId = csvId.toLowerCase();
-      if (ledgerIds.has(normalizedId)) {
+      if (ledgerIds.has(normalizedId) || ledgerIds.has(importedId(address, normalizedId))) {
         errors.push({ row: rowNum, message: t("csv.txnDuplicate") });
         return;
       }
@@ -155,17 +177,26 @@ export function parseExpenseCsv(
       return;
     }
 
-    const amountRaw = get(amountIdx).replace(/,/g, "");
-    const amount = Math.round(parseFloat(amountRaw) * 100) / 100;
-    if (!Number.isFinite(amount) || amount <= 0) {
+    const amount = parseAmount(get(amountIdx));
+    if (!amount) {
       errors.push({ row: rowNum, message: t("csv.amountInvalid", { amount: get(amountIdx) }) });
       return;
     }
 
     const kindRaw = get(typeIdx).toLowerCase();
+    if (kindRaw && kindRaw !== "income" && kindRaw !== "expense") {
+      errors.push({ row: rowNum, message: t("csv.typeInvalid", { type: get(typeIdx) }) });
+      return;
+    }
     const kind: "expense" | "income" = kindRaw === "income" ? "income" : "expense";
 
-    const walletResult = resolveWallet(get(walletIdIdx), get(walletIdx), wallets, defaultWalletId);
+    const walletResult = resolveWallet(
+      get(walletIdIdx),
+      get(walletIdx),
+      wallets,
+      defaultWalletId,
+      get(currencyIdx),
+    );
     if ("error" in walletResult) {
       errors.push({ row: rowNum, message: walletResult.error });
       return;
@@ -196,11 +227,13 @@ export function parseExpenseCsv(
     if (subResolved.newCategory) newCategories++;
     if (subResolved.newSubcategory) newSubcategories++;
 
-    const noteRaw = get(noteIdx);
-    const subDisplay = get(subIdx);
-    const note = noteRaw || subDisplay || t("sync.label.expense");
+    /* A file without a Note column gets a readable one; an empty note stays empty. */
+    const note = noteIdx === undefined ? get(subIdx) || t("sync.label.expense") : get(noteIdx);
+    const created = Date.parse(get(createdAtIdx));
+    const planId = get(planIdIdx).toLowerCase();
 
     rows.push({
+      ...(csvId ? { id: importedId(address, csvId) } : {}),
       walletId: walletResult.walletId,
       kind,
       date,
@@ -208,6 +241,9 @@ export function parseExpenseCsv(
       amount,
       note,
       recurring: recurringIdx === undefined ? false : parseRecurringFromCsv(get(recurringIdx)),
+      ...(Number.isNaN(created) ? {} : { createdAt: new Date(created).toISOString() }),
+      ...(get(eventIdIdx) ? { eventId: relinkId(address, get(eventIdIdx), eventIds) } : {}),
+      ...(planIds.has(planId) ? { capitalPlanId: planId } : {}),
     });
   });
 

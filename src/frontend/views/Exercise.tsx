@@ -16,11 +16,12 @@ import {
   ReminderFields,
   reminderRule,
 } from "@/frontend/components/health/ReminderFields";
+import { DayStepper, WeekLog } from "@/frontend/components/health/WeekLog";
 import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { EmptyState, Icon, IconButton, Segmented } from "@/frontend/components/ui";
 import { exerciseFigures, exerciseName, kmTotal, speedText } from "@/frontend/lib/exercise-text";
 import { dayLabel, fmtNumber, fmtTime } from "@/frontend/lib/data";
-import { toast } from "@/frontend/lib/feedback";
+import { openConfirm, toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
 import { useT } from "@/frontend/lib/hooks/useT";
 import type { SearchKind } from "@/frontend/lib/search/model";
@@ -671,16 +672,19 @@ function TemplateDialog({
 const titleOf = ({ data }: RecordOf<"session">): string =>
   data.name || (data.exercises[0] ? exerciseName(data.exercises[0]) : t("ex.log"));
 
-/** Exercise: today's estimated burn, workout templates and the month's log. */
+/** Exercise: today's estimated burn, workout templates and the log, 7 days at a time. */
 export const Exercise = forwardRef<
   ExerciseHandle,
-  { health: HealthState; routines: DailyRoutine[]; month: string }
->(function Exercise({ health, routines, month }, ref) {
+  { health: HealthState; routines: DailyRoutine[] }
+>(function Exercise({ health, routines }, ref) {
   const t = useT();
   const { records } = health;
   const today = health.today!;
   const [tab, setTab] = useState<"log" | "templates">("log");
   const [open, setOpen] = useState<Open>(null);
+  /* Last of the 7 days listed. Null follows today. */
+  const [pickedEnd, setEnd] = useState<string | null>(null);
+  const end = pickedEnd ?? today;
   const close = () => setOpen(null);
   useImperativeHandle(ref, () => ({ openAdd: () => setOpen({ kind: "session" }) }));
 
@@ -706,27 +710,47 @@ export const Exercise = forwardRef<
     day,
     ...totals(day),
   }));
-  const days = [...sessionsByDay]
-    .filter(([day]) => day.startsWith(month))
-    .sort(([a], [b]) => b.localeCompare(a));
+  /** "2 workouts · 75 min · 320 kcal"; no calories when there was no weight to work them out. */
+  const dayText = (day: ReturnType<typeof totals>) =>
+    [
+      t("ex.workouts", { n: day.count }),
+      t("health.minutes", { n: asText(day.minutes) }),
+      day.burned ? t("health.kcal", { n: fmtNumber(day.burned) }) : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
   /** Titles of the Daily routines a template stands for. */
   const linkedTo = (id: string) =>
     routines.filter((r) => !r.archivedOn && r.workout?.templateId === id).map((r) => r.title);
 
-  /** One tap logs the template as it is; the entry can be opened to change the numbers. */
-  const logTemplate = async (template: RecordOf<"workoutTemplate">) => {
-    try {
-      const log = { id: clientObjectId(), at: new Date().toISOString(), day: today };
-      await health.change({ save: [sessionFrom(template, records, log)] });
-      toast(t("health.logged"));
-    } catch (err) {
-      toast(errorText(err, t("health.saveFailed")));
-    }
+  /** Ask, then log the template as it is; the entry can be opened to change the numbers. */
+  const logTemplate = (template: RecordOf<"workoutTemplate">) => {
+    const again = sessionsByDay.get(today)?.some((r) => r.data.templateId === template.id);
+    openConfirm({
+      title: t("mt.logTitle", { name: template.data.name }),
+      message: [
+        t("ex.logBody", { total: totalText(template.data.exercises) }),
+        again ? t("ex.logAgain") : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
+      confirmLabel: t("health.log"),
+      pendingLabel: t("state.saving"),
+      arm: false,
+      danger: false,
+      onConfirm: async () => {
+        const log = { id: clientObjectId(), at: new Date().toISOString(), day: today };
+        await health.change({ save: [sessionFrom(template, records, log)] });
+        toast(t("health.logged"));
+      },
+    });
   };
 
   useSearchReveal(SEARCH_KINDS, ({ id }) => {
     const isTemplate = templates.some((r) => r.id === id);
-    if (!isTemplate && !sessions.some((r) => r.id === id)) return false;
+    const session = sessions.find((r) => r.id === id);
+    if (!isTemplate && !session) return false;
+    if (session) setEnd(session.day!);
     setTab(isTemplate ? "templates" : "log");
     focusSearchRecord(id);
 
@@ -839,12 +863,23 @@ export const Exercise = forwardRef<
               <div className="panel-head">
                 <h2>{t("ex.history")}</h2>
               </div>
-              {days.length ? (
-                days.map(([day, rows]) => (
-                  <div key={day} className="health-log-day">
-                    <h3>{day === today ? t("state.today") : dayLabel(day)}</h3>
-                    <ul className="health-rows">
-                      {[...rows].reverse().map((session) => (
+              {sessions.length ? (
+                <>
+                  <DayStepper
+                    day={end}
+                    today={today}
+                    step={7}
+                    oldest={[...sessionsByDay.keys()].sort()[0]}
+                    onChange={setEnd}
+                  />
+                  <WeekLog
+                    byDay={sessionsByDay}
+                    end={end}
+                    today={today}
+                    summary={(_, day) => dayText(totals(day))}
+                  >
+                    {(rows) =>
+                      [...rows].reverse().map((session) => (
                         <li data-animate="fade-up" key={session.id} data-search-id={session.id}>
                           <button
                             type="button"
@@ -863,10 +898,10 @@ export const Exercise = forwardRef<
                             <ExerciseLines exercises={session.data.exercises} />
                           </button>
                         </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))
+                      ))
+                    }
+                  </WeekLog>
+                </>
               ) : (
                 <EmptyState title={t("ex.none")} />
               )}
@@ -923,7 +958,7 @@ export const Exercise = forwardRef<
                       className="ghost-btn"
                       aria-label={t("health.logNamed", { name: template.data.name })}
                       disabled={health.isSaving}
-                      onClick={() => void logTemplate(template)}
+                      onClick={() => logTemplate(template)}
                     >
                       {t("health.log")}
                     </button>

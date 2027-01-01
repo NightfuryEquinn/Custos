@@ -35,6 +35,8 @@ const expenseMetaSchema = z.object({
   eventId: objectIdSchema.optional(),
   /** Optional Capitals plan this savings deposit is assigned to. */
   capitalPlanId: objectIdSchema.optional(),
+  /** First-saved time of a row brought back from a backup or CSV file; keeps same-day order. */
+  createdAt: z.coerce.date().optional(),
 });
 
 export const createExpenseSchema = expenseMetaSchema;

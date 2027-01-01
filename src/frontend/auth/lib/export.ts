@@ -26,6 +26,9 @@ export function buildExpenseCsv(
     "Amount",
     "Currency",
     "Recurring",
+    "CreatedAt",
+    "EventId",
+    "CapitalPlanId",
   ];
   const rows = expenses
     .slice()
@@ -52,6 +55,9 @@ export function buildExpenseCsv(
         currency,
         // The stored value, never its translated label: the importer reads this back.
         normalizeRecurring(e.recurring) || "no",
+        e.createdAt,
+        e.eventId,
+        e.capitalPlanId,
       ];
     });
   return buildCsv(header, rows);

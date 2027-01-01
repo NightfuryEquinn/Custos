@@ -12,6 +12,7 @@ import { keepUnlockedChosen } from "@/frontend/lib/crypto/unlock-persist";
 import { connectivity } from "@/frontend/lib/net/connectivity";
 
 import type { LedgerBackupPlain } from "@/frontend/auth/lib/encrypted-backup";
+import type { ExpenseImportRow } from "@/frontend/auth/lib/import";
 import { loadEventsBackup } from "@/frontend/auth/lib/backup-history";
 import type { EventImportRow } from "@/frontend/auth/lib/import-events";
 import type { TodoImportList } from "@/frontend/auth/lib/import-todos";
@@ -696,7 +697,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     });
   };
 
-  const importExpenses = async (rows: Omit<Expense, "id">[], categories?: Category[]) => {
+  const importExpenses = async (rows: ExpenseImportRow[], categories?: Category[]) => {
     let newCategories = 0;
     let newSubcategories = 0;
     if (categories) {
@@ -766,12 +767,11 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
             await ledger.saveTodoList({ id: existing.id, tasks: merged });
           }
         } else {
-          const created = await ledger.saveTodoList({ name: listData.name, icon: listData.icon });
+          /* One write: a second one for the tasks would not see the list yet and be dropped. */
+          const { listId: id, name, icon, tasks } = listData;
+          await ledger.saveTodoList({ id, name, icon, tasks });
           importedLists++;
-          if (listData.tasks.length) {
-            await ledger.saveTodoList({ id: created.id, tasks: listData.tasks });
-            importedTasks += listData.tasks.length;
-          }
+          importedTasks += tasks.length;
         }
       } catch {
         failed++;
@@ -785,7 +785,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
   const restoreBackup = async (plain: LedgerBackupPlain) => {
     /* Full history on both sides: a row older than the loaded window, or an event
        outside the viewed month, must be recognized as already here. */
-    if (ledger.usedSubIds === null) throw new Error(t("backup.historyLoading"));
+    if (!ledger.offlineDataReady) throw new Error(t("backup.historyLoading"));
     const scheduleEvents = plain.events?.length ? await loadEventsBackup(account.address) : [];
 
     return restoreBackupToLedger(
@@ -793,6 +793,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       {
         address: account.address,
         wallets,
+        categories: ledger.categoryIndex.allCategories,
         expenses: ledger.accountExpenses,
         events: scheduleEvents,
         todoLists: ledger.todoLists,
@@ -811,6 +812,13 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
       {
         saveCategories: ledger.saveCategories,
         saveWallet: async (w) => ledger.saveWallet(w),
+        fillWallet: async (w) => {
+          const { fundingMode } = w;
+          if (wallets.find((own) => own.id === w.id)?.fundingMode !== fundingMode) {
+            await ledger.saveWallet({ id: w.id, fundingMode });
+          }
+          await ledger.setBudgets(w.budgets, w.subcategoryBudgets, w);
+        },
         saveExpense: async (e) => {
           await ledger.saveExpense(e);
         },
@@ -1135,7 +1143,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                   account={account}
                   onSignOut={onSignOut}
                   signingOut={signingOut}
-                  expenses={ledger.usedSubIds === null ? null : ledger.accountExpenses}
+                  expenses={ledger.offlineDataReady ? ledger.accountExpenses : null}
                   todoLists={ledger.todoLists}
                   wallets={wallets}
                   categoryIndex={ledger.categoryIndex}
@@ -1147,6 +1155,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                   dailyRoutines={ledger.daily.stored.routines}
                   dailyCompletions={ledger.daily.stored.completions}
                   health={ledger.health.ready ? ledger.health.records : undefined}
+                  healthOn={healthOpen}
                   onImportExpenses={importExpenses}
                   onImportEvents={importEvents}
                   onImportTodos={importTodos}
@@ -1266,7 +1275,6 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                         ref={exerciseRef}
                         health={ledger.health}
                         routines={ledger.daily.routines}
-                        month={month}
                       />
                     ) : (
                       <ProgressView health={ledger.health} />

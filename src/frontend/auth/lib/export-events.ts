@@ -19,6 +19,13 @@ const HEADER = [
   "Lead",
   "Email",
   "CommentsJson",
+  "SkippedDates",
+  "RepeatUntil",
+  "ExpenseId",
+  "Hold",
+  "HoldAmount",
+  "HoldCategoryId",
+  "HoldReleasedDates",
 ];
 
 export function buildEventsCsv(events: LedgerEvent[]): string {
@@ -44,6 +51,13 @@ export function buildEventsCsv(events: LedgerEvent[]): string {
         ev.lead,
         ev.email ?? "",
         ev.comments?.length ? JSON.stringify(ev.comments) : "",
+        ev.exceptDates?.join(" "),
+        ev.until,
+        ev.expenseId,
+        ev.budgetHoldEnabled ? "yes" : "no",
+        ev.budgetHoldAmount,
+        ev.budgetHoldCategoryId,
+        ev.budgetHoldReleasedDates?.join(" "),
       ];
     });
   return buildCsv(HEADER, rows);

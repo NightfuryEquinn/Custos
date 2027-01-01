@@ -204,5 +204,6 @@ export function downloadEncryptedBackup(file: EncryptedBackupFile, filename?: st
   a.href = url;
   a.download = filename ?? `hushkeibo-backup-${stamp}.json`;
   a.click();
-  URL.revokeObjectURL(url);
+  /* Some browsers start reading only after the click returns. */
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

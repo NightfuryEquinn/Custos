@@ -1,9 +1,12 @@
 import { t } from "@/lib/i18n";
 import {
   colIndex,
+  importedId,
   isValidIsoDate,
   OBJECT_ID,
+  parseAmount,
   parseCsv,
+  relinkId,
   stripBom,
   type ImportRowError,
   type ImportRowNotice,
@@ -21,7 +24,7 @@ import {
   type RepeatId,
 } from "@/lib/event-rules";
 
-export type EventImportRow = Omit<LedgerEvent, "id">;
+export type EventImportRow = Omit<LedgerEvent, "id"> & { id?: string };
 
 type ParseEventsCsvResult = {
   rows: EventImportRow[];
@@ -57,7 +60,9 @@ function parseComments(raw: string, rowNum: number, errors: ImportRowError[]): E
   if (!trimmed) return [];
   try {
     const parsed = JSON.parse(trimmed);
-    if (!Array.isArray(parsed)) throw new Error("not array");
+    const isComment = (c: Partial<EventComment> | null) =>
+      [c?.id, c?.text, c?.at].every((value) => typeof value === "string");
+    if (!Array.isArray(parsed) || !parsed.every(isComment)) throw new Error("not comments");
     return parsed as EventComment[];
   } catch {
     errors.push({ row: rowNum, message: t("csv.commentsJson") });
@@ -109,6 +114,11 @@ function resolveEventCategory(
 export function parseEventsCsv(
   text: string,
   existingIds: Iterable<string> = [],
+  /** This account, and the transactions its payment links can point at. */
+  {
+    address = "",
+    expenseIds = new Set<string>(),
+  }: { address?: string; expenseIds?: ReadonlySet<string> } = {},
 ): ParseEventsCsvResult {
   const rows: EventImportRow[] = [];
   const errors: ImportRowError[] = [];
@@ -144,6 +154,13 @@ export function parseEventsCsv(
   const leadIdx = colIndex(headerMap, "lead");
   const emailIdx = colIndex(headerMap, "email");
   const commentsIdx = colIndex(headerMap, "commentsjson", "comments json", "comments");
+  const skippedIdx = colIndex(headerMap, "skippeddates");
+  const untilIdx = colIndex(headerMap, "repeatuntil");
+  const expenseIdIdx = colIndex(headerMap, "expenseid");
+  const holdIdx = colIndex(headerMap, "hold");
+  const holdAmountIdx = colIndex(headerMap, "holdamount");
+  const holdCatIdx = colIndex(headerMap, "holdcategoryid");
+  const holdReleasedIdx = colIndex(headerMap, "holdreleaseddates");
 
   if (titleIdx === undefined || dateIdx === undefined) {
     return {
@@ -165,7 +182,7 @@ export function parseEventsCsv(
         return;
       }
       const normalizedId = csvId.toLowerCase();
-      if (ledgerIds.has(normalizedId)) {
+      if (ledgerIds.has(normalizedId) || ledgerIds.has(importedId(address, normalizedId))) {
         errors.push({ row: rowNum, message: t("csv.eventDuplicate") });
         skipped++;
         return;
@@ -265,6 +282,30 @@ export function parseEventsCsv(
       return;
     }
 
+    const exceptDates = get(skippedIdx)
+      .split(/[\s;]+/)
+      .filter(Boolean);
+    const released = get(holdReleasedIdx)
+      .split(/[\s;]+/)
+      .filter(Boolean);
+    const until = get(untilIdx);
+    const badDate = [...exceptDates, ...released, ...(until ? [until] : [])].find(
+      (day) => !isValidIsoDate(day),
+    );
+    if (badDate) {
+      errors.push({ row: rowNum, message: t("csv.dateInvalid", { date: badDate }) });
+      return;
+    }
+    const hold = parseYesNo(get(holdIdx));
+    const holdAmount = parseAmount(get(holdAmountIdx));
+    if (hold && get(holdAmountIdx) && holdAmount === null) {
+      errors.push({
+        row: rowNum,
+        message: t("csv.amountInvalid", { amount: get(holdAmountIdx) }),
+      });
+      return;
+    }
+
     const notify = parseYesNo(get(notifyIdx), false);
     const leadResolved = resolveLead(get(leadIdx) || "1d");
     if (!LEAD_SET.has(leadResolved)) {
@@ -293,6 +334,7 @@ export function parseEventsCsv(
     }
 
     rows.push({
+      ...(csvId ? { id: importedId(address, csvId) } : {}),
       title,
       catId: catResolved.catId,
       customLabel: catResolved.customLabel,
@@ -303,10 +345,21 @@ export function parseEventsCsv(
       time,
       endTime,
       repeat: repeatRaw,
+      ...(exceptDates.length ? { exceptDates } : {}),
+      ...(until ? { until } : {}),
       notify,
       lead,
       email,
       comments,
+      ...(get(expenseIdIdx) ? { expenseId: relinkId(address, get(expenseIdIdx), expenseIds) } : {}),
+      ...(hold
+        ? {
+            budgetHoldEnabled: true,
+            budgetHoldAmount: holdAmount ?? undefined,
+            budgetHoldCategoryId: get(holdCatIdx) || undefined,
+            ...(released.length ? { budgetHoldReleasedDates: released } : {}),
+          }
+        : {}),
     });
   });
 

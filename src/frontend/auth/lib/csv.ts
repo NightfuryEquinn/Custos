@@ -1,4 +1,7 @@
-const FORMULA_START = /^[=+\-@\t\r]/;
+import { id as hashText } from "ethers";
+
+/** Any apostrophes already in front count too, so text such as `'=x` is not one short afterwards. */
+const FORMULA_START = /^'*[=+\-@\t\r]/;
 
 /**
  * Quote one cell. Text a spreadsheet would run as a formula gets a leading apostrophe, which
@@ -88,6 +91,29 @@ export function colIndex(headers: Record<string, number>, ...names: string[]): n
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 export const OBJECT_ID = /^[a-f0-9]{24}$/i;
+
+/**
+ * The ID a record copied from a CSV file gets in this account. The same row always gets the same
+ * one, so importing a file twice adds nothing, and a file from another account never claims an ID
+ * that account still uses (the server would refuse it and the row would be lost).
+ */
+export function importedId(address: string, id: string): string {
+  return hashText(`${address}:${id}`.toLowerCase()).slice(2, 26);
+}
+
+/** Point a link at the record it meant: the original if it is here, else its imported copy. */
+export function relinkId(address: string, id: string, known: ReadonlySet<string>) {
+  if (!OBJECT_ID.test(id)) return undefined;
+
+  return known.has(id.toLowerCase()) ? id.toLowerCase() : importedId(address, id);
+}
+
+/** Read an amount such as 12.50 or 1,234.50. Anything else is null, never a partly read number. */
+export function parseAmount(raw: string): number | null {
+  if (!/^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(raw)) return null;
+
+  return Math.round(Number(raw.replace(/,/g, "")) * 100) / 100;
+}
 
 export function isValidIsoDate(value: string): boolean {
   if (!ISO_DATE.test(value)) return false;

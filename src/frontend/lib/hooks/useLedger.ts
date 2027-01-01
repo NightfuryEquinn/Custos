@@ -615,8 +615,8 @@ export function useLedger(walletAddress: string) {
 
   /*
    * Full account expense history (no `from` / wallet filter on the API). Used for
-   * piggy balances, usedSubIds, and starting-mode wallet balance. Cap:
-   * LIST_PAGE_LIMIT * 20 = 40,000 rows.
+   * piggy balances, usedSubIds, starting-mode wallet balance, exports and backups, so it
+   * has no row cap: a cut-off list would be a silently incomplete backup.
    */
   const loadAllExpenses = async (fresh = false) => {
     const cryptoKey = requireKey(wallet);
@@ -631,8 +631,6 @@ export function useLedger(walletAddress: string) {
       if (!page.hasMore || !page.nextBefore) break;
       before = page.nextBefore;
       beforeId = page.nextBeforeId ?? undefined;
-      /* Cap: LIST_PAGE_LIMIT * 20 = 40,000 rows of full history. */
-      if (collected.length >= LIST_PAGE_LIMIT * 20) break;
     }
 
     return collected;
@@ -1019,11 +1017,14 @@ export function useLedger(walletAddress: string) {
     mutationFn: async ({
       budgets,
       subcategoryBudgets,
+      target = activeWallet,
     }: {
       budgets: Budgets;
       subcategoryBudgets?: FinancialWallet["subcategoryBudgets"];
+      /** Another wallet, with the income and balance to save; a restored backup uses it. */
+      target?: FinancialWallet | null;
     }) => {
-      if (!activeWallet) throw new Error(t("ledger.noWallet"));
+      if (!target) throw new Error(t("ledger.noWallet"));
       const cryptoKey = requireKey(wallet);
       /* A pure $set of {enc, payload} server-side (PUT /wallets/:id/budgets)
          with no side effects and no server-only precondition — safe to
@@ -1035,11 +1036,11 @@ export function useLedger(walletAddress: string) {
          the last-confirmed server state. */
       const encrypted = await encodeWalletFinancials(
         {
-          name: activeWallet.name,
-          income: activeWallet.income,
-          startingBalance: activeWallet.startingBalance,
+          name: target.name,
+          income: target.income,
+          startingBalance: target.startingBalance,
           budgets,
-          subcategoryBudgets: subcategoryBudgets ?? activeWallet.subcategoryBudgets,
+          subcategoryBudgets: subcategoryBudgets ?? target.subcategoryBudgets,
         },
         cryptoKey,
       );
@@ -1047,20 +1048,27 @@ export function useLedger(walletAddress: string) {
         address: wallet,
         entity: "walletBudgets",
         op: "update",
-        targetId: activeWallet.id,
-        request: { method: "PUT", path: `/wallets/${activeWallet.id}/budgets`, body: encrypted },
+        targetId: target.id,
+        request: { method: "PUT", path: `/wallets/${target.id}/budgets`, body: encrypted },
         dependsOn: [],
         label: "Budgets",
       });
       void drainOutbox(wallet);
     },
-    onSuccess: (_void, { budgets, subcategoryBudgets }) => {
-      const id = activeWallet?.id;
+    onSuccess: (_void, { budgets, subcategoryBudgets, target }) => {
+      const id = target?.id ?? activeWallet?.id;
       if (!id) return;
       queryClient.setQueryData<FinancialWallet[]>(keys.wallets(wallet), (prev = []) =>
         prev.map((w) =>
           w.id === id
-            ? { ...w, budgets, subcategoryBudgets: subcategoryBudgets ?? w.subcategoryBudgets }
+            ? {
+                ...w,
+                ...(target
+                  ? { income: target.income, startingBalance: target.startingBalance }
+                  : {}),
+                budgets,
+                subcategoryBudgets: subcategoryBudgets ?? w.subcategoryBudgets,
+              }
             : w,
         ),
       );
@@ -2205,8 +2213,11 @@ export function useLedger(walletAddress: string) {
     setNavPrefs: setNavPrefsMutation.mutateAsync,
     setMonth: (currentMonth: string) => setMonthMutation.mutate(currentMonth),
     isMonthPending: setMonthMutation.isPending,
-    setBudgets: (budgets: Budgets, subcategoryBudgets?: FinancialWallet["subcategoryBudgets"]) =>
-      setBudgetsMutation.mutateAsync({ budgets, subcategoryBudgets }),
+    setBudgets: (
+      budgets: Budgets,
+      subcategoryBudgets?: FinancialWallet["subcategoryBudgets"],
+      target?: FinancialWallet,
+    ) => setBudgetsMutation.mutateAsync({ budgets, subcategoryBudgets, target }),
     saveCategories: saveCategoriesMutation.mutateAsync,
     transferHistory,
     saveWallet: saveWalletMutation.mutateAsync,

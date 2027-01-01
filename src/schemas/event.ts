@@ -163,6 +163,9 @@ export const createEventSchema = z
     time: timeOfDaySchema.nullable().optional().default(null),
     endTime: timeOfDaySchema.nullable().optional(),
     repeat: repeatIdSchema.optional().default("once"),
+    /** Set when a backup or CSV file brings a series back with its edits. */
+    exceptDates: z.array(isoDateSchema).optional(),
+    until: isoDateSchema.nullable().optional(),
     notify: z.boolean().optional().default(false),
     lead: leadIdSchema.optional().default("1d"),
     email: z.string().email().optional().or(z.literal("")),

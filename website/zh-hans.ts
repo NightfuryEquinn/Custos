@@ -207,8 +207,8 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
       "饮食和饮水记录，包括热量、三大营养素、微量营养素、BMI 和可重复使用的模板",
     "Exercise log for strength, dynamic and aerobic sessions with pace, incline, distance and estimated calories burned":
       "运动记录，支持力量、动态和有氧训练，可填写配速和坡度，并计算距离和估算消耗的热量",
-    "Progress page comparing meals, exercise and weight over 4 weeks, 12 weeks or 12 months, with CSV export":
-      "进展页面，比较 4 周、12 周或 12 个月的饮食、运动和体重，并可导出 CSV",
+    "Progress page comparing meals, exercise and weight over 4 weeks, 12 weeks or 12 months":
+      "进展页面，比较 4 周、12 周或 12 个月的饮食、运动和体重",
     "On-device global search across wallets, records, pages and settings":
       "在设备上搜索所有记账钱包、记录、页面和设置",
     "Recurring transactions and recurring scheduled events": "周期收支和重复日程",

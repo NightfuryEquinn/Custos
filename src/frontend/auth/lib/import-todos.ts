@@ -1,6 +1,7 @@
 import { t } from "@/lib/i18n";
 import {
   colIndex,
+  importedId,
   OBJECT_ID,
   parseCsv,
   stripBom,
@@ -43,17 +44,23 @@ function listKey(listId: string, listName: string): string {
   return `name:${listName.trim().toLowerCase()}`;
 }
 
-export function parseTodosCsv(text: string, existingLists: TodoList[] = []): ParseTodosCsvResult {
+export function parseTodosCsv(
+  text: string,
+  existingLists: TodoList[] = [],
+  address = "",
+): ParseTodosCsvResult {
   const errors: ImportRowError[] = [];
   const notices: ImportRowNotice[] = [];
   const existingListIds = new Set(existingLists.map((l) => l.id.toLowerCase()));
-  const existingListNames = new Map(existingLists.map((l) => [l.name.toLowerCase(), l.id]));
+  const existingListNames = new Set(existingLists.map((l) => l.name.toLowerCase()));
   const existingTaskIds = new Set(existingLists.flatMap((l) => l.tasks.map((t) => t.id)));
-  const seenListKeys = new Set<string>();
   const seenTaskIds = new Set<string>();
   const grouped = new Map<string, TodoImportList>();
-  let newLists = 0;
   let newTasks = 0;
+
+  /** The list a row belongs to: the one already here, or the ID its copy gets in this account. */
+  const ownListId = (id: string) =>
+    !id ? undefined : existingListIds.has(id.toLowerCase()) ? id : importedId(address, id);
 
   const parsed = parseCsv(stripBom(text));
   if (!parsed.length) {
@@ -104,7 +111,7 @@ export function parseTodosCsv(text: string, existingLists: TodoList[] = []): Par
       const key = listKey(csvListId, listName);
       if (!grouped.has(key)) {
         grouped.set(key, {
-          listId: csvListId || undefined,
+          listId: ownListId(csvListId),
           name: listName,
           icon: normalizeIcon(get(listIconIdx)),
           tasks: [],
@@ -135,13 +142,8 @@ export function parseTodosCsv(text: string, existingLists: TodoList[] = []): Par
     const key = listKey(csvListId, listName);
     let entry = grouped.get(key);
     if (!entry) {
-      const isNew =
-        !(csvListId && existingListIds.has(csvListId.toLowerCase())) &&
-        !existingListNames.has(listName.toLowerCase());
-      if (isNew) newLists++;
-      if (!seenListKeys.has(key)) seenListKeys.add(key);
       entry = {
-        listId: csvListId || undefined,
+        listId: ownListId(csvListId),
         name: listName,
         icon: normalizeIcon(get(listIconIdx)),
         tasks: [],
@@ -154,9 +156,11 @@ export function parseTodosCsv(text: string, existingLists: TodoList[] = []): Par
   });
 
   const lists = [...grouped.values()];
+  let newLists = 0;
   for (const list of lists) {
     const byId = list.listId && existingListIds.has(list.listId.toLowerCase());
     const byName = existingListNames.has(list.name.toLowerCase());
+    if (!byId && !byName) newLists++;
     if ((list.listId && !byId) || (!list.listId && !byName)) {
       if (byName) {
         notices.push({

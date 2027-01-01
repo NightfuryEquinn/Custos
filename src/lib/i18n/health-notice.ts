@@ -45,7 +45,7 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
       ],
       [
         "Your Choices",
-        "You can view, correct and delete entries in the app, and download them from Account → Exports & imports, or as a CSV file from Progress. A CSV file is not encrypted, so keep it somewhere safe. Withdraw at any time under Account → Data & privacy → Health data. That deletes your health data, including a nudge linked to Water, and nothing else. You can delete your whole account there too.",
+        "You can view, correct and delete entries in the app, and download them from Account → Exports & imports, as an encrypted backup or a CSV file. A CSV file is not encrypted, so keep it somewhere safe. Withdraw at any time under Account → Data & privacy → Health data. That deletes your health data, including a nudge linked to Water, and nothing else. You can delete your whole account there too.",
       ],
       [
         "Questions or Complaints",
@@ -91,7 +91,7 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
       ],
       [
         "你的选择",
-        "你可以在应用中查看、更正和删除记录，也可以在“账户 → 导出与导入”下载，或在“进展”导出 CSV 文件。CSV 文件未加密，请妥善保管。你可以随时在“账户 → 隐私设置 → 健康数据”撤回同意，此操作只会删除健康数据，包括与饮水关联的习惯提醒。你也可以在那里删除整个账户。",
+        "你可以在应用中查看、更正和删除记录，也可以在“账户 → 导出与导入”下载加密备份或 CSV 文件。CSV 文件未加密，请妥善保管。你可以随时在“账户 → 隐私设置 → 健康数据”撤回同意，此操作只会删除健康数据，包括与饮水关联的习惯提醒。你也可以在那里删除整个账户。",
       ],
       [
         "疑问或投诉",

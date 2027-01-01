@@ -60,18 +60,18 @@ export const support = {
     "导入从 Hushkeibo 导出的收支记录 CSV。",
   ],
   "csv.txnFoot": [
-    "Importing again skips duplicate transaction IDs. Missing categories are created automatically. Unmatched wallets import into your active wallet.",
-    "再次导入时会跳过 ID 重复的收支记录。缺少的分类会自动创建。找不到对应的钱包时，会导入目前的钱包。",
+    "Importing again skips transactions you already have. Missing categories are created with a default icon. If a wallet is missing, its transactions go into another wallet in the same currency.",
+    "再次导入时会跳过已有的收支记录。缺少的分类会自动创建，并使用默认图标。找不到对应的钱包时，会导入相同货币的其他钱包。",
   ],
   "csv.eventLead": ["Import events from a schedule CSV export.", "导入从日程导出的 CSV。"],
   "csv.eventFoot": [
-    "Importing again skips duplicate event IDs. Comments are restored from the CommentsJson column when present.",
-    "再次导入时会跳过 ID 重复的日程。如有 CommentsJson 列，评论也会恢复。",
+    "Importing again skips events you already have. Comments, skipped dates, repeat end dates and reserved funds come back too.",
+    "再次导入时会跳过已有的日程。评论、已跳过的日期、重复结束日期和预留资金也会恢复。",
   ],
   "csv.taskLead": ["Import tasks from a to-do CSV export.", "导入从待办清单导出的 CSV。"],
   "csv.taskFoot": [
-    "Importing again skips duplicate task IDs. New lists are created when needed. Matching list names merge into existing lists.",
-    "再次导入时会跳过 ID 重复的待办事项。需要时会创建新清单，同名清单会合并。",
+    "Importing again skips tasks you already have. New lists are created when needed. Matching list names merge into existing lists.",
+    "再次导入时会跳过已有的待办事项。需要时会创建新清单，同名清单会合并。",
   ],
   "csv.dateInvalid": [
     "Invalid date “{date}”. Use YYYY-MM-DD.",
@@ -260,8 +260,8 @@ export const support = {
   "backup.readFailed": ["Could not read this backup.", "无法读取这份备份。"],
   "backup.restoreTitle": ["Restore Backup", "恢复备份"],
   "backup.restoreConfirm": [
-    "This replaces your categories and account settings (notification email, timezone, accent and base colors, navigation layout, statistics choice) with the backup’s. Wallets, transactions, events, to-do lists, savings and vehicles are merged: ones you already have are kept, and the rest are added.",
-    "备份中的分类和账户设置（通知邮箱、时区、强调色、底色、页面导航、使用统计选择）会替换现有设置。记账钱包、收支记录、日程、待办清单、储蓄和车辆会合并：已有的会保留，其余会添加。",
+    "This replaces your account settings (notification email, timezone, accent and base colors, navigation layout, statistics choice) and the categories in the backup. Everything else is merged: what you already have stays, including newer categories, and the rest is added.",
+    "备份中的账户设置（通知邮箱、时区、强调色、底色、页面导航、使用统计选择）和分类会替换现有内容。其他内容会合并：已有的会保留，包括备份后新增的分类，其余会添加。",
   ],
   "backup.restoreFailed": ["Could not restore backup.", "无法恢复备份。"],
   "csv.chooseFile": ["Choose a .csv file.", "请选择 .csv 文件。"],
@@ -291,6 +291,7 @@ export const support = {
   ],
   "csv.taskNone": ["No valid tasks found", "没有有效的待办事项"],
   "csv.taskImport": ["Import tasks ({todoTaskReady})", "导入待办事项（{todoTaskReady}）"],
+  "csv.listImport": ["Import lists ({count})", "导入清单（{count}）"],
   "backup.title": ["Exports & Imports", "导出与导入"],
   "backup.lead": [
     "Back up your ledger or move records to a spreadsheet.",
@@ -315,8 +316,8 @@ export const support = {
   "csv.importFailed": ["Import failed. Please try again.", "导入失败，请重试。"],
   "csv.txnExport": ["Export transactions", "导出收支记录"],
   "csv.eventScope": [
-    "Every event in your schedule. Skipped dates, repeat end dates and reserved funds are only in the encrypted backup.",
-    "包含日程中的所有事项。已跳过的日期、重复结束日期和预留资金只保存在加密备份中。",
+    "Every event in your schedule, not only this month.",
+    "包含日程中的所有事项，不只是本月。",
   ],
   "csv.exportFailed": ["Could not export. Please try again.", "无法导出，请重试。"],
   "csv.eventExport": ["Export schedule", "导出日程"],
@@ -330,6 +331,11 @@ export const support = {
   "csv.savingsHint": [
     "Every savings category and subcategory with its current balance, target, and deadline. A report, not a re-importable source.",
     "包含每个储蓄分类和子分类的目前余额、目标金额和目标日期。这是报告，不能重新导入。",
+  ],
+  "csv.healthExport": ["Export health", "导出健康数据"],
+  "csv.healthHint": [
+    "{count} logged day{count#|s}, one row each: workouts, calories, protein, water and weight. A report, not a re-importable source. The file is not encrypted, so keep it somewhere safe.",
+    "{count} 个有记录的日子，每天一行：训练、热量、蛋白质、饮水和体重。这是报告，不能重新导入。文件未加密，请妥善保管。",
   ],
   "csv.choose": ["Import CSV file", "导入 CSV 文件"],
   "csv.selected": ["Selected: <strong>{fileName}</strong>", "已选择：<strong>{fileName}</strong>"],
@@ -374,6 +380,14 @@ export const support = {
   "backup.notJson": ["Backup file is not valid JSON.", "备份文件不是有效的 JSON。"],
   "backup.notOurs": ["Not a Hushkeibo encrypted backup.", "这不是 Hushkeibo 加密备份。"],
   "csv.noWallet": ["No wallet available", "没有可用的记账钱包"],
+  "csv.noCurrencyWallet": [
+    "No {currency} wallet to import into. Add one first.",
+    "没有 {currency} 钱包可供导入，请先新增。",
+  ],
+  "csv.typeInvalid": [
+    "Invalid type “{type}”. Use expense or income.",
+    "类型“{type}”无效，请使用 expense 或 income。",
+  ],
   "csv.emptyFile": ["The file is empty.", "文件是空的。"],
   "csv.txnColumns": [
     "Missing required columns: Date and Amount.",
@@ -386,8 +400,8 @@ export const support = {
   ],
   "csv.idDuplicate": ["Duplicate ID in this file.", "文件中有重复的 ID。"],
   "csv.commentsJson": [
-    "CommentsJson must be a valid JSON array.",
-    "CommentsJson 必须是有效的 JSON 数组。",
+    "CommentsJson is not in the exported format.",
+    "CommentsJson 不是导出时的格式。",
   ],
   "csv.customLabel": [
     "CustomLabel is required for custom event types.",

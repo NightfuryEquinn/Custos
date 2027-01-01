@@ -157,8 +157,8 @@ export const tour = {
   ],
   "tour.exercise-templates": ["Workout Templates", "训练模板"],
   "tour.exercise-templates.text": [
-    "Save a workout you repeat, log it in one tap and set a reminder for it. Link it to a routine in Daily to tick both at once.",
-    "保存常做的训练，一键记录，并可设置提醒。在“日常打卡”中关联后，两边会一起更新。",
+    "Save a workout you repeat, log it again when you do it and set a reminder for it. Link it to a routine in Daily to tick both at once.",
+    "保存常做的训练，之后可重复记录，并设置提醒。在“日常打卡”中关联后，两边会一起更新。",
   ],
   "tour.exercise-add": ["Log a Workout", "记录训练"],
   "tour.exercise-add.text": [
