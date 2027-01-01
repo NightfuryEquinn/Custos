@@ -546,10 +546,6 @@ h6 {
   width: fit-content;
 }
 
-.language-select .seg-btn {
-  min-height: 36px;
-}
-
 /* Main column & topbar */
 .main {
   display: flex;
@@ -1215,54 +1211,59 @@ textarea::placeholder {
   transform: translateX(18px);
 }
 
-/* Segmented control
-   `inline-grid` + `1fr` columns gives every button the SAME width — sized
-   to the widest label's max-content — with no JS measuring. When a
-   container forces a width on `.seg` (e.g. `.modal.sm .seg` below), the
-   same `1fr` columns divide that width evenly instead; either way no
-   label ever truncates. */
+/* Tabs and small choices: plain words, with a thin line under the chosen one. No boxes. */
 .seg {
-  display: inline-grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  padding: var(--sp-1);
-  gap: var(--sp-1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-6);
+  max-width: 100%;
 }
 
 .seg-btn {
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-sm);
-  font-size: 14px;
-  font-weight: 600;
+  position: relative;
+  min-height: 44px;
+  padding: 0;
   color: var(--ink-soft);
+  font-size: 16px;
+  font-weight: 500;
   white-space: nowrap;
+  transition: color var(--dur) var(--ease);
+}
+
+/* Short words keep a comfortable touch area, which reaches into the gap on each side. */
+.seg-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--sp-6) / -2);
+}
+
+.seg-btn::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 5px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  opacity: 0;
+  transform: scaleX(0.4);
   transition:
-    background var(--dur) var(--ease),
-    color var(--dur) var(--ease),
-    box-shadow var(--dur) var(--ease),
-    transform var(--dur-fast) var(--ease);
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .seg-btn:hover:not(.active) {
+  .seg-btn:hover {
     color: var(--ink);
   }
 }
 
 .seg-btn.active {
-  background: var(--surface);
   color: var(--ink);
-  box-shadow: var(--shadow);
 }
 
-/* Dark: lift the active chip off the track so it does not blend with surface-2 */
-:root[data-theme="dark"] .seg-btn.active {
-  background: var(--surface-3);
-  border: 1px solid var(--border);
-  box-shadow: none;
+.seg-btn.active::after {
+  opacity: 1;
+  transform: none;
 }
 
 .modal .seg {
@@ -2390,10 +2391,6 @@ textarea::placeholder {
   flex-wrap: wrap;
 }
 
-.insights-chart-head .seg {
-  flex: none;
-}
-
 .insights-fx {
   display: flex;
   align-items: flex-end;
@@ -2417,10 +2414,6 @@ textarea::placeholder {
 .profile-head {
   align-items: center;
   flex-wrap: wrap;
-}
-
-.profile-head .seg {
-  flex: none;
 }
 
 .profile-locked {
@@ -4817,10 +4810,6 @@ textarea::placeholder {
   margin: 0;
 }
 
-.calculator-tax-mode .seg {
-  height: 44px;
-}
-
 .calculator-tax-remove:disabled {
   opacity: 0.35;
   cursor: not-allowed;
@@ -6665,17 +6654,6 @@ ul.allocation-confirm-subs {
   padding-bottom: max(var(--sp-6), env(safe-area-inset-bottom));
 }
 
-.modal.sm .seg {
-  display: grid;
-  width: 100%;
-}
-
-.modal.sm .seg-btn {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
-}
-
 .modal.sm .cat-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -7994,13 +7972,6 @@ select.text-in {
 .picker-trigger {
   background: var(--surface);
 }
-.seg {
-  background: var(--surface-2);
-}
-.seg-btn.active {
-  border: 1px solid var(--border);
-  box-shadow: none;
-}
 
 .wallet-menu,
 .picker-menu,
@@ -8068,8 +8039,6 @@ select.text-in {
   .mini-btn,
   .fchip,
   .be-amt,
-  .seg-btn,
-  .language-select .seg-btn,
   .legend-row,
   .capital-item-cost,
   .picker-trigger,
@@ -8098,13 +8067,6 @@ select.text-in {
 }
 
 @media (max-width: 639px) {
-  .seg {
-    display: grid;
-    width: fit-content;
-  }
-  .seg-btn {
-    padding-inline: var(--sp-2);
-  }
   .modal {
     border-radius: var(--r-xl) var(--r-xl) 0 0;
   }
@@ -8112,16 +8074,6 @@ select.text-in {
     border-radius: var(--r-xl);
   }
 }
-/* Too narrow for equal choices: each takes its label's width, and the row wraps. */
-@media (max-width: 359px) {
-  .seg {
-    display: flex;
-  }
-  .seg-btn {
-    flex: 1 1 auto;
-  }
-}
-
 /* ── 15. Responsive (tiers: ≤639 phone · 640–1023 tablet · 1024–1279 laptop · ≥1280 desktop) ── */
 /* Wide desktop: denser 2-column bento for Budgets, Taxonomy, Txns, Agenda */
 @media (min-width: 1280px) {
@@ -8310,13 +8262,6 @@ select.text-in {
     gap: var(--sp-3);
   }
 
-  .insights-chart-head .seg {
-    align-self: stretch;
-    overflow-x: auto;
-  }
-  .profile-head .seg {
-    align-self: stretch;
-  }
   .insight-feed {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: var(--sp-3);
@@ -8461,10 +8406,6 @@ select.text-in {
     flex-direction: column;
     align-items: stretch;
     gap: var(--sp-3);
-  }
-  .cat-toolbar .seg {
-    align-self: flex-start;
-    width: auto;
   }
   .cat-block-head {
     display: grid;

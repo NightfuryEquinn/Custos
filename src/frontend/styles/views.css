@@ -694,6 +694,15 @@
 .health-stepper .picker-wrap {
   width: auto;
 }
+/* The arrows and the date read as one line, flush with the page edge. */
+.health-stepper > .icon-btn:first-child {
+  margin-left: calc((44px - 18px) / -2);
+}
+.health-stepper .picker-trigger {
+  padding-inline: var(--sp-2);
+  border-color: transparent;
+  background: none;
+}
 .health-figure {
   display: flex;
   flex-wrap: wrap;
@@ -1045,10 +1054,6 @@
   align-items: end;
   gap: var(--sp-4);
 }
-/* A switch beside a text box is as tall as the box. */
-.modal .health-pair .seg {
-  padding-block: 2px;
-}
 .modal :is(.editor-fields, .health-items) > .link-btn {
   align-self: flex-start;
 }
@@ -1241,21 +1246,18 @@
 }
 .health-levels li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--sp-2) var(--sp-3);
   padding: var(--sp-1) 0;
 }
+/* As tall as the text box beside it, so both labels line up. */
+.modal .health-pair .seg-btn {
+  min-height: 50px;
+}
 .modal .health-levels .seg {
   margin: 0;
 }
-/* Seven meals wrap onto as many rows as they need. */
-.modal .meal-slots .seg {
-  display: grid;
-  grid-auto-flow: row;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-}
-
 /* The notice: one narrow column, a heading and a paragraph at a time. */
 .health-notice {
   display: flex;
@@ -1301,18 +1303,6 @@
 
 @media (max-width: 639px) {
   .nutrients {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .health-levels li {
-    grid-template-columns: minmax(0, 1fr) 208px;
-  }
-  .health-levels .seg-btn {
-    padding-inline: var(--sp-1);
-  }
-}
-
-@media (max-width: 379px) {
-  .health-levels li {
     grid-template-columns: minmax(0, 1fr);
   }
 }

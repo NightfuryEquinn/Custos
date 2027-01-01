@@ -1,6 +1,13 @@
 /** Simplified Chinese release notes: version → [lead, [title, body] per highlight, in RELEASE_NOTES order]. */
 export const RELEASE_NOTES_ZH: Record<string, readonly [string, ...(readonly [string, string])[]]> =
   {
+    "11.4.1": [
+      "各页面的标签更简洁。",
+      [
+        "更清爽的标签",
+        "标签和小选项改为纯文字，所选的一项下方有一条细线。在手机上，“饮食记录”先显示标签，日期在下方。",
+      ],
+    ],
     "11.4.0": [
       "导出和恢复能保留更多数据，健康记录也更容易查看。",
       [

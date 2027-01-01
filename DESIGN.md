@@ -66,6 +66,7 @@ More in [docs/website.md](docs/website.md#motion).
 
 ## Controls
 
+- Tabs and small choices are plain words with a thin accent line under the chosen one. No boxes. On a page with a date, the tabs come first.
 - Dialogs are centered on large screens and sheets on phones.
 - Escape closes, Enter saves, and focus returns to where it was.
 - On phones and tablets no form opens the keyboard by itself. A dialog focuses its first field on computers only, so leave out `autoFocus`. Tapping a value to edit it may open the keyboard.

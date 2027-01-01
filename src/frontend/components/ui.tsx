@@ -843,7 +843,7 @@ function TransactionRow({
   );
 }
 
-// ── Segmented: pill-style option switch ──────────────────────────────
+// ── Segmented: one choice from a few words, the chosen one underlined ──
 function Segmented<T extends string>({
   options,
   value,

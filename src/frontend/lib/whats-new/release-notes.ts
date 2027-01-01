@@ -42,6 +42,18 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "11.4.1",
+    date: "January 2027",
+    lead: "Tabs are simpler and lighter on every page.",
+    highlights: [
+      {
+        icon: "sparkle",
+        title: "Cleaner Tabs",
+        body: "Tabs and small choices are now plain words with a line under the one you picked. In Meals, the tabs come first and the date sits below them on a phone.",
+      },
+    ],
+  },
+  {
     version: "11.4.0",
     date: "January 2027",
     lead: "Exports and restores keep more of your data, and your health history is easier to browse.",

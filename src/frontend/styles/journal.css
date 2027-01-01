@@ -2019,13 +2019,8 @@
   text-overflow: clip;
   overflow-wrap: anywhere;
 }
-.journal-app :is(.todo-tab, .seg button) {
+.journal-app .todo-tab {
   height: auto;
-}
-:is(.journal-app, .modal) .seg {
-  flex-wrap: wrap;
-  height: auto;
-  max-width: 100%;
 }
 .modal :is(.modal-head, .modal-foot) > * {
   min-width: 0;

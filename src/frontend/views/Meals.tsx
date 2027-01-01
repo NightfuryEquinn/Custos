@@ -240,7 +240,7 @@ function MealDialog({
     >
       <p className="fld-hint">{dayLabel(day, true)}</p>
       {edit ? null : (
-        <div className="editor-field meal-slots">
+        <div className="editor-field">
           <span className="fld-label">{t("meals.which")}</span>
           <Segmented<MealSlot>
             label={t("meals.which")}
@@ -550,17 +550,6 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
   return (
     <div className="view health-view">
       <div className="daily-top">
-        {tab === "history" ? (
-          <DayStepper
-            day={end}
-            today={today}
-            step={7}
-            oldest={[...mealsByDay.keys()].sort()[0]}
-            onChange={setEnd}
-          />
-        ) : (
-          <DayStepper day={day} today={today} step={1} onChange={setPicked} />
-        )}
         <div data-tour="tour-meals-tabs">
           <Segmented
             label={t("health.view")}
@@ -573,6 +562,17 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
             onChange={setTab}
           />
         </div>
+        {tab === "history" ? (
+          <DayStepper
+            day={end}
+            today={today}
+            step={7}
+            oldest={[...mealsByDay.keys()].sort()[0]}
+            onChange={setEnd}
+          />
+        ) : (
+          <DayStepper day={day} today={today} step={1} onChange={setPicked} />
+        )}
       </div>
 
       {tab === "day" ? (
