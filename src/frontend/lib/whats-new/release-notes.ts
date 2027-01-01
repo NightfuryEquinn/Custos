@@ -42,6 +42,18 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "11.3.1",
+    date: "January 2027",
+    lead: "Familiar buttons are now icons, so dialogs take less room on a phone.",
+    highlights: [
+      {
+        icon: "sparkle",
+        title: "Fewer Words on Buttons",
+        body: "Edit, delete, cancel, restore and other familiar actions are now icons. On a computer, rest the pointer on one to see its name.",
+      },
+    ],
+  },
+  {
     version: "11.3.0",
     date: "January 2027",
     lead: "See how your meals and exercise change, and log pace and incline. The health data notice has changed, so Hushkeibo asks you to agree again if you use Health.",
@@ -65,11 +77,6 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
         icon: "calculator",
         title: "How Figures Are Worked Out",
         body: "Transparency now lists every calculation in the app, one short line each.",
-      },
-      {
-        icon: "sparkle",
-        title: "Fewer Words on Buttons",
-        body: "Edit, delete, cancel, restore and other familiar actions are now icons. On a computer, rest the pointer on one to see its name.",
       },
     ],
   },

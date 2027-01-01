@@ -91,6 +91,8 @@ Speed is optional and makes the burn closer. Walking, hiking, jogging and runnin
 
 ## Everywhere in the app
 
+**Buttons.** Familiar actions such as edit, delete and cancel are icons. Their names show on hover and are read aloud. Main actions and confirmations keep their words.
+
 - `Ctrl/Cmd + K` opens Search across wallets, records, pages and settings.
 - Every delete asks twice. Large ones ask you to type the name.
 - Escape closes and Enter saves. Unsaved edits ask before closing.

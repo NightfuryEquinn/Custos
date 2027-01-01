@@ -1,6 +1,13 @@
 /** Simplified Chinese release notes: version → [lead, [title, body] per highlight, in RELEASE_NOTES order]. */
 export const RELEASE_NOTES_ZH: Record<string, readonly [string, ...(readonly [string, string])[]]> =
   {
+    "11.3.1": [
+      "常用按钮改为图标，手机上的对话框更省空间。",
+      [
+        "更少文字的按钮",
+        "编辑、删除、取消、恢复等常用操作改为图标。在电脑上将指针停在图标上可查看名称。",
+      ],
+    ],
     "11.3.0": [
       "查看饮食和运动的变化，并记录配速和坡度。健康数据说明已更新，如果你使用健康功能，Hushkeibo 会请你重新同意。",
       [
@@ -13,10 +20,6 @@ export const RELEASE_NOTES_ZH: Record<string, readonly [string, ...(readonly [st
       ],
       ["更整洁的训练表单", "每个动作收起为一行，一次只展开一个。模板左侧显示名称，右侧显示数字。"],
       ["各项数字如何计算", "“数据与隐私”现在用简短的一行说明应用中的每项计算。"],
-      [
-        "更少文字的按钮",
-        "编辑、删除、取消、恢复等常用操作改为图标。在电脑上将指针停在图标上可查看名称。",
-      ],
     ],
     "11.2.0": [
       "存钱现在也能提升等级。",
