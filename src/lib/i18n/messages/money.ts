@@ -243,8 +243,8 @@ export const money = {
   "transaction.note": ["Note", "备注"],
   "recurring.interval": ["Repeat interval", "重复周期"],
   "piggy.withdraw": ["Withdraw", "取出"],
-  "transaction.addIncome": ["Add income", "添加收入"],
-  "transaction.addExpense": ["Add expense", "添加支出"],
+  "transaction.addIncome": ["Add Income", "添加收入"],
+  "transaction.addExpense": ["Add Expense", "添加支出"],
   "wallet.expressionInvalid": [
     "Enter a valid amount, e.g. 3500 or 2000+1500.",
     "请输入有效金额，例如 3500 或 2000+1500。",

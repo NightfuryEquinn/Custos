@@ -1,4 +1,4 @@
-import { mapPool } from "@/api/lib/reminders";
+import { mapPool } from "@/api/lib/map-pool";
 import { pushConfigured, sendPushToAccount } from "@/api/lib/push";
 import { getCollections, getDb } from "@/db";
 import { NUDGE_STALE_MS, nextNudgeAt } from "@/lib/nudge";

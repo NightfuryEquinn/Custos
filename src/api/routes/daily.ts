@@ -2,7 +2,7 @@ import { dailyReminderColumns } from "@/api/lib/daily-reminders";
 import { accountTimezone } from "@/api/lib/nudges";
 import { scheduleReflections } from "@/api/lib/reflections";
 import { zonedTodayIso } from "@/lib/recurring";
-import { notFound } from "@/api/lib/errors";
+import { badRequest, notFound } from "@/api/lib/errors";
 import { randomObjectId } from "@/api/lib/ids";
 import { insertOwned } from "@/api/lib/insert-idempotent";
 import { serializeDoc, serializeDocs } from "@/api/lib/serialize";
@@ -20,6 +20,9 @@ import { objectIdSchema } from "@/schemas/ids";
 import { zValidator } from "@/api/lib/validator";
 import { Hono } from "hono";
 import { ObjectId } from "mongodb";
+
+/** Rows in one page of history; about 700 KB. */
+const COMPLETIONS_PAGE = 2000;
 
 export const dailyRoutes = new Hono<{ Variables: SessionVariables }>();
 
@@ -117,9 +120,23 @@ dailyRoutes.delete("/routines/:id", async (c) => {
 dailyRoutes.get("/completions", async (c) => {
   const accountId = c.get("accountId");
   const { dailyCompletions } = getCollections(getDb());
-  /* ponytail: returns every completion; add a `from` period filter if an account's history grows large. */
-  const docs = await dailyCompletions.find({ accountId }).sort({ period: 1 }).toArray();
-  return c.json({ completions: serializeDocs(docs) });
+  /* Apps before 11.6.0 do not ask for pages and expect the whole history in one answer. */
+  if (c.req.query("paged") === undefined) {
+    const docs = await dailyCompletions.find({ accountId }).sort({ period: 1 }).toArray();
+    return c.json({ completions: serializeDocs(docs) });
+  }
+
+  const after = objectIdSchema.optional().safeParse(c.req.query("after"));
+  if (!after.success) badRequest("Invalid history cursor");
+  const docs = await dailyCompletions
+    .find({ accountId, ...(after.data ? { _id: { $gt: new ObjectId(after.data) } } : {}) })
+    .sort({ _id: 1 })
+    .limit(COMPLETIONS_PAGE)
+    .toArray();
+  return c.json({
+    completions: serializeDocs(docs),
+    after: docs.length === COMPLETIONS_PAGE ? docs.at(-1)!._id.toHexString() : null,
+  });
 });
 
 /**

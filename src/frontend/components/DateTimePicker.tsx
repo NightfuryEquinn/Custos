@@ -70,13 +70,9 @@ function getCalendarLayout(year: number, month: number) {
   return { daysInMonth, startOffset };
 }
 
-/** Format an ISO date as y/m/d, or a placeholder when empty. */
+/** A picked date in words, or a placeholder when there is none. */
 function datePickerLabel(iso: string) {
-  if (!iso) return t("state.optional");
-
-  const [y, m, d] = iso.split("-").map(Number);
-
-  return `${y}/${m}/${d}`;
+  return iso ? dayLabel(iso, true) : t("state.optional");
 }
 
 /** Split HH:MM into 12-hour parts; an unset or malformed value opens the menu at 9:00 AM. */

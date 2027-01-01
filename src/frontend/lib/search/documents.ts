@@ -1,5 +1,6 @@
+import { dayLabel, fmtTime } from "@/frontend/lib/data";
 import { categoryName, subcategoryName } from "@/frontend/lib/category-name";
-import { t, type MessageKey } from "@/lib/i18n";
+import { formatLocale, t, type MessageKey } from "@/lib/i18n";
 import { messages } from "@/lib/i18n/messages";
 import type { useLedger } from "@/frontend/lib/hooks/useLedger";
 import type { Expense, LedgerEvent, FuelFill } from "@/frontend/lib/types";
@@ -49,6 +50,14 @@ export function buildSearchDocuments(
   history: SearchHistory,
 ): SearchDocument[] {
   const documents: SearchDocument[] = [];
+  const dates = new Map<string, string>();
+  /** A date as the pages show it. Kept, because thousands of records share a few hundred days. */
+  const shown = (iso: string) => {
+    const label = dates.get(iso) ?? dayLabel(iso, true);
+    dates.set(iso, label);
+
+    return label;
+  };
   /** Add one result with a stable identity and destination. */
   const add = (
     title: string,
@@ -62,7 +71,8 @@ export function buildSearchDocuments(
       key: `${target.kind}:${target.parentId ?? ""}:${target.id}:${suffix}`,
       title,
       context,
-      text,
+      /* Still found by 2026-12-21, though the result says 21 Dec 2026. */
+      text: target.date ? `${text} ${target.date}` : text,
       group,
       target,
     });
@@ -149,7 +159,7 @@ export function buildSearchDocuments(
     const sub = subById[expense.sub];
     add(
       expense.note || (sub ? subcategoryName(sub) : t("transaction.untitled")),
-      `${expense.amount} ${wallet?.currency ?? ""} · ${expense.date} · ${wallet?.name ?? t("search.noWallet")}`,
+      `${expense.amount} ${wallet?.currency ?? ""} · ${shown(expense.date)} · ${wallet?.name ?? t("search.noWallet")}`,
       `${expense.kind} ${sub ? `${sub.name} ${subcategoryName(sub)} ${catById[sub.catId]?.name ?? ""} ${catName(sub.catId)}` : ""} ${expense.recurring ? "recurring" : ""}`,
       t("nav.transactions"),
       {
@@ -164,7 +174,7 @@ export function buildSearchDocuments(
   for (const event of history.events)
     add(
       event.title,
-      `${event.date} · ${event.time ?? t("time.allDay")}`,
+      `${shown(event.date)} · ${event.time ? fmtTime(event.time) : t("time.allDay")}`,
       `${event.customLabel ?? event.catId} ${event.endDate ?? ""} ${event.comments.map((comment) => comment.text).join(" ")} ${event.budgetHoldAmount ?? ""}`,
       t("nav.schedule"),
       { kind: "event", view: "schedule", id: event.id, date: event.date },
@@ -200,7 +210,7 @@ export function buildSearchDocuments(
     for (const completion of ledger.daily.completions.filter((row) => row.routineId === routine.id))
       add(
         routine.title,
-        `${completion.period} · ${completion.done ? t("search.completed") : t("search.incomplete")}`,
+        `${shown(completion.period)} · ${completion.done ? t("search.completed") : t("search.incomplete")}`,
         routine.notes,
         t("nav.daily"),
         { kind: "daily", view: "daily", id: routine.id, date: completion.period },
@@ -233,7 +243,7 @@ export function buildSearchDocuments(
     else if (data.k === "workoutTemplate" || data.k === "session")
       add(
         data.name || t("search.workout"),
-        data.k === "session" ? day! : t("search.template"),
+        data.k === "session" ? shown(day!) : t("search.template"),
         data.exercises
           .map(
             (e) =>
@@ -257,19 +267,20 @@ export function buildSearchDocuments(
     for (const [date, count] of Object.entries(days))
       add(
         nudge.title,
-        `${date} · ${count} ${nudge.unit}`,
+        `${shown(date)} · ${count} ${nudge.unit}`,
         nudge.description,
         t("nav.nudge"),
         { kind: "nudge", view: "nudge", id: nudge.id, date },
         date,
       );
   }
+  const clock = new Intl.DateTimeFormat(formatLocale(), { hour: "numeric", minute: "2-digit" });
   for (const event of history.checkIns) {
     const nudge = nudges.get(event.nudgeId);
     if (nudge)
       add(
         nudge.title,
-        `${event.day} · ${event.delta > 0 ? "+" : ""}${event.delta} ${event.unit} · ${event.at}`,
+        `${shown(event.day)} · ${event.delta > 0 ? "+" : ""}${event.delta} ${event.unit} · ${clock.format(new Date(event.at))}`,
         `${event.count} ${event.target} ${nudge.description}`,
         t("nav.nudge"),
         { kind: "nudge", view: "nudge", id: nudge.id, date: event.day },
@@ -305,7 +316,7 @@ export function buildSearchDocuments(
     for (const service of vehicle.services ?? [])
       add(
         serviceName(vehicle, service),
-        [vehicle.name, t("search.service"), service.date, service.fee]
+        [vehicle.name, t("search.service"), service.date && shown(service.date), service.fee]
           .filter((part) => part != null)
           .join(" · "),
         `${t("vehicle.serviceName", { km: service.serviceKm.toLocaleString("en") })} ${service.odometer ?? ""} ${everyName("search.service")}`,
@@ -322,7 +333,7 @@ export function buildSearchDocuments(
   for (const fill of history.fills)
     add(
       fill.station || t("search.fill"),
-      `${vehicles.get(fill.vehicleId)?.name ?? t("search.vehicle")} · ${fill.date} · ${fill.price}`,
+      `${vehicles.get(fill.vehicleId)?.name ?? t("search.vehicle")} · ${shown(fill.date)} · ${fill.price}`,
       `${fill.quantity} ${fill.odometer ?? ""}`,
       t("nav.vehicles"),
       { kind: "fill", view: "vehicles", id: fill.id, parentId: fill.vehicleId, date: fill.date },

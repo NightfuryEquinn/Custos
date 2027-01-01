@@ -134,16 +134,23 @@ export async function getCipherCache<T>(address: string, path: string): Promise<
 export async function cachedPathsForAddress(address: string): Promise<string[]> {
   try {
     const db = await openAppDb();
-    const entries = await new Promise<CacheEntry[]>((resolve, reject) => {
+    /* Names only: the saved bodies can be many megabytes, and this runs every few seconds. */
+    const names = await new Promise<IDBValidKey[]>((resolve, reject) => {
       const req = db
         .transaction(STORE, "readonly")
         .objectStore(STORE)
-        .index("address")
-        .getAll(address.toLowerCase());
-      req.onsuccess = () => resolve(req.result as CacheEntry[]);
+        .index("updatedAt")
+        .getAllKeys(IDBKeyRange.lowerBound(Date.now() - ENTRY_TTL_MS));
+      req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
-    return entries.filter((e) => Date.now() - e.updatedAt <= ENTRY_TTL_MS).map((e) => e.path);
+    const own = cacheKey(address, "");
+
+    return names.flatMap((name) => {
+      const key = String(name);
+
+      return key.startsWith(own) ? [key.slice(own.length)] : [];
+    });
   } catch {
     return [];
   }

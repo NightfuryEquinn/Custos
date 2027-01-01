@@ -874,6 +874,44 @@ function Segmented<T extends string>({
   );
 }
 
+// ── SearchField: the one search box ──────────────────────────────────
+/** A search box with its icon, and a button that empties it once something is typed. */
+function SearchField({
+  value,
+  onChange,
+  ...input
+}: Omit<ComponentProps<"input">, "value" | "onChange" | "type" | "className" | "ref"> & {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <div className="search-field">
+      <Icon name="search" size={18} />
+      <input
+        ref={inputRef}
+        type="search"
+        autoComplete="off"
+        {...input}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {value ? (
+        <IconButton
+          icon="close"
+          label={t("search.clear")}
+          className="icon-btn"
+          onClick={() => {
+            onChange("");
+            inputRef.current?.focus();
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
 // ── EmptyState: centered placeholder for empty lists ────────────────
 function EmptyState({ title, sub }: { title: ReactNode; sub?: ReactNode }) {
   return (
@@ -1515,6 +1553,7 @@ export {
   IconButton,
   InsightFeed,
   MonthSwitcher,
+  SearchField,
   Segmented,
   SummaryCard,
   TransactionRow,

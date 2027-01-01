@@ -25,7 +25,10 @@ function readRange(key: string): Range | null {
 }
 
 /** The dates one graph shows, remembered on this device. */
-export function useRange(graph: "meals" | "exercise" | "weight" | "progress", initial: Preset) {
+export function useRange(
+  graph: "meals" | "exercise" | "weight" | "progress" | "daily",
+  initial: Preset,
+) {
   const key = `hushkeibo:range:${graph}`;
   const [range, setRange] = useState<Range>(() => readRange(key) ?? initial);
 

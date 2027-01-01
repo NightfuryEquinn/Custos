@@ -7,7 +7,7 @@ import type { User } from "@/schemas/user";
 import { ObjectId } from "mongodb";
 import { nextHealthReminder } from "./health-reminders";
 import { pushConfigured, sendPushToAccount } from "./push";
-import { mapPool } from "./reminders";
+import { mapPool } from "./map-pool";
 
 const TITLES: Record<QuestSlot, string> = {
   morning: "Morning Reflection",

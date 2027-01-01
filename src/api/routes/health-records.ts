@@ -18,7 +18,7 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { ObjectId } from "mongodb";
 
-const PAGE = 500;
+const PAGE = 1000;
 
 /** Encrypted foods, meals, weights, sessions, templates and the body profile, in one shape. */
 export const healthRecordsRoutes = new Hono<{ Variables: SessionVariables }>();

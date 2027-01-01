@@ -7,6 +7,7 @@ import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { LanguageSelect } from "@/frontend/components/LanguageSelect";
 import { ThemeToggle } from "@/frontend/components/ThemeToggle";
 import { api, ApiError } from "@/frontend/lib/api";
+import { disablePush } from "@/frontend/lib/push/subscribe";
 import { ledgerKeyStore, seriesKeyStore } from "@/frontend/lib/crypto/key-store";
 import { unlockLedgerKey } from "@/frontend/lib/crypto/unlock";
 import {
@@ -161,6 +162,8 @@ export function Root() {
       seriesKeyStore.clear();
       sessionSecrets.clearAll();
       await forgetUnlock();
+      /* Before the session ends, so the server can drop this browser's notifications too. */
+      await disablePush().catch(() => {});
       await logoutSession();
       setAccount(null);
       setCryptoReady(false);

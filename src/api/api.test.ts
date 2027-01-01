@@ -260,4 +260,144 @@ describe.skipIf(!uri)("API", () => {
     const dates = await expenses.find({ seriesKey: "month-end" }).sort({ date: 1 }).toArray();
     expect(dates.map((d) => d.date)).toEqual(["2026-01-31", "2026-02-28", "2026-03-31"]);
   }, 40_000);
+
+  test("refuses a change asked for by another site", async () => {
+    /** One sign-in challenge, asked for from `origin`. */
+    const ask = async (origin?: string) => {
+      const { address } = Wallet.createRandom();
+      const res = await app.request("http://localhost/api/auth/challenge", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-real-ip": address,
+          ...(origin === undefined ? {} : { origin }),
+        },
+        body: JSON.stringify({ address }),
+      });
+
+      return res.status;
+    };
+    expect(await ask("https://evil.example")).toBe(403);
+    expect(await ask("null")).toBe(403);
+    expect(await ask("http://localhost")).toBe(200);
+    expect(await ask()).toBe(200);
+  });
+
+  test("signing a device out stops its notifications, and no other device's", async () => {
+    const subs = db.collection("push_subscriptions");
+    const { call, accountId } = await signIn();
+    /** Names of the devices still registered. */
+    const left = async () =>
+      (await subs.find({ accountId }).sort({ endpoint: 1 }).toArray()).map((s) =>
+        String(s.endpoint).slice(-1),
+      );
+    /** Three devices: this one, a phone with its own session, and a row from before 11.6.0. */
+    const seed = async () => {
+      await subs.deleteMany({ accountId });
+      await call("POST", "/push/subscribe", {
+        endpoint: "https://fcm.googleapis.com/a",
+        keys: { p256dh: "k", auth: "k" },
+      });
+      await subs.insertMany(
+        [
+          { endpoint: "https://fcm.googleapis.com/b", deviceId: "phone", userAgent: "Phone" },
+          { endpoint: "https://fcm.googleapis.com/c", userAgent: "Old tablet" },
+        ].map((row) => ({ ...row, accountId, createdAt: new Date() })),
+      );
+      const { insertedId } = await db.collection("sessions").insertOne({
+        accountId,
+        tokenHash: crypto.randomUUID(),
+        deviceId: "phone",
+        userAgent: "Phone",
+        expiresAt: new Date(Date.now() + 1e9),
+      });
+
+      return insertedId.toHexString();
+    };
+
+    const phone = await seed();
+    expect(await left()).toEqual(["a", "b", "c"]);
+    expect((await call("DELETE", `/auth/sessions/${phone}`)).status).toBe(200);
+    expect(await left()).toEqual(["a", "c"]);
+
+    await seed();
+    await call("DELETE", "/auth/sessions");
+    expect(await left()).toEqual(["a"]);
+
+    await seed();
+    await call("POST", "/auth/logout");
+    expect(await left()).toEqual(["b", "c"]);
+  });
+
+  test("reminders skip finished events, and a broken or endless one does not stop the rest", async () => {
+    const { processDueReminders } = await import("@/api/lib/reminders");
+    const { accountId } = await signIn();
+    const events = db.collection("events");
+    await events.deleteMany({});
+    /** One all-day event that reminds on the day. */
+    const row = (name: string, more: object) => ({
+      accountId,
+      catId: "bill",
+      allDay: true,
+      time: null,
+      repeat: "once",
+      lead: "at",
+      notify: true,
+      notifyDetails: { title: name },
+      ...more,
+    });
+    await events.insertMany([
+      row("finished", { date: "2026-02-01" }),
+      row("finished span", { date: "2026-02-01", endDate: "2026-02-20" }),
+      row("finished repeat", { date: "2024-01-01", repeat: "daily", until: "2024-06-01" }),
+      row("endless", { date: "2026-01-01", endDate: "9999-12-31" }),
+      row("ends today", { date: "2026-02-20", endDate: "2026-03-10" }),
+      row("broken", { date: "2026-03-10", notifyDetails: {} }),
+      row("repeats", { date: "2024-03-10", repeat: "yearly" }),
+    ]);
+    await db
+      .collection("users")
+      .updateOne(
+        { _id: new ObjectId(accountId) },
+        { $set: { verifiedEmail: "r@example.com", notifyEmail: "r@example.com" } },
+      );
+
+    mails.length = 0;
+    const started = Date.now();
+    /* 9:00 in Kuala Lumpur, the hour all-day reminders go out. */
+    const result = await processDueReminders(new Date("2026-03-10T01:00:00Z"));
+    expect(Date.now() - started).toBeLessThan(5_000);
+    expect(result).toMatchObject({ scanned: 4, sent: 3 });
+    expect(result.errors).toHaveLength(1);
+    expect(mails.length).toBe(3);
+  });
+
+  test("daily history comes in pages that join up, and whole to an older app", async () => {
+    const { call, accountId } = await signIn();
+    const rows = Array.from({ length: 4001 }, (_, i) => ({
+      accountId,
+      routineId: new ObjectId().toHexString(),
+      period: `2026-01-${String((i % 28) + 1).padStart(2, "0")}`,
+      enc: 1,
+      payload,
+    }));
+    await db.collection("daily_completions").insertMany(rows);
+
+    const ids: string[] = [];
+    let after: string | null = null;
+    do {
+      const { json } = await call(
+        "GET",
+        `/daily/completions?paged=1${after ? `&after=${after}` : ""}`,
+      );
+      ids.push(...json.completions.map((c: { id: string }) => c.id));
+      after = json.after;
+    } while (after);
+    expect(ids).toHaveLength(4001);
+    expect(new Set(ids).size).toBe(4001);
+
+    const whole = (await call("GET", "/daily/completions")).json;
+    expect(whole.completions).toHaveLength(4001);
+    expect((await call("GET", "/daily/completions?paged=1&after=nope")).status).toBe(400);
+  });
 });

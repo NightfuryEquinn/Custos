@@ -5,7 +5,7 @@ import { NUDGE_STALE_MS } from "@/lib/nudge";
 import { zonedTodayIso } from "@/lib/recurring";
 import { accountTimezone } from "./nudges";
 import { pushConfigured, sendPushToAccount } from "./push";
-import { mapPool } from "./reminders";
+import { mapPool } from "./map-pool";
 
 /** Same words for every template: the server never learns what a template is called. */
 const COPY = {

@@ -2,7 +2,7 @@ import { errorText } from "@/frontend/lib/error-text";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { useSearchReveal, focusSearchRecord } from "@/frontend/lib/search/reveal";
 import { useModalMotion } from "@/frontend/lib/animate";
-import { ConfirmDialog, EmptyState, Icon, IconButton } from "@/frontend/components/ui";
+import { Segmented, ConfirmDialog, EmptyState, Icon, IconButton } from "@/frontend/components/ui";
 import { slugId } from "@/frontend/lib/categories";
 import { toast } from "@/frontend/lib/feedback";
 import type { TodoList, TodoTask } from "@/frontend/lib/types";
@@ -255,25 +255,25 @@ export const TodoListView = forwardRef<TodoListViewHandle, TodoListViewProps>(fu
     <div className="view">
       {lists.length ? (
         <>
-          <div className="todo-list-tabs" data-animate="fade-up" data-tour="tour-todos-tabs">
-            {lists.map((list) => {
-              const done = list.tasks.filter((t) => t.done).length;
-              const selected = list.id === activeId;
-              return (
-                <button
-                  key={list.id}
-                  type="button"
-                  className={"todo-tab" + (selected ? " active" : "")}
-                  onClick={() => setActiveId(list.id)}
-                >
-                  <span className="todo-tab-icon">{list.icon}</span>
-                  <span className="todo-tab-name">{list.name}</span>
-                  <span className="todo-tab-count">
-                    {done}/{list.tasks.length}
-                  </span>
-                </button>
-              );
-            })}
+          <div data-animate="fade-up" data-tour="tour-todos-tabs">
+            <Segmented
+              label={t("nav.todos")}
+              value={activeId ?? ""}
+              onChange={setActiveId}
+              options={lists.map((list) => ({
+                v: list.id,
+                label: (
+                  <>
+                    <span>
+                      {list.icon} {list.name}
+                    </span>
+                    <span className="seg-count">
+                      {list.tasks.filter((task) => task.done).length}/{list.tasks.length}
+                    </span>
+                  </>
+                ),
+              }))}
+            />
           </div>
 
           {active ? (

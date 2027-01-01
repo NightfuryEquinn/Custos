@@ -7,7 +7,7 @@ import type { EntityKind, OutboxEntry } from "./types";
 
 /*
  * Every hook below (`usePendingOverlay`/`usePendingSingletonOverlay`/
- * `useSyncStatus`/`useFailedOutboxEntries`) reads the same per-address
+ * `useFailedOutboxEntries`) reads the same per-address
  * outbox snapshot on every change — one form open plus the topbar banner is
  * already 2-3 instances, and this phase adds several more overlay call sites.
  * A bare `subscribeOutbox` re-fetch per instance would turn one change into
@@ -72,16 +72,6 @@ export function useReadableLabels(address: string, entries: OutboxEntry[]): Map<
   }, [address, entries]);
 
   return names;
-}
-
-export function useSyncStatus(address: string) {
-  const entries = useOutboxEntries(address);
-  return {
-    pending: entries.filter((e) => e.status === "pending" || e.status === "inflight").length,
-    blocked: entries.filter((e) => e.status === "blocked").length,
-    failed: entries.filter((e) => e.status === "failed").length,
-    total: entries.length,
-  };
 }
 
 /** How to render one list-shaped entity's pending outbox entries — see overlay.ts. */

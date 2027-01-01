@@ -457,7 +457,6 @@ export function monthStats(
   key: string,
   index?: CategoryIndex,
   events?: LedgerEvent[],
-  opts?: { balanceExpenses?: Expense[] },
 ) {
   const list: Expense[] = [];
   let spent = 0;
@@ -521,7 +520,7 @@ export function monthStats(
   const totalHeld = Object.entries(byCatHeld)
     .filter(([id]) => !envelopeIds || envelopeIds.has(id))
     .reduce((sum, [, amount]) => sum + amount, 0);
-  const balance = walletBalance(opts?.balanceExpenses ?? expenses, wallet, index);
+  const balance = walletBalance(expenses, wallet, index);
   const monthlyPool =
     wallet.fundingMode === "monthly" ? wallet.income + earned + withdrawn : earned + withdrawn;
   const remaining =

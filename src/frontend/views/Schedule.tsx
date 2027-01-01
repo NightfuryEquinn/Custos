@@ -401,7 +401,7 @@ export function Schedule({
           <div className="agenda-head">
             <button
               type="button"
-              className="agenda-nav-btn"
+              className="icon-btn"
               disabled={!canPrevDay}
               onClick={() => navigateDay(-1)}
               aria-label={t("date.prevDay")}
@@ -413,7 +413,7 @@ export function Schedule({
             </div>
             <button
               type="button"
-              className="agenda-nav-btn"
+              className="icon-btn"
               disabled={!canNextDay}
               onClick={() => navigateDay(1)}
               aria-label={t("date.nextDay")}

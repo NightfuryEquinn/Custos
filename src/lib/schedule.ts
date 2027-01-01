@@ -201,11 +201,15 @@ export function occurrenceEndMs(
 /**
  * ISO dates to scan for due reminders: today −2 through today + lead horizon,
  * padded for timezone offsets. `span` extends the lookback so an occurrence that
- * started days ago but is still running is still found.
+ * started days ago but is still running is still found. An event that happens once
+ * has only its own date, however long it runs.
  */
-function candidateOccurrenceDates(lead: LeadId, now = new Date(), span = 1): string[] {
-  const horizon = Math.ceil(leadOffsetMs(lead) / (24 * 60 * 60 * 1000)) + 3;
-  const lookback = 2 + Math.max(0, span - 1);
+function candidateOccurrenceDates(ev: ScheduleEvent, now: Date, span: number): string[] {
+  if (ev.repeat === "once") return [ev.date];
+
+  const horizon = Math.ceil(leadOffsetMs(ev.lead) / (24 * 60 * 60 * 1000)) + 3;
+  /* A repeat cannot run longer than its stride, so a year covers them all. */
+  const lookback = 2 + Math.min(Math.max(0, span - 1), 366);
   const start = new Date(now);
   start.setDate(start.getDate() - lookback);
   const out: string[] = [];
@@ -307,7 +311,7 @@ export type ReminderTarget = {
 };
 
 /**
- * Every reminder this event wants delivered around `now`.
+ * Every reminder this event could want delivered around `now`.
  *
  *   lead    — one per occurrence, at the configured lead before it starts, PLUS an
  *             always-on send right at the event's own start (`logLead: "at"`) — the
@@ -325,8 +329,12 @@ export function reminderTargets(
 ): ReminderTarget[] {
   const span = spanDays(ev);
   const out: ReminderTarget[] = [];
+  /* Days a morning reminder could be due on, in any timezone. Looking only here keeps the work
+     the same for an event of three days and one that ends in the year 9999. */
+  const utcToday = now.toISOString().slice(0, 10);
+  const nearDays = [-2, -1, 0, 1, 2].map((offset) => shiftIso(utcToday, offset));
 
-  for (const startIso of candidateOccurrenceDates(ev.lead, now, span)) {
+  for (const startIso of candidateOccurrenceDates(ev, now, span)) {
     if (!occursOn(ev, startIso)) continue;
 
     const leadAt = remindAtMs(ev, startIso, timeZone);
@@ -354,8 +362,8 @@ export function reminderTargets(
     if (span === 1) continue;
 
     const endIso = occurrenceEndIso(ev, startIso);
-    for (let i = 0; i < span; i++) {
-      const dayIso = i === 0 ? startIso : shiftIso(startIso, i);
+    for (const dayIso of nearDays) {
+      if (dayIso < startIso || dayIso > endIso) continue;
       /* The event is already over before the 09:00 send on its closing day. */
       if (dayIso === endIso && !ev.allDay && ev.endTime && ev.endTime < ALL_DAY_REMINDER_TIME) {
         continue;

@@ -14,6 +14,7 @@ import { CurrencyPicker } from "@/frontend/components/CurrencyPicker";
 import { ViewShortcut } from "@/frontend/components/ViewShortcut";
 import { CalendarBlank, ListChecks, PiggyBank, Receipt } from "@phosphor-icons/react";
 import {
+  SearchField,
   CatGlyph,
   EmptyState,
   Icon,
@@ -174,7 +175,6 @@ type OverviewProps = {
   setView: (view: ViewId) => void;
   onEdit: (expense: Expense) => void;
   onEditEvent: (event: LedgerEvent) => void;
-  balanceExpenses?: Expense[];
   refreshedAt?: number;
   /** Daily progress panel, supplied by the shell once Daily exists. */
   level?: ReactNode;
@@ -195,7 +195,6 @@ export function Overview({
   categoryIndex,
   todoLists = [],
   events = [],
-  balanceExpenses,
   refreshedAt = 0,
   level,
   daily,
@@ -206,11 +205,8 @@ export function Overview({
   const t = useT();
   const loadedAt = useMemo(() => new Date(refreshedAt || Date.now()), [refreshedAt]);
   const st = useMemo(
-    () =>
-      monthStats(expenses, budgets, wallet ?? EMPTY_WALLET, month, categoryIndex, events, {
-        balanceExpenses,
-      }),
-    [expenses, budgets, wallet, month, categoryIndex, events, balanceExpenses],
+    () => monthStats(expenses, budgets, wallet ?? EMPTY_WALLET, month, categoryIndex, events),
+    [expenses, budgets, wallet, month, categoryIndex, events],
   );
   const pendingTodos = useMemo(() => pendingTasks(todoLists), [todoLists]);
   const todayEvents = useMemo(() => todaysEvents(events, loadedAt), [events, loadedAt]);
@@ -613,15 +609,12 @@ export function Transactions({
   return (
     <div className="view">
       <div className="txn-toolbar" data-tour="tour-txn-toolbar">
-        <div className="search">
-          <Icon name="search" size={17} />
-          <input
-            aria-label={t("transaction.search")}
-            placeholder={t("transaction.searchHint")}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-        </div>
+        <SearchField
+          aria-label={t("transaction.search")}
+          placeholder={t("transaction.searchHint")}
+          value={q}
+          onChange={setQ}
+        />
       </div>
       <div className="txn-filters" data-tour="tour-txn-filters">
         <MultiFilterDropdown
@@ -651,7 +644,7 @@ export function Transactions({
       </div>
 
       <section
-        key={[...selectedCats].join(",") + ":" + [...selectedSubs].join(",") + ":" + q}
+        key={[...selectedCats].join(",") + ":" + [...selectedSubs].join(",")}
         className="panel txn-panel txn-panel--filter"
         data-animate-skip={q || selectedCats.size || selectedSubs.size ? true : undefined}
         data-tour="tour-txn-list"
@@ -698,7 +691,11 @@ export function Transactions({
             );
           })
         ) : (
-          <EmptyState title={t("filter.noMatch")} sub={t("filter.noMatchHint")} />
+          <EmptyState
+            {...(q || selectedCats.size || selectedSubs.size
+              ? { title: t("filter.noMatch"), sub: t("filter.noMatchHint") }
+              : { title: t("transaction.empty") })}
+          />
         )}
       </section>
     </div>
@@ -1112,7 +1109,6 @@ type MonthBreakdownProps = {
   month: string;
   currency: string;
   categoryIndex: CategoryIndex;
-  balanceExpenses?: Expense[];
 };
 
 /** The month's category donut and spending/earning trend — the detailed view Home leaves to Insights. */
@@ -1123,15 +1119,11 @@ function MonthBreakdown({
   month,
   currency,
   categoryIndex,
-  balanceExpenses,
 }: MonthBreakdownProps) {
   const t = useT();
   const st = useMemo(
-    () =>
-      monthStats(expenses, budgets, wallet ?? EMPTY_WALLET, month, categoryIndex, undefined, {
-        balanceExpenses,
-      }),
-    [expenses, budgets, wallet, month, categoryIndex, balanceExpenses],
+    () => monthStats(expenses, budgets, wallet ?? EMPTY_WALLET, month, categoryIndex),
+    [expenses, budgets, wallet, month, categoryIndex],
   );
   const [hoverCat, setHoverCat] = useState<string | null>(null);
   const [expandedCat, setExpandedCat] = useState<Record<string, boolean>>({});
@@ -1371,7 +1363,6 @@ type InsightsProps = {
   categoryIndex: CategoryIndex;
   capitalPlans: CapitalPlan[];
   setMonth: (month: string) => void;
-  balanceExpenses?: Expense[];
 };
 
 /** One of the four Kakeibo questions: the question and its figure, then the detail behind it. */
@@ -1427,7 +1418,6 @@ export function Insights({
   categoryIndex,
   capitalPlans,
   setMonth,
-  balanceExpenses,
 }: InsightsProps) {
   const t = useT();
   const { accent } = useTheme();
@@ -1963,7 +1953,6 @@ export function Insights({
           month={month}
           currency={currency}
           categoryIndex={categoryIndex}
-          balanceExpenses={balanceExpenses}
         />
 
         <div className="kakeibo-body" data-tour="tour-insights-trends">

@@ -15,6 +15,15 @@ import { COLLECTIONS } from "./collections";
  * migration ever needs repeating, add the drops back temporarily.
  */
 export async function ensureIndexes(db: Db): Promise<void> {
+  /* Replaced in 11.6.0. The first has the same keys as the smaller one below, so it goes first. */
+  const drop = (collection: string, name: string) =>
+    db
+      .collection(collection)
+      .dropIndex(name)
+      .catch(() => undefined);
+  await drop(COLLECTIONS.expenses, "lastScannedAt_1__id_1");
+  await drop(COLLECTIONS.events, "events_notify_true");
+
   await Promise.all([
     db.collection(COLLECTIONS.users).createIndex({ address: 1 }, { unique: true }),
     db.collection(COLLECTIONS.ledgerProfiles).createIndex({ accountId: 1 }, { unique: true }),
@@ -106,7 +115,16 @@ export async function ensureIndexes(db: Db): Promise<void> {
         { notify: 1, lastScannedAt: 1 },
         { partialFilterExpression: { notify: true }, name: "events_notify_last_scanned" },
       ),
-    db.collection(COLLECTIONS.expenses).createIndex({ lastScannedAt: 1, _id: 1 }),
+    /* Cron scan: repeating payments only, so ordinary ones are never read. */
+    db.collection(COLLECTIONS.expenses).createIndex(
+      { lastScannedAt: 1, _id: 1 },
+      {
+        name: "recurring_scan",
+        partialFilterExpression: {
+          recurring: { $in: [true, "monthly", "quarterly", "yearly"] },
+        },
+      },
+    ),
     db
       .collection(COLLECTIONS.reminderLogs)
       .createIndex({ eventId: 1, occurrenceIso: 1, lead: 1 }, { unique: true }),
@@ -149,6 +167,8 @@ export async function ensureIndexes(db: Db): Promise<void> {
     db
       .collection(COLLECTIONS.dailyCompletions)
       .createIndex({ accountId: 1, routineId: 1, period: 1 }, { unique: true }),
+    /* Pages of the full history, in id order. */
+    db.collection(COLLECTIONS.dailyCompletions).createIndex({ accountId: 1, _id: 1 }),
     db.collection(COLLECTIONS.nudges).createIndex({ accountId: 1, createdAt: 1 }),
     db
       .collection(COLLECTIONS.nudgeCheckIns)
@@ -180,12 +200,20 @@ export async function ensureIndexes(db: Db): Promise<void> {
     db.collection(COLLECTIONS.pushSubscriptions).createIndex({ accountId: 1 }),
     /* TTL cleanup for shared rate-limit buckets (resetAt is epoch ms). */
     db.collection(COLLECTIONS.rateLimits).createIndex({ resetAt: 1 }, { expireAfterSeconds: 0 }),
-    /* Cron reminder scan: only events that opted into email notify. */
+  ]);
+}
+
+/**
+ * Fill in two fields rows from before they existed do not have. Runs at build time with the
+ * indexes: every write sets both now, so the app does not check for them on each load.
+ */
+export async function backfillDefaults(db: Db): Promise<void> {
+  await Promise.all([
     db
-      .collection(COLLECTIONS.events)
-      .createIndex(
-        { notify: 1 },
-        { partialFilterExpression: { notify: true }, name: "events_notify_true" },
-      ),
+      .collection(COLLECTIONS.financialWallets)
+      .updateMany({ fundingMode: { $exists: false } }, { $set: { fundingMode: "monthly" } }),
+    db
+      .collection(COLLECTIONS.expenses)
+      .updateMany({ kind: { $exists: false } }, { $set: { kind: "expense" } }),
   ]);
 }

@@ -39,7 +39,8 @@ export async function sendBudgetAlerts(opts: {
   const result: BudgetAlertSendResult = { sent: 0, skipped: 0, errors: [] };
 
   if (!emailConfigured()) {
-    result.errors.push("RESEND_API_KEY not configured");
+    console.error("[budget-alerts] RESEND_API_KEY not configured");
+    result.errors.push("Email is not available right now");
 
     return result;
   }
@@ -139,7 +140,8 @@ export async function sendBudgetAlerts(opts: {
       await budgetAlertLogs.deleteOne({ _id: logId }).catch(() => {
         /* best-effort — worst case this alert stays suppressed for the month */
       });
-      result.errors.push(`${alert.categoryId}: ${sent.error}`);
+      console.error(`[budget-alerts] send failed for ${opts.accountId}: ${sent.error}`);
+      result.errors.push(`${alert.categoryId}: could not send the email`);
       continue;
     }
 

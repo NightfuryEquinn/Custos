@@ -1,0 +1,11 @@
+# The workflows name exact copies of the actions they use. This opens a pull request when one has
+# an update, so the copies do not go stale.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

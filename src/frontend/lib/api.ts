@@ -535,6 +535,21 @@ export const api = {
         return request<{ completions: DailyCompletionWire[] }>(
           "/daily/completions",
           readOptions(options),
+          async () => {
+            const completions: DailyCompletionWire[] = [];
+            let after: string | null | undefined;
+            do {
+              const page: { completions: DailyCompletionWire[]; after?: string | null } =
+                await apiFetch(
+                  `/daily/completions?paged=1${after ? `&after=${after}` : ""}`,
+                  readOptions(options),
+                );
+              completions.push(...page.completions);
+              after = page.after;
+            } while (after);
+
+            return { completions };
+          },
         );
       },
       put(body: {
@@ -556,13 +571,14 @@ export const api = {
     get(id: string, options?: ReadOptions) {
       return request<{ nudge: NudgeWire }>(`/nudges/${id}`, readOptions(options));
     },
+    /** One nudge's history, in pages as large as the server gives. */
     checkIns(
       id: string,
       filters: { month?: string; day?: string; cursor?: string } = {},
       options?: ReadOptions,
     ) {
       const query = new URLSearchParams(
-        Object.entries(filters).filter(
+        Object.entries({ limit: "500", ...filters }).filter(
           (entry): entry is [string, string] => entry[1] !== undefined,
         ),
       );

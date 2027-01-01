@@ -456,7 +456,10 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
               </div>
               {tab === "today" && idle.length ? (
                 <details className="daily-idle">
-                  <summary>{t("daily.notDue", { count: idle.length })}</summary>
+                  <summary>
+                    {t("daily.notDue", { count: idle.length })}
+                    <Icon name="chevD" size={16} />
+                  </summary>
                   {idle.map((routine) => (
                     <button
                       key={routine.id}
@@ -490,9 +493,6 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
 
         {routines.length ? (
           <section className="panel daily-history-section">
-            <div className="panel-head">
-              <h2>{t("daily.activity")}</h2>
-            </div>
             <DailyActivity
               key={`${tab}:${activitySearch?.sequence ?? 0}`}
               daily={daily}

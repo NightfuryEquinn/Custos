@@ -284,7 +284,10 @@ export function ProfileDialog({ health, onClose }: { health: HealthState; onClos
       {expecting ? <p className="fld-hint">{t("body.bmiExpecting")}</p> : null}
 
       <details className="health-more" open={Object.keys(levels).length > 0}>
-        <summary>{t("body.levels")}</summary>
+        <summary>
+          {t("body.levels")}
+          <Icon name="chevD" size={16} />
+        </summary>
         <p className="fld-hint">{t("body.levelsHint")}</p>
         <ul className="health-levels">
           {NUTRIENTS.map(({ key }) => (
@@ -306,7 +309,10 @@ export function ProfileDialog({ health, onClose }: { health: HealthState; onClos
       </details>
 
       <details className="health-more">
-        <summary>{t("body.targets")}</summary>
+        <summary>
+          {t("body.targets")}
+          <Icon name="chevD" size={16} />
+        </summary>
         <p className="fld-hint">{t("body.targetsHint")}</p>
         <div className="health-pair">
           {TARGETS.map((key) => {
@@ -431,7 +437,10 @@ export function BodyPanel({
       )}
       {allWeights.length ? (
         <details className="health-more health-history">
-          <summary>{t("body.weightHistory")}</summary>
+          <summary>
+            {t("body.weightHistory")}
+            <Icon name="chevD" size={16} />
+          </summary>
           <p className="fld-hint">{t("body.weightHistoryHint")}</p>
           <ul className="health-rows">
             {allWeights.toReversed().map((r) => (

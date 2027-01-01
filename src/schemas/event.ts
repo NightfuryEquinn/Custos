@@ -138,6 +138,9 @@ const eventScheduleShape = {
   expenseId: objectIdSchema.optional(),
 };
 
+/** Ten years of removed days in a daily series. */
+const MAX_EXCEPT_DATES = 3660;
+
 const eventSchema = z.object({
   accountId: accountIdSchema,
   ...eventScheduleShape,
@@ -164,7 +167,7 @@ export const createEventSchema = z
     endTime: timeOfDaySchema.nullable().optional(),
     repeat: repeatIdSchema.optional().default("once"),
     /** Set when a backup or CSV file brings a series back with its edits. */
-    exceptDates: z.array(isoDateSchema).optional(),
+    exceptDates: z.array(isoDateSchema).max(MAX_EXCEPT_DATES).optional(),
     until: isoDateSchema.nullable().optional(),
     notify: z.boolean().optional().default(false),
     lead: leadIdSchema.optional().default("1d"),
@@ -186,7 +189,7 @@ export const updateEventSchema = z
     time: timeOfDaySchema.nullable().optional(),
     endTime: timeOfDaySchema.nullable().optional(),
     repeat: repeatIdSchema.optional(),
-    exceptDates: z.array(isoDateSchema).optional(),
+    exceptDates: z.array(isoDateSchema).max(MAX_EXCEPT_DATES).optional(),
     until: isoDateSchema.nullable().optional(),
     notify: z.boolean().optional(),
     lead: leadIdSchema.optional(),

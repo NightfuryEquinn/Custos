@@ -71,7 +71,7 @@ export const plans = {
     "请输入 0 或更大的数字，也可以留空。",
   ],
   "form.icon": ["Icon", "图标"],
-  "plan.add": ["Add plan", "添加计划"],
+  "plan.add": ["Add Plan", "添加计划"],
   "plan.deleted": ["Plan deleted", "已删除计划"],
   "plan.itemAddFailed": [
     "Could not add this item. Please try again.",
@@ -122,7 +122,7 @@ export const plans = {
   "plan.itemNameHint": ["Item name…", "项目名称…"],
   "plan.estimate": ["Estimated cost", "预计费用"],
   "state.adding": ["Adding…", "正在添加…"],
-  "plan.addItem": ["Add item", "添加项目"],
+  "plan.addItem": ["Add Item", "添加项目"],
   "plan.deletePlain": [
     "Delete this plan? This cannot be undone.",
     "确定要删除这项计划吗？此操作无法撤销。",
@@ -219,7 +219,7 @@ export const plans = {
   "calc.removeLine": ["Remove tax line", "移除扣款项目"],
   "calc.pctOver": ["Tax percentages cannot exceed 100%.", "税率总和不能超过 100%。"],
   "calc.taxOver": ["Tax cannot exceed the gross amount.", "税款不能超过税前金额。"],
-  "calc.addLine": ["Add tax line", "添加扣款项目"],
+  "calc.addLine": ["Add Tax Line", "添加扣款项目"],
   "calc.totalTax": ["Total tax {value}", "税款总额 {value}"],
   "calc.allocate": ["Allocate by Category", "按分类分配"],
   "calc.noCategories": ["No Expense Categories", "还没有支出分类"],

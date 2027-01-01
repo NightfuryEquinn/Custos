@@ -12,7 +12,6 @@ const HINT_TARGETS = [
     ".tour-help-btn",
     ".shepherd-cancel-icon",
     ".msbtn",
-    ".agenda-nav-btn",
     ".txn-filter-clear",
     ".capital-item-remove",
     ".capital-card-actions button",

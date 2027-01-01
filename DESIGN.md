@@ -68,6 +68,10 @@ More in [docs/website.md](docs/website.md#motion).
 
 - Tabs and small choices are plain words with a thin accent line under the chosen one. No boxes. On a page with a date, the tabs come first.
 - A graph over time has one date button beside its heading, with the dates it covers under the heading. The button opens the quick lengths and a calendar (`RangePicker`).
+- Every search box is a `SearchField`: icon, box, and a cross that clears it.
+- Every fold is a `<details>` with one chevron on the right that turns. Long lists per item, such as Daily activity, start with only the first one open.
+- Dates on screen read `1 Jan 2027`, through `dayLabel`. Only files and stored data use `2027-01-01`.
+- Add buttons are Title Case in English: **Add Routine**, **Add Fill-Up**.
 - Dialogs are centered on large screens and sheets on phones.
 - Escape closes, Enter saves, and focus returns to where it was.
 - On phones and tablets no form opens the keyboard by itself. A dialog focuses its first field on computers only, so leave out `autoFocus`. Tapping a value to edit it may open the keyboard.

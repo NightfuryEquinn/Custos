@@ -1,3 +1,4 @@
+import { readDeviceId } from "@/api/lib/auth";
 import { vapidPublicKey } from "@/api/lib/push";
 import type { SessionVariables } from "@/api/middleware/session";
 import { sessionAuth } from "@/api/middleware/session";
@@ -21,6 +22,7 @@ pushRoutes.post("/subscribe", sessionAuth, zValidator("json", pushSubscribeSchem
   const { endpoint, keys } = c.req.valid("json");
   const { pushSubscriptions } = getCollections(getDb());
   const now = new Date();
+  const deviceId = readDeviceId(c);
 
   const existing = await pushSubscriptions.findOne({ endpoint });
   if (existing && existing.accountId !== accountId) {
@@ -40,6 +42,7 @@ pushRoutes.post("/subscribe", sessionAuth, zValidator("json", pushSubscribeSchem
         keys,
         userAgent: c.req.header("User-Agent")?.slice(0, 256) ?? "",
         lastSeenAt: now,
+        ...(deviceId ? { deviceId } : {}),
       },
       $setOnInsert: { createdAt: now },
     },

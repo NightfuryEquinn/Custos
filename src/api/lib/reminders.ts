@@ -8,6 +8,7 @@ import {
   reminderPushPayload,
   sendPushToAccount,
 } from "@/api/lib/push";
+import { mapPool } from "@/api/lib/map-pool";
 import { getCollections, getDb } from "@/db";
 import type { EventDocument, ReminderChannel, ReminderLogDocument } from "@/db/collections";
 import { allowsEmail, allowsPush, verifiedEmail } from "@/lib/notify-channel";
@@ -18,6 +19,7 @@ import {
   leadDescription,
   occurrenceEndMs,
   reminderTargets,
+  shiftIso,
   spanDays,
   type ReminderTarget,
 } from "@/lib/schedule";
@@ -150,28 +152,6 @@ function loggedChannels(log: ReminderLogDocument): ReminderChannel[] {
   return log.channels ?? ["email"];
 }
 
-/** Run async tasks with a fixed concurrency cap. */
-export async function mapPool<T, R>(
-  items: T[],
-  concurrency: number,
-  worker: (item: T) => Promise<R>,
-): Promise<R[]> {
-  const results: R[] = new Array(items.length);
-  let next = 0;
-
-  async function run(): Promise<void> {
-    while (next < items.length) {
-      const i = next++;
-      results[i] = await worker(items[i]!);
-    }
-  }
-
-  const runners = Array.from({ length: Math.min(concurrency, items.length) }, () => run());
-  await Promise.all(runners);
-
-  return results;
-}
-
 /** Send the "reminder enabled" confirmation email when an event turns notify on. */
 export async function sendEventConfirmation(doc: EventDocument): Promise<void> {
   if (!doc.notify) return;
@@ -234,7 +214,19 @@ async function deliverDueReminders(now: Date): Promise<ReminderProcessResult> {
   const { events, reminderLogs } = getCollections(getDb());
   const nowMs = now.getTime();
   const started = Date.now();
-  const totalNotify = await events.countDocuments({ notify: true });
+  const runStart = new Date(started);
+  /* Two days back covers every timezone; a repeat can still run for a year after its last start. */
+  const ended = shiftIso(now.toISOString().slice(0, 10), -2);
+  const scanFilter = {
+    notify: true,
+    /* Not the rows an earlier batch of this run already stamped. */
+    lastScannedAt: { $not: { $gte: runStart } },
+    /* Nothing left to remind about. */
+    $nor: [
+      { repeat: "once", date: { $lt: ended }, endDate: { $not: { $gte: ended } } },
+      { repeat: { $ne: "once" }, until: { $lt: shiftIso(ended, -366) } },
+    ],
+  } as Record<string, unknown>;
 
   /* Cache per-user reminder prefs across events in this run. */
   const prefsCache = new Map<string, UserReminderPrefs>();
@@ -248,14 +240,8 @@ async function deliverDueReminders(now: Date): Promise<ReminderProcessResult> {
     channels: ReminderChannel[];
   };
   const pending: PendingSend[] = [];
-  const scannedIds = new Set<string>();
 
-  while (Date.now() - started < CRON_TIME_BUDGET_MS && scannedIds.size < totalNotify) {
-    const scanFilter: Record<string, unknown> = { notify: true };
-    if (scannedIds.size) {
-      scanFilter._id = { $nin: [...scannedIds].map((id) => new ObjectId(id)) };
-    }
-
+  while (Date.now() - started < CRON_TIME_BUDGET_MS) {
     const batch = await events
       .find(scanFilter)
       .sort({ lastScannedAt: 1, _id: 1 })
@@ -263,19 +249,14 @@ async function deliverDueReminders(now: Date): Promise<ReminderProcessResult> {
       .toArray();
     if (!batch.length) break;
 
-    let newInBatch = 0;
+    /* Stamped before the work, so an event that goes wrong cannot hold up the ones behind it. */
+    await events.updateMany(
+      { _id: { $in: batch.map((ev) => ev._id) } },
+      { $set: { lastScannedAt: new Date() } },
+    );
+    result.scanned += batch.length;
+
     for (const ev of batch) {
-      if (Date.now() - started > CRON_TIME_BUDGET_MS) {
-        result.truncated = true;
-        break;
-      }
-
-      const evId = ev._id.toHexString();
-      if (scannedIds.has(evId)) continue;
-      scannedIds.add(evId);
-      newInBatch++;
-      result.scanned++;
-
       let prefs = prefsCache.get(ev.accountId);
       if (!prefs) {
         prefs = await userReminderPrefs(ev.accountId);
@@ -289,28 +270,28 @@ async function deliverDueReminders(now: Date): Promise<ReminderProcessResult> {
 
       if (!channels.length) {
         result.skipped++;
-        await events.updateOne({ _id: ev._id }, { $set: { lastScannedAt: new Date() } });
         continue;
       }
 
-      for (const target of reminderTargets(ev, now, prefs.timezone)) {
-        if (!isReminderDueNow(target.remindAtMs, nowMs)) continue;
+      try {
+        for (const target of reminderTargets(ev, now, prefs.timezone)) {
+          if (!isReminderDueNow(target.remindAtMs, nowMs)) continue;
 
-        if (isOccurrencePast(occurrenceEndMs(ev, target.occurrenceIso, prefs.timezone), nowMs)) {
-          result.skipped++;
-          continue;
+          if (isOccurrencePast(occurrenceEndMs(ev, target.occurrenceIso, prefs.timezone), nowMs)) {
+            result.skipped++;
+            continue;
+          }
+
+          pending.push({ ev, target, email, timezone: prefs.timezone, channels });
         }
-
-        pending.push({ ev, target, email, timezone: prefs.timezone, channels });
+      } catch (err) {
+        /* One event that cannot be worked out must not cost everyone else theirs. */
+        console.error(`[reminders] event ${ev._id.toHexString()} could not be read`, err);
+        result.errors.push("an event could not be read");
       }
-
-      await events.updateOne({ _id: ev._id }, { $set: { lastScannedAt: new Date() } });
     }
 
-    if (newInBatch === 0) break;
     if (batch.length < REMINDER_BATCH_LIMIT) break;
-    if (result.truncated) break;
-    if (scannedIds.size >= totalNotify) break;
   }
 
   if (Date.now() - started >= CRON_TIME_BUDGET_MS) {
@@ -348,7 +329,18 @@ async function deliverDueReminders(now: Date): Promise<ReminderProcessResult> {
     });
 
     const outcomes = await mapPool(toSend, SEND_CONCURRENCY, (item) =>
-      sendReminderOnce(item.ev, item.target, item.email, item.timezone, item.channels, item.logged),
+      sendReminderOnce(
+        item.ev,
+        item.target,
+        item.email,
+        item.timezone,
+        item.channels,
+        item.logged,
+      ).catch((err: unknown) => {
+        console.error(`[reminders] event ${item.ev._id.toHexString()} could not be sent`, err);
+
+        return { error: "a reminder could not be sent" };
+      }),
     );
 
     for (const outcome of outcomes) {

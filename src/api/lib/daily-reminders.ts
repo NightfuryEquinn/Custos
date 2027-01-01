@@ -2,7 +2,7 @@ import { getDb, getCollections } from "@/db";
 import { nextDailyReminder, type DailyReminder } from "@/lib/daily-reminder";
 import { zonedTodayIso } from "@/lib/recurring";
 import { accountTimezone } from "./nudges";
-import { mapPool } from "./reminders";
+import { mapPool } from "./map-pool";
 import { pushConfigured, sendPushToAccount } from "./push";
 
 export async function dailyReminderColumns(accountId: string, reminder: DailyReminder | null) {

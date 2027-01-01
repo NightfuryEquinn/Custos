@@ -256,29 +256,6 @@
 }
 
 /* ── To-Do, Daily ─────────────────────────────────────────────────── */
-.journal-app .todo-list-tabs {
-  gap: 0 var(--sp-6);
-  border-bottom: 1px solid var(--border);
-}
-.journal-app .todo-tab {
-  min-height: 48px;
-  margin-bottom: -1px;
-  padding: var(--sp-2) 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  font-size: 16px;
-}
-.journal-app .todo-tab.active {
-  border-color: var(--accent);
-  background: transparent;
-}
-.journal-app .todo-tab-count {
-  padding: 0;
-  background: transparent;
-  color: var(--ink-soft);
-}
 .journal-app .todo-panel-icon {
   width: auto;
   height: auto;
@@ -715,11 +692,12 @@
   min-height: 44px;
   padding-block: var(--sp-2);
 }
-.health-view .range-head {
+.range-head {
   align-items: flex-start;
   gap: var(--sp-4);
 }
-.health-view :is(.range-head, .pg-range) .fld-hint {
+.range-head .fld-hint,
+.health-view .pg-range .fld-hint {
   margin: var(--sp-1) 0 0;
   font-size: 13px;
 }
@@ -1114,11 +1092,7 @@
   gap: var(--sp-3);
 }
 .health-more > summary {
-  width: fit-content;
-  min-height: 44px;
-  align-content: center;
   font-weight: 500;
-  cursor: pointer;
 }
 .modal .health-more > .fld-hint,
 .health-history > .fld-hint {
@@ -1168,13 +1142,10 @@
   grid-template-columns: minmax(0, 1fr) 50px;
   gap: var(--sp-2);
 }
-.health-search > :is(.text-in, .icon-only) {
+.health-search > .icon-only {
   width: 100%;
   height: 50px;
   margin: 0;
-}
-.health-search ::-webkit-search-cancel-button {
-  filter: grayscale(1);
 }
 .health-found button {
   display: flex;
@@ -1266,18 +1237,9 @@
   border-bottom: 0;
 }
 .health-exercise > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4);
   min-height: 60px;
   padding-block: var(--sp-3);
   font-size: 16px;
-  list-style: none;
-  cursor: pointer;
-}
-.health-exercise > summary::-webkit-details-marker {
-  display: none;
 }
 .health-exercise > summary > span {
   min-width: 0;
@@ -1287,14 +1249,6 @@
   display: block;
   color: var(--ink-soft);
   font: 400 13px / 1.6 var(--font-body);
-}
-.health-exercise > summary > svg {
-  flex: none;
-  color: var(--ink-soft);
-  transition: transform 180ms var(--motion-ease);
-}
-.health-exercise[open] > summary > svg {
-  transform: rotate(180deg);
 }
 .ex-fields {
   display: flex;
@@ -1387,7 +1341,7 @@
   margin-top: var(--sp-4);
 }
 /* Heading and its one short link share a line at every width. */
-.health-view .panel-head {
+:is(.health-view .panel-head, .range-head) {
   flex-direction: row;
   align-items: center;
 }

@@ -63,7 +63,7 @@ These change the database in `.env`. Check which one it points to first.
 
 | Command                                               | What it does                                   |
 | ----------------------------------------------------- | ---------------------------------------------- |
-| `bun run db:indexes`                                  | Create or update indexes                       |
+| `bun run db:indexes`                                  | Create or update indexes, and fill old records |
 | `bun run db:prune-stale --dry-run`                    | Count accounts unused for over 90 days         |
 | `bun run db:prune-stale --yes`                        | **Delete** them and their data                 |
 | `bun run db:wipe-account --account-id <id> --dry-run` | Count one account's data                       |
@@ -97,9 +97,14 @@ Use a throwaway account.
 - [ ] Push turns on in Preferences. On iOS, add the app to the Home Screen first.
 - [ ] Download a backup and restore it.
 - [ ] Health shows only its notice until both boxes are ticked. Turning it off leaves no `health_records`.
+- [ ] Sign out. That device gets no more pushes.
 - [ ] A meal reminder sends one push, and none if the meal is already logged.
 - [ ] With Face ID on, clear only the session cookie and reload. The prompt opens by itself.
 - [ ] Delete account refuses a wrong passphrase or phrase. Afterwards no rows remain.
+
+## GitHub actions
+
+Each one is fixed to an exact commit, with its version beside it. Dependabot opens a pull request once a month when there is a newer one. Check its notes, then merge.
 
 ## Run it yourself
 

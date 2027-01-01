@@ -2,7 +2,7 @@ import { errorText } from "@/frontend/lib/error-text";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { useRef, useState } from "react";
 import { monthLog, type Nudge } from "@/lib/nudge";
-import { monthLabel, weekdayLabels } from "@/frontend/lib/data";
+import { dayLabel, monthLabel, weekdayLabels } from "@/frontend/lib/data";
 import { weekdayOf } from "@/lib/daily";
 import { Icon, IconButton } from "./ui";
 
@@ -165,7 +165,7 @@ export function NudgeHistory({
                 className={`nudge-calendar-day${count >= row.target ? " met" : count > 0 ? " growing" : ""}`}
                 aria-pressed={date === day}
                 disabled={date > today}
-                aria-label={`${date}: ${count} ${row.unit}`}
+                aria-label={`${dayLabel(date, true)}: ${count} ${row.unit}`}
                 onClick={() => pickDay(date)}
               >
                 {index + 1}
@@ -179,14 +179,14 @@ export function NudgeHistory({
       </div>
       {draft === null ? (
         <div className="nudge-calendar-total">
-          <strong>{day}</strong>
+          <strong>{dayLabel(day, true)}</strong>
           <span role="status">
             {counts[day] ?? 0} {row.unit}
           </span>
           {day <= today ? (
             <IconButton
               icon="edit"
-              label={t("nudge.editDay", { title: row.title, day })}
+              label={t("nudge.editDay", { title: row.title, day: dayLabel(day, true) })}
               className="ghost-btn sm"
               ref={editRef}
               onClick={() => setDraft(String(counts[day] ?? 0))}
@@ -202,7 +202,7 @@ export function NudgeHistory({
             void saveCount();
           }}
         >
-          <strong>{day}</strong>
+          <strong>{dayLabel(day, true)}</strong>
           <input
             className="text-in nudge-day-count"
             type="number"
@@ -212,7 +212,7 @@ export function NudgeHistory({
             step={1}
             autoFocus
             value={draft}
-            aria-label={t("nudge.dayCount", { day, unit: row.unit })}
+            aria-label={t("nudge.dayCount", { day: dayLabel(day, true), unit: row.unit })}
             aria-invalid={!!error}
             aria-describedby={error ? `nudge-day-error-${row.id}` : undefined}
             onChange={(e) => setDraft(e.target.value)}

@@ -1,3 +1,4 @@
+import { Icon } from "@/frontend/components/ui";
 import { FUEL_MIN_FILLS } from "@/frontend/lib/fuelInsights";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { INCOME_MIN_EVENTS, INCOME_MIN_MONTHS } from "@/frontend/lib/incomeProfile";
@@ -88,7 +89,10 @@ export function Calculations() {
       <p className="panel-sub">{t("calc.lead")}</p>
       {(Object.keys(GROUPS) as GroupId[]).map((group) => (
         <details key={group} className="calc-group">
-          <summary>{t(`calc.${group}`)}</summary>
+          <summary>
+            {t(`calc.${group}`)}
+            <Icon name="chevD" size={16} />
+          </summary>
           <dl className="calc-rows">
             {GROUPS[group].map((id) => (
               <Row key={id} name={t(`calc.${id}`)}>

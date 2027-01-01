@@ -1,5 +1,5 @@
 /**
- * Sync Mongo indexes for the current schema.
+ * Sync Mongo indexes for the current schema, and fill in defaults old rows lack.
  *
  * Wired into the Vercel build command (see vercel.json) so index setup runs
  * once per deploy instead of inside connectDb() on every cold serverless
@@ -11,10 +11,11 @@
  * Requires MONGODB_URI (and optional MONGODB_DB) from the environment.
  */
 
-import { ensureIndexes } from "../src/db/indexes";
+import { backfillDefaults, ensureIndexes } from "../src/db/indexes";
 import { fail, withDb } from "./lib/mongo";
 
 withDb(async (db, dbName) => {
   await ensureIndexes(db);
+  await backfillDefaults(db);
   console.log(`Indexes synced. database=${dbName}`);
 }).catch(fail);

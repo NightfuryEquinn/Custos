@@ -77,8 +77,8 @@ export function useSearchData(address: string, ledger: SearchLedger) {
   const key = ledgerKeyStore.get(address);
   const expenseBase = useMemo(
     () =>
-      complete.expenses ? history.expenses : mergeRecords(ledger.accountExpenses, history.expenses),
-    [history.expenses, ledger.accountExpenses, complete.expenses],
+      complete.expenses ? history.expenses : mergeRecords(ledger.allExpenses, history.expenses),
+    [history.expenses, ledger.allExpenses, complete.expenses],
   );
   const eventBase = useMemo(
     () => (complete.events ? history.events : mergeRecords(ledger.events, history.events)),

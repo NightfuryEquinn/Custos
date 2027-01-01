@@ -42,6 +42,38 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "11.6.0",
+    date: "January 2027",
+    lead: "The same search, dates and folds on every page, with safer notifications and less to download.",
+    highlights: [
+      {
+        icon: "daily",
+        title: "Any Dates in Daily Activity",
+        body: "Activity now has the same date button as your health graphs. Tap a length or pick two days. Each routine folds, so a long time stays easy to read.",
+      },
+      {
+        icon: "list",
+        title: "The Same Controls Everywhere",
+        body: "Every search box has a cross that clears it. To-Do lists use the same plain tabs as other pages, and dates read the same on every page.",
+      },
+      {
+        icon: "bell",
+        title: "Signing Out Stops Notifications",
+        body: "Sign out, or remove a device, and that device gets no more notifications. After signing in again, turn them on in Preferences.",
+      },
+      {
+        icon: "shield",
+        title: "More Reliable Reminders",
+        body: "An event with a very long or mistyped end date can no longer hold up reminders.",
+      },
+      {
+        icon: "wifi-on",
+        title: "Less to Download",
+        body: "Installing takes less than half the data. Your transactions load once, and ticking a habit no longer loads them again. The diagrams in Transparency need internet the first time.",
+      },
+    ],
+  },
+  {
     version: "11.5.0",
     date: "January 2027",
     lead: "Choose any dates on your health graphs, and find your foods on their own page.",

@@ -58,10 +58,11 @@ import {
   walletBudgetsOverlay,
 } from "@/frontend/lib/sync/overlay";
 import {
+  useOutboxEntries,
   usePendingOverlay,
   usePendingSingletonOverlay,
-  useSyncStatus,
 } from "@/frontend/lib/sync/useOutbox";
+import type { EntityKind } from "@/frontend/lib/sync/types";
 import { releaseOrphanedPlanRefs } from "@/frontend/lib/capitals";
 import {
   applyTransferFields,
@@ -69,7 +70,7 @@ import {
   runPacedTransfer,
 } from "@/frontend/lib/category-transfer";
 import { buildCategoryIndex, isIncomeCategory, type CategoryType } from "@/frontend/lib/categories";
-import { CURRENT_MONTH_KEY, clampMonthKey, shiftMonthKey } from "@/frontend/lib/data";
+import { CURRENT_MONTH_KEY, clampMonthKey } from "@/frontend/lib/data";
 import {
   applySavedExpense,
   classifyTx,
@@ -142,13 +143,17 @@ function cloneDefaultCategories(): Category[] {
   }));
 }
 
-/** ISO date at the start of a month key. */
-function monthStartIso(key: string): string {
-  return `${key}-01`;
-}
-
-const EXPENSE_LOOKBACK_MONTHS = 36;
 const LIST_PAGE_LIMIT = 2000;
+
+/** Queued saves that reload transactions, plans and events once they land. */
+const RELOADING_KINDS = new Set<EntityKind>([
+  "expense",
+  "wallet",
+  "walletBudgets",
+  "categories",
+  "event",
+  "capitalPlan",
+]);
 
 /*
  * Reminder events saved before `notifyDetails` existed would email a
@@ -205,7 +210,6 @@ const keys = {
   wallets: (wallet: string) => ["wallets", wallet] as const,
   categories: (wallet: string) => ["categories", wallet] as const,
   expenses: (wallet: string) => ["expenses", wallet] as const,
-  allExpenses: (wallet: string) => ["all-expenses", wallet] as const,
   events: (wallet: string, month: string) => ["events", wallet, month] as const,
   todoLists: (wallet: string) => ["todoLists", wallet] as const,
   capitalPlans: (wallet: string) => ["capitalPlans", wallet] as const,
@@ -463,11 +467,16 @@ export function useLedger(walletAddress: string) {
 
   const month = clampMonthKey(localMonth ?? profileQuery.data?.currentMonth ?? CURRENT_MONTH_KEY);
 
-  const wallets = overlaidWalletsData.map((w) => ({
-    ...w,
-    fundingMode: w.fundingMode ?? "monthly",
-    startingBalance: w.startingBalance ?? 0,
-  }));
+  /* Kept between renders: every money figure below hangs off it. */
+  const wallets = useMemo(
+    () =>
+      overlaidWalletsData.map((w) => ({
+        ...w,
+        fundingMode: w.fundingMode ?? "monthly",
+        startingBalance: w.startingBalance ?? 0,
+      })),
+    [overlaidWalletsData],
+  );
 
   const activeWallet = useMemo(() => {
     if (!wallets.length) return null;
@@ -494,7 +503,8 @@ export function useLedger(walletAddress: string) {
     [wallet],
   );
 
-  const outboxTotal = useSyncStatus(wallet).total;
+  /* Only saves that can change what the effect below reloads: a ticked habit cannot. */
+  const outboxTotal = useOutboxEntries(wallet).filter((e) => RELOADING_KINDS.has(e.entity)).length;
   const prevOutboxTotal = useRef<number | null>(null);
   const loadEventsRef = useRef<
     ((fresh?: boolean, forMonth?: string) => Promise<LedgerEvent[]>) | null
@@ -541,84 +551,11 @@ export function useLedger(walletAddress: string) {
     [capitalPlansQuery.data, overlaidCapitalPlanData],
   );
 
-  const loadExpenses = async (fresh = false) => {
-    const from = monthStartIso(shiftMonthKey(CURRENT_MONTH_KEY, -EXPENSE_LOOKBACK_MONTHS));
-    const cryptoKey = requireKey(wallet);
-    const collected: Awaited<ReturnType<typeof decodeExpense>>[] = [];
-    let before: string | undefined;
-    let beforeId: string | undefined;
-
-    for (;;) {
-      const page = await api.expenses.list(
-        {
-          from,
-          limit: LIST_PAGE_LIMIT,
-          before,
-          beforeId,
-        },
-        { fresh },
-      );
-      const decoded = await Promise.all(page.expenses.map((e) => decodeExpense(e, cryptoKey)));
-      collected.push(...decoded);
-      if (!page.hasMore || !page.nextBefore) break;
-      before = page.nextBefore;
-      beforeId = page.nextBeforeId ?? undefined;
-      /* Cap: LIST_PAGE_LIMIT * 5 = 10,000 rows across all wallets (~36-month window). */
-      if (collected.length >= LIST_PAGE_LIMIT * 5) break;
-    }
-
-    return collected;
-  };
-
-  const expensesQuery = useQuery({
-    queryKey: keys.expenses(wallet),
-    queryFn: () => loadExpenses(),
-    /* queryFn only needs requireKey(wallet) (cryptoReady) — it fetches by
-       date range with no wallet or category filter (that filtering happens
-       client-side below), so profile/wallets/categories were pure waterfall. */
-    enabled: cryptoReady,
-  });
-
-  /* Pending offline creates/updates/deletes layered on top of the
-     server-derived rows — see src/frontend/lib/sync/overlay.ts. Rebuilt
-     from the durable outbox on every render, so it survives a reload while
-     still offline (unlike an in-memory optimistic patch). */
-  const overlaidExpenseData = usePendingOverlay(
-    wallet,
-    expensesQuery.data,
-    ledgerKeyStore.get(wallet),
-    expenseOverlay,
-  );
-
-  /* Was a bare .map() in the render body — re-running over up to 10,000 rows
-     on every LedgerApp render (any modal open, any FAB toggle), not just
-     when the underlying data actually changed. */
-  const decodedExpenses = useMemo(
-    () =>
-      overlaidExpenseData.map((e) => ({
-        ...e,
-        kind: e.kind ?? "expense",
-        recurring: normalizeRecurring(e.recurring),
-      })),
-    [overlaidExpenseData],
-  );
-  /* Null plans means "not loaded", not "no plans exist" — healing against an
-     empty roster would strip every live assignment. */
-  const allExpenses = useMemo(
-    () => (livePlans ? releaseOrphanedPlanRefs(decodedExpenses, livePlans) : decodedExpenses),
-    [decodedExpenses, livePlans],
-  );
-  const expenses = useMemo(
-    () => (activeWallet ? allExpenses.filter((e) => e.walletId === activeWallet.id) : []),
-    [allExpenses, activeWallet],
-  );
-
   /*
-   * Full account expense history (no `from` / wallet filter on the API). Used for
-   * piggy balances, usedSubIds, starting-mode wallet balance, exports and backups, so it
-   * has no row cap: a cut-off list would be a silently incomplete backup.
+   * Every transaction on the account: no date or wallet filter, and no row cap. Balances,
+   * usedSubIds, exports and backups read it, so a cut-off list would be silently wrong.
    */
-  const loadAllExpenses = async (fresh = false) => {
+  const loadExpenses = async (fresh = false) => {
     const cryptoKey = requireKey(wallet);
     const collected: Awaited<ReturnType<typeof decodeExpense>>[] = [];
     let before: string | undefined;
@@ -636,12 +573,11 @@ export function useLedger(walletAddress: string) {
     return collected;
   };
 
-  const allExpensesQuery = useQuery({
-    queryKey: keys.allExpenses(wallet),
-    queryFn: () => loadAllExpenses(),
-    /* No wallet/category filter on this fetch either — see expensesQuery. */
+  const expensesQuery = useQuery({
+    queryKey: keys.expenses(wallet),
+    queryFn: () => loadExpenses(),
+    /* Needs only the key, so it does not wait for the profile, wallets or categories. */
     enabled: cryptoReady,
-    staleTime: 5 * 60 * 1000,
   });
 
   /* A queued save is refetched before its POST lands, so that read can return
@@ -655,12 +591,11 @@ export function useLedger(walletAddress: string) {
     if (prev === null || outboxTotal >= prev) return;
     void queryClient
       .fetchQuery({
-        queryKey: keys.allExpenses(wallet),
-        queryFn: () => loadAllExpenses(true),
+        queryKey: keys.expenses(wallet),
+        queryFn: () => loadExpenses(true),
         staleTime: 0,
       })
       .catch(() => {});
-    void queryClient.invalidateQueries({ queryKey: keys.expenses(wallet) });
     void queryClient.invalidateQueries({ queryKey: keys.capitalPlans(wallet) });
     /* The open month and the current month are what Budgets and Home read.
        A fresh read skips the stale offline copy. If it fails, the optimistic
@@ -684,66 +619,56 @@ export function useLedger(walletAddress: string) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- loaders are recreated each render; only the queue size should retrigger
   }, [outboxTotal, queryClient, wallet]);
 
-  /* Same overlay as expensesQuery above — without it, an expense created or
-     edited offline would show in the windowed ledger list but silently miss
-     piggy balances, starting-mode wallet balance, and usedSubIds, all of
-     which read from this unbounded query instead. */
-  const overlaidAllExpenseData = usePendingOverlay(
+  /* Pending offline creates/updates/deletes layered on top of the
+     server-derived rows — see src/frontend/lib/sync/overlay.ts. Rebuilt
+     from the durable outbox on every render, so it survives a reload while
+     still offline (unlike an in-memory optimistic patch). */
+  const overlaidExpenseData = usePendingOverlay(
     wallet,
-    allExpensesQuery.data,
+    expensesQuery.data,
     ledgerKeyStore.get(wallet),
     expenseOverlay,
   );
 
-  /* Decode + heal once, shared by savingsTxns and balanceExpenses below —
-     these used to each redo the same map + releaseOrphanedPlanRefs pass over
-     up to 40,000 rows independently. */
-  const allExpensesHealed = useMemo(() => {
-    const decoded = overlaidAllExpenseData.map((e) => ({
+  /* Null plans means "not loaded", not "no plans exist" — healing against an
+     empty roster would strip every live assignment. */
+  const allExpenses = useMemo(() => {
+    const decoded = overlaidExpenseData.map((e) => ({
       ...e,
       kind: e.kind ?? "expense",
       recurring: normalizeRecurring(e.recurring),
     }));
     return livePlans ? releaseOrphanedPlanRefs(decoded, livePlans) : decoded;
-  }, [overlaidAllExpenseData, livePlans]);
+  }, [overlaidExpenseData, livePlans]);
+
+  /** The open wallet's transactions. */
+  const expenses = useMemo(
+    () => (activeWallet ? allExpenses.filter((e) => e.walletId === activeWallet.id) : []),
+    [allExpenses, activeWallet],
+  );
 
   const savingsTxns = useMemo(
     () =>
-      allExpensesHealed.filter((e) => {
+      allExpenses.filter((e) => {
         if (activeWallet && e.walletId !== activeWallet.id) return false;
         const cls = classifyTx(e, categoryIndex);
         return cls === "savings" || cls === "withdrawal";
       }),
-    [allExpensesHealed, categoryIndex, activeWallet],
-  );
-
-  const balanceExpenses = useMemo(
-    () => (activeWallet ? allExpensesHealed.filter((e) => e.walletId === activeWallet.id) : []),
-    [allExpensesHealed, activeWallet],
+    [allExpenses, categoryIndex, activeWallet],
   );
 
   /**
-   * Subcategories with transaction history, across full history and every
-   * wallet. A category holding any of these is archived rather than deleted, so
-   * its past transactions keep resolving to the right type.
+   * Subcategories with transaction history, in every wallet. A category holding any of these is
+   * archived rather than deleted, so its past transactions keep resolving to the right type.
    *
-   * `allExpensesQuery` fetches with no `from` and no `walletId`, so its rows are
-   * every expense on the account — which is the point. Deriving this from the
-   * windowed, wallet-scoped `expenses` let a category whose deposits sat in
-   * another wallet or predated the lookback be hard-deleted, silently
-   * reclassifying that history as spending and dropping its balance out of
-   * Piggies entirely.
-   *
-   * Null while the unbounded query is still in flight: retire helpers refuse
-   * rather than hard-deleting (or archiving) on a partial answer.
+   * Null while the transactions are still loading: retire helpers refuse rather than
+   * hard-deleting (or archiving) on a partial answer.
    */
-  const usedSubIds = useMemo(() => {
-    if (allExpensesQuery.data === undefined) return null;
-    const subs = new Set(overlaidAllExpenseData.map((e) => e.sub));
-    for (const e of overlaidExpenseData) subs.add(e.sub);
-
-    return subs;
-  }, [allExpensesQuery.data, overlaidAllExpenseData, overlaidExpenseData]);
+  const usedSubIds = useMemo(
+    () =>
+      expensesQuery.data === undefined ? null : new Set(overlaidExpenseData.map((e) => e.sub)),
+    [expensesQuery.data, overlaidExpenseData],
+  );
 
   const loadEvents = async (fresh = false, forMonth = month) => {
     /*
@@ -891,7 +816,7 @@ export function useLedger(walletAddress: string) {
   /*
    * Vehicles are account-scoped, not wallet-scoped, and fuel history is small
    * relative to transaction volume — an unbounded fetch stays cheap in practice,
-   * same reasoning as the allExpensesQuery above.
+   * same reasoning as the expensesQuery above.
    */
   const loadVehicleFills = async (fresh = false) => {
     const cryptoKey = requireKey(wallet);
@@ -1172,13 +1097,11 @@ export function useLedger(walletAddress: string) {
       const seriesHmacKey = requireSeriesKey(wallet);
 
       if (data.id) {
-        /* Overlay-aware, not the raw query caches — an expense created
-           offline isn't in either cache until its own create confirms, so
+        /* Overlay-aware, not the raw query cache — an expense created
+           offline isn't in it until its own create confirms, so
            reading the raw data here made editing it while still offline
            fall through to a doomed direct network call instead of queueing. */
-        const existing =
-          overlaidExpenseData.find((e) => e.id === data.id) ??
-          overlaidAllExpenseData.find((e) => e.id === data.id);
+        const existing = overlaidExpenseData.find((e) => e.id === data.id);
 
         if (existing) {
           /* Safe to queue offline only when the expense being edited is not
@@ -1247,13 +1170,10 @@ export function useLedger(walletAddress: string) {
     onSuccess: ({ expense, deletedIds, endedIds, queued }, variables) => {
       const fold = (prev: Expense[] = []) => applySavedExpense(prev, expense, deletedIds, endedIds);
       const nextExpenses = fold(queryClient.getQueryData<Expense[]>(keys.expenses(wallet)));
-      queryClient.setQueryData<Expense[]>(keys.expenses(wallet), nextExpenses);
-      /* Piggies and balances read this list, so the saved row must live here too:
-         a queued write refetches before its POST lands and would otherwise
-         bring back the old rows once the outbox overlay drops the entry. */
-      queryClient.setQueryData<Expense[]>(keys.allExpenses(wallet), (prev) => prev && fold(prev));
+      /* Never the whole list on its own: a list that has not loaded stays unloaded. */
+      queryClient.setQueryData<Expense[]>(keys.expenses(wallet), (prev) => prev && nextExpenses);
       /* A queued write is refetched by the outbox-drain effect once it lands. */
-      if (!queued) void queryClient.invalidateQueries({ queryKey: keys.allExpenses(wallet) });
+      if (!queued) void queryClient.invalidateQueries({ queryKey: keys.expenses(wallet) });
       if (!variables.id) {
         setMonthMutation.mutate(expense.date.slice(0, 7));
       }
@@ -1329,10 +1249,9 @@ export function useLedger(walletAddress: string) {
         }
         return prev.filter((e) => e.id !== id);
       };
-      queryClient.setQueryData<Expense[]>(keys.expenses(wallet), drop);
-      queryClient.setQueryData<Expense[]>(keys.allExpenses(wallet), (prev) => prev && drop(prev));
+      queryClient.setQueryData<Expense[]>(keys.expenses(wallet), (prev) => prev && drop(prev));
       /* A queued (scopeless) delete is refetched by the outbox-drain effect once it lands. */
-      if (opts?.scope) void queryClient.invalidateQueries({ queryKey: keys.allExpenses(wallet) });
+      if (opts?.scope) void queryClient.invalidateQueries({ queryKey: keys.expenses(wallet) });
     },
   });
 
@@ -1762,15 +1681,11 @@ export function useLedger(walletAddress: string) {
       queryClient.setQueryData<CapitalPlan[]>(keys.capitalPlans(wallet), (prev = []) =>
         prev.filter((p) => p.id !== id),
       );
-      /* Mirror the server's release into both expense caches so piggy balances
-         recover now rather than after savingsAll's staleTime: `expenses` is
-         windowed and feeds Insights, `savingsAll` is full history and feeds
-         Piggies and the Capitals pot. */
-      const release = (prev: Expense[] = []) =>
-        prev.map((e) => (e.capitalPlanId === id ? { ...e, capitalPlanId: undefined } : e));
+      /* Mirror the server's release, so piggy balances recover now. */
+      const release = (prev?: Expense[]) =>
+        prev?.map((e) => (e.capitalPlanId === id ? { ...e, capitalPlanId: undefined } : e));
       queryClient.setQueryData<Expense[]>(keys.expenses(wallet), release);
-      queryClient.setQueryData<Expense[]>(keys.allExpenses(wallet), release);
-      void queryClient.invalidateQueries({ queryKey: keys.allExpenses(wallet) });
+      void queryClient.invalidateQueries({ queryKey: keys.expenses(wallet) });
     },
   });
 
@@ -1967,7 +1882,6 @@ export function useLedger(walletAddress: string) {
     capitalPlansQuery,
     vehiclesQuery,
     vehicleFillsQuery,
-    allExpensesQuery,
     daily.query,
     daily.timezoneQuery,
     nudges.query,
@@ -1990,7 +1904,6 @@ export function useLedger(walletAddress: string) {
       wallets: { queryKey: keys.wallets(wallet), queryFn: () => loadWallets(true) },
       categories: { queryKey: keys.categories(wallet), queryFn: () => loadCategories(true) },
       expenses: { queryKey: keys.expenses(wallet), queryFn: () => loadExpenses(true) },
-      allExpenses: { queryKey: keys.allExpenses(wallet), queryFn: () => loadAllExpenses(true) },
       capitalPlans: { queryKey: keys.capitalPlans(wallet), queryFn: () => loadCapitalPlans(true) },
       events: { queryKey: keys.events(wallet, month), queryFn: () => loadEvents(true) },
       todoLists: { queryKey: keys.todoLists(wallet), queryFn: () => loadTodoLists(true) },
@@ -2048,10 +1961,7 @@ export function useLedger(walletAddress: string) {
     }) => {
       const cryptoKey = requireKey(wallet);
       const seriesHmacKey = requireSeriesKey(wallet);
-      const matching = expensesMatchingSubs(
-        allExpensesQuery.data ?? [],
-        new Set(args.sourceSubIds),
-      );
+      const matching = expensesMatchingSubs(expensesQuery.data ?? [], new Set(args.sourceSubIds));
       const clearCapital = args.destType !== "savings";
 
       const result = await runPacedTransfer(
@@ -2078,12 +1988,11 @@ export function useLedger(walletAddress: string) {
 
       if (result.completed.length) {
         const doneIds = new Set(result.completed.map((e) => e.id));
-        const apply = (prev: Expense[] = []) =>
-          prev.map((e) =>
+        const apply = (prev?: Expense[]) =>
+          prev?.map((e) =>
             doneIds.has(e.id) ? applyTransferFields(e, args.destSubId, args.destType) : e,
           );
         queryClient.setQueryData<Expense[]>(keys.expenses(wallet), apply);
-        queryClient.setQueryData<Expense[]>(keys.allExpenses(wallet), apply);
       }
 
       if (result.remaining.length) {
@@ -2137,7 +2046,7 @@ export function useLedger(walletAddress: string) {
     },
     [
       wallet,
-      allExpensesQuery.data,
+      expensesQuery.data,
       queryClient,
       overlaidWalletsData,
       saveWalletMutation,
@@ -2156,7 +2065,7 @@ export function useLedger(walletAddress: string) {
         ["nav.daily", daily.query],
         ["nav.nudge", nudges.query],
         ["nav.group.health", health.query],
-        ["nav.piggies", allExpensesQuery],
+        ["nav.piggies", expensesQuery],
         ["nav.capitals", capitalPlansQuery],
         ["nav.vehicles", vehiclesQuery],
         ["vehicle.logs", vehicleFillsQuery],
@@ -2177,12 +2086,10 @@ export function useLedger(walletAddress: string) {
     wallets,
     activeWallet,
     allExpenses,
-    accountExpenses: allExpensesHealed,
     expenses,
     savingsTxns,
-    balanceExpenses,
     usedSubIds,
-    savingsLoading: allExpensesQuery.isLoading,
+    savingsLoading: expensesQuery.isLoading,
     events: overlaidEventData,
     homeEvents: month === CURRENT_MONTH_KEY ? overlaidEventData : overlaidHomeEventData,
     eventsLoading: eventsQuery.isLoading,

@@ -1,3 +1,4 @@
+import { Icon } from "@/frontend/components/ui";
 import { errorText } from "@/frontend/lib/error-text";
 import { getLocale } from "@/lib/i18n";
 import { TRANSPARENCY_ZH } from "@/lib/i18n/messages/transparency";
@@ -493,6 +494,7 @@ export const COLLECTIONS: CollectionDoc[] = [
         value: "base64",
         note: "required verbatim to encrypt each push payload",
       },
+      { key: "deviceId?", value: "device cookie id" },
       { key: "userAgent?", value: "client metadata" },
       { key: "createdAt / lastSeenAt", value: "ISO dates" },
     ],
@@ -795,7 +797,10 @@ export function Transparency() {
         className="panel editorial-details"
         onToggle={(event) => setShowDiagrams(event.currentTarget.open)}
       >
-        <summary>{t("transparency.technical")}</summary>
+        <summary>
+          {t("transparency.technical")}
+          <Icon name="chevD" size={16} />
+        </summary>
         <div className="transparency-diagram-stack">
           <section>
             <h2 data-animate="fade-up">{t("transparency.fields")}</h2>

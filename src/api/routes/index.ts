@@ -1,6 +1,6 @@
 import { ensureDb } from "@/api/middleware/db";
 import { globalRateLimit } from "@/api/middleware/rate-limit";
-import { securityHeaders } from "@/api/middleware/security";
+import { sameOrigin, securityHeaders } from "@/api/middleware/security";
 import { Hono } from "hono";
 import { authRoutes } from "./auth";
 import { budgetAlertsRoutes } from "./budget-alerts";
@@ -26,6 +26,7 @@ export function createApiRoutes() {
   const api = new Hono();
 
   api.use("*", securityHeaders);
+  api.use("*", sameOrigin);
   /* ensureDb before the rate limiter: on a cold isolate isDbConnected() is
      false until the DB connects, so a rate limiter mounted first silently
      used a per-isolate memory bucket that isn't actually shared. */

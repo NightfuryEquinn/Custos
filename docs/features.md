@@ -41,7 +41,7 @@ What each page does, and the rules that are easy to miss.
 
 ## Habits
 
-**Daily.** Routines for every day, chosen days or once a week.
+**Daily.** Routines for every day, chosen days or once a week. Activity shows any dates, one fold per routine, and past days can be ticked there.
 
 - Each tick gives 10 points. Each routine has its own streak.
 - Past days can be corrected. Future days and paused periods cannot.
@@ -88,7 +88,8 @@ Speed is optional and makes the burn closer. Walking, hiking, jogging and runnin
 - **Unlock** with a device passphrase, or Face ID / Touch ID. A forgotten passphrase can be reset with the recovery phrase.
 - **Stay unlocked** is optional, per device, and lasts 12 hours.
 - **Backup** is one encrypted file with everything. Restoring adds what is missing and keeps what is newer. Transactions, schedule and to-do lists also export to CSV and import back whole; importing twice adds nothing. Wallets, budgets, goals, category looks, Big Expenses, Vehicles, Daily, Reflections, Nudges and settings are only in the backup. Savings and health CSVs are reports and cannot be imported. The health CSV has one row per logged day and shows only after the health notice is accepted.
-- **Offline**: daily edits queue and sync later. Wallet admin and recurring-series edits need a connection.
+- **Offline**: daily edits queue and sync later. Wallet admin and recurring-series edits need a connection. The diagrams in Transparency need one the first time.
+- **Sign out** also stops notifications on that device. Removing a device does the same for that device. They must be turned on again after signing in.
 - **Delete account** needs the passphrase and the recovery phrase.
 - **Statistics** are sent only if you turn them on.
 - **Transparency** lists every stored field and how every figure is worked out. The text is in `src/lib/i18n/messages/calculations.ts`. Update it when a formula changes.

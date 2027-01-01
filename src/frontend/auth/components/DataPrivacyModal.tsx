@@ -505,7 +505,10 @@ export function DataPrivacyModal({
               <p className="dm-lead">{t(healthOn ? "privacy.healthOn" : "privacy.healthOff")}</p>
             )}
             <details className="health-more">
-              <summary>{t("privacy.healthNotice")}</summary>
+              <summary>
+                {t("privacy.healthNotice")}
+                <Icon name="chevD" size={16} />
+              </summary>
               <HealthNotice />
             </details>
             {healthOn ? (

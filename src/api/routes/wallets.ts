@@ -70,27 +70,17 @@ async function migrateLegacyData(accountId: string) {
     { $set: { walletId: insertedId } },
   );
 
-  await financialWallets.updateMany(
-    { accountId, fundingMode: { $exists: false } },
-    { $set: { fundingMode: "monthly" } },
-  );
-
-  await expenses.updateMany({ accountId, kind: { $exists: false } }, { $set: { kind: "expense" } });
-
   const created = await financialWallets.findOne({ _id: insertedId });
   return created ? [created] : [];
 }
 
 async function getUserWallets(accountId: string) {
   await migrateLegacyData(accountId);
-  const { financialWallets, expenses } = getCollections(getDb());
-  await financialWallets.updateMany(
-    { accountId, fundingMode: { $exists: false } },
-    { $set: { fundingMode: "monthly" } },
-  );
-  await expenses.updateMany({ accountId, kind: { $exists: false } }, { $set: { kind: "expense" } });
 
-  return financialWallets.find({ accountId }).sort({ createdAt: 1 }).toArray();
+  return getCollections(getDb())
+    .financialWallets.find({ accountId })
+    .sort({ createdAt: 1 })
+    .toArray();
 }
 
 async function findOwnedWallet(accountId: string, walletId: string) {

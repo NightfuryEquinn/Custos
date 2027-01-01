@@ -222,12 +222,12 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
     ledger.daily,
     ledger.nudges,
     ledger.health,
-    ledger.isLoading || ledger.usedSubIds === null ? null : ledger.accountExpenses,
+    ledger.isLoading || ledger.usedSubIds === null ? null : ledger.allExpenses,
     ledger.categoryIndex,
   );
   const liveExpenseIds = useMemo(
-    () => new Set([...ledger.allExpenses, ...ledger.accountExpenses].map((e) => e.id)),
-    [ledger.allExpenses, ledger.accountExpenses],
+    () => new Set(ledger.allExpenses.map((e) => e.id)),
+    [ledger.allExpenses],
   );
   const { view, setView, noteLoaded } = useJournalNavigation();
   const masthead = useRef<HTMLDivElement>(null);
@@ -797,7 +797,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
         address: account.address,
         wallets,
         categories: ledger.categoryIndex.allCategories,
-        expenses: ledger.accountExpenses,
+        expenses: ledger.allExpenses,
         events: scheduleEvents,
         todoLists: ledger.todoLists,
         capitalPlans: ledger.capitalPlans,
@@ -1151,7 +1151,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                   account={account}
                   onSignOut={onSignOut}
                   signingOut={signingOut}
-                  expenses={ledger.offlineDataReady ? ledger.accountExpenses : null}
+                  expenses={ledger.offlineDataReady ? ledger.allExpenses : null}
                   todoLists={ledger.todoLists}
                   wallets={wallets}
                   categoryIndex={ledger.categoryIndex}
@@ -1295,7 +1295,6 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                   <Overview
                     {...viewProps}
                     refreshedAt={ledger.refreshedAt}
-                    balanceExpenses={ledger.balanceExpenses}
                     todoLists={ledger.todoLists}
                     events={ledger.homeEvents}
                     level={
@@ -1434,12 +1433,7 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                   />
                 )}
                 {view === "insights" && (
-                  <Insights
-                    {...viewProps}
-                    capitalPlans={ledger.capitalPlans}
-                    setMonth={setMonth}
-                    balanceExpenses={ledger.balanceExpenses}
-                  />
+                  <Insights {...viewProps} capitalPlans={ledger.capitalPlans} setMonth={setMonth} />
                 )}
                 {view === "transparency" && <Transparency />}
               </JournalViewContent>

@@ -15,6 +15,7 @@ import {
   setSessionCookie,
   verifyAuthSignature,
 } from "@/api/lib/auth";
+import { dropSessionPush } from "@/api/lib/push";
 import { badRequest, forbidden, notFound, unauthorized } from "@/api/lib/errors";
 import { authChallengeRateLimit, authVerifyRateLimit } from "@/api/middleware/rate-limit";
 import type { SessionVariables } from "@/api/middleware/session";
@@ -199,13 +200,14 @@ authRoutes.post("/logout", async (c) => {
     const now = new Date();
     /* Same match as sessionAuth, so a cookie still inside the rotation grace
        window (prevTokenHash) also revokes its session. */
-    await sessions.updateOne(
+    const session = await sessions.findOneAndUpdate(
       {
         $or: [{ tokenHash }, { prevTokenHash: tokenHash, prevTokenValidUntil: { $gt: now } }],
         revokedAt: { $exists: false },
       },
       { $set: { revokedAt: now } },
     );
+    if (session?.accountId) await dropSessionPush(session.accountId, session);
   }
   clearSessionCookie(c);
   return c.json({ ok: true });
@@ -241,7 +243,7 @@ authRoutes.get("/sessions", sessionAuth, async (c) => {
 authRoutes.delete("/sessions", sessionAuth, async (c) => {
   const accountId = c.get("accountId");
   const sessionId = c.get("sessionId");
-  const { sessions, users } = getCollections(getDb());
+  const { sessions, users, pushSubscriptions } = getCollections(getDb());
   const user = await users.findOne({ _id: new ObjectId(accountId) });
 
   await sessions.updateMany(
@@ -252,6 +254,12 @@ authRoutes.delete("/sessions", sessionAuth, async (c) => {
     },
     { $set: { revokedAt: new Date() } },
   );
+  /* A row with no device id goes too; this device adds its own again when the app next opens. */
+  const deviceId = readDeviceId(c);
+  await pushSubscriptions.deleteMany({
+    accountId,
+    ...(deviceId ? { deviceId: { $ne: deviceId } } : {}),
+  });
 
   return c.json({ ok: true });
 });
@@ -268,7 +276,7 @@ authRoutes.delete("/sessions/:id", sessionAuth, async (c) => {
 
   const { sessions, users } = getCollections(getDb());
   const user = await users.findOne({ _id: new ObjectId(accountId) });
-  const result = await sessions.updateOne(
+  const revoked = await sessions.findOneAndUpdate(
     {
       _id: new ObjectId(targetId),
       ...sessionOwnershipFilter(accountId, user?.address),
@@ -277,13 +285,14 @@ authRoutes.delete("/sessions/:id", sessionAuth, async (c) => {
     { $set: { revokedAt: new Date() } },
   );
 
-  if (result.matchedCount === 0) notFound("Session not found");
+  if (!revoked) notFound("Session not found");
+  await dropSessionPush(accountId, revoked);
   return c.json({ ok: true });
 });
 
 authRoutes.post("/clear", sessionAuth, async (c) => {
   const accountId = c.get("accountId");
-  const { sessions, users } = getCollections(getDb());
+  const { sessions, users, pushSubscriptions } = getCollections(getDb());
   const user = await users.findOne({ _id: new ObjectId(accountId) });
   const now = new Date();
 
@@ -294,6 +303,7 @@ authRoutes.post("/clear", sessionAuth, async (c) => {
     },
     { $set: { revokedAt: now } },
   );
+  await pushSubscriptions.deleteMany({ accountId });
 
   clearSessionCookie(c);
   return c.json({ ok: true, cleared: ["session", "cookie"] });

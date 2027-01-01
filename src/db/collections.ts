@@ -147,6 +147,8 @@ type PushSubscriptionDocument = {
   _id: ObjectId;
   accountId: string;
   endpoint: string;
+  /** The browser profile it belongs to, so signing that device out also stops its notifications. */
+  deviceId?: string;
   keys: { p256dh: string; auth: string };
   userAgent?: string;
   createdAt: Date;

@@ -6,7 +6,6 @@ export type RefreshResource =
   | "wallets"
   | "categories"
   | "expenses"
-  | "allExpenses"
   | "capitalPlans"
   | "daily"
   | "nudges"
@@ -22,7 +21,6 @@ export const PAGE_REFRESH_RESOURCES: Record<ViewId, readonly RefreshResource[]> 
     "wallets",
     "categories",
     "expenses",
-    "allExpenses",
     "capitalPlans",
     "events",
     "todoLists",
@@ -41,12 +39,12 @@ export const PAGE_REFRESH_RESOURCES: Record<ViewId, readonly RefreshResource[]> 
   recurring: ["wallets", "categories", "expenses", "capitalPlans"],
   budgets: ["wallets", "categories", "expenses", "capitalPlans", "events"],
   calculator: ["wallets", "categories"],
-  categories: ["categories", "expenses", "allExpenses"],
+  categories: ["categories", "expenses"],
   schedule: ["wallets", "events"],
   todos: ["todoLists"],
-  piggies: ["wallets", "categories", "allExpenses", "capitalPlans"],
-  capitals: ["wallets", "categories", "allExpenses", "capitalPlans"],
-  vehicles: ["wallets", "vehicles", "vehicleFills", "expenses", "allExpenses"],
+  piggies: ["wallets", "categories", "expenses", "capitalPlans"],
+  capitals: ["wallets", "categories", "expenses", "capitalPlans"],
+  vehicles: ["wallets", "vehicles", "vehicleFills", "expenses"],
   insights: ["wallets", "categories", "expenses", "capitalPlans", "fx"],
   transparency: [],
 };

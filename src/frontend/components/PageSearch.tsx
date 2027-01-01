@@ -1,5 +1,5 @@
 import { useT } from "@/frontend/lib/hooks/useT";
-import { Icon, IconButton } from "@/frontend/components/ui";
+import { SearchField, Icon, IconButton } from "@/frontend/components/ui";
 import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { useModalMotion } from "@/frontend/lib/animate";
 import { useSearchData } from "@/frontend/lib/search/useSearchData";
@@ -153,40 +153,37 @@ function SearchDialog({ address, ledger, setOpen, onSelect }: SearchProps) {
           </button>
         </div>
         <div className="global-search-controls">
-          <div className="journal-search">
-            <Icon name="search" />
-            <input
-              role="combobox"
-              aria-label={t("search.title")}
-              aria-autocomplete="list"
-              aria-expanded="true"
-              aria-controls="global-search-results"
-              aria-activedescendant={visible[selected] ? `search-result-${selected}` : undefined}
-              placeholder={t("search.placeholder")}
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setActive(0);
-                setLimit(40);
-              }}
-              onKeyDown={(event) => {
-                if (event.nativeEvent.isComposing) return;
-                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                  event.preventDefault();
-                  setActive(
-                    Math.max(
-                      0,
-                      Math.min(visible.length - 1, selected + (event.key === "ArrowDown" ? 1 : -1)),
-                    ),
-                  );
-                }
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  go(selected);
-                }
-              }}
-            />
-          </div>
+          <SearchField
+            role="combobox"
+            aria-label={t("search.title")}
+            aria-autocomplete="list"
+            aria-expanded="true"
+            aria-controls="global-search-results"
+            aria-activedescendant={visible[selected] ? `search-result-${selected}` : undefined}
+            placeholder={t("search.placeholder")}
+            value={query}
+            onChange={(next) => {
+              setQuery(next);
+              setActive(0);
+              setLimit(40);
+            }}
+            onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) return;
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                setActive(
+                  Math.max(
+                    0,
+                    Math.min(visible.length - 1, selected + (event.key === "ArrowDown" ? 1 : -1)),
+                  ),
+                );
+              }
+              if (event.key === "Enter") {
+                event.preventDefault();
+                go(selected);
+              }
+            }}
+          />
           <OptionPicker
             options={groupOptions}
             label={t("search.type")}

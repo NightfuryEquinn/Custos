@@ -1,6 +1,6 @@
 import { touchScreen } from "@/frontend/lib/animate";
 import { errorText } from "@/frontend/lib/error-text";
-import { Icon, IconButton } from "@/frontend/components/ui";
+import { SearchField, Icon, IconButton } from "@/frontend/components/ui";
 import { fmtNumber } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
@@ -156,7 +156,10 @@ function FoodFields({
         <p className="fld-hint">{t("food.perServing")}</p>
         <div className="health-trio">{MAIN.map(box)}</div>
         <details className="health-more">
-          <summary>{t("meals.moreNutrients")}</summary>
+          <summary>
+            {t("meals.moreNutrients")}
+            <Icon name="chevD" size={16} />
+          </summary>
           <div className="health-pair">{MORE.map(box)}</div>
         </details>
       </div>
@@ -418,17 +421,14 @@ export function FoodFinder({
         {label}
       </label>
       <div className="health-search">
-        <input
+        <SearchField
           id={`${uid}-find`}
-          className="text-in"
-          type="search"
-          autoComplete="off"
           maxLength={80}
           placeholder={t("food.find")}
           autoFocus={autoFocus && !touchScreen()}
           value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
+          onChange={(next) => {
+            setQuery(next);
             resetLookup();
           }}
           onKeyDown={(event) => {

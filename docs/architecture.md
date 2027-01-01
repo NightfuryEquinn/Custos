@@ -34,6 +34,8 @@ src/
 
 The wallet address is used only to sign in. Records belong to an opaque `accountId`. If a device last used Face ID, a lapsed session goes straight to that prompt. Signing out stops this.
 
+Each push subscription belongs to the device that turned it on. Sign out, remove device, sign out others and clear all delete it. Changes sent from another website are refused (`src/api/middleware/security.ts`).
+
 ## Encryption
 
 - Records are encrypted in the browser with **AES-256-GCM**. The key comes from a wallet signature over a fixed message and never leaves the device.
@@ -48,7 +50,7 @@ Call it **encrypted cloud sync**. Do not say "data stays on your device".
 
 ## Database
 
-Default name is `ledger`. Schemas are in `src/schemas/`, collections in `src/db/collections.ts`, indexes in `src/db/indexes.ts`. Run `bun run db:indexes` once on a new database. Vercel builds run it for you.
+Default name is `ledger`. Schemas are in `src/schemas/`, collections in `src/db/collections.ts`, indexes in `src/db/indexes.ts`. Run `bun run db:indexes` once on a new database. Vercel builds run it for you. It also fills in fields that old records lack.
 
 ### Records
 
@@ -94,7 +96,7 @@ None of this is encrypted by the browser.
 
 ## API
 
-All routes start with `/api`. All need a session, except `/health`, `/push/public-key`, sign-in, logout and cron. Expenses, events and fuel logs page with `limit` and `before`.
+All routes start with `/api`. All need a session, except `/health`, `/push/public-key`, sign-in, logout and cron. Expenses, events and fuel logs page with `limit` and `before`. Daily completions page with `paged=1` and `after`; without `paged` they come whole, for older installs.
 
 | Route                                                             | Use                                                        |
 | ----------------------------------------------------------------- | ---------------------------------------------------------- |

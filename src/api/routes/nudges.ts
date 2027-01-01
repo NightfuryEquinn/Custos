@@ -137,10 +137,11 @@ nudgesRoutes.get("/:id/check-ins", async (c) => {
       month: monthKeySchema.optional(),
       day: isoDateSchema.optional(),
       cursor: z.string().optional(),
+      limit: z.coerce.number().int().min(1).max(500).optional().default(50),
     })
     .safeParse(c.req.query());
   if (!query.success) badRequest("Invalid history filter");
-  const { month, day, cursor } = query.data;
+  const { month, day, cursor, limit } = query.data;
   /* Cursor is `day|seq|id`: the last row of the previous page, in the order below. */
   const before = cursor?.split("|");
   if (
@@ -167,14 +168,14 @@ nudgesRoutes.get("/:id/check-ins", async (c) => {
         : {}),
     })
     .sort({ day: -1, seq: -1, _id: -1 })
-    .limit(51)
+    .limit(limit + 1)
     .toArray();
-  const page = docs.slice(0, 50);
+  const page = docs.slice(0, limit);
   const last = page.at(-1);
   return c.json({
     events: serializeDocs(page),
     cursor:
-      docs.length > 50 && last ? `${last.day}|${last.seq ?? 0}|${last._id.toHexString()}` : null,
+      docs.length > limit && last ? `${last.day}|${last.seq ?? 0}|${last._id.toHexString()}` : null,
   });
 });
 

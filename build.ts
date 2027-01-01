@@ -9,6 +9,7 @@ await rm(outdir, { recursive: true, force: true });
 const entrypoints = [...new Bun.Glob("src/**/*.html").scanSync()];
 
 const frontend = await Bun.build({
+  metafile: true,
   entrypoints,
   outdir,
   minify: true,
@@ -191,10 +192,33 @@ console.log(
   ` ${path.relative(root, fontsDestDir)}/*  ${fontCount} font file(s), ${(fontBytes / 1024).toFixed(1)} KB extracted from CSS`,
 );
 
+/*
+ * Everything the app can reach without drawing a diagram. Mermaid is two thirds of the code and only
+ * Transparency's diagrams use it, so the worker saves its chunks when one is first opened instead.
+ */
+const { outputs } = frontend.metafile!;
+const reachable = new Set<string>();
+const queue = Object.keys(outputs).filter((name) => path.basename(name) === entryChunkName);
+for (let name = queue.pop(); name; name = queue.pop()) {
+  if (reachable.has(name) || /node_modules\/mermaid\//.test(outputs[name]?.entryPoint ?? ""))
+    continue;
+  reachable.add(name);
+  for (const { path: next } of outputs[name]?.imports ?? [])
+    queue.push(...Object.keys(outputs).filter((key) => path.basename(key) === path.basename(next)));
+}
+const shell = new Set([...reachable].map((name) => path.basename(name)));
+const onDemand = new Set(
+  Object.keys(outputs)
+    .map((name) => path.basename(name))
+    .filter((name) => name.endsWith(".js") && !shell.has(name)),
+);
+if (!onDemand.size) throw new Error("Could not tell the diagram code apart from the app");
+
 // Precache every bundled face, so both interface languages work offline.
 const shellAssets = [...new Bun.Glob("**/*").scanSync({ cwd: outdir })]
   .map((name) => name.replaceAll("\\", "/"))
   .filter((name) => (/\.(js|css|png)$/.test(name) && name !== "sw.js") || offlineFonts.has(name))
+  .filter((name) => !onDemand.has(name))
   .map((name) => `/${name}`)
   .sort();
 const missingFonts = [...offlineFonts].filter((name) => !shellAssets.includes(`/${name}`));
