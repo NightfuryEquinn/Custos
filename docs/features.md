@@ -48,7 +48,7 @@ What each page does, and the rules that are easy to miss.
 - Archive keeps points and history. Delete removes them.
 - Default reminder is 7 PM. Weekly ones go out on Monday.
 
-**Nudge.** Small repeating habits, such as drinking water.
+**Nudge.** Small repeating habits, such as drinking water. Each day gives 5 points at 25%, 50% and 75% of the goal, then 10 at 100%: 25 in all. On goals under 4, steps that fall on the same count pay once.
 
 - Repeats every 30 minutes to 12 hours, or at up to 12 set times.
 - Goes quiet once the day's goal is met.

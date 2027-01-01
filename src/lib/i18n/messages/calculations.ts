@@ -114,8 +114,13 @@ export const calculations = {
   "calc.habits": ["Habits and Level", "习惯与等级"],
   "calc.points": ["Points", "积分"],
   "calc.points.text": [
-    "{daily} for each routine ticked, reflection answered, and day with a nudge goal met, a meal or a workout. {achieved} for an achieved reflection.",
-    "每完成一项打卡、回答一次反思，以及每个达成提醒目标、记录饮食或训练的日子各得 {daily} 分；达成一项反思得 {achieved} 分。",
+    "{daily} for each routine ticked, reflection answered, and day with a meal or a workout. {achieved} for an achieved reflection.",
+    "每完成一项打卡、回答一次反思，以及每个记录饮食或训练的日子各得 {daily} 分；达成一项反思得 {achieved} 分。",
+  ],
+  "calc.nudgePoints": ["Points from nudges", "习惯提醒积分"],
+  "calc.nudgePoints.text": [
+    "{step} at 25%, 50% and 75% of the day’s goal, then {daily} at 100%. One tap on a goal of 1 earns only the {daily}.",
+    "每天达到目标的 25%、50%、75% 时各得 {step} 分，达到 100% 再得 {daily} 分。目标为 1 时，只得 {daily} 分。",
   ],
   "calc.savedPoints": ["Points from savings", "储蓄积分"],
   "calc.savedPoints.text": ["1 for every 100 saved.", "每储蓄 100 得 1 分。"],

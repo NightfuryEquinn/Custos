@@ -17,6 +17,10 @@ import { shiftIso } from "@/lib/schedule";
 /** Every daily act is worth the same as a Daily tick; achieving a quest is worth ten of them. */
 export const ACHIEVED_POINTS = 100;
 
+/** What a nudge pays at each of its steps below the goal; the goal itself pays a full act. */
+export const NUDGE_STEP_POINTS = DAILY_POINTS / 2;
+const NUDGE_STEPS = [0.25, 0.5, 0.75];
+
 /** Cents saved for one point: 100 in the wallet's own currency. */
 const CENTS_PER_POINT = 100 * 100;
 
@@ -87,6 +91,17 @@ function tickDay(completion: DailyCompletion, routine: DailyRoutine | undefined,
   return weekStart(day) === period ? day : period;
 }
 
+/**
+ * Points one day of a nudge is worth. Steps that round up to the same count pay once, and one that
+ * rounds up to the goal is the goal, so a goal of 1 still pays a single act for its single tap.
+ */
+function nudgePoints(count: number, target: number) {
+  const steps = new Set(NUDGE_STEPS.map((step) => Math.ceil(target * step)));
+  const passed = [...steps].filter((step) => step < target && count >= step).length;
+
+  return passed * NUDGE_STEP_POINTS + (count >= target ? DAILY_POINTS : 0);
+}
+
 /** Points a wallet's savings balance is worth. An overdrawn one is worth none. */
 const savedPoints = (cents: number) => Math.max(0, Math.floor(cents / CENTS_PER_POINT));
 
@@ -110,8 +125,10 @@ export function lifeScore(input: LifeInput, today: string, zone: string): LifeSc
   /* ponytail: past days are held to the nudge's goal of today, because its history keeps counts
      only; read each check-in's own target if changing a goal must never move old points. */
   for (const { history, progress, target } of input.nudges)
-    for (const [day, count] of Object.entries({ ...history, [progress.day]: progress.count }))
-      if (count >= target) add("nudge", day);
+    for (const [day, count] of Object.entries({ ...history, [progress.day]: progress.count })) {
+      const points = nudgePoints(count, target);
+      if (points) add("nudge", day, points);
+    }
 
   /* Points follow each wallet's balance, so moving the same money in and out earns nothing. */
   const saved = new Map<string, number>();

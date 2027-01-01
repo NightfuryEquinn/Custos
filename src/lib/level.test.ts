@@ -57,13 +57,31 @@ test("meals and workouts count once a day, and weights not at all", () => {
   expect(sources.meals).toEqual({ points: 10, today: 10 });
 });
 
-test("a nudge pays on the days its goal was met", () => {
+test("a nudge pays half at 25%, 50% and 75%, and in full at its goal", () => {
+  /** Today's points for a count towards a goal. */
+  const run = (count: number, target: number) =>
+    lifeScore(
+      { ...none, nudges: [{ target, progress: { day: TODAY, count }, history: {} }] },
+      TODAY,
+      ZONE,
+    ).today;
+  expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((count) => run(count, 8))).toEqual([
+    0, 0, 5, 5, 10, 10, 15, 15, 25, 25,
+  ]);
+  expect(run(1, 1)).toBe(10); // one tap is one act
+  expect([1, 2].map((count) => run(count, 2))).toEqual([5, 15]);
+  expect([1, 2, 3].map((count) => run(count, 3))).toEqual([5, 10, 20]);
+
   const nudge = {
     target: 8,
     progress: { day: TODAY, count: 7 },
     history: { "2026-12-28": 8, "2026-12-29": 3, [TODAY]: 9 },
   };
-  expect(lifeScore({ ...none, nudges: [nudge] }, TODAY, ZONE).points).toBe(10);
+  expect(lifeScore({ ...none, nudges: [nudge] }, TODAY, ZONE)).toMatchObject({
+    points: 45,
+    today: 15,
+    streak: 3,
+  });
 });
 
 test("a weekly tick counts on the day it was made, inside its own week", () => {

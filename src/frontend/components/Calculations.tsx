@@ -7,7 +7,7 @@ import { DEFAULT_BUDGET_ALERT_THRESHOLD } from "@/lib/budget-alerts";
 import { DAILY_POINTS } from "@/lib/daily";
 import { ACTIVITIES, round2, SPEED_BANDS } from "@/lib/health";
 import { t } from "@/lib/i18n";
-import { ACHIEVED_POINTS } from "@/lib/level";
+import { ACHIEVED_POINTS, NUDGE_STEP_POINTS } from "@/lib/level";
 
 /** Lines of text in each group, in order. */
 const GROUPS = {
@@ -25,7 +25,7 @@ const GROUPS = {
   savings: ["saved", "goal", "finish", "needed", "rate", "unspent", "savemo"],
   insights: ["spending", "income", "confidence"],
   vehicles: ["use", "perkm", "price", "monthly"],
-  habits: ["points", "savedPoints", "level", "streak"],
+  habits: ["points", "nudgePoints", "savedPoints", "level", "streak"],
   health: ["kcal", "macros", "limits", "micros", "own", "water", "bmi", "status", "progress"],
   exercise: ["burn", "example", "walking", "running", "distance"],
 } as const;
@@ -40,6 +40,7 @@ const QUOTED = {
   fills: FUEL_MIN_FILLS,
   daily: DAILY_POINTS,
   achieved: ACHIEVED_POINTS,
+  step: NUDGE_STEP_POINTS,
 };
 
 /** MET less the one that is spent at rest anyway: kcal per kg of body weight per hour. */
