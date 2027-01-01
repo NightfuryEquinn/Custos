@@ -214,6 +214,14 @@ export function sumFoods(items: FoodItem[]): Totals {
   return { kcal, n, partial };
 }
 
+/** Next servings for a − or + press: 0.5, 1, then whole numbers up to 100. 0 means remove it. */
+export function stepServings(now: number, by: 1 | -1): number {
+  if (by > 0) return now > 0 && now < 0.5 ? 0.5 : Math.min(100, Math.floor(now) + 1);
+  if (now > 1) return Math.ceil(now) - 1;
+
+  return now > 0.5 ? 0.5 : 0;
+}
+
 /* ---------- body ---------- */
 
 export type BmiBand = "under" | "healthy" | "over" | "high";

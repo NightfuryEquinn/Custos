@@ -79,6 +79,8 @@ export function HealthDialog({
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
+          /* React bubbles through portals: a dialog opened from this one must not save it too. */
+          event.stopPropagation();
           void submit();
         }}
       >

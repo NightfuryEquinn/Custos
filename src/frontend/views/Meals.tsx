@@ -22,6 +22,7 @@ import {
 } from "@/frontend/components/health/ReminderFields";
 import { WaterPanel } from "@/frontend/components/health/Water";
 import { DayStepper, WeekLog } from "@/frontend/components/health/WeekLog";
+import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { EmptyState, Icon, IconButton, Segmented } from "@/frontend/components/ui";
 import { dayLabel, fmtNumber, fmtTime } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
@@ -238,16 +239,26 @@ function MealDialog({
         ) : undefined
       }
     >
-      <p className="fld-hint">{dayLabel(day, true)}</p>
-      {edit ? null : (
+      {edit ? (
+        <p className="fld-hint">{dayLabel(day, true)}</p>
+      ) : (
         <div className="editor-field">
-          <span className="fld-label">{t("meals.which")}</span>
-          <Segmented<MealSlot>
+          <span className="fld-label">{`${t("meals.which")} · ${dayLabel(day, true)}`}</span>
+          <OptionPicker
             label={t("meals.which")}
             value={slot}
-            onChange={setSlot}
-            options={MEAL_SLOTS.map((v) => ({ v, label: t(`health.slot.${v}`) }))}
+            onChange={(next) => setSlot(next as MealSlot)}
+            options={MEAL_SLOTS.map((id) => ({ id, label: t(`health.slot.${id}`) }))}
           />
+          {itemsIn(meals, slot).length ? (
+            <p className="fld-hint">
+              {t("meals.already", {
+                list: itemsIn(meals, slot)
+                  .map((item) => item.name)
+                  .join(t("common.listSeparator")),
+              })}
+            </p>
+          ) : null}
         </div>
       )}
       <ItemsEditor
@@ -255,13 +266,9 @@ function MealDialog({
         items={items}
         onChange={setItems}
         addLabel={t("meals.addTo", { slot: slotName })}
+        listLabel={edit ? undefined : t("meals.inMeal")}
         startOpen={!edit}
       />
-      {items.length ? (
-        <p className="health-total">
-          {t("meals.total", { n: fmtNumber(sumFoods(liveItems(items)).kcal) })}
-        </p>
-      ) : null}
     </HealthDialog>
   );
 }
@@ -382,7 +389,7 @@ function TemplateDialog({
       ))}
       {items.length ? (
         <div className="health-verdict" role="status">
-          <p className="health-total">{t("meals.total", { n: fmtNumber(sumFoods(items).kcal) })}</p>
+          <p className="health-total">{t("mt.total", { n: fmtNumber(sumFoods(items).kcal) })}</p>
           <Verdict readings={read(items)} />
         </div>
       ) : null}

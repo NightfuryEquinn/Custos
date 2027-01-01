@@ -64,7 +64,7 @@ Every 100 saved gives 1 point, in the wallet's own currency. It follows each wal
 
 Off until turned on. For adults 18 and over. General wellness, not medical advice.
 
-**Meals.** Add foods by hand, or look them up by name or barcode in [Open Food Facts](https://world.openfoodfacts.org). Lookups go straight from the browser, only when asked. A blank nutrient means unknown, never zero. History lists the logged days, 7 at a time, each one folded.
+**Meals.** Add foods by hand, or look them up by name or barcode in [Open Food Facts](https://world.openfoodfacts.org). Lookups go straight from the browser, only when asked. Amounts are for one serving, and the number of servings multiplies them all. A blank nutrient means unknown, never zero. History lists the logged days, 7 at a time, each one folded.
 
 **Water.** Daily goal from the body profile. Can link to a Nudge. The notification never shows the goal, because the goal would reveal the person's sex.
 

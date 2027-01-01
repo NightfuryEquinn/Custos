@@ -17,6 +17,8 @@ import { clientObjectId } from "@/frontend/lib/sync/object-id";
 import {
   NUTRIENTS,
   recordsOf,
+  stepServings,
+  sumFoods,
   type FoodFacts,
   type FoodItem,
   type NutrientKey,
@@ -129,7 +131,6 @@ function FoodFields({
           onChange={(event) => onChange({ ...draft, name: event.target.value })}
         />
       </div>
-      <p className="fld-hint">{t("food.perServing")}</p>
       <div className="health-pair">
         <div className="editor-field">
           <label className="fld-label" htmlFor={`${uid}-serving`}>
@@ -149,12 +150,16 @@ function FoodFields({
           value={draft.kcal}
           onChange={(kcal) => onChange({ ...draft, kcal })}
         />
-        {MAIN.map(box)}
       </div>
-      <details className="health-more">
-        <summary>{t("meals.moreNutrients")}</summary>
-        <div className="health-pair">{MORE.map(box)}</div>
-      </details>
+      <div className="health-facts-form">
+        <p className="fld-label">{`${t("food.nutrients")} · ${t("state.optional")}`}</p>
+        <p className="fld-hint">{t("food.perServing")}</p>
+        <div className="health-trio">{MAIN.map(box)}</div>
+        <details className="health-more">
+          <summary>{t("meals.moreNutrients")}</summary>
+          <div className="health-pair">{MORE.map(box)}</div>
+        </details>
+      </div>
     </>
   );
 }
@@ -195,12 +200,111 @@ function Credit({ code }: { code?: string }) {
   );
 }
 
-/** Foods in one meal: servings, removal, and a box that finds a saved food or starts a new one. */
+/** What one serving is. Blank and a bare "1", which some labels give, both read as "1 serving". */
+const servingText = ({ serving }: FoodFacts) =>
+  /^1?$/.test(serving.trim()) ? t("food.oneServing") : serving;
+
+/** The same food with the same figures, so picking it again adds a serving, not a second row. */
+const sameFood = (a: FoodFacts, b: FoodFacts) =>
+  a.name === b.name && a.serving === b.serving && a.kcal === b.kcal;
+
+/** Type a food once: it is saved for next time and added to the meal. */
+function NewFoodDialog({
+  health,
+  start,
+  onAdd,
+  onClose,
+}: {
+  health: HealthState;
+  start: FoodDraft;
+  onAdd: (food: FoodFacts) => void;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const [draft, setDraft] = useState(start);
+
+  return (
+    <HealthDialog
+      title={t("food.newTitle")}
+      value={draft}
+      submitLabel={t("food.addToMeal")}
+      onClose={onClose}
+      onSubmit={async () => {
+        const food = readFood(draft);
+        await health.change({
+          save: [
+            { id: clientObjectId(), at: new Date().toISOString(), data: { k: "food", ...food } },
+          ],
+        });
+        onAdd(food);
+      }}
+    >
+      {start.code ? <Credit code={start.code} /> : null}
+      <FoodFields draft={draft} onChange={setDraft} />
+    </HealthDialog>
+  );
+}
+
+/** One food in the meal: what it adds up to, and how many servings. */
+function ItemRow({
+  item: { food, qty },
+  onQty,
+  onRemove,
+}: {
+  item: ItemDraft;
+  onQty: (qty: string) => void;
+  onRemove: () => void;
+}) {
+  const t = useT();
+  const count = parseNumber(qty) || 0;
+  const less = stepServings(count, -1);
+
+  return (
+    <li>
+      <span className="health-item-name">
+        {food.name}
+        <small>
+          {`${count === 1 ? "" : `${asText(count)} × `}${servingText(food)} · ${t("health.kcal", { n: fmtNumber(food.kcal * count) })}`}
+        </small>
+      </span>
+      <span className="health-qty">
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={t(less ? "food.less" : "food.remove", { name: food.name })}
+          onClick={() => (less ? onQty(asText(less)) : onRemove())}
+        >
+          <Icon name={less ? "minus" : "trash"} size={16} />
+        </button>
+        <input
+          className="text-in"
+          type="text"
+          inputMode="decimal"
+          maxLength={6}
+          aria-label={t("food.servings", { name: food.name })}
+          value={qty}
+          onChange={(event) => onQty(event.target.value)}
+        />
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={t("food.more", { name: food.name })}
+          onClick={() => onQty(asText(stepServings(count, 1)))}
+        >
+          <Icon name="plus" size={16} />
+        </button>
+      </span>
+    </li>
+  );
+}
+
+/** Foods in one meal with their servings, and under them one search box that adds more. */
 export function ItemsEditor({
   health,
   items,
   onChange,
   addLabel,
+  listLabel,
   startOpen = false,
 }: {
   health: HealthState;
@@ -208,6 +312,9 @@ export function ItemsEditor({
   onChange: (items: ItemDraft[]) => void;
   /** Names the meal for a screen reader when a form holds several of these. */
   addLabel: string;
+  /** Heading over the foods already added, where the dialog's title does not say it. */
+  listLabel?: string;
+  /** Keep the search open, for a form whose whole point is adding food. */
   startOpen?: boolean;
 }) {
   const t = useT();
@@ -263,172 +370,96 @@ export function ItemsEditor({
   /** Look up whatever was typed: a barcode reads one product, a name searches. */
   const lookUp = () => (code ? openProduct(code) : look(() => searchFoods(query), setMatches));
 
-  /** Put a food in the meal as one serving and close the finder. */
+  /** Put one serving in the meal. The search stays open where adding is the whole point. */
   const add = ({ name, serving, kcal, n }: FoodFacts) => {
-    onChange([...items, { key: clientObjectId(), food: { name, serving, kcal, n }, qty: "1" }]);
-    setFinding(false);
+    const food = { name, serving, kcal, n };
+    const here = items.find((row) => sameFood(row.food, food));
+    onChange(
+      here
+        ? items.map((row) =>
+            row === here
+              ? { ...row, qty: asText(Math.min(100, (parseNumber(row.qty) || 0) + 1)) }
+              : row,
+          )
+        : [...items, { key: clientObjectId(), food, qty: "1" }],
+    );
+    setFinding(startOpen);
     setQuery("");
     setDraft(null);
     setScanning(false);
     resetLookup();
   };
 
-  /** Save a typed food for next time, then use it here. */
-  const saveNew = async () => {
-    if (!draft) return;
-    try {
-      const food = readFood(draft);
-      await health.change({
-        save: [
-          { id: clientObjectId(), at: new Date().toISOString(), data: { k: "food", ...food } },
-        ],
-      });
-      add(food);
-    } catch (err) {
-      setError(errorText(err, t("health.saveFailed")));
-    }
-  };
+  /** Servings of a saved food already in this meal. */
+  const added = (food: FoodFacts) =>
+    parseNumber(items.find((row) => sameFood(row.food, food))?.qty ?? "") || 0;
+
+  /** Open the new food form, starting from whatever was typed. */
+  const startNew = () => setDraft(foodDraft(undefined, code ? "" : query.trim()));
 
   return (
     <div className="health-items">
       {items.length ? (
-        <ul>
-          {items.map(({ key, food, qty }) => (
-            <li key={key}>
-              <span className="health-item-name">
-                {food.name}
-                <small>
-                  {food.serving ? `${food.serving} · ` : ""}
-                  {t("health.kcal", { n: fmtNumber(food.kcal * (parseNumber(qty) || 0)) })}
-                </small>
-              </span>
-              <input
-                className="text-in health-qty"
-                type="text"
-                inputMode="decimal"
-                maxLength={6}
-                aria-label={t("food.servings", { name: food.name })}
-                value={qty}
-                onChange={(event) =>
-                  onChange(
-                    items.map((row) =>
-                      row.key === key ? { ...row, qty: event.target.value } : row,
-                    ),
-                  )
+        <div>
+          {listLabel ? <p className="fld-label">{listLabel}</p> : null}
+          <ul className="health-in-meal">
+            {items.map((item) => (
+              <ItemRow
+                key={item.key}
+                item={item}
+                onQty={(qty) =>
+                  onChange(items.map((row) => (row.key === item.key ? { ...row, qty } : row)))
                 }
+                onRemove={() => onChange(items.filter((row) => row.key !== item.key))}
               />
-              <span className="health-unit" aria-hidden="true">
-                {t("food.servingsShort")}
-              </span>
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label={t("food.remove", { name: food.name })}
-                onClick={() => onChange(items.filter((row) => row.key !== key))}
-              >
-                <Icon name="close" size={16} />
-              </button>
-            </li>
-          ))}
-        </ul>
+            ))}
+          </ul>
+          <p className="health-total" role="status">
+            {t("meals.total", { n: fmtNumber(sumFoods(liveItems(items)).kcal) })}
+          </p>
+        </div>
       ) : null}
 
-      {draft ? (
-        <fieldset className="health-new-food">
-          <legend>{t("food.newBlank")}</legend>
-          {draft.code ? <Credit code={draft.code} /> : null}
-          <FoodFields draft={draft} onChange={setDraft} />
-          {error ? (
-            <p className="auth-error" role="alert">
-              {error}
-            </p>
-          ) : null}
-          <div className="health-choice">
-            <IconButton
-              icon="chevL"
-              label={t("action.back")}
-              onClick={() => {
-                setDraft(null);
-                setError("");
-              }}
-            />
-            <button className="primary-btn" type="button" onClick={() => void saveNew()}>
-              {t("food.addToMeal")}
-            </button>
-          </div>
-        </fieldset>
+      {items.length >= MAX_ITEMS ? (
+        <p className="fld-hint">{t("meals.tooMany", { max: MAX_ITEMS })}</p>
       ) : finding ? (
         <div className="editor-field">
           <label className="fld-label" htmlFor={`${uid}-find`}>
-            {t("food.find")}
+            {t("food.add")}
           </label>
-          <input
-            id={`${uid}-find`}
-            className="text-in"
-            type="search"
-            autoComplete="off"
-            maxLength={80}
-            autoFocus={!touchScreen()}
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              resetLookup();
-            }}
-            onKeyDown={(event) => {
-              /* Enter here means "this food", not "save the meal". */
-              if (event.key !== "Enter") return;
-              event.preventDefault();
-              if (code) void openProduct(code);
-              else if (wanted && foods[0]) add(foods[0].data);
-              else if (wanted) setDraft(foodDraft(undefined, query.trim()));
-            }}
-          />
-          <ul className="health-found">
-            {foods.map((r) => (
-              <li key={r.id}>
-                <button type="button" onClick={() => add(r.data)}>
-                  <span>{r.data.name}</span>
-                  <small>
-                    {r.data.serving ? `${r.data.serving} · ` : ""}
-                    {t("health.kcal", { n: fmtNumber(r.data.kcal) })}
-                  </small>
-                </button>
-              </li>
-            ))}
-            <li>
-              <button type="button" onClick={() => setDraft(foodDraft(undefined, query.trim()))}>
-                <span>
-                  <Icon name="plus" size={15} />{" "}
-                  {query.trim() ? t("food.new", { name: query.trim() }) : t("food.newBlank")}
-                </span>
-              </button>
-            </li>
-            {wanted ? (
-              <li>
-                <button type="button" disabled={looking} onClick={() => void lookUp()}>
-                  <span>
-                    <Icon name="search" size={15} />{" "}
-                    {looking ? t("off.looking") : t(code ? "off.lookUp" : "off.search")}
-                  </span>
-                </button>
-              </li>
-            ) : null}
-            <li>
-              <button
-                type="button"
-                aria-expanded={scanning}
-                onClick={() => {
-                  resetLookup();
-                  setScanning((open) => !open);
-                }}
-              >
-                <span>
-                  <Icon name={scanning ? "close" : "barcode"} size={15} />{" "}
-                  {t(scanning ? "off.stopScan" : "off.scan")}
-                </span>
-              </button>
-            </li>
-          </ul>
+          <div className="health-search">
+            <input
+              id={`${uid}-find`}
+              className="text-in"
+              type="search"
+              autoComplete="off"
+              maxLength={80}
+              placeholder={t("food.find")}
+              autoFocus={!touchScreen()}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                resetLookup();
+              }}
+              onKeyDown={(event) => {
+                /* Enter here means "this food", not "save the meal". */
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                if (code) void openProduct(code);
+                else if (wanted && foods[0]) add(foods[0].data);
+                else if (wanted) startNew();
+              }}
+            />
+            <IconButton
+              icon={scanning ? "close" : "barcode"}
+              label={t(scanning ? "off.stopScan" : "off.scan")}
+              aria-expanded={scanning}
+              onClick={() => {
+                resetLookup();
+                setScanning((open) => !open);
+              }}
+            />
+          </div>
           {scanning ? (
             <Suspense fallback={<p className="fld-hint">{t("off.openingCamera")}</p>}>
               <BarcodeScanner
@@ -445,9 +476,33 @@ export function ItemsEditor({
               {error}
             </p>
           ) : null}
+          {foods.length ? (
+            <ul className="health-found" aria-label={t("food.yours")}>
+              {foods.map((r) => (
+                <li key={r.id}>
+                  <button type="button" onClick={() => add(r.data)}>
+                    <span>
+                      {r.data.name}
+                      <small>
+                        {`${servingText(r.data)} · ${t("health.kcal", { n: fmtNumber(r.data.kcal) })}`}
+                      </small>
+                    </span>
+                    {added(r.data) ? (
+                      <small className="health-added">
+                        {t("food.added", { n: asText(added(r.data)) })}
+                      </small>
+                    ) : null}
+                    <Icon name="plus" size={16} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : wanted && !code ? (
+            <p className="fld-hint">{t("food.noneSaved")}</p>
+          ) : null}
           {matches ? (
             <div role="status">
-              {matches.length ? null : <p className="fld-hint">{t("off.none")}</p>}
+              {matches.length ? <Credit /> : <p className="fld-hint">{t("off.none")}</p>}
               <ul className="health-found">
                 {matches.map((match) => (
                   <li key={match.code}>
@@ -456,17 +511,50 @@ export function ItemsEditor({
                       disabled={looking}
                       onClick={() => void openProduct(match.code)}
                     >
-                      <span>{match.name}</span>
-                      <small>{match.brand}</small>
+                      <span>
+                        {match.name}
+                        <small>{match.brand}</small>
+                      </span>
+                      <Icon name="chevR" size={16} />
                     </button>
                   </li>
                 ))}
               </ul>
-              {matches.length ? <Credit /> : null}
             </div>
           ) : null}
+          <div className="health-ways">
+            {wanted && !matches ? (
+              <button
+                type="button"
+                className="link-btn"
+                disabled={looking}
+                onClick={() => void lookUp()}
+              >
+                <Icon name="search" size={15} />{" "}
+                {looking ? t("off.looking") : t(code ? "off.lookUp" : "off.search")}
+              </button>
+            ) : null}
+            <button type="button" className="link-btn" onClick={startNew}>
+              <Icon name="plus" size={15} />{" "}
+              {wanted && !code ? t("food.new", { name: query.trim() }) : t("food.newBlank")}
+            </button>
+            {startOpen ? null : (
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => {
+                  setFinding(false);
+                  setQuery("");
+                  setScanning(false);
+                  resetLookup();
+                }}
+              >
+                <Icon name="close" size={15} /> {t("action.close")}
+              </button>
+            )}
+          </div>
         </div>
-      ) : items.length < MAX_ITEMS ? (
+      ) : (
         <button
           type="button"
           className="link-btn"
@@ -475,9 +563,10 @@ export function ItemsEditor({
         >
           <Icon name="plus" size={15} /> {t("food.add")}
         </button>
-      ) : (
-        <p className="fld-hint">{t("meals.tooMany", { max: MAX_ITEMS })}</p>
       )}
+      {draft ? (
+        <NewFoodDialog health={health} start={draft} onAdd={add} onClose={() => setDraft(null)} />
+      ) : null}
     </div>
   );
 }

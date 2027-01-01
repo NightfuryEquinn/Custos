@@ -7,7 +7,7 @@ import { MOTION, REDUCED_MOTION } from "@/lib/motion";
 
 /** Inline content that shrinks away. Its entrance is in motion.css, or `data-animate`. */
 const SHRINKS =
-  "[data-animate], .auth-error, .fld-hint, .editor-field, .health-new-food, .health-exercise, .health-items li, .health-found li, .health-pair > *, .journal-data-notice";
+  "[data-animate], .auth-error, .fld-hint, .editor-field, .health-exercise, .health-items li, .health-found li, .health-pair > *, .journal-data-notice";
 /* More than this at once is a page or list changing, not items leaving. */
 const MOST = 20;
 const leaving = new WeakSet<Element>();

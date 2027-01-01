@@ -5,6 +5,7 @@ import {
   metOf,
   paceOf,
   readNutrients,
+  stepServings,
   sumFoods,
   targetsFor,
   type Activity,
@@ -128,4 +129,11 @@ test("a pace reads back exactly as it was typed", () => {
       expect(paceOf(kmhOf(typed.min, typed.sec, per), per)).toEqual(typed);
     }
   expect(kmhOf(0, 0)).toBeNaN();
+});
+
+test("servings step through a half, then whole numbers, then remove", () => {
+  expect([2.5, 2, 1, 0.5, 0].map((n) => stepServings(n, -1))).toEqual([2, 1, 0.5, 0, 0]);
+  expect([0, 0.25, 0.5, 1.5, 2, 100].map((n) => stepServings(n, 1))).toEqual([
+    1, 0.5, 1, 2, 3, 100,
+  ]);
 });
