@@ -193,7 +193,8 @@ const VIEW_STEPS: Record<ViewId, TourStep[]> = {
     step("transparency-nav", navTarget("transparency"), "right"),
     step("transparency-intro", '[data-tour="tour-transparency-intro"]'),
     step("transparency-infer", '[data-tour="tour-transparency-infer"]'),
-    lastStep("transparency-reminders", '[data-tour="tour-transparency-reminders"]'),
+    step("transparency-reminders", '[data-tour="tour-transparency-reminders"]'),
+    lastStep("transparency-calculations", '[data-tour="tour-transparency-calculations"]'),
   ],
 };
 

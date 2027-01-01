@@ -567,6 +567,8 @@ function MoMBars({
   return (
     <div ref={ref} className="chart-hoverable" onMouseLeave={() => setHover(null)}>
       <svg
+        /* The last label may reach a few pixels past the last bar. */
+        style={{ overflow: "visible" }}
         width="100%"
         viewBox={`0 0 ${W} ${H}`}
         role={label ? "img" : undefined}

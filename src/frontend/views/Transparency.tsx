@@ -3,6 +3,7 @@ import { getLocale } from "@/lib/i18n";
 import { TRANSPARENCY_ZH } from "@/lib/i18n/messages/transparency";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { ACCOUNT_STALE_DAYS } from "@/lib/account-retention";
+import { Calculations } from "@/frontend/components/Calculations";
 import { LoadingBloom } from "@/frontend/components/LoadingBloom";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -787,6 +788,8 @@ export function Transparency() {
           <li>{t("transparency.remindersBudget")}</li>
         </ul>
       </section>
+
+      <Calculations />
 
       <details
         className="panel editorial-details"

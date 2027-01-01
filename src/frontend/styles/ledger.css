@@ -4545,6 +4545,60 @@ textarea::placeholder {
   color: var(--ink-soft);
 }
 
+/* How figures are worked out: one fold to a group, one line to a figure. */
+.calc-group {
+  border-bottom: 1px solid var(--hair);
+}
+.calc-group > summary {
+  min-height: 52px;
+  padding-block: var(--sp-3);
+  font-size: 16px;
+  cursor: pointer;
+}
+.calc-group h3 {
+  margin: var(--sp-6) 0 var(--sp-3);
+  font-size: 15px;
+}
+.calc-rows,
+.calc-numbers {
+  max-width: 80ch;
+  margin: 0;
+  padding-bottom: var(--sp-6);
+  line-height: 1.6;
+}
+.calc-rows > div {
+  padding-block: var(--sp-2);
+}
+.calc-group dt {
+  font-weight: 600;
+}
+.calc-group dd {
+  margin: 0;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.calc-numbers > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-block: 6px;
+}
+.calc-numbers dt {
+  font-weight: 400;
+}
+.calc-numbers dd {
+  flex: none;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 640px) {
+  .calc-rows > div {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--sp-4);
+  }
+}
+
 .transparency-diagram {
   overflow-x: auto;
   padding: var(--sp-2) var(--sp-1) var(--sp-1);

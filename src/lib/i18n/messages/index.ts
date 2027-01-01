@@ -1,4 +1,5 @@
 import { account } from "./account";
+import { calculations } from "./calculations";
 import { common } from "./common";
 import { data } from "./data";
 import { everyday } from "./everyday";
@@ -23,4 +24,5 @@ export const messages = {
   ...vehicles,
   ...support,
   ...tour,
+  ...calculations,
 } as const;

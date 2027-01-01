@@ -106,6 +106,7 @@ Short, plain and kind. Keep the name Hushkeibo in both languages.
 | Reflections / Quest / Achieved / Level                 | 自省 / 人生目标 / 已达成 / 等级         |
 | Streak / Activity / Points                             | 连续打卡 / 打卡记录 / 积分              |
 | Meals / Exercise / Template                            | 饮食记录 / 运动记录 / 模板              |
+| Progress / Pace / Incline                              | 进展 / 配速 / 坡度                      |
 | Brunch / Tea Time / Supper / Snack                     | 早午餐 / 下午茶 / 宵夜 / 加餐           |
 | Nutrients / Body levels / Marked Low                   | 营养素 / 身体营养状况 / 已标记：偏低    |
 | Vehicles / Fuel log / Transparency                     | 车辆管理 / 加油记录 / 数据与隐私        |

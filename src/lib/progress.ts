@@ -119,7 +119,6 @@ function summed(rows: DayFacts[], today: string) {
     mealDays: whole.filter((r) => r.eaten !== undefined).length,
   };
 }
-export type Summary = ReturnType<typeof summed>;
 
 /** The bars of a period: every day, every 7 days up to today, or every month. */
 function barsOf(period: Period, from: string, today: string) {

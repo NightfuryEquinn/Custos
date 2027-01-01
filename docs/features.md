@@ -70,7 +70,11 @@ Off until turned on. For adults 18 and over. General wellness, not medical advic
 
 **Body.** BMI uses Asian adult ranges. Daily energy uses the 2023 US National Academies equations. Any target can be typed over. Automatic targets are off during pregnancy and breastfeeding.
 
-**Exercise.** Burn is `(MET − 1) × weight × hours`. It never changes the food target. A workout can link to a Daily routine.
+**Exercise.** Burn is `(MET − 1) × weight × hours`. It never changes the food target. Sets, reps and kg do not change it. A workout can link to a Daily routine.
+
+Speed is optional and makes the burn closer. Walking, hiking, jogging and running use the ACSM equations, with an incline of up to 40%. Cycling, rowing and swimming use the Compendium entry for the speed. Walking, running and cycling take km/h or min/km. Rowing takes time per 500 m, swimming per 100 m. Distance is speed × time. Records without a speed keep their old burn.
+
+**Progress.** Compares 4 weeks, 12 weeks or 12 months with the same length of time before. Shows workouts, minutes, distance, burn, each exercise from first to latest, average food and water, and weight. Averages count only logged days and leave out today. Worked out on the device. Exports one CSV row per logged day, not encrypted.
 
 **Turning it off** deletes every health record, reminder and linked nudge.
 
@@ -83,7 +87,7 @@ Off until turned on. For adults 18 and over. General wellness, not medical advic
 - **Offline**: daily edits queue and sync later. Wallet admin and recurring-series edits need a connection.
 - **Delete account** needs the passphrase and the recovery phrase.
 - **Statistics** are sent only if you turn them on.
-- **Transparency** lists every stored field.
+- **Transparency** lists every stored field and how every figure is worked out. The text is in `src/lib/i18n/messages/calculations.ts`. Update it when a formula changes.
 
 ## Everywhere in the app
 

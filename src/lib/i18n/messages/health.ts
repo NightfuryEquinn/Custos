@@ -136,8 +136,8 @@ export const health = {
 
   "privacy.health": ["Health Data", "健康数据"],
   "privacy.healthOn": [
-    "On: Meals and Exercise can store your health data.",
-    "已启用：“饮食记录”和“运动记录”可以保存健康数据。",
+    "On: Meals and Exercise can store your health data, and Progress can read it.",
+    "已启用：“饮食记录”和“运动记录”可以保存健康数据，“进展”可以读取。",
   ],
   "privacy.healthOff": [
     "Off: no health data is stored. Open Meals or Exercise to turn it on.",
@@ -442,8 +442,8 @@ export const health = {
   "ex.group.dynamic": ["Dynamic", "动态训练"],
   "ex.group.aerobic": ["Aerobic", "有氧运动"],
   "ex.burnNote": [
-    "Calories burned are the extra energy on top of resting, worked out from typical values for each activity and your weight. Your own burn will differ.",
-    "热量消耗是指静息消耗以外的额外热量，根据各项活动的一般数值和体重估算，实际消耗会有所不同。",
+    "Calories burned are the extra energy on top of resting, worked out from typical values for each activity and your weight. Your own burn will differ. Transparency lists every number.",
+    "热量消耗是指静息消耗以外的额外热量，根据各项活动的一般数值和体重估算，实际消耗会有所不同。各项数值列于“数据与隐私”。",
   ],
 
   "pg.period": ["Period", "时间范围"],
@@ -487,7 +487,7 @@ export const health = {
     "{n} kcal eaten on an average logged day. No earlier data to compare yet.",
     "有记录的日子平均每天摄入 {n} 千卡。暂无更早的数据可比较。",
   ],
-  "pg.moved": ["{name} went from {first} to {last}.", "{name}从 {first} 变为 {last}。"],
+  "pg.moved": ["{name} went from {first} to {last}.", "“{name}”从 {first} 变为 {last}。"],
   "pg.fromTo": ["{first} → {last}", "{first} → {last}"],
   "pg.more": ["{n} more", "多 {n}"],
   "pg.less": ["{n} less", "少 {n}"],

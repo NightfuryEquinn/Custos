@@ -1,5 +1,5 @@
 /**
- * Meals and Exercise: nutrient totals, daily targets, body levels, BMI and burn as pure
+ * Meals, Exercise and Progress: nutrient totals, daily targets, body levels, BMI and burn as pure
  * functions. General wellness figures only: nothing here diagnoses or treats anything.
  *
  * Sources (figures only, checked 30 December 2026):
@@ -509,7 +509,6 @@ const SPEED = {
   swim: { range: [1, 8], per: 100, hill: false, units: false },
 } as const;
 export type SpeedKind = keyof typeof SPEED;
-export const SPEED_KINDS = Object.keys(SPEED) as SpeedKind[];
 
 /** Activities with a published figure for each speed. */
 const SPEED_KIND: Partial<Record<ActivityId, SpeedKind>> = {

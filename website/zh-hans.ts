@@ -37,7 +37,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "menu.terms": "条款与条件",
     "menu.policy": "隐私政策",
     "footer.label": "页脚",
-    "footer.legal": `&copy; 2026 Yip Zi Xian。Hushkeibo v11.2.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Hushkeibo Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
+    "footer.legal": `&copy; 2026 Yip Zi Xian。Hushkeibo v11.3.0 在官方托管站点免费使用。源代码依据 <a href="${LICENSE}">Hushkeibo Proprietary License</a> 公开，以示透明。授权咨询：<a href="mailto:xianzyip8@gmail.com">xianzyip8@gmail.com</a>。`,
     "footer.disclaimer":
       "本网站免费向公众开放。背景音乐使用 Suno 制作，仅供非商业欣赏，不出售、不授权，也不属于任何付费服务。",
     "og.alt": "静水之上的水墨山景，旁边写着：少一点纷扰，多一点生活。",
@@ -101,13 +101,14 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "health.heading": "好好吃饭，好好活动。",
     "health.text":
       "记录饮食，查看当天的热量和营养素。对照每日目标记录饮水量，需要时还可开启提醒。把喜欢的一天存为模板，看看是否符合你身体需要多一些或少一些的营养。",
-    "health.exercise": "记录一次健身、跑步或拉伸，并估算消耗的热量。",
+    "health.exercise":
+      "记录一次健身、跑步或拉伸，并估算消耗的热量。填写速度、配速或坡度，估算会更准确。“进展”会显示饮食、训练和体重在数周和数月间的变化。",
     "health.note":
       "此功能由你自愿启用，启用前保持关闭，仅供年满 18 岁的成年人使用。所有数字均为估算，仅供日常健康参考，不构成医疗建议。",
     "health.alt.meals":
       "饮食记录页面，使用示例数据：今天还可摄入 640.00 千卡，已记录早餐、午餐和下午茶。",
     "health.alt.exercise":
-      "运动记录页面，使用示例数据：今天估计消耗 224.10 千卡，并以图表显示最近 7 天。",
+      "运动记录页面，使用示例数据：今天估计消耗 215.52 千卡，距离 2.50 公里，并以图表显示最近 7 天。",
     "privacy.heading": "你的生活，由你掌握。",
     "privacy.text": "你用自己保管的密钥登录。Hushkeibo 没有密钥副本，也无法重设。",
     "privacy.encrypted": "哪些内容会加密",
@@ -204,8 +205,10 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
       "自省：写下自己的人生目标，早晨和夜晚推送提醒，并根据日常活动累积等级",
     "Meal and water log with calories, macros, micronutrients, BMI and reusable templates":
       "饮食和饮水记录，包括热量、三大营养素、微量营养素、BMI 和可重复使用的模板",
-    "Exercise log for strength, dynamic and aerobic sessions with estimated calories burned":
-      "运动记录，支持力量、动态和有氧训练，并估算消耗的热量",
+    "Exercise log for strength, dynamic and aerobic sessions with pace, incline, distance and estimated calories burned":
+      "运动记录，支持力量、动态和有氧训练，可填写配速和坡度，并计算距离和估算消耗的热量",
+    "Progress page comparing meals, exercise and weight over 4 weeks, 12 weeks or 12 months, with CSV export":
+      "进展页面，比较 4 周、12 周或 12 个月的饮食、运动和体重，并可导出 CSV",
     "On-device global search across wallets, records, pages and settings":
       "在设备上搜索所有记账钱包、记录、页面和设置",
     "Recurring transactions and recurring scheduled events": "周期收支和重复日程",

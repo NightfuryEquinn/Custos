@@ -19,6 +19,7 @@ type HighlightIcon =
   | "tags"
   | "meals"
   | "exercise"
+  | "progress"
   | "wifi-on";
 
 export type ReleaseHighlight = {
@@ -40,6 +41,33 @@ export type ReleaseNotes = {
  * re-announces the popup to every device that has not seen that version.
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
+  {
+    version: "11.3.0",
+    date: "January 2027",
+    lead: "See how your meals and exercise change, and log pace and incline. The health data notice has changed, so Hushkeibo asks you to agree again if you use Health.",
+    highlights: [
+      {
+        icon: "progress",
+        title: "Progress",
+        body: "A new Health page. Compare 4 weeks, 12 weeks or 12 months of workouts, distance, calories, water and weight with the time before, and see how each exercise moved. Export it as CSV.",
+      },
+      {
+        icon: "exercise",
+        title: "Pace, Incline and Distance",
+        body: "Add a speed in km/h or min/km to walking, running and cycling, and an incline to walking and running. Rowing takes a pace per 500 m and swimming per 100 m. You get a closer calorie estimate and your distance. Past workouts keep their figures.",
+      },
+      {
+        icon: "list",
+        title: "Tidier Workouts",
+        body: "Exercises fold to one line and open one at a time. Templates show each name on the left and its figures on the right.",
+      },
+      {
+        icon: "calculator",
+        title: "How Figures Are Worked Out",
+        body: "Transparency now lists every calculation in the app, one short line each.",
+      },
+    ],
+  },
   {
     version: "11.2.0",
     date: "December 2026",

@@ -11,7 +11,16 @@ Activity energy values (MET), unchanged and one entry per Compendium code:
   The "light", "moderate" and "vigorous" choices for unlisted exercise are Hushkeibo's own
   round figures, not Compendium entries.
 
+  At a typed speed, cycling, rowing and swimming use the entry for that speed or power.
+
   Calories burned are shown net of resting energy: (MET - 1) x body weight in kg x hours.
+
+Energy used walking and running at a typed speed and incline:
+  American College of Sports Medicine metabolic equations, ACSM's Guidelines for Exercise
+  Testing and Prescription.
+
+Rowing pace as power, watts = 2.80 / (seconds per metre)^3:
+  Concept2, https://www.concept2.com/training/watts-calculator
 
 Daily energy, water and nutrient reference values:
   National Academies of Sciences, Engineering, and Medicine. Dietary Reference

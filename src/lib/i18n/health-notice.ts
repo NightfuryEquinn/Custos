@@ -1,7 +1,7 @@
 import type { Locale } from "@/lib/i18n/locale";
 
 /**
- * The health data notice shown before Meals or Exercise stores anything.
+ * The health data notice shown before Meals, Exercise or Progress opens.
  * Bump HEALTH_NOTICE_VERSION in @/lib/legal when the meaning of either language changes.
  */
 type Notice = {
@@ -17,15 +17,15 @@ type Notice = {
 export const HEALTH_NOTICE: Record<Locale, Notice> = {
   en: {
     title: "Your Health Data",
-    lead: "Meals and Exercise keep information about your health. Please read this before you turn them on. They are optional, and everything else in Hushkeibo works without them.",
+    lead: "Meals and Exercise keep information about your health, and Progress shows how it changes. Please read this before you turn them on. They are optional, and everything else in Hushkeibo works without them.",
     sections: [
       [
         "What Is Kept",
-        "Only what you type or look up: birth year, sex, height, weight, activity level, goal, whether you are pregnant or breastfeeding, nutrients you mark low or high, foods, meals, how much water you drink, workouts, templates and reminders.",
+        "Only what you type or look up: birth year, sex, height, weight, activity level, goal, whether you are pregnant or breastfeeding, nutrients you mark low or high, foods, meals, how much water you drink, workouts with their speed, pace and incline, templates and reminders.",
       ],
       [
         "Why",
-        "To show you totals, targets, BMI, estimated calories burned and reminders, and to give points toward your level for each day with a meal or workout. The points are worked out on your device and are not sent to the server. Your health data is never sold, shared, used for advertising or sent to analytics.",
+        "To show you totals, targets, BMI, estimated calories burned, changes over time and reminders, and to give points toward your level for each day with a meal or workout. The points and the changes are worked out on your device and are not sent to the server. Your health data is never sold, shared, used for advertising or sent to analytics.",
       ],
       [
         "Food Lookups",
@@ -45,7 +45,7 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
       ],
       [
         "Your Choices",
-        "You can view, correct and delete entries in the app, and download them from Account → Exports & imports. Withdraw at any time under Account → Data & privacy → Health data. That deletes your health data, including a nudge linked to Water, and nothing else. You can delete your whole account there too.",
+        "You can view, correct and delete entries in the app, and download them from Account → Exports & imports, or as a CSV file from Progress. A CSV file is not encrypted, so keep it somewhere safe. Withdraw at any time under Account → Data & privacy → Health data. That deletes your health data, including a nudge linked to Water, and nothing else. You can delete your whole account there too.",
       ],
       [
         "Questions or Complaints",
@@ -63,15 +63,15 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
   },
   "zh-Hans": {
     title: "你的健康数据",
-    lead: "“饮食记录”和“运动记录”会保存与你健康有关的信息。启用前请先阅读本说明。这两项功能均可自愿选择，不启用也不影响 Hushkeibo 的其他功能。",
+    lead: "“饮食记录”和“运动记录”会保存与你健康有关的信息，“进展”会显示这些信息的变化。启用前请先阅读本说明。这些功能均可自愿选择，不启用也不影响 Hushkeibo 的其他功能。",
     sections: [
       [
         "保存哪些信息",
-        "只保存你输入或查询的内容：出生年份、性别、身高、体重、活动量、目标、是否怀孕或哺乳、你标记为偏低或偏高的营养素、食物、餐食、饮水量、训练、模板和提醒。",
+        "只保存你输入或查询的内容：出生年份、性别、身高、体重、活动量、目标、是否怀孕或哺乳、你标记为偏低或偏高的营养素、食物、餐食、饮水量、训练及其速度、配速和坡度、模板和提醒。",
       ],
       [
         "用途",
-        "用于向你显示合计、目标、BMI、估计热量消耗和提醒，并为每个记录了饮食或训练的日子增加等级积分。积分只在你的设备上计算，不会发送到服务器。这些信息绝不会出售、共享、用于广告或发送给分析服务。",
+        "用于向你显示合计、目标、BMI、估计热量消耗、随时间的变化和提醒，并为每个记录了饮食或训练的日子增加等级积分。积分和变化只在你的设备上计算，不会发送到服务器。这些信息绝不会出售、共享、用于广告或发送给分析服务。",
       ],
       [
         "食物查询",
@@ -91,7 +91,7 @@ export const HEALTH_NOTICE: Record<Locale, Notice> = {
       ],
       [
         "你的选择",
-        "你可以在应用中查看、更正和删除记录，也可以在“账户 → 导出与导入”下载。你可以随时在“账户 → 隐私设置 → 健康数据”撤回同意，此操作只会删除健康数据，包括与饮水关联的习惯提醒。你也可以在那里删除整个账户。",
+        "你可以在应用中查看、更正和删除记录，也可以在“账户 → 导出与导入”下载，或在“进展”导出 CSV 文件。CSV 文件未加密，请妥善保管。你可以随时在“账户 → 隐私设置 → 健康数据”撤回同意，此操作只会删除健康数据，包括与饮水关联的习惯提醒。你也可以在那里删除整个账户。",
       ],
       [
         "疑问或投诉",

@@ -418,4 +418,9 @@ export const tour = {
     "Reminders and alerts share the details they need to deliver your message. Technical Details has examples of the data Hushkeibo stores.",
     "提醒需要读取发送所需的内容。“技术细节”中有 Hushkeibo 保存的数据示例。",
   ],
+  "tour.transparency-calculations": ["How Figures Are Worked Out", "各项数字如何计算"],
+  "tour.transparency-calculations.text": [
+    "Open a group to see each calculation in one line.",
+    "展开任一分组，即可查看每项计算的简短说明。",
+  ],
 } as const satisfies Record<string, readonly [string, string]>;
