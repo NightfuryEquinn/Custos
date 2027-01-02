@@ -688,7 +688,7 @@
   flex: none;
   width: auto;
 }
-.range-picker .picker-trigger {
+:is(.range-picker, .health-order) .picker-trigger {
   min-height: 44px;
   padding-block: var(--sp-2);
 }
@@ -1199,17 +1199,11 @@
 .health-foods .editor-field > .fld-hint {
   margin: 0;
 }
-/* Sized to its words, so it reads as a setting of the list and not as another search box. */
+/* Sized to its words, so it reads as a setting of the list and not as another search box. Its box
+   and side padding are the picker's own. */
 .health-order {
   align-self: flex-start;
   width: auto;
-}
-.health-order .picker-trigger {
-  min-height: 44px;
-  gap: var(--sp-2);
-  padding-inline: 0;
-  border-color: transparent;
-  background: none;
 }
 .health-pages {
   color: var(--ink-soft);
