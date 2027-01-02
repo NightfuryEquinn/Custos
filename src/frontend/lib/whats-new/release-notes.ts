@@ -42,6 +42,28 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "11.7.0",
+    date: "January 2027",
+    lead: "Saved Foods in the order you like, and a fairer body measure if you lift weights.",
+    highlights: [
+      {
+        icon: "meals",
+        title: "Sort Your Saved Foods",
+        body: "See 25 foods to a page, by recently eaten, name or date added. Search still looks through all of them, and your choice is remembered on this device.",
+      },
+      {
+        icon: "exercise",
+        title: "For People Who Lift",
+        body: "BMI counts muscle as extra weight. Tick I lift weights regularly in Body Profile to see waist to height, body fat and muscle instead. All you need is a tape measure. Your targets stay the same.",
+      },
+      {
+        icon: "shield",
+        title: "Health Notice Updated",
+        body: "It now covers waist, neck, hips and body fat, so you will be asked to agree once more. Nothing you logged is lost.",
+      },
+    ],
+  },
+  {
     version: "11.6.1",
     date: "January 2027",
     lead: "Nudges now earn points on the way to your goal.",

@@ -1,6 +1,21 @@
 /** Simplified Chinese release notes: version → [lead, [title, body] per highlight, in RELEASE_NOTES order]. */
 export const RELEASE_NOTES_ZH: Record<string, readonly [string, ...(readonly [string, string])[]]> =
   {
+    "11.7.0": [
+      "食物库可以自选排序，力量训练者也有了更合适的身体指标。",
+      [
+        "为食物库排序",
+        "每页显示 25 项，可按最近吃过、名称或添加日期排序。搜索仍会查找全部食物，你的选择会保存在此设备上。",
+      ],
+      [
+        "适合力量训练者",
+        "BMI 会把肌肉算作超重。在“身体资料”中勾选“我经常进行力量训练”，即可改看腰高比、体脂率和肌肉指数，只需一把卷尺。每日目标不变。",
+      ],
+      [
+        "健康数据说明已更新",
+        "说明现已涵盖腰围、颈围、臀围和体脂率，因此需要你再次同意。已有记录不会丢失。",
+      ],
+    ],
     "11.6.1": [
       "习惯提醒在达成目标的途中也能获得积分。",
       [
