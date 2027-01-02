@@ -41,7 +41,7 @@ What each page does, and the rules that are easy to miss.
 
 ## Habits
 
-**Routine.** For every day, chosen days, once a week, once in two weeks or once a month. Longer ones can be ticked on any day of their period. Two weeks are counted from the week the routine starts; a month is the calendar month. Today, Week and Month are tabs, and biweekly ones sit in Week. Activity shows any dates, one fold per routine, and past days can be ticked there.
+**Routine.** For every day, chosen days, once a week, once in two weeks or once a month. Longer ones can be ticked on any day of their period. Two weeks are counted from the week the routine starts; a month is the calendar month. Today, Week and Month are tabs, and biweekly ones sit in Week. Activity shows any dates since the first routine in the tab began, one fold per routine, and past days can be ticked there.
 
 - Each tick gives 10 points. Each routine has its own streak.
 - Past days can be corrected. Future days and paused periods cannot.
@@ -65,7 +65,7 @@ Every 100 saved gives 1 point, in the wallet's own currency. It follows each wal
 
 Off until turned on. For adults 18 and over. General wellness, not medical advice.
 
-**Meals.** Add foods by hand, or look them up by name or barcode in [Open Food Facts](https://world.openfoodfacts.org). Lookups go straight from the browser, only when asked. A scanned food keeps its barcode, so scanning it again finds the saved one. Amounts are for one serving, and the number of servings multiplies them all. A blank nutrient means unknown, never zero. History lists the logged days, 7 at a time, each one folded.
+**Meals.** Add foods by hand, or look them up by name or barcode in [Open Food Facts](https://world.openfoodfacts.org). Lookups go straight from the browser, only when asked. A name search shows 8 foods, and 8 more each time you ask. A scanned food keeps its barcode, so scanning it again finds the saved one. Amounts are for one serving, and the number of servings multiplies them all. A blank nutrient means unknown, never zero. History lists the logged days, 7 at a time, each one folded.
 
 **Water.** Daily goal from the body profile. Can link to a Nudge. The notification never shows the goal, because the goal would reveal the person's sex.
 

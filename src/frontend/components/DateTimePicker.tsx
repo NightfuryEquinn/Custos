@@ -106,12 +106,15 @@ function parseYearMonth(iso: string) {
 function MonthGrid({
   start,
   dayClass,
+  earliest = "",
   latest,
   onPick,
 }: {
   start: string;
   /** Extra class of a day: `active` when chosen. */
   dayClass: (iso: string) => string;
+  /** First day that can be chosen, where earlier ones hold nothing. */
+  earliest?: string;
   /** Last day that can be chosen, where later ones make no sense. */
   latest?: string;
   onPick: (iso: string) => void;
@@ -119,13 +122,14 @@ function MonthGrid({
   const t = useT();
   const [{ y: viewY, m: viewM }, setView] = useState(() => parseYearMonth(start));
   const viewKey = monthKey(viewY, viewM);
+  const firstKey = earliest ? earliest.slice(0, 7) : MIN_MONTH_KEY;
   const lastKey = latest ? latest.slice(0, 7) : MAX_MONTH_KEY;
 
   /** Show the month before or after. */
   const goMonth = (delta: number) => {
     const d = new Date(viewY, viewM - 1 + delta, 1);
     const key = monthKey(d.getFullYear(), d.getMonth() + 1);
-    if (key < MIN_MONTH_KEY || key > lastKey) return;
+    if (key < firstKey || key > lastKey) return;
     setView({ y: d.getFullYear(), m: d.getMonth() + 1 });
   };
 
@@ -137,7 +141,7 @@ function MonthGrid({
         <button
           type="button"
           className="picker-nav-btn"
-          disabled={viewKey <= MIN_MONTH_KEY}
+          disabled={viewKey <= firstKey}
           onClick={() => goMonth(-1)}
           aria-label={t("date.prevMonth")}
         >
@@ -175,7 +179,7 @@ function MonthGrid({
               }
               style={{ gridColumn: (pos % 7) + 1, gridRow: Math.floor(pos / 7) + 1 }}
               aria-pressed={extra ? true : undefined}
-              disabled={latest ? iso > latest : false}
+              disabled={iso < earliest || (latest ? iso > latest : false)}
               onClick={() => onPick(iso)}
             >
               {day}
@@ -255,15 +259,17 @@ export const rangeText = (from: string, to: string) =>
 function RangeMenu({
   value,
   today,
+  earliest,
   onPick,
 }: {
   value: Range;
   today: string;
+  earliest?: string;
   onPick: (range: Range) => void;
 }) {
   const t = useT();
   const [[from, to], setDays] = useState<[string, string | null]>(() => {
-    const now = rangeDays(value, today);
+    const now = rangeDays(value, today, earliest);
 
     return [now.from, now.to];
   });
@@ -282,6 +288,7 @@ function RangeMenu({
       />
       <MonthGrid
         start={to ?? from}
+        earliest={earliest}
         latest={today}
         dayClass={(iso) =>
           iso === from || iso === to ? "active" : to && iso > from && iso < to ? "between" : ""
@@ -319,10 +326,13 @@ function RangeMenu({
 export function RangePicker({
   value,
   today,
+  earliest,
   onChange,
 }: {
   value: Range;
   today: string;
+  /** First day that can be picked. */
+  earliest?: string;
   onChange: (range: Range) => void;
 }) {
   const t = useT();
@@ -365,6 +375,7 @@ export function RangePicker({
                 <RangeMenu
                   value={value}
                   today={today}
+                  earliest={earliest}
                   onPick={(range) => {
                     onChange(range);
                     setOpen(false);

@@ -1,6 +1,17 @@
 /** Simplified Chinese release notes: version → [lead, [title, body] per highlight, in RELEASE_NOTES order]. */
 export const RELEASE_NOTES_ZH: Record<string, readonly [string, ...(readonly [string, string])[]]> =
   {
+    "11.8.1": [
+      "食物搜索可以加载更多结果，打卡记录只显示习惯开始后的日期。",
+      [
+        "更多食物结果",
+        "在 Open Food Facts 搜索以前最多显示 8 项。现在点按列表下方的“显示更多结果”，即可再加载 8 项。",
+      ],
+      [
+        "打卡记录从习惯开始那天算起",
+        "“定期打卡”的打卡记录现在只能选择第一个习惯开始后的日期，更早的日期本来就没有内容。",
+      ],
+    ],
     "11.8.0": [
       "“日常打卡”改名为“定期打卡”，每两周或每月做一次的事也能记录。",
       [

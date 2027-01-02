@@ -75,6 +75,14 @@ test("ranges join up with no day missed or counted twice", () => {
     from: "2026-11-21",
     to: "2026-12-04",
   });
+  /* Nothing is shown from before the first routine began, whatever was picked. */
+  for (const [range, from, to] of [
+    ["months12", "2026-12-28", TODAY],
+    ["days7", "2027-01-22", TODAY],
+    [{ from: "2026-12-01", to: TODAY }, "2026-12-28", TODAY],
+    [{ from: "2026-12-01", to: "2026-12-05" }, "2026-12-28", "2026-12-28"],
+  ] as const)
+    expect(rangeDays(range, TODAY, "2026-12-28")).toMatchObject({ from, to });
 
   const records = Array.from({ length: 400 }, (_, i) =>
     press(new Date(Date.UTC(2027, 0, 28 - i)).toISOString().slice(0, 10), 10),

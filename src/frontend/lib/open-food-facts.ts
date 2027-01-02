@@ -135,20 +135,25 @@ export async function foodByBarcode(code: string): Promise<LookedUpFood> {
   return food;
 }
 
-/** Products whose name matches, most relevant first. */
-export async function searchFoods(typed: string): Promise<FoodMatch[]> {
+/** One page of products whose name matches, most relevant first, and whether more follow. */
+export async function searchFoods(
+  typed: string,
+  page = 1,
+): Promise<{ foods: FoodMatch[]; more: boolean }> {
   /* The service reads Lucene syntax; a stray quote or bracket would be an error, not a word. */
   const words = typed.replace(/[+\-!(){}[\]^"~*?:\\/&|<>=]/g, " ").trim();
-  if (!words) return [];
+  if (!words) return { foods: [], more: false };
   const query = new URLSearchParams({
     q: words,
     page_size: String(RESULTS),
+    page: String(page),
     langs: "en,zh",
     fields: "code,product_name,brands",
   });
   const reply = await ask(`${SEARCH}?${query}`);
 
-  return (Array.isArray(reply?.hits) ? reply.hits : []).flatMap((hit) => {
+  const hits: unknown[] = Array.isArray(reply?.hits) ? reply.hits : [];
+  const foods = hits.flatMap((hit) => {
     const row = obj(hit);
     const code = barcodeOf(text(row.code));
     const name = text(row.product_name);
@@ -160,4 +165,6 @@ export async function searchFoods(typed: string): Promise<FoodMatch[]> {
 
     return code && name ? [{ code, name, brand }] : [];
   });
+
+  return { foods, more: page < (amount(reply?.page_count) ?? 0) };
 }

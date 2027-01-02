@@ -86,8 +86,21 @@ const yearBefore = (day: string) =>
 /** The 1st of the month after this day. */
 const nextMonth = (day: string) => `${shiftIso(`${day.slice(0, 8)}01`, 31).slice(0, 7)}-01`;
 
-/** First and last day of a range, and the equally long one just before it that it is compared with. */
-export function rangeDays(range: Range, today: string) {
+/**
+ * First and last day of a range, and the equally long one just before it that it is compared with.
+ * Days before `earliest` are left out.
+ */
+export function rangeDays(
+  range: Range,
+  today: string,
+  earliest?: string,
+): { from: string; to: string; before: { from: string; to: string } } {
+  if (earliest) {
+    const { from, to } = rangeDays(range, today);
+    const held = (day: string) => (day < earliest ? earliest : day);
+
+    return rangeDays({ from: held(from), to: held(to) }, today);
+  }
   if (range === "months12") {
     const from = nextMonth(yearBefore(today));
 

@@ -50,14 +50,17 @@ export function RangeHead({
   title,
   range,
   today,
+  earliest,
   onChange,
 }: {
   title: string;
   range: Range;
   today: string;
+  /** First day that can be picked; a range that starts sooner is shown from here. */
+  earliest?: string;
   onChange: (range: Range) => void;
 }) {
-  const { from, to } = rangeDays(range, today);
+  const { from, to } = rangeDays(range, today, earliest);
 
   return (
     <div className="panel-head range-head">
@@ -65,7 +68,7 @@ export function RangeHead({
         <h2>{title}</h2>
         <p className="fld-hint">{rangeText(from, to)}</p>
       </div>
-      <RangePicker value={range} today={today} onChange={onChange} />
+      <RangePicker value={range} today={today} earliest={earliest} onChange={onChange} />
     </div>
   );
 }

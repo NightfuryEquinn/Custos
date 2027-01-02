@@ -42,6 +42,23 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "11.8.1",
+    date: "January 2027",
+    lead: "See more food results, and only the dates your routines cover.",
+    highlights: [
+      {
+        icon: "meals",
+        title: "More Food Results",
+        body: "Searching Open Food Facts used to stop at 8 foods. Tap Show more results under the list to load the next 8.",
+      },
+      {
+        icon: "daily",
+        title: "Activity Starts With Your Routines",
+        body: "In Routine, Activity now offers dates from the day your first routine began. Earlier days had nothing to show.",
+      },
+    ],
+  },
+  {
     version: "11.8.0",
     date: "January 2027",
     lead: "Daily is now Routine, with room for what you do every two weeks or once a month.",

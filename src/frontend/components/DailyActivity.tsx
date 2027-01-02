@@ -50,7 +50,6 @@ export function DailyActivity({
     return { from, to: sunday < today ? sunday : today };
   });
   const range = found ?? kept;
-  const { from, to } = rangeDays(range, today);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<Set<string>>(new Set());
   const filtered = activityRoutines(daily.routines, today, tab);
@@ -60,6 +59,9 @@ export function DailyActivity({
     searched && !filtered.some((routine) => routine.id === searched.id)
       ? [searched, ...filtered]
       : filtered;
+  /* Nothing can be ticked before the first of these routines began. */
+  const earliest = routines.flatMap((routine) => routine.schedule[0]?.from ?? []).sort()[0];
+  const { from, to } = rangeDays(range, today, earliest);
   const [open, setOpen] = useState(() => new Set([(searched ?? routines[0])?.id]));
   const done = new Set(daily.completions.filter((c) => c.done).map((c) => c.id));
   const recorded = new Set(daily.completions.map((c) => c.id));
@@ -69,6 +71,7 @@ export function DailyActivity({
         title={t("daily.activity")}
         range={range}
         today={today}
+        earliest={earliest}
         onChange={(next) => {
           setFound(null);
           keep(next);

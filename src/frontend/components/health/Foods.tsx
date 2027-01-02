@@ -384,6 +384,8 @@ export function FoodFinder({
   const [scanning, setScanning] = useState(false);
   const [looking, setLooking] = useState(false);
   const [matches, setMatches] = useState<FoodMatch[] | null>(null);
+  /* The next page of matches, or 0 when there are no more. */
+  const [nextPage, setNextPage] = useState(0);
   /* Counts lookups, so an answer that arrives after the person moved on is dropped. */
   const lookup = useRef(0);
 
@@ -442,8 +444,26 @@ export function FoodFinder({
     );
   };
 
+  /** Search by name, adding each later page under the foods already shown. */
+  const search = (number = 1) =>
+    look(
+      () => searchFoods(query, number),
+      ({ foods: page, more }) => {
+        const shown = number > 1 ? (matches ?? []) : [];
+        const codes = new Set(shown.map((match) => match.code));
+        setMatches([...shown, ...page.filter(({ code }) => !codes.has(code) && codes.add(code))]);
+        setNextPage(more ? number + 1 : 0);
+      },
+    );
+
   /** Look up whatever was typed: a barcode reads one product, a name searches. */
-  const lookUp = () => (code ? openProduct(code) : look(() => searchFoods(query), setMatches));
+  const lookUp = () => (code ? openProduct(code) : search());
+
+  const problem = error ? (
+    <p className="auth-error" role="alert">
+      {error}
+    </p>
+  ) : null;
 
   /** Start over, ready for the next food. */
   const reset = () => {
@@ -509,11 +529,7 @@ export function FoodFinder({
           />
         </Suspense>
       ) : null}
-      {error ? (
-        <p className="auth-error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {matches ? null : problem}
       {browse && saved.length > 1 ? (
         <OptionPicker
           className="health-order"
@@ -570,7 +586,7 @@ export function FoodFinder({
         </div>
       ) : null}
       {matches ? (
-        <div role="status">
+        <div role="status" aria-atomic="false">
           {matches.length ? <Credit /> : <p className="fld-hint">{t("off.none")}</p>}
           <ul className="health-found">
             {matches.map((match) => (
@@ -591,7 +607,18 @@ export function FoodFinder({
           </ul>
         </div>
       ) : null}
+      {matches ? problem : null}
       <div className="health-ways">
+        {matches && nextPage ? (
+          <button
+            type="button"
+            className="link-btn"
+            disabled={looking}
+            onClick={() => void search(nextPage)}
+          >
+            <Icon name="chevD" size={15} /> {t(looking ? "off.looking" : "search.showMore")}
+          </button>
+        ) : null}
         {wanted && !matches ? (
           <button
             type="button"
