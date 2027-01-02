@@ -57,7 +57,7 @@ export const TERMS: Record<Locale, LegalDoc> = {
       ],
       [
         "Health Disclaimer",
-        "Hushkeibo is for general wellness. It is not a medical device and does not diagnose, treat, prevent, or monitor any condition. Calories, nutrients, BMI, targets, and calories burned are estimates based on what you type, so check your own food labels. See a doctor or dietitian before changing your diet or training, especially if you are pregnant or breastfeeding, unwell, taking medication, or have had an eating disorder. Stop exercising and get help if you feel chest pain, dizziness, or an injury. Meals, Saved Foods, Exercise and Progress stay off until you agree to a separate notice about your health data.",
+        "Hushkeibo is for general wellness. It is not a medical device and does not diagnose, treat, prevent, or monitor any condition. Calories, nutrients, BMI, body fat, muscle figures, targets, and calories burned are estimates based on what you type, so check your own food labels. See a doctor or dietitian before changing your diet or training, especially if you are pregnant or breastfeeding, unwell, taking medication, or have had an eating disorder. Stop exercising and get help if you feel chest pain, dizziness, or an injury. Meals, Saved Foods, Exercise and Progress stay off until you agree to a separate notice about your health data.",
       ],
       [
         "Reminders",
@@ -131,7 +131,7 @@ export const TERMS: Record<Locale, LegalDoc> = {
       ],
       [
         "健康免责声明",
-        "Hushkeibo 仅供日常健康参考，并非医疗器械，也不用于诊断、治疗、预防或监测任何疾病。热量、营养素、BMI、目标和运动消耗均根据你输入的内容估算，请自行核对食品标签。改变饮食或训练前，请先咨询医生或营养师，尤其是怀孕或哺乳期间、身体不适、正在服药或曾患进食障碍的人士。如感到胸痛、头晕或受伤，请立即停止运动并寻求帮助。在你同意单独的健康数据说明之前，“饮食记录”“食物库”“运动记录”和“进展”会保持关闭。",
+        "Hushkeibo 仅供日常健康参考，并非医疗器械，也不用于诊断、治疗、预防或监测任何疾病。热量、营养素、BMI、体脂率、肌肉指数、目标和运动消耗均根据你输入的内容估算，请自行核对食品标签。改变饮食或训练前，请先咨询医生或营养师，尤其是怀孕或哺乳期间、身体不适、正在服药或曾患进食障碍的人士。如感到胸痛、头晕或受伤，请立即停止运动并寻求帮助。在你同意单独的健康数据说明之前，“饮食记录”“食物库”“运动记录”和“进展”会保持关闭。",
       ],
       [
         "提醒",

@@ -389,20 +389,20 @@ export const COLLECTIONS: CollectionDoc[] = [
   {
     name: "health_records",
     purpose:
-      "Foods, meal and workout templates, meals, water, workouts, weights and the body profile; the type is encrypted, though a reminder shows if a template is for meals or workouts",
+      "Foods, meal and workout templates, meals, water, workouts, weights, body measurements and the body profile; the type is encrypted, though a reminder shows if a template is for meals or workouts",
     encrypted: true,
     fields: [
       { key: "accountId", value: '"64b6…"', note: "users._id hex (opaque)" },
       {
         key: "day?",
         value: '"2026-12-27"',
-        note: "date of a meal, workout, weight or water amount; plaintext, absent on everything else",
+        note: "date of a meal, workout, weight, set of body measurements or water amount; plaintext, absent on everything else",
       },
       { key: "enc", value: "1", note: "E2EE version" },
       {
         key: "payload",
         value: "base64 AES-GCM",
-        note: "record type, names, nutrients, exercises, weight, body levels; padded in 256-byte steps",
+        note: "record type, names, nutrients, exercises, weight, measurements, body levels; padded in 256-byte steps",
       },
       {
         key: "reminder?",

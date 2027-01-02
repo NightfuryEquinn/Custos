@@ -69,6 +69,7 @@ More in [docs/website.md](docs/website.md#motion).
 - Tabs and small choices are plain words with a thin accent line under the chosen one. No boxes. On a page with a date, the tabs come first.
 - A graph over time has one date button beside its heading, with the dates it covers under the heading. The button opens the quick lengths and a calendar (`RangePicker`).
 - Every search box is a `SearchField`: icon, box, and a cross that clears it.
+- A list too long for one page shows 25 rows with arrows and a count, such as `26–50 of 60`, at its foot. Its order is a plain `OptionPicker` above it, and search covers every page.
 - Every fold is a `<details>` with one chevron on the right that turns. Long lists per item, such as Daily activity, start with only the first one open.
 - Dates on screen read `1 Jan 2027`, through `dayLabel`. Only files and stored data use `2027-01-01`.
 - Add buttons are Title Case in English: **Add Routine**, **Add Fill-Up**.
@@ -121,6 +122,7 @@ Short, plain and kind. Keep the name Hushkeibo in both languages.
 | Saved Foods                                            | 食物库                                  |
 | Brunch / Tea Time / Supper / Snack                     | 早午餐 / 下午茶 / 宵夜 / 加餐           |
 | Nutrients / Body levels / Marked Low                   | 营养素 / 身体营养状况 / 已标记：偏低    |
+| Measurements / Waist to Height / Body Fat / Lean Mass  | 身体围度 / 腰高比 / 体脂率 / 去脂体重   |
 | Vehicles / Fuel log / Transparency                     | 车辆管理 / 加油记录 / 数据与隐私        |
 | Settings / Preferences / Account                       | 设置 / 偏好设置 / 账户                  |
 | Ledger wallet / Web3 wallet / Connect wallet           | 记账钱包 / Web3 钱包 / 连接 Web3 钱包   |

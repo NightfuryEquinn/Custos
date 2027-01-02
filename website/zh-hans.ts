@@ -102,7 +102,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "health.text":
       "记录饮食，查看当天的热量和营养素。对照每日目标记录饮水量，需要时还可开启提醒。把喜欢的一天存为模板，看看是否符合你身体需要多一些或少一些的营养。",
     "health.exercise":
-      "记录一次健身、跑步或拉伸，并估算消耗的热量。填写速度、配速或坡度，估算会更准确。“进展”会显示饮食、训练和体重在任意日期范围内的变化。",
+      "记录一次健身、跑步或拉伸，并估算消耗的热量。填写速度、配速或坡度，估算会更准确。“进展”会显示饮食、训练和体重在任意日期范围内的变化。进行力量训练的人可以改看腰高比、体脂率和肌肉指数，代替 BMI。",
     "health.note":
       "此功能由你自愿启用，启用前保持关闭，仅供年满 18 岁的成年人使用。所有数字均为估算，仅供日常健康参考，不构成医疗建议。",
     "health.alt.meals":
@@ -205,6 +205,8 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
       "自省：写下自己的人生目标，早晨和夜晚推送提醒，并根据日常活动累积等级",
     "Meal and water log with calories, macros, micronutrients, BMI and reusable templates":
       "饮食和饮水记录，包括热量、三大营养素、微量营养素、BMI 和可重复使用的模板",
+    "Waist to height, body fat and muscle estimates in place of BMI for people who lift weights":
+      "为力量训练者提供腰高比、体脂率和肌肉指数估算，代替 BMI",
     "Exercise log for strength, dynamic and aerobic sessions with pace, incline, distance and estimated calories burned":
       "运动记录，支持力量、动态和有氧训练，可填写配速和坡度，并计算距离和估算消耗的热量",
     "Progress page comparing meals, exercise and weight over any dates you choose":

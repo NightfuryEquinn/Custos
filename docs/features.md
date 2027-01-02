@@ -78,7 +78,7 @@ Speed is optional and makes the burn closer. Walking, hiking, jogging and runnin
 
 **Progress.** Compares any dates you choose with the same number of days before. Shows workouts, minutes, distance, burn, each exercise from first to latest, average food and water, and weight. Averages count only logged days and leave out today. Worked out on the device.
 
-**Dates on graphs.** Meals, Exercise, Weight and Progress each have a date button: 7 days, 4 weeks, 12 weeks, 12 months, or two days picked on a calendar. Each choice is remembered on the device. Up to 31 days shows a bar a day, up to 26 weeks a bar a week, and longer a bar a month.
+**Dates on graphs.** Meals, Exercise, Weight and Progress each have a date button: 7 days, 4 weeks, 12 weeks, 12 months, or two days picked on a calendar. Each choice is remembered on the device. Body measurements have a history list but no graph. Up to 31 days shows a bar a day, up to 26 weeks a bar a week, and longer a bar a month.
 
 **Turning it off** deletes every health record, reminder and linked nudge.
 
@@ -87,7 +87,7 @@ Speed is optional and makes the burn closer. Walking, hiking, jogging and runnin
 - **Sign in** with a 12 or 24-word phrase made in the browser, or with a Web3 wallet.
 - **Unlock** with a device passphrase, or Face ID / Touch ID. A forgotten passphrase can be reset with the recovery phrase.
 - **Stay unlocked** is optional, per device, and lasts 12 hours.
-- **Backup** is one encrypted file with everything. Restoring adds what is missing and keeps what is newer. Transactions, schedule and to-do lists also export to CSV and import back whole; importing twice adds nothing. Wallets, budgets, goals, category looks, Big Expenses, Vehicles, Daily, Reflections, Nudges and settings are only in the backup. Savings and health CSVs are reports and cannot be imported. The health CSV has one row per logged day and shows only after the health notice is accepted.
+- **Backup** is one encrypted file with everything. Restoring adds what is missing and keeps what is newer. Transactions, schedule and to-do lists also export to CSV and import back whole; importing twice adds nothing. Wallets, budgets, goals, category looks, Big Expenses, Vehicles, Daily, Reflections, Nudges and settings are only in the backup. Savings and health CSVs are reports and cannot be imported. The health CSV has one row per logged day, without body measurements, and shows only after the health notice is accepted.
 - **Offline**: daily edits queue and sync later. Wallet admin and recurring-series edits need a connection. The diagrams in Transparency need one the first time.
 - **Sign out** also stops notifications on that device. Removing a device does the same for that device. They must be turned on again after signing in.
 - **Delete account** needs the passphrase and the recovery phrase.

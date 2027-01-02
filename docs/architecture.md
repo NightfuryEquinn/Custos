@@ -56,21 +56,21 @@ Default name is `ledger`. Schemas are in `src/schemas/`, collections in `src/db/
 
 "Readable" is what the server can see. It needs these fields to search, sort or send reminders. All rows also have `accountId` and dates.
 
-| Collection            | Encrypted                                | Readable                                                                                |
-| --------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------- |
-| `financial_wallets`   | Name, income, balance, budgets           | Currency, funding mode, default flag                                                    |
-| `category_taxonomies` | Whole category tree                      | None                                                                                    |
-| `expenses`            | Amount, subcategory, note                | Date, kind, recurring, wallet, series ID, skipped, linked event or plan                 |
-| `events`              | Title, comments, custom label, hold      | Category, schedule, reminder settings, linked expense. Text only while reminders are on |
-| `todo_lists`          | Name, icon, tasks                        | None                                                                                    |
-| `daily_routines`      | Title, notes, repeat history             | Reminder time and schedule. Quest text only while its push is on                        |
-| `daily_completions`   | Done state, time                         | Routine, period. A done flag for reminders, cleared after two days                      |
-| `nudges`              | Title, description, goal, unit, count    | Timing, next send, day goal was met. Text only while reminders are on                   |
-| `nudge_check_ins`     | Count change and exact time              | Nudge, day, sort number (`seq`)                                                         |
-| `capital_plans`       | Everything in the plan                   | None                                                                                    |
-| `vehicles`            | Name, model, plate, odometer, services   | Type                                                                                    |
-| `vehicle_fills`       | Price, quantity, odometer, station       | Vehicle, date, partial flag, linked expense                                             |
-| `health_records`      | Type, names, nutrients, workouts, weight | Day on logs. Reminder timing while on                                                   |
+| Collection            | Encrypted                                              | Readable                                                                                |
+| --------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `financial_wallets`   | Name, income, balance, budgets                         | Currency, funding mode, default flag                                                    |
+| `category_taxonomies` | Whole category tree                                    | None                                                                                    |
+| `expenses`            | Amount, subcategory, note                              | Date, kind, recurring, wallet, series ID, skipped, linked event or plan                 |
+| `events`              | Title, comments, custom label, hold                    | Category, schedule, reminder settings, linked expense. Text only while reminders are on |
+| `todo_lists`          | Name, icon, tasks                                      | None                                                                                    |
+| `daily_routines`      | Title, notes, repeat history                           | Reminder time and schedule. Quest text only while its push is on                        |
+| `daily_completions`   | Done state, time                                       | Routine, period. A done flag for reminders, cleared after two days                      |
+| `nudges`              | Title, description, goal, unit, count                  | Timing, next send, day goal was met. Text only while reminders are on                   |
+| `nudge_check_ins`     | Count change and exact time                            | Nudge, day, sort number (`seq`)                                                         |
+| `capital_plans`       | Everything in the plan                                 | None                                                                                    |
+| `vehicles`            | Name, model, plate, odometer, services                 | Type                                                                                    |
+| `vehicle_fills`       | Price, quantity, odometer, station                     | Vehicle, date, partial flag, linked expense                                             |
+| `health_records`      | Type, names, nutrients, workouts, weight, measurements | Day on logs. Reminder timing while on                                                   |
 
 ### Service data
 
