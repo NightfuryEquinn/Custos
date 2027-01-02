@@ -755,6 +755,10 @@
 .health-view .health-facts + .link-btn {
   margin-top: var(--sp-3);
 }
+/* Update Measurements sits under Update Weight, not beside it. */
+.health-view .health-facts + .link-btn + .link-btn {
+  display: flex;
+}
 .health-view .panel > .fld-hint {
   margin: var(--sp-3) 0 0;
 }
