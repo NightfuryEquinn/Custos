@@ -137,8 +137,8 @@ export const tour = {
   ],
   "tour.meals-body": ["Your Body", "身体资料"],
   "tour.meals-body.text": [
-    "Your height and weight give BMI and daily targets. Mark any nutrient you already have too little or too much of.",
-    "身高和体重用于计算 BMI 和每日目标。也可以标记身体已经偏低或偏高的营养素。",
+    "Your height and weight give BMI and daily targets. If you lift weights, waist and body fat can replace BMI. Mark any nutrient you already have too little or too much of.",
+    "身高和体重用于计算 BMI 和每日目标。进行力量训练的人可改用腰围和体脂率代替 BMI。也可以标记身体已经偏低或偏高的营养素。",
   ],
   "tour.meals-add": ["Log a Meal", "记录饮食"],
   "tour.meals-add.text": [
@@ -147,8 +147,8 @@ export const tour = {
   ],
   "tour.foods-nav": ["Saved Foods", "食物库"],
   "tour.foods-nav.text": [
-    "Every food you have saved, the ones eaten most recently first.",
-    "你保存过的所有食物，最近吃过的排在前面。",
+    "Every food you have saved, 25 to a page, in the order you choose.",
+    "你保存过的所有食物，每页 25 项，可自行选择排序。",
   ],
   "tour.foods-find": ["Find a Food", "查找食物"],
   "tour.foods-find.text": [

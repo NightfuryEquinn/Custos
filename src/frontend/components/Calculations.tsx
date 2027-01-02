@@ -26,7 +26,20 @@ const GROUPS = {
   insights: ["spending", "income", "confidence"],
   vehicles: ["use", "perkm", "price", "monthly"],
   habits: ["points", "nudgePoints", "savedPoints", "level", "streak"],
-  health: ["kcal", "macros", "limits", "micros", "own", "water", "bmi", "status", "progress"],
+  health: [
+    "kcal",
+    "macros",
+    "limits",
+    "micros",
+    "own",
+    "water",
+    "bmi",
+    "waist",
+    "fat",
+    "ffmi",
+    "status",
+    "progress",
+  ],
   exercise: ["burn", "example", "walking", "running", "distance"],
 } as const;
 type GroupId = keyof typeof GROUPS;

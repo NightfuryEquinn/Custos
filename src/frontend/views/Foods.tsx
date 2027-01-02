@@ -64,6 +64,7 @@ export const Foods = forwardRef<FoodsHandle, { health: HealthState }>(function F
           health={health}
           label={t("food.search")}
           blank={false}
+          browse
           onPick={(food) => setOpen({ kind: "edit", food })}
           onSaved={saved}
           row={(food) => (

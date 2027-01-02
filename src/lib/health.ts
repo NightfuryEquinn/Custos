@@ -1,6 +1,6 @@
 /**
- * Meals, Exercise and Progress: nutrient totals, daily targets, body levels, BMI and burn as pure
- * functions. General wellness figures only: nothing here diagnoses or treats anything.
+ * Meals, Exercise and Progress: nutrient totals, daily targets, body levels, BMI, body fat and burn
+ * as pure functions. General wellness figures only: nothing here diagnoses or treats anything.
  *
  * Sources (figures only, checked 30 December 2026):
  * - Reference intakes and upper limits: US National Academies Dietary Reference Intakes,
@@ -14,6 +14,10 @@
  * - Daily energy: Estimated Energy Requirement, Dietary Reference Intakes for Energy (2023),
  *   adults 19 and over. The 500 kcal deficit and the lowest targets: 2013 AHA/ACC/TOS guideline.
  * - BMI cut-offs for Asian adults: WHO Expert Consultation, Lancet 2004;363:157-163.
+ * - Waist to height, for people who lift: NICE guideline NG246 (2025). One set of cut-offs for
+ *   both sexes, every ethnicity and high muscle mass, meant for a BMI under 35.
+ * - Body fat from a tape measure: Hodgdon JA, Beckett MB, US Naval Health Research Center
+ *   reports 84-11 (men) and 84-29 (women), 1984, with Siri's density to fat conversion (1961).
  * - Activity values: Herrmann SD et al., 2024 Adult Compendium of Physical Activities,
  *   J Sport Health Sci 2024;13(1):6-12, https://pacompendium.com. Its terms ask that values
  *   are not changed and activities are not merged, so each entry keeps its own code.
@@ -127,9 +131,14 @@ export type HealthProfile = {
   goal: Goal;
   /** Pregnant or breastfeeding: reference values differ, so only typed targets are used. */
   expecting?: boolean;
+  /** Lifts weights regularly: waist, body fat and muscle are shown in place of BMI. */
+  gym?: boolean;
   levels: BodyLevels;
   overrides: Partial<Record<TargetKey, number>>;
 };
+
+/** Tape measurements in cm, and a body fat percentage from a scan. At least waist or fat is set. */
+export type Measures = { waist?: number; neck?: number; hip?: number; fat?: number };
 
 export type HealthData =
   | HealthProfile
@@ -137,6 +146,7 @@ export type HealthData =
   | ({ k: "food"; code?: string } & FoodFacts)
   | { k: "meal"; slot: MealSlot; items: FoodItem[] }
   | { k: "weight"; kg: number }
+  | ({ k: "measure" } & Measures)
   /** Everything drunk in one day. */
   | { k: "water"; ml: number }
   | {
@@ -163,7 +173,7 @@ export type HealthData =
     };
 
 export type HealthKind = HealthData["k"];
-/** `day` is set on logs (meal, weight, water, session); `at` orders records and is encrypted. */
+/** `day` is set on logs (meal, weight, measure, water, session); `at` orders records and is encrypted. */
 export type HealthRecord = { id: string; day?: string; at: string; data: HealthData };
 export type RecordOf<K extends HealthKind> = HealthRecord & {
   data: Extract<HealthData, { k: K }>;
@@ -174,6 +184,27 @@ export const recordsOf = <K extends HealthKind>(records: HealthRecord[], kind: K
   (records.filter((r) => r.data.k === kind) as RecordOf<K>[]).sort((a, b) =>
     a.at.localeCompare(b.at),
   );
+
+export type FoodOrder = "recent" | "az" | "za" | "newest" | "oldest";
+
+/** Saved foods in the order asked for. They arrive with the last eaten first, which is "recent". */
+export function orderFoods(
+  recent: RecordOf<"food">[],
+  order: FoodOrder,
+  locale: string,
+): RecordOf<"food">[] {
+  if (order === "recent") return recent;
+  const way = order === "az" || order === "oldest" ? 1 : -1;
+  const names = new Intl.Collator(locale, { sensitivity: "base", numeric: true });
+
+  return recent.toSorted(
+    (a, b) =>
+      way *
+      (order === "az" || order === "za"
+        ? names.compare(a.data.name, b.data.name)
+        : a.at.localeCompare(b.at)),
+  );
+}
 
 /** Records of one kind by the day they are for, so a page scans them once. */
 export function byDay<T extends HealthRecord>(rows: T[]): Map<string, T[]> {
@@ -238,13 +269,68 @@ export function bmiBand(bmi: number): BmiBand {
   return bmi < 27.5 ? "over" : "high";
 }
 
-/** Weight for a day: the latest logged by then, or the first one after it. */
-export function weightFor(records: HealthRecord[], day: string): number | undefined {
-  const weights = recordsOf(records, "weight").sort(
+/** What holds on a day: the latest record of a kind logged by then, or the first one after it. */
+export function latestFor<K extends "weight" | "measure">(
+  records: HealthRecord[],
+  kind: K,
+  day: string,
+): RecordOf<K> | undefined {
+  const rows = recordsOf(records, kind).sort(
     (a, b) => a.day!.localeCompare(b.day!) || a.at.localeCompare(b.at),
   );
 
-  return (weights.findLast((r) => r.day! <= day) ?? weights[0])?.data.kg;
+  return rows.findLast((r) => r.day! <= day) ?? rows[0];
+}
+
+/** Weight for a day. */
+export const weightFor = (records: HealthRecord[], day: string): number | undefined =>
+  latestFor(records, "weight", day)?.data.kg;
+
+/** Band for the rounded waist to height ratio. Under 0.4 the guideline gives no reading. */
+export function waistBand(ratio: number): BmiBand | undefined {
+  if (ratio < 0.4) return undefined;
+  if (ratio < 0.5) return "healthy";
+
+  return ratio < 0.6 ? "over" : "high";
+}
+
+/** The body fat range that can be typed, and outside which a tape reading must be a mistake. */
+export const FAT_RANGE = [3, 60] as const;
+
+/** Body fat in percent from a tape measure, or undefined when a figure is missing or wrong. */
+function tapeFat(
+  { sex, heightCm }: Pick<HealthProfile, "sex" | "heightCm">,
+  { waist, neck, hip }: Measures,
+): number | undefined {
+  if (!waist || !neck || (sex === "female" && !hip)) return undefined;
+  const density =
+    sex === "male"
+      ? 1.032 - 0.191 * Math.log10(waist - neck) + 0.155 * Math.log10(heightCm)
+      : 1.296 - 0.35 * Math.log10(waist + hip! - neck) + 0.221 * Math.log10(heightCm);
+  const fat = round2(495 / density - 450);
+
+  return fat >= FAT_RANGE[0] && fat <= FAT_RANGE[1] ? fat : undefined;
+}
+
+/**
+ * What stands in for BMI when someone lifts: waist to height, body fat, lean mass and fat-free
+ * mass index. `kg` is the weight on the day of the measurements. A figure that cannot be worked
+ * out is left out.
+ */
+export function gymFigures(
+  body: Pick<HealthProfile, "sex" | "heightCm">,
+  measures: Measures,
+  kg: number | undefined,
+) {
+  const { waist } = measures;
+  const fat = measures.fat ?? tapeFat(body, measures);
+  const lean = fat !== undefined && kg ? kg * (1 - fat / 100) : undefined;
+
+  return {
+    ...(waist ? { ratio: round2(waist / body.heightCm) } : {}),
+    ...(fat === undefined ? {} : { fat, estimated: measures.fat === undefined }),
+    ...(lean ? { lean: round2(lean), ffmi: round2(lean / (body.heightCm / 100) ** 2) } : {}),
+  };
 }
 
 /** Estimated Energy Requirement: [constant, per year of age, per cm, per kg]. */

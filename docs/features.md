@@ -68,9 +68,9 @@ Off until turned on. For adults 18 and over. General wellness, not medical advic
 
 **Water.** Daily goal from the body profile. Can link to a Nudge. The notification never shows the goal, because the goal would reveal the person's sex.
 
-**Body.** BMI uses Asian adult ranges. Daily energy uses the 2023 US National Academies equations. Any target can be typed over. Automatic targets are off during pregnancy and breastfeeding.
+**Body.** BMI uses Asian adult ranges. "I lift weights regularly" in the body profile replaces it with waist to height (NICE cut-offs), body fat and FFMI, because BMI counts muscle as extra weight. Body fat comes from a tape measure (US Navy equations) or a typed scan result, which wins for its day. FFMI has no healthy range. The switch changes no target. Daily energy uses the 2023 US National Academies equations. Any target can be typed over. Automatic targets are off during pregnancy and breastfeeding.
 
-**Saved Foods.** Every food kept for next time, last eaten first. Search or scan to find one, tap it to edit, or tap + to log it in a meal.
+**Saved Foods.** Every food kept for next time, 25 to a page. Order: recently eaten (the start), name A to Z or Z to A, newest or oldest added. The choice is remembered on the device. Search and order cover every page. Search or scan to find one, tap it to edit, or tap + to log it in a meal.
 
 **Exercise.** Burn is `(MET − 1) × weight × hours`. It never changes the food target. Sets, reps and kg do not change it. A workout can link to a Daily routine. Workouts are listed 7 days at a time, one fold per day. Logging a template asks first.
 

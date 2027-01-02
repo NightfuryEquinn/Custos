@@ -1,16 +1,20 @@
 import {
   burnOf,
   dailyKcal,
+  gymFigures,
   kmhOf,
   metOf,
+  orderFoods,
   paceOf,
   readNutrients,
   stepServings,
   sumFoods,
   targetsFor,
+  waistBand,
   type Activity,
   type Exercise,
   type HealthProfile,
+  type RecordOf,
   type Sex,
 } from "@/lib/health";
 import { nudgeBody } from "@/lib/nudge";
@@ -136,4 +140,77 @@ test("servings step through a half, then whole numbers, then remove", () => {
   expect([0, 0.25, 0.5, 1.5, 2, 100].map((n) => stepServings(n, 1))).toEqual([
     1, 0.5, 1, 2, 3, 100,
   ]);
+});
+
+test("saved foods sort by name whatever the case or number, and by the day they were added", () => {
+  const food = (name: string, at: string): RecordOf<"food"> => ({
+    id: name,
+    at,
+    data: { k: "food", name, serving: "", kcal: 1, n: {} },
+  });
+  /* As given: the order they were last eaten. */
+  const eaten = [
+    food("Food 10", "2027-01-02"),
+    food("apple", "2027-01-04"),
+    food("Food 2", "2027-01-01"),
+    food("Banana", "2027-01-03"),
+  ];
+  const names = (order: Parameters<typeof orderFoods>[1]) =>
+    orderFoods(eaten, order, "en").map((r) => r.data.name);
+
+  expect(names("recent")).toEqual(["Food 10", "apple", "Food 2", "Banana"]);
+  expect(names("az")).toEqual(["apple", "Banana", "Food 2", "Food 10"]);
+  expect(names("za")).toEqual(["Food 10", "Food 2", "Banana", "apple"]);
+  expect(names("newest")).toEqual(["apple", "Banana", "Food 10", "Food 2"]);
+  expect(names("oldest")).toEqual(["Food 2", "Food 10", "Banana", "apple"]);
+  expect(eaten[0]!.data.name).toBe("Food 10");
+});
+
+test("waist to height is read by the same cut-offs as the rounded figure shows", () => {
+  expect([0.39, 0.4, 0.49, 0.5, 0.59, 0.6].map(waistBand)).toEqual([
+    undefined,
+    "healthy",
+    "healthy",
+    "over",
+    "over",
+    "high",
+  ]);
+});
+
+test("body fat and muscle follow the tape, and a typed body fat wins", () => {
+  /* By hand: 1.032 − 0.191 × log 44 + 0.155 × log 180 = 1.0677, and 495 ÷ that − 450. */
+  const man = { sex: "male", heightCm: 180 } as const;
+  const tape = { waist: 83, neck: 39 };
+  expect(gymFigures(man, tape, 81)).toEqual({
+    ratio: 0.46,
+    fat: 13.63,
+    estimated: true,
+    lean: 69.96,
+    ffmi: 21.59,
+  });
+  expect(gymFigures(man, { ...tape, fat: 10 }, 81)).toMatchObject({
+    fat: 10,
+    estimated: false,
+    lean: 72.9,
+    ffmi: 22.5,
+  });
+
+  const woman = { sex: "female", heightCm: 165 } as const;
+  expect(gymFigures(woman, { waist: 70, neck: 32, hip: 95 }, 60).fat).toBe(24.72);
+  /* Without hips there is no formula for women, but the waist still reads. */
+  expect(gymFigures(woman, { waist: 70, neck: 32 }, 60)).toEqual({ ratio: 0.42 });
+});
+
+test("a tape reading that cannot be right gives no body fat", () => {
+  const man = { sex: "male", heightCm: 180 } as const;
+  expect(gymFigures(man, { waist: 40, neck: 40 }, 81).fat).toBeUndefined();
+  expect(gymFigures(man, { waist: 60, neck: 45 }, 81).fat).toBeUndefined();
+  /* No weight by that day: body fat still shows, lean mass cannot. */
+  const unweighed = gymFigures(man, { fat: 15 }, undefined);
+  expect([unweighed.fat, unweighed.lean, unweighed.ffmi]).toEqual([15, undefined, undefined]);
+});
+
+test("the lifting switch changes no target", () => {
+  const plain = profile("male", "high");
+  expect(targetsFor({ ...plain, gym: true }, 81, YEAR)).toEqual(targetsFor(plain, 81, YEAR));
 });

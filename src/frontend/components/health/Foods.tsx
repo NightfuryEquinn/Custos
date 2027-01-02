@@ -1,5 +1,6 @@
 import { touchScreen } from "@/frontend/lib/animate";
 import { errorText } from "@/frontend/lib/error-text";
+import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { SearchField, Icon, IconButton } from "@/frontend/components/ui";
 import { fmtNumber } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
@@ -16,15 +17,17 @@ import { normalizeSearch } from "@/frontend/lib/search/model";
 import { clientObjectId } from "@/frontend/lib/sync/object-id";
 import {
   NUTRIENTS,
+  orderFoods,
   recordsOf,
   stepServings,
   sumFoods,
   type FoodFacts,
   type FoodItem,
+  type FoodOrder,
   type NutrientKey,
   type RecordOf,
 } from "@/lib/health";
-import { t } from "@/lib/i18n";
+import { formatLocale, t } from "@/lib/i18n";
 import { lazy, Suspense, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   asText,
@@ -41,6 +44,9 @@ const BarcodeScanner = lazy(() => import("./BarcodeScanner"));
 /** Keeps the encrypted record of a full meal template well under the server's size limit. */
 export const MAX_ITEMS = 20;
 const SUGGESTIONS = 6;
+const PAGE = 25;
+const ORDERS = ["recent", "az", "za", "newest", "oldest"] as const satisfies readonly FoodOrder[];
+const ORDER_KEY = "hushkeibo:foods-order";
 const MAIN = NUTRIENTS.filter((n) => "macro" in n);
 const MORE = NUTRIENTS.filter((n) => !("macro" in n));
 
@@ -185,6 +191,31 @@ function useSavedFoods(health: HealthState) {
   }, [records]);
 }
 
+/** The order Saved Foods is listed in, remembered on this device. */
+function useFoodOrder() {
+  const [order, setOrder] = useState<FoodOrder>(() => {
+    try {
+      const kept = localStorage.getItem(ORDER_KEY);
+
+      return ORDERS.find((id) => id === kept) ?? "recent";
+    } catch {
+      return "recent";
+    }
+  });
+
+  /** Use another order, and keep it for the next visit where storage allows it. */
+  const pick = (next: FoodOrder) => {
+    setOrder(next);
+    try {
+      localStorage.setItem(ORDER_KEY, next);
+    } catch {
+      /* Private windows can refuse storage; the list still changes. */
+    }
+  };
+
+  return [order, pick] as const;
+}
+
 /** Credit and link that the Open Food Facts licence asks for. */
 function Credit({ code }: { code?: string }) {
   const t = useT();
@@ -316,6 +347,7 @@ export function FoodFinder({
   health,
   label,
   limit,
+  browse = false,
   autoFocus = false,
   submitLabel,
   row,
@@ -328,6 +360,8 @@ export function FoodFinder({
   label: string;
   /** Most saved foods to list. */
   limit?: number;
+  /** The whole list, in an order the person picks, 25 to a page. */
+  browse?: boolean;
   autoFocus?: boolean;
   /** Save button of the new food form. */
   submitLabel?: string;
@@ -356,11 +390,24 @@ export function FoodFinder({
   const wanted = normalizeSearch(query);
   const code = barcodeOf(query);
   const saved = useSavedFoods(health);
-  const foods = saved
-    .filter(
-      (r) => normalizeSearch(r.data.name).includes(wanted) || (code && sameCode(r.data.code, code)),
-    )
-    .slice(0, limit);
+  const [order, setOrder] = useFoodOrder();
+  const [pickedPage, setPage] = useState(0);
+  const listRef = useRef<HTMLUListElement>(null);
+  const found = saved.filter(
+    (r) => normalizeSearch(r.data.name).includes(wanted) || (code && sameCode(r.data.code, code)),
+  );
+  /* Deleting the only food on the last page leaves the page before it. */
+  const page = Math.min(pickedPage, Math.max(0, Math.ceil(found.length / PAGE) - 1));
+  const from = page * PAGE;
+  const foods = browse
+    ? orderFoods(found, order, formatLocale()).slice(from, from + PAGE)
+    : found.slice(0, limit);
+
+  /** Show another page from its first food. */
+  const turn = (next: number) => {
+    setPage(next);
+    listRef.current?.scrollIntoView({ block: "start" });
+  };
 
   /** Forget the last lookup and whatever it is still waiting for. */
   const resetLookup = () => {
@@ -429,6 +476,7 @@ export function FoodFinder({
           value={query}
           onChange={(next) => {
             setQuery(next);
+            setPage(0);
             resetLookup();
           }}
           onKeyDown={(event) => {
@@ -466,14 +514,60 @@ export function FoodFinder({
           {error}
         </p>
       ) : null}
+      {browse && saved.length > 1 ? (
+        <OptionPicker
+          className="health-order"
+          label={t("food.order")}
+          triggerLabel={`${t("food.order")}: ${t(`food.order.${order}`)}`}
+          value={order}
+          onChange={(id) => {
+            setOrder(id as FoodOrder);
+            setPage(0);
+          }}
+          options={ORDERS.map((id) => ({ id, label: t(`food.order.${id}`) }))}
+        />
+      ) : null}
       {foods.length ? (
-        <ul className="health-found" aria-label={t("food.yours")}>
+        <ul
+          ref={listRef}
+          className="health-found"
+          aria-label={t(browse ? "nav.foods" : "food.yours")}
+        >
           {foods.map((r) => (
             <li key={r.id}>{row(r, pick)}</li>
           ))}
         </ul>
       ) : wanted && !code ? (
         <p className="fld-hint">{t("food.noneSaved")}</p>
+      ) : null}
+      {browse && found.length > PAGE ? (
+        <div className="health-stepper health-pages" role="group" aria-label={t("food.pages")}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t("food.prevPage")}
+            disabled={page === 0}
+            onClick={() => turn(page - 1)}
+          >
+            <Icon name="chevL" size={18} />
+          </button>
+          <span aria-live="polite">
+            {t("food.pageOf", {
+              from: from + 1,
+              to: from + foods.length,
+              total: found.length,
+            })}
+          </span>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t("food.nextPage")}
+            disabled={from + PAGE >= found.length}
+            onClick={() => turn(page + 1)}
+          >
+            <Icon name="chevR" size={18} />
+          </button>
+        </div>
       ) : null}
       {matches ? (
         <div role="status">

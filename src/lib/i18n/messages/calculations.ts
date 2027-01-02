@@ -168,6 +168,21 @@ export const calculations = {
     "Weight in kg ÷ height in m². Healthy is 18.5 to under 23.",
     "体重（公斤）÷ 身高（米）的平方。健康范围为 18.5 至 23 以下。",
   ],
+  "calc.waist": ["Waist to height", "腰高比"],
+  "calc.waist.text": [
+    "Shown in place of BMI if you lift weights. Waist ÷ height. Healthy is 0.4 to under 0.5, well above is 0.6 or more. Meant for a BMI under 35.",
+    "进行力量训练时代替 BMI 显示。腰围 ÷ 身高。健康范围为 0.4 至 0.5 以下，0.6 及以上为远高于健康范围。适用于 BMI 低于 35 的人。",
+  ],
+  "calc.fat": ["Body fat", "体脂率"],
+  "calc.fat.text": [
+    "The figure you typed, or 495 ÷ D − 450. Male: D = 1.032 − 0.191 × log(waist − neck) + 0.155 × log(height). Female: D = 1.296 − 0.35 × log(waist + hips − neck) + 0.221 × log(height). In cm, log base 10.",
+    "采用你填写的数值，或 495 ÷ D − 450。男性：D = 1.032 − 0.191 × log(腰围 − 颈围) + 0.155 × log(身高)。女性：D = 1.296 − 0.35 × log(腰围 + 臀围 − 颈围) + 0.221 × log(身高)。单位为厘米，对数以 10 为底。",
+  ],
+  "calc.ffmi": ["Lean mass and FFMI", "去脂体重与 FFMI"],
+  "calc.ffmi.text": [
+    "Lean mass: weight on the day measured × (1 − body fat). FFMI: lean mass ÷ height in m². It has no healthy range, so compare it only with your own earlier figures.",
+    "去脂体重：测量当天的体重 ×（1 − 体脂率）。FFMI：去脂体重 ÷ 身高（米）的平方。它没有健康范围，只宜与自己以前的数值比较。",
+  ],
   "calc.status": ["Low and High", "偏低与偏高"],
   "calc.status.text": [
     "Low: under 80% of the target, or under the healthy range. High: over the limit. Calories are High above 110%.",

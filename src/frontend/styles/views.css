@@ -1199,6 +1199,23 @@
 .health-foods .editor-field > .fld-hint {
   margin: 0;
 }
+/* Sized to its words, so it reads as a setting of the list and not as another search box. */
+.health-order {
+  align-self: flex-start;
+  width: auto;
+}
+.health-order .picker-trigger {
+  min-height: 44px;
+  gap: var(--sp-2);
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+}
+.health-pages {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
 .health-ways {
   display: flex;
   flex-wrap: wrap;

@@ -12,9 +12,13 @@ import {
   bmiOf,
   canBeLow,
   canLose,
+  FAT_RANGE,
+  gymFigures,
+  latestFor,
   NUTRIENTS,
   recordsOf,
   targetsFor,
+  waistBand,
   weightFor,
   type Activity,
   type BodyLevel,
@@ -22,7 +26,9 @@ import {
   type Goal,
   type HealthProfile,
   type HealthRecord,
+  type Measures,
   type NutrientKey,
+  type RecordOf,
   type Sex,
   type TargetKey,
 } from "@/lib/health";
@@ -51,22 +57,29 @@ const MAX_KG = 350;
 /** The body profile in use. Two devices can each make one offline; the newest wins. */
 export const profileOf = (records: HealthRecord[]) => recordsOf(records, "profile").at(-1);
 
-/** One weight per day: replace what that day already has. */
-function weightChange(records: HealthRecord[], day: string, kg: number) {
-  const [first, ...rest] = weightsOn(records, day);
+/** What is kept once a day. */
+type DailyKind = "weight" | "measure";
+
+/** The records of one kind saved for a day; two devices can each make one offline. */
+const savedOn = <K extends DailyKind>(records: HealthRecord[], kind: K, day: string) =>
+  recordsOf(records, kind).filter((r) => r.day === day);
+
+/** One weight or set of measurements per day: replace what that day already has. */
+function dayChange(
+  records: HealthRecord[],
+  day: string,
+  data: Extract<HealthRecord["data"], { k: DailyKind }>,
+) {
+  const [first, ...rest] = savedOn(records, data.k, day);
   const save: HealthRecord = {
     id: first?.id ?? clientObjectId(),
     day,
     at: new Date().toISOString(),
-    data: { k: "weight", kg },
+    data,
   };
 
   return { save, remove: rest.map((r) => r.id) };
 }
-
-/** The weights saved for one day; two devices can each make one offline. */
-const weightsOn = (records: HealthRecord[], day: string) =>
-  recordsOf(records, "weight").filter((r) => r.day === day);
 
 /** Log a weight for a day, or with `editing` correct the one that day already has. */
 export function WeightDialog({
@@ -83,8 +96,8 @@ export function WeightDialog({
   const t = useT();
   const [kg, setKg] = useState(() => asText(weightFor(health.records, day)));
   const [date, setDate] = useState(day);
-  const mine = editing ? weightsOn(health.records, day) : [];
-  const taken = date !== day ? weightsOn(health.records, date)[0] : undefined;
+  const mine = editing ? savedOn(health.records, "weight", day) : [];
+  const taken = date !== day ? savedOn(health.records, "weight", date)[0] : undefined;
 
   return (
     <HealthDialog
@@ -103,11 +116,10 @@ export function WeightDialog({
       }
       onSubmit={async () => {
         if (date > health.today!) throw new Error(t("body.futureDate"));
-        const { save, remove } = weightChange(
-          health.records,
-          date,
-          needNumber(t("body.weight"), kg, MIN_KG, MAX_KG),
-        );
+        const { save, remove } = dayChange(health.records, date, {
+          k: "weight",
+          kg: needNumber(t("body.weight"), kg, MIN_KG, MAX_KG),
+        });
         /* A weight moved to another day leaves nothing behind on the old one. */
         const left = date === day ? [] : mine.map((r) => r.id);
         await health.change({ save: [save], remove: [...remove, ...left] });
@@ -131,6 +143,92 @@ export function WeightDialog({
   );
 }
 
+/** Tape limits in cm: wide enough for anyone, tight enough to catch inches. */
+const TAPE = { waist: [40, 200], neck: [20, 70], hip: [50, 200] } as const;
+
+/** Log body measurements for a day, or with `editing` correct the ones that day already has. */
+function MeasureDialog({
+  health,
+  profile,
+  day,
+  editing = false,
+  onClose,
+}: {
+  health: HealthState;
+  profile: HealthProfile;
+  day: string;
+  editing?: boolean;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const last = latestFor(health.records, "measure", day);
+  const [waist, setWaist] = useState(asText(last?.data.waist));
+  const [neck, setNeck] = useState(asText(last?.data.neck));
+  const [hip, setHip] = useState(asText(last?.data.hip));
+  /* A scan is true for its own day only. Carried forward, it would hide every later tape reading. */
+  const [fat, setFat] = useState(asText(last?.day === day ? last.data.fat : undefined));
+  const [date, setDate] = useState(day);
+  const mine = editing ? savedOn(health.records, "measure", day) : [];
+  const taken = date !== day && savedOn(health.records, "measure", date).length > 0;
+  const female = profile.sex === "female";
+
+  /** Check the boxes and keep them as that day's measurements. */
+  const submit = async () => {
+    if (date > health.today!) throw new Error(t("body.futureDate"));
+    const typed: Measures = {
+      waist: readNumber(t("body.waist"), waist, ...TAPE.waist),
+      neck: readNumber(t("body.neck"), neck, ...TAPE.neck),
+      hip: female ? readNumber(t("body.hip"), hip, ...TAPE.hip) : undefined,
+      fat: readNumber(t("body.fat"), fat, ...FAT_RANGE),
+    };
+    if (!typed.waist && !typed.fat) throw new Error(t("body.measureNeeded"));
+    const taped = typed.waist && typed.neck && (!female || typed.hip);
+    if (taped && gymFigures(profile, typed, undefined).fat === undefined)
+      throw new Error(t("body.measureWrong"));
+
+    const { save, remove } = dayChange(health.records, date, { k: "measure", ...typed });
+    /* Measurements moved to another day leave nothing behind on the old one. */
+    const left = date === day ? [] : mine.map((r) => r.id);
+    await health.change({ save: [save], remove: [...remove, ...left] });
+    toast(t("health.saved"));
+  };
+
+  return (
+    <HealthDialog
+      title={editing ? t("body.editMeasures") : t("body.updateMeasures")}
+      value={[waist, neck, hip, fat, date]}
+      onClose={onClose}
+      aside={
+        editing ? (
+          <DeleteButton
+            health={health}
+            ids={mine.map((r) => r.id)}
+            name={t("body.measuresOn", { day: dayLabel(day, true) })}
+            onDeleted={onClose}
+          />
+        ) : undefined
+      }
+      onSubmit={submit}
+    >
+      <div className="health-pair">
+        <NumberField label={t("body.waistCm")} value={waist} onChange={setWaist} />
+        <NumberField label={t("body.neckCm")} value={neck} onChange={setNeck} />
+        {female ? <NumberField label={t("body.hipCm")} value={hip} onChange={setHip} /> : null}
+      </div>
+      <p className="fld-hint">{t(female ? "body.tapeFemale" : "body.tapeMale")}</p>
+      <NumberField label={t("body.fatScan")} value={fat} onChange={setFat} />
+      <p className="fld-hint">{t("body.fatScanHint")}</p>
+      <div className="editor-field">
+        <span className="fld-label">{t("date.label")}</span>
+        <DatePicker value={date} onChange={setDate} />
+      </div>
+      {taken ? (
+        <p className="fld-hint">{t("body.replacesMeasures", { day: dayLabel(date, true) })}</p>
+      ) : null}
+    </HealthDialog>
+  );
+}
+
 /** Body profile: what targets and BMI are worked out from, plus the levels templates must fit. */
 export function ProfileDialog({ health, onClose }: { health: HealthState; onClose: () => void }) {
   const t = useT();
@@ -147,6 +245,7 @@ export function ProfileDialog({ health, onClose }: { health: HealthState; onClos
   const [activity, setActivity] = useState<Activity>(profile?.activity ?? "light");
   const [goal, setGoal] = useState<Goal>(profile?.goal ?? "keep");
   const [expecting, setExpecting] = useState(profile?.expecting ?? false);
+  const [gym, setGym] = useState(profile?.gym ?? false);
   const [levels, setLevels] = useState<BodyLevels>(profile?.levels ?? {});
   const [typed, setTyped] = useState<Partial<Record<TargetKey, string>>>(() =>
     Object.fromEntries(
@@ -198,6 +297,7 @@ export function ProfileDialog({ health, onClose }: { health: HealthState; onClos
       activity,
       goal,
       ...(expecting ? { expecting } : {}),
+      ...(gym ? { gym } : {}),
       levels,
       overrides: Object.fromEntries(
         TARGETS.flatMap((key) => {
@@ -210,7 +310,8 @@ export function ProfileDialog({ health, onClose }: { health: HealthState; onClos
       ),
     };
     const typedKg = needNumber(t("body.weight"), weight, MIN_KG, MAX_KG);
-    const change = typedKg === savedKg ? null : weightChange(health.records, today, typedKg);
+    const change =
+      typedKg === savedKg ? null : dayChange(health.records, today, { k: "weight", kg: typedKg });
     await health.change({
       save: [
         { id: saved?.id ?? clientObjectId(), at: new Date().toISOString(), data },
@@ -229,7 +330,7 @@ export function ProfileDialog({ health, onClose }: { health: HealthState; onClos
   return (
     <HealthDialog
       title={t("body.profile")}
-      value={[birthYear, sex, height, weight, activity, goal, expecting, levels, typed]}
+      value={[birthYear, sex, height, weight, activity, goal, expecting, gym, levels, typed]}
       onClose={onClose}
       onSubmit={submit}
     >
@@ -273,6 +374,12 @@ export function ProfileDialog({ health, onClose }: { health: HealthState; onClos
         />
         {goal === "lose" && under ? <p className="fld-hint">{t("body.goalUnder")}</p> : null}
       </div>
+      <label className="health-check">
+        <input type="checkbox" checked={gym} onChange={(event) => setGym(event.target.checked)} />
+        <span>
+          {t("body.gym")} <small>{t("body.gymHint")}</small>
+        </span>
+      </label>
       <label className="health-check">
         <input
           type="checkbox"
@@ -338,7 +445,59 @@ export function ProfileDialog({ health, onClose }: { health: HealthState; onClos
   );
 }
 
-/** BMI, weight and marked levels at the foot of Meals. */
+/** Every day with a saved figure, newest first, each one a button to correct it. */
+function DayHistory<K extends DailyKind>({
+  title,
+  hint,
+  rows,
+  name,
+  text,
+  onEdit,
+}: {
+  title: string;
+  hint: string;
+  rows: RecordOf<K>[];
+  /** What a row is called, such as "Weight on 1 Jan 2027". */
+  name: (day: string) => string;
+  /** What was saved, in words. */
+  text: (data: RecordOf<K>["data"]) => string;
+  onEdit: (day: string) => void;
+}) {
+  const t = useT();
+  if (!rows.length) return null;
+
+  return (
+    <details className="health-more health-history">
+      <summary>
+        {title}
+        <Icon name="chevD" size={16} />
+      </summary>
+      <p className="fld-hint">{hint}</p>
+      <ul className="health-rows">
+        {rows.toReversed().map((r) => (
+          <li key={r.id}>
+            <button
+              type="button"
+              className="health-row"
+              aria-label={t("common.editNamed", { title: name(dayLabel(r.day!, true)) })}
+              onClick={() => onEdit(r.day!)}
+            >
+              <span className="health-row-name">{dayLabel(r.day!, true)}</span>
+              <span className="health-row-value">{text(r.data)}</span>
+              <Icon name="edit" size={14} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** Records by the day they are for, oldest first. */
+const inDayOrder = <T extends HealthRecord>(rows: T[]) =>
+  rows.sort((a, b) => a.day!.localeCompare(b.day!));
+
+/** BMI, or what replaces it for someone who lifts, with weight and marked levels. */
 export function BodyPanel({
   health,
   day,
@@ -353,16 +512,25 @@ export function BodyPanel({
   const t = useT();
   const profile = profileOf(health.records)?.data;
   const kg = weightFor(health.records, day);
-  const bmi = profile && kg && !profile.expecting ? bmiOf(kg, profile.heightCm) : undefined;
+  /* None of these figures are meant for pregnancy, whether or not the person lifts. */
+  const gym = !!profile?.gym && !profile.expecting;
+  const bmi = profile && kg && !profile.expecting && !gym ? bmiOf(kg, profile.heightCm) : undefined;
+  const allMeasures = inDayOrder(recordsOf(health.records, "measure"));
+  const measured = gym ? latestFor(health.records, "measure", day) : undefined;
+  /* Muscle is worked out with the weight of the day it was measured, not with a later one. */
+  const figures =
+    profile && measured
+      ? gymFigures(profile, measured.data, weightFor(health.records, measured.day!))
+      : undefined;
+  const waist = figures?.ratio === undefined ? undefined : waistBand(figures.ratio);
   const marked = profile ? NUTRIENTS.filter(({ key }) => profile.levels[key]) : [];
-  const allWeights = recordsOf(health.records, "weight").sort((a, b) =>
-    a.day!.localeCompare(b.day!),
-  );
+  const allWeights = inDayOrder(recordsOf(health.records, "weight"));
   const today = health.today!;
   const [range, setRange] = useRange("weight", "weeks12");
   const { from, to } = rangeDays(range, today);
   const weights = allWeights.filter((r) => r.day! >= from && r.day! <= to);
   const [editDay, setEditDay] = useState<string | null>(null);
+  const [measuring, setMeasuring] = useState<{ day: string; editing: boolean } | null>(null);
   /** One weight in words. */
   const weightText = (i: number) => t("body.kg", { n: fmtNumber(weights[i]!.data.kg) });
 
@@ -385,6 +553,36 @@ export function BodyPanel({
                 </dd>
               </div>
             ) : null}
+            {figures?.ratio === undefined ? null : (
+              <div>
+                <dt>{t("body.ratio")}</dt>
+                <dd>
+                  {fmtNumber(figures.ratio)}
+                  {waist ? <small> {t(`body.band.${waist}`)}</small> : null}
+                </dd>
+              </div>
+            )}
+            {figures?.fat === undefined ? null : (
+              <div>
+                <dt>{t("body.fat")}</dt>
+                <dd>
+                  {`${fmtNumber(figures.fat)}%`}
+                  {figures.estimated ? <small> {t("body.estimate")}</small> : null}
+                </dd>
+              </div>
+            )}
+            {figures?.ffmi === undefined || figures.lean === undefined ? null : (
+              <>
+                <div>
+                  <dt>{t("body.ffmi")}</dt>
+                  <dd>{fmtNumber(figures.ffmi)}</dd>
+                </div>
+                <div>
+                  <dt>{t("body.lean")}</dt>
+                  <dd>{t("body.kg", { n: fmtNumber(figures.lean) })}</dd>
+                </div>
+              </>
+            )}
             <div>
               <dt>{t("body.weight")}</dt>
               <dd>{kg ? t("body.kg", { n: fmtNumber(kg) }) : "—"}</dd>
@@ -406,7 +604,36 @@ export function BodyPanel({
           <button type="button" className="link-btn" onClick={onWeight}>
             <Icon name="edit" size={15} /> {t("body.updateWeight")}
           </button>
-          <p className="fld-hint">{t(profile.expecting ? "body.bmiExpecting" : "body.bmiNote")}</p>
+          {gym ? (
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => setMeasuring({ day, editing: false })}
+            >
+              <Icon name="edit" size={15} /> {t("body.updateMeasures")}
+            </button>
+          ) : null}
+          {figures && figures.fat === undefined ? (
+            <p className="fld-hint">
+              {t(profile.sex === "female" ? "body.fatNeedsFemale" : "body.fatNeedsMale")}
+            </p>
+          ) : null}
+          {measured ? (
+            <p className="fld-hint">
+              {t("body.measuredOn", { day: dayLabel(measured.day!, true) })}
+            </p>
+          ) : null}
+          <p className="fld-hint">
+            {t(
+              profile.expecting
+                ? "body.bmiExpecting"
+                : !gym
+                  ? "body.bmiNote"
+                  : measured
+                    ? "body.gymNote"
+                    : "body.gymEmpty",
+            )}
+          </p>
           {allWeights.length > 1 ? (
             <div className="health-chart">
               <RangeHead title={t("body.trend")} range={range} today={today} onChange={setRange} />
@@ -435,34 +662,37 @@ export function BodyPanel({
       ) : (
         <p className="dm-lead">{t("body.empty")}</p>
       )}
-      {allWeights.length ? (
-        <details className="health-more health-history">
-          <summary>
-            {t("body.weightHistory")}
-            <Icon name="chevD" size={16} />
-          </summary>
-          <p className="fld-hint">{t("body.weightHistoryHint")}</p>
-          <ul className="health-rows">
-            {allWeights.toReversed().map((r) => (
-              <li key={r.id}>
-                <button
-                  type="button"
-                  className="health-row"
-                  aria-label={t("common.editNamed", {
-                    title: t("body.weightOn", { day: dayLabel(r.day!, true) }),
-                  })}
-                  onClick={() => setEditDay(r.day!)}
-                >
-                  <span className="health-row-name">{dayLabel(r.day!, true)}</span>
-                  <span className="health-row-value">
-                    {t("body.kg", { n: fmtNumber(r.data.kg) })}
-                  </span>
-                  <Icon name="edit" size={14} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </details>
+      <DayHistory
+        title={t("body.weightHistory")}
+        hint={t("body.weightHistoryHint")}
+        rows={allWeights}
+        name={(when) => t("body.weightOn", { day: when })}
+        text={({ kg }) => t("body.kg", { n: fmtNumber(kg) })}
+        onEdit={setEditDay}
+      />
+      {profile ? (
+        <DayHistory
+          title={t("body.measureHistory")}
+          hint={t("body.measureHistoryHint")}
+          rows={allMeasures}
+          name={(when) => t("body.measuresOn", { day: when })}
+          text={({ waist, fat }) =>
+            [
+              ...(waist ? [t("body.waistIs", { n: fmtNumber(waist) })] : []),
+              ...(fat ? [t("body.fatIs", { n: fmtNumber(fat) })] : []),
+            ].join(t("common.listSeparator"))
+          }
+          onEdit={(when) => setMeasuring({ day: when, editing: true })}
+        />
+      ) : null}
+      {measuring && profile ? (
+        <MeasureDialog
+          health={health}
+          profile={profile}
+          day={measuring.day}
+          editing={measuring.editing}
+          onClose={() => setMeasuring(null)}
+        />
       ) : null}
       {editDay ? (
         <WeightDialog health={health} day={editDay} editing onClose={() => setEditDay(null)} />

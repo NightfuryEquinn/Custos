@@ -45,7 +45,8 @@ export function dayFacts(records: HealthRecord[]): DayFacts[] {
   const foods = new Map<string, Parameters<typeof sumFoods>[0]>();
 
   for (const { day, data } of [...records].sort((a, b) => a.at.localeCompare(b.at))) {
-    if (!day) continue;
+    /* Measurements are not part of these figures, so they alone do not make a logged day. */
+    if (!day || data.k === "measure") continue;
     const row: DayFacts = days.get(day) ?? {
       day,
       workouts: 0,

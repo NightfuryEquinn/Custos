@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { HealthData, HealthRecord } from "@/lib/health";
-import { healthProgress, rangeDays } from "@/lib/progress";
+import { dayFacts, healthProgress, rangeDays } from "@/lib/progress";
 
 const TODAY = "2027-01-28";
 let n = 0;
@@ -103,4 +103,8 @@ test("a day bar shows today so far, and the average still leaves it out", () => 
   const { now, bars } = healthProgress([meal(TODAY, 100)], "days7", TODAY);
   expect(bars.at(-1)!.eaten).toBe(100);
   expect(now.eaten).toBeUndefined();
+});
+
+test("a day with only body measurements is not a logged day", () => {
+  expect(dayFacts([log("2027-01-10", { k: "measure", waist: 83 })])).toEqual([]);
 });
