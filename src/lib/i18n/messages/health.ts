@@ -43,7 +43,7 @@ export const health = {
   "health.prevWeek": ["Previous 7 days", "前 7 天"],
   "health.nextWeek": ["Next 7 days", "后 7 天"],
 
-  /* Daily routine linked to a workout template */
+  /* Routine linked to a workout template */
   "link.workout": ["Linked workout", "关联的训练"],
   "link.none": ["None", "无"],
   "link.needTemplate": [
@@ -59,6 +59,8 @@ export const health = {
     "Logging the workout ticks this routine. Ticking it does not log a workout.",
     "记录训练后，此习惯会自动打卡。打卡时不会记录训练。",
   ],
+  "link.add": ["Add to Routine", "加入习惯打卡"],
+  "link.addNamed": ["Add {name} to Routine", "将“{name}”加入习惯打卡"],
   "link.linkedTo": ["Linked to {list}", "已关联：{list}"],
   "link.kept": [
     "Unticked. The workout you logged is still in Exercise.",
@@ -135,6 +137,7 @@ export const health = {
 
   "search.food": ["Saved food", "已保存的食物"],
   "search.template": ["Template", "模板"],
+  "search.mealPlan": ["Meal plan", "饮食计划"],
   "search.workout": ["Workout", "训练"],
 
   "privacy.health": ["Health Data", "健康数据"],
@@ -150,8 +153,8 @@ export const health = {
   "privacy.healthExport": ["Download a Backup First", "先下载备份"],
   "privacy.healthWithdraw": ["Turn Off and Delete", "停用并删除"],
   "privacy.healthConfirm": [
-    "This withdraws your consent and deletes every food, meal, workout, weight, water amount, template and body detail from Hushkeibo, and the nudge linked to Water. Everything else stays. It cannot be undone.",
-    "此操作会撤回同意，并从 Hushkeibo 删除所有食物、饮食、训练、体重、饮水量、模板和身体资料，以及与饮水关联的习惯提醒。其他数据不受影响。此操作无法撤销。",
+    "This withdraws your consent and deletes every food, meal, workout, weight, water amount, meal plan, workout template and body detail from Hushkeibo, and the nudge linked to Water. Everything else stays. It cannot be undone.",
+    "此操作会撤回同意，并从 Hushkeibo 删除所有食物、饮食、训练、体重、饮水量、饮食计划、训练模板和身体资料，以及与饮水关联的习惯提醒。其他数据不受影响。此操作无法撤销。",
   ],
   "privacy.healthDone": ["Health data deleted", "健康数据已删除"],
 
@@ -159,7 +162,10 @@ export const health = {
   "meals.tabDay": ["Day", "当天"],
   "meals.tabHistory": ["History", "历史"],
   "meals.history": ["Meal History", "饮食历史"],
-  "meals.tabMore": ["Templates & Body", "模板与身体"],
+  "meals.tabMore": ["Meal Plans & Body", "饮食计划与身体"],
+  "meals.plans": ["Meal Plans", "饮食计划"],
+  "meals.addPlan": ["Add Meal Plan", "新增饮食计划"],
+  "meals.editPlan": ["Edit Meal Plan", "编辑饮食计划"],
   "meals.day": ["Day shown", "所示日期"],
   "meals.prevDay": ["Previous day", "前一天"],
   "meals.nextDay": ["Next day", "后一天"],
@@ -244,7 +250,7 @@ export const health = {
   "meals.which": ["Meal", "餐次"],
   "meals.addTo": ["Add food to {slot}", "为{slot}添加食物"],
   "meals.empty": ["Nothing logged", "尚无记录"],
-  "meals.saveAsTemplate": ["Save Day as Template", "将当天存为模板"],
+  "meals.saveAsPlan": ["Save Day as Meal Plan", "将当天存为饮食计划"],
   "meals.needFood": ["Add at least one food.", "请至少添加一种食物。"],
   "meals.tooMany": ["A meal can hold up to {max} foods.", "每餐最多可添加 {max} 种食物。"],
   "meals.total": ["Total: {n} kcal", "合计：{n} 千卡"],
@@ -299,17 +305,17 @@ export const health = {
     "编辑或删除已保存的食物，不会影响已有的饮食记录。",
   ],
 
-  /* Meal templates */
+  /* Meal plans */
   "mt.meals": ["{n} {n#meal|meals} · {kcal} kcal", "{n} 餐 · {kcal} 千卡"],
   "mt.total": ["Whole day: {n} kcal", "全天合计：{n} 千卡"],
-  "mt.none": ["No meal templates yet", "尚无饮食模板"],
+  "mt.none": ["No meal plans yet", "尚无饮食计划"],
   "mt.noneHint": [
-    "A template is a day of eating with at least 2 meals. Build one, or save a day you have logged.",
-    "一个模板代表一天的饮食，至少包含 2 餐。可以新建模板，也可以把已记录的一天存为模板。",
+    "A meal plan is a day of eating with at least 2 meals. Build one, or save a day you have logged.",
+    "一个饮食计划代表一天的饮食，至少包含 2 餐。可以新建，也可以把已记录的一天存为计划。",
   ],
   "mt.need": [
-    "Add food to at least {min} meals to save this template.",
-    "请至少为 {min} 餐添加食物，才能保存模板。",
+    "Add food to at least {min} meals to save this meal plan.",
+    "请至少为 {min} 餐添加食物，才能保存饮食计划。",
   ],
   "mt.fits": ["Fits what you marked", "符合标记的营养状况"],
   "mt.unknown": ["Not enough data on what you marked", "标记的营养素数据不足"],
@@ -320,8 +326,8 @@ export const health = {
     "{name}偏高（已标记：{level}）",
   ],
   "mt.noProfile": [
-    "Set up your body profile to see what a template is high or low in.",
-    "填写身体资料后，即可查看模板的营养素高低。",
+    "Set up your body profile to see what a meal plan is high or low in.",
+    "填写身体资料后，即可查看饮食计划的营养素高低。",
   ],
   "mt.logTitle": ["Log {name}", "记录“{name}”"],
   "mt.logWhich": ["Choose the meals to log for {day}.", "选择要记录到 {day} 的餐次。"],
@@ -332,16 +338,11 @@ export const health = {
   "hr.toggle": ["Reminders", "提醒"],
   "hr.days": ["Remind on", "提醒日期"],
   "hr.timeFor": ["Reminder for {slot}", "{slot}提醒时间"],
-  "hr.time": ["Reminder time", "提醒时间"],
   "hr.none": ["No reminder", "不提醒"],
   "hr.clear": ["Remove the {slot} reminder", "移除{slot}提醒"],
   "hr.noteMeal": [
     "Says “Time to log a meal” and nothing about the food. Skipped once that meal is logged. Reminders can be late, so never rely on them for medicine.",
     "提醒只显示“Time to log a meal”，不会提及食物。该餐已有记录时不会发送。提醒可能延迟，请勿用于提醒服药。",
-  ],
-  "hr.noteWorkout": [
-    "Says “Time for your workout” and nothing else. Skipped once a session from this template is logged. Reminders can be late.",
-    "提醒只显示“Time for your workout”。当天已记录此模板的训练时不会发送。提醒可能延迟。",
   ],
   "hr.needTime": ["Choose at least one reminder time.", "请至少设置一个提醒时间。"],
   "hr.close": ["Keep reminder times at least 15 minutes apart.", "各提醒时间至少要相隔 15 分钟。"],
@@ -467,16 +468,16 @@ export const health = {
   "body.expecting": ["Pregnant or breastfeeding", "怀孕或哺乳中"],
   "body.levels": ["Body Levels", "身体营养状况"],
   "body.levelsHint": [
-    "Mark what you already have too little or too much of, for example from a doctor. Templates are checked against this. Hushkeibo never changes it for you.",
-    "标记身体已经偏低或偏高的营养素（例如医生告知的结果）。系统会据此检查模板，且不会自行更改。",
+    "Mark what you already have too little or too much of, for example from a doctor. Meal plans are checked against this. Hushkeibo never changes it for you.",
+    "标记身体已经偏低或偏高的营养素（例如医生告知的结果）。系统会据此检查饮食计划，且不会自行更改。",
   ],
   "body.level.normal": ["Normal", "正常"],
   "body.level.low": ["Low", "偏低"],
   "body.level.high": ["High", "偏高"],
   "body.targets": ["Set Your Own Daily Targets", "自行设置每日目标"],
   "body.targetsHint": [
-    "Hushkeibo works out a daily target for calories and each nutrient from your details above, shown in grey. If you have a number of your own, for example from a dietitian, type it over the grey one. Meals and templates are then checked against yours. Clear the box to go back to the automatic target.",
-    "Hushkeibo 会根据你在上方填写的资料，计算每日热量和各项营养素的目标，以灰色显示。如果你有自己的数值（例如营养师建议的数值），请直接输入，之后饮食和模板都会以你的数值为准。清空输入框即可恢复自动目标。",
+    "Hushkeibo works out a daily target for calories and each nutrient from your details above, shown in grey. If you have a number of your own, for example from a dietitian, type it over the grey one. Meals and meal plans are then checked against yours. Clear the box to go back to the automatic target.",
+    "Hushkeibo 会根据你在上方填写的资料，计算每日热量和各项营养素的目标，以灰色显示。如果你有自己的数值（例如营养师建议的数值），请直接输入，之后饮食和饮食计划都会以你的数值为准。清空输入框即可恢复自动目标。",
   ],
   "body.targetMax": ["{label}, maximum", "{label}上限"],
 
@@ -495,7 +496,7 @@ export const health = {
   "ex.logAgain": ["You already logged this template today.", "今天已用这个模板记录过。"],
   "ex.noTemplates": ["No workout templates yet", "尚无训练模板"],
   "ex.noTemplatesHint": [
-    "Save a routine you repeat, then log it in one tap.",
+    "Save a workout you repeat, then log it in one tap.",
     "保存常做的训练，即可一键记录。",
   ],
   "ex.date": ["Date", "日期"],

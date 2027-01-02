@@ -42,6 +42,38 @@ export type ReleaseNotes = {
  */
 export const RELEASE_NOTES: ReleaseNotes[] = [
   {
+    version: "11.8.0",
+    date: "January 2027",
+    lead: "Daily is now Routine, with room for what you do every two weeks or once a month.",
+    highlights: [
+      {
+        icon: "bell",
+        title: "Workout Template Reminders Have Stopped",
+        body: "Routine now does all workout reminders, so one workout no longer sends two. If you had a reminder on a workout template, open Exercise, choose Templates, then Add to Routine to keep one. Meal reminders are not affected.",
+      },
+      {
+        icon: "daily",
+        title: "Daily Is Now Routine",
+        body: "Routines can repeat biweekly or monthly too. Tick them on any day of their two weeks or month. Your history, points and streaks are unchanged.",
+      },
+      {
+        icon: "calendar",
+        title: "Pick the Reminder Day",
+        body: "Weekly routines no longer have to remind you on Monday. Choose the weekday, or the day of the month. Routines you already have stay on Monday until you change them.",
+      },
+      {
+        icon: "exercise",
+        title: "One Workout, Every Routine",
+        body: "When two routines share a workout template, ticking one that logs the workout now ticks the other as well.",
+      },
+      {
+        icon: "meals",
+        title: "Meal Plans",
+        body: "Meal templates are now called meal plans, so they are not mistaken for workout templates.",
+      },
+    ],
+  },
+  {
     version: "11.7.0",
     date: "January 2027",
     lead: "Saved Foods in the order you like, and a fairer body measure if you lift weights.",

@@ -1,11 +1,11 @@
-import { QUEST_SLOTS, QUEST_TEXT_MAX } from "@/lib/daily";
+import { DAILY_KINDS, QUEST_SLOTS, QUEST_TEXT_MAX } from "@/lib/daily";
 import { z } from "zod";
 import { isoDateSchema } from "./common";
 import { e2eeVersionSchema, encryptedPayloadSchema } from "./encryption";
 import { objectIdSchema } from "./ids";
 
 /**
- * A period key must be a real calendar day. Kept to Daily on purpose: the shared
+ * A period key must be a real calendar day. Kept to routines on purpose: the shared
  * isoDateSchema also guards live expense and event writes and is left as it is.
  */
 export const periodSchema = isoDateSchema.refine((day) => {
@@ -22,12 +22,14 @@ const reminderSchema = z
       .array(
         z.object({
           from: periodSchema,
-          kind: z.enum(["daily", "weekdays", "weekly"]),
+          kind: z.enum(DAILY_KINDS),
           weekdays: z.array(z.number().int().min(0).max(6)).max(7).optional(),
         }),
       )
       .min(1)
       .max(2),
+    /** Days into the period; 30 is the 31st of a month. */
+    day: z.number().int().min(0).max(30).optional(),
   })
   .nullable();
 
@@ -69,7 +71,7 @@ export const updateDailyRoutineSchema = z.object({
 
 /**
  * Set one routine's checkbox for one period. `period` is a calendar key (a day,
- * or a week's Monday) and stays in the clear so one row per routine and period
+ * or the first day of a week, two weeks or a month) and stays in the clear so one row per routine and period
  * can be enforced; the done state is inside the ciphertext.
  */
 export const putDailyCompletionSchema = z.object({

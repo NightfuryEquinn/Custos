@@ -11,16 +11,11 @@ import {
   parseNumber,
   readNumber,
 } from "@/frontend/components/health/HealthDialog";
-import {
-  reminderDraft,
-  ReminderFields,
-  reminderRule,
-} from "@/frontend/components/health/ReminderFields";
 import { DayStepper, WeekLog } from "@/frontend/components/health/WeekLog";
 import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { EmptyState, Icon, IconButton, Segmented } from "@/frontend/components/ui";
 import { exerciseFigures, exerciseName, kmTotal, speedText } from "@/frontend/lib/exercise-text";
-import { fmtNumber, fmtTime } from "@/frontend/lib/data";
+import { fmtNumber } from "@/frontend/lib/data";
 import { openConfirm, toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
 import { useT } from "@/frontend/lib/hooks/useT";
@@ -586,7 +581,7 @@ function SessionDialog({
   );
 }
 
-/** Save a workout to repeat, with an optional reminder. */
+/** Save a workout to repeat. A reminder for it is set on a routine linked to it. */
 function TemplateDialog({
   health,
   template,
@@ -600,14 +595,11 @@ function TemplateDialog({
   const today = health.today!;
   const [name, setName] = useState(template?.data.name ?? "");
   const { drafts, setDrafts, open, setOpen } = useExercises(template?.data.exercises);
-  const [reminder, setReminder] = useState(() => reminderDraft(template?.data.reminder));
-  const [time, setTime] = useState(template?.data.time ?? "18:00");
 
   /** Check the form and save it under the same id when editing. */
   const submit = async () => {
     const title = name.trim();
     if (!title) throw new Error(t("health.required", { label: t("health.name") }));
-    const rule = reminderRule(reminder, [time], today);
     await health.change({
       save: [
         {
@@ -617,7 +609,6 @@ function TemplateDialog({
             k: "workoutTemplate",
             name: title,
             exercises: readExercises(drafts, setOpen),
-            ...(rule ? { time, reminder: rule } : {}),
           },
         },
       ],
@@ -628,7 +619,7 @@ function TemplateDialog({
   return (
     <HealthDialog
       title={t(template ? "health.editTemplate" : "health.addTemplate")}
-      value={[name, drafts, reminder, time]}
+      value={[name, drafts]}
       onClose={onClose}
       onSubmit={submit}
       aside={
@@ -657,13 +648,6 @@ function TemplateDialog({
       </div>
       <ExercisesEditor drafts={drafts} onChange={setDrafts} open={open} onOpen={setOpen} />
       <Estimate exercises={liveExercises(drafts)} kg={weightFor(health.records, today)} />
-      <ReminderFields
-        value={reminder}
-        onChange={setReminder}
-        times={[{ id: "workout", label: t("hr.time"), time }]}
-        onTime={(_, next) => setTime(next)}
-        note={t("hr.noteWorkout")}
-      />
     </HealthDialog>
   );
 }
@@ -675,8 +659,13 @@ const titleOf = ({ data }: RecordOf<"session">): string =>
 /** Exercise: today's estimated burn, workout templates and the log, 7 days at a time. */
 export const Exercise = forwardRef<
   ExerciseHandle,
-  { health: HealthState; routines: DailyRoutine[] }
->(function Exercise({ health, routines }, ref) {
+  {
+    health: HealthState;
+    routines: DailyRoutine[];
+    /** Open the form for a routine linked to this template. */
+    onAddRoutine: (templateId: string) => void;
+  }
+>(function Exercise({ health, routines, onAddRoutine }, ref) {
   const t = useT();
   const { records } = health;
   const today = health.today!;
@@ -717,7 +706,7 @@ export const Exercise = forwardRef<
     ]
       .filter(Boolean)
       .join(" · ");
-  /** Titles of the Daily routines a template stands for. */
+  /** Titles of the routines a template stands for. */
   const linkedTo = (id: string) =>
     routines.filter((r) => !r.archivedOn && r.workout?.templateId === id).map((r) => r.title);
 
@@ -906,15 +895,7 @@ export const Exercise = forwardRef<
                       onClick={() => setOpen({ kind: "template", template })}
                     >
                       <span className="health-row-name">{template.data.name}</span>
-                      <small>
-                        {totalText(template.data.exercises)}
-                        {template.data.reminder?.enabled && template.data.time ? (
-                          <>
-                            {" · "}
-                            <Icon name="bell" size={13} /> {fmtTime(template.data.time)}
-                          </>
-                        ) : null}
-                      </small>
+                      <small>{totalText(template.data.exercises)}</small>
                       {linkedTo(template.id).length ? (
                         <small>
                           {t("link.linkedTo", {
@@ -933,6 +914,16 @@ export const Exercise = forwardRef<
                     >
                       {t("health.log")}
                     </button>
+                    {linkedTo(template.id).length ? null : (
+                      <button
+                        type="button"
+                        className="link-btn"
+                        aria-label={t("link.addNamed", { name: template.data.name })}
+                        onClick={() => onAddRoutine(template.id)}
+                      >
+                        <Icon name="plus" size={15} /> {t("link.add")}
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>

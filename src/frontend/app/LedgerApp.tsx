@@ -77,6 +77,7 @@ import type { FoodsHandle } from "@/frontend/views/Foods";
 import type { MealsHandle } from "@/frontend/views/Meals";
 import type { NudgeHandle } from "@/frontend/views/Nudge";
 import { NEW_WATER_NUDGE } from "@/lib/nudge";
+import { NEW_LINKED_ROUTINE } from "@/lib/workout-link";
 import type { ReflectionsHandle } from "@/frontend/views/Reflections";
 import type { CategoriesHandle } from "@/frontend/views/Categories";
 import type { TodoListViewHandle } from "@/frontend/views/TodoList";
@@ -1285,6 +1286,14 @@ export function LedgerApp({ account, onSignOut, signingOut = false }: LedgerAppP
                         ref={exerciseRef}
                         health={ledger.health}
                         routines={ledger.daily.routines}
+                        onAddRoutine={(templateId) => {
+                          setView("daily");
+                          setSearchTarget({
+                            kind: "daily",
+                            view: "daily",
+                            id: NEW_LINKED_ROUTINE + templateId,
+                          });
+                        }}
                       />
                     ) : (
                       <ProgressView health={ledger.health} />

@@ -46,7 +46,7 @@ export const API_ERRORS_ZH: Record<string, string> = {
   "Plan not found": "找不到这个计划。",
   "Profile not found": "找不到个人设置。",
   "Push endpoint is registered to another account": "这台设备的推送通知已登记在另一个账户下。",
-  "Routine not found": "找不到这个日常习惯。",
+  "Routine not found": "找不到这个习惯。",
   "Session expired or invalid. Sign in again.": "登录已过期，请重新登录。",
   "Session not found": "找不到这个会话。",
   "Session required. Sign in again.": "登录已过期，请重新登录。",

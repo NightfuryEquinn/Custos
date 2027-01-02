@@ -372,6 +372,106 @@ describe.skipIf(!uri)("API", () => {
     expect(mails.length).toBe(3);
   });
 
+  test("a routine done earlier in its month is not reminded, and one left undone is", async () => {
+    const { processDueDailyReminders } = await import("@/api/lib/daily-reminders");
+    const { zonedTodayIso } = await import("@/lib/recurring");
+    const webpush = (await import("web-push")).default;
+    const keys = webpush.generateVAPIDKeys();
+    process.env.VAPID_PUBLIC_KEY = keys.publicKey;
+    process.env.VAPID_PRIVATE_KEY = keys.privateKey;
+    const pushes: string[] = [];
+    const realSend = webpush.sendNotification;
+    webpush.sendNotification = (async (_to: unknown, body: string) => {
+      pushes.push(JSON.parse(body).tag);
+    }) as unknown as typeof realSend;
+
+    try {
+      const { call, accountId } = await signIn();
+      await db.collection("push_subscriptions").insertOne({ accountId, endpoint: accountId });
+      const today = zonedTodayIso((await call("GET", "/users/me")).json.user.timezone ?? "UTC");
+      const first = `${today.slice(0, 7)}-01`;
+      const reminder = { time: "19:00", day: 14, schedule: [{ from: first, kind: "monthly" }] };
+      const add = async () =>
+        (await call("POST", "/daily/routines", { enc: 1, payload, reminder })).json.routine
+          .id as string;
+      const [done, undone, untouched] = [await add(), await add(), await add()];
+      for (const [routineId, reminderDone] of [
+        [done, true],
+        [undone, false],
+      ])
+        await call("PUT", "/daily/completions", {
+          routineId,
+          period: first,
+          reminderDone,
+          enc: 1,
+          payload,
+        });
+
+      /* The 15th at 19:00 in the account's zone, whatever day this test runs on. */
+      const routines = db.collection("daily_routines");
+      const { nextDailyReminder } = await import("@/lib/daily-reminder");
+      const { accountTimezone } = await import("@/api/lib/nudges");
+      const slot = nextDailyReminder(
+        { ...reminder, schedule: [{ from: first, kind: "monthly" }] },
+        await accountTimezone(accountId),
+        new Date(`${first}T12:00:00Z`),
+      )!;
+      await routines.updateMany({ accountId }, { $set: { nextReminderAt: slot } });
+      await processDueDailyReminders(new Date(slot.getTime() + 60_000));
+
+      expect(pushes.sort()).toEqual([undone, untouched].map((id) => `daily|${id}`).sort());
+      const next = await routines.findOne({ accountId });
+      expect(next!.nextReminderAt.getTime()).toBeGreaterThan(slot.getTime() + 27 * 86_400_000);
+
+      const bad = { ...reminder, day: 31 };
+      expect(
+        (await call("POST", "/daily/routines", { enc: 1, payload, reminder: bad })).status,
+      ).toBe(400);
+    } finally {
+      webpush.sendNotification = realSend;
+    }
+  });
+
+  test("a workout reminder from an older app is dropped, and a meal one still goes out", async () => {
+    const { processDueHealthReminders } = await import("@/api/lib/health-reminders");
+    const webpush = (await import("web-push")).default;
+    const pushes: string[] = [];
+    const realSend = webpush.sendNotification;
+    webpush.sendNotification = (async (_to: unknown, body: string) => {
+      pushes.push(JSON.parse(body).title);
+    }) as unknown as typeof realSend;
+
+    try {
+      const { call, accountId } = await signIn();
+      await db.collection("push_subscriptions").insertOne({ accountId, endpoint: accountId });
+      await db
+        .collection("consent")
+        .updateOne({ accountId }, { $set: { healthVersion: "test" } }, { upsert: true });
+      const schedule = [{ from: "2027-01-01", kind: "daily" }];
+      const ids: Record<string, ObjectId> = { meal: new ObjectId(), workout: new ObjectId() };
+      for (const [topic, id] of Object.entries(ids))
+        expect(
+          (
+            await call("PUT", `/health-records/${id.toHexString()}`, {
+              enc: 1,
+              payload,
+              reminder: { topic, times: ["19:00"], schedule },
+            })
+          ).status,
+        ).toBe(200);
+
+      const rows = db.collection("health_records");
+      const { nextReminderAt } = (await rows.findOne({ _id: ids.meal }))!;
+      await processDueHealthReminders(new Date(nextReminderAt.getTime() + 60_000));
+
+      expect(pushes).toEqual(["Time to log a meal"]);
+      const workout = (await rows.findOne({ _id: ids.workout }))!;
+      expect([workout.reminder, workout.nextReminderAt]).toEqual([undefined, undefined]);
+    } finally {
+      webpush.sendNotification = realSend;
+    }
+  });
+
   test("daily history comes in pages that join up, and whole to an older app", async () => {
     const { call, accountId } = await signIn();
     const rows = Array.from({ length: 4001 }, (_, i) => ({

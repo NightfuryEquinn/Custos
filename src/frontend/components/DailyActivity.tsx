@@ -3,7 +3,7 @@ import { dayLabel, monthLabel, weekdayLabels } from "@/frontend/lib/data";
 import { useT } from "@/frontend/lib/hooks/useT";
 import { useState } from "react";
 import type { DailyState } from "@/frontend/lib/hooks/useDaily";
-import { activityRoutines, historicalPeriod, weekStart } from "@/lib/daily";
+import { activityRoutines, historicalPeriod, weekStart, type DailyTab } from "@/lib/daily";
 import { rangeDays, type Range } from "@/lib/progress";
 import { shiftIso } from "@/lib/schedule";
 import { RangeHead, useRange } from "./health/RangeChart";
@@ -19,6 +19,13 @@ function weeksBetween(from: string, to: string, begun: string): string[] {
   return days;
 }
 
+/** Shown when a tab has no routines to look back on. */
+const NO_HISTORY = {
+  today: "daily.noHistory",
+  week: "daily.noWeeklyHistory",
+  month: "daily.noMonthlyHistory",
+} as const;
+
 /** Past check-ins, one fold to a routine, over the dates the user picks. */
 export function DailyActivity({
   daily,
@@ -27,7 +34,7 @@ export function DailyActivity({
   initialRoutineId,
 }: {
   daily: DailyState;
-  tab: "today" | "week";
+  tab: DailyTab;
   initialDay?: string;
   initialRoutineId?: string;
 }) {
@@ -67,11 +74,7 @@ export function DailyActivity({
           keep(next);
         }}
       />
-      {!routines.length ? (
-        <p className="panel-sub">
-          {tab === "today" ? t("daily.noHistory") : t("daily.noWeeklyHistory")}
-        </p>
-      ) : null}
+      {!routines.length ? <p className="panel-sub">{t(NO_HISTORY[tab])}</p> : null}
       {routines.map((routine) => {
         const seen = new Set<string>();
         const isOpen = open.has(routine.id);
@@ -119,7 +122,7 @@ export function DailyActivity({
                   const id = `${routine.id}:${period}`;
                   const checked = !!period && done.has(id);
                   const pending = daily.pending.some((e) => e.targetId === id);
-                  const label = `${dayLabel(day, true)}: ${duplicate ? t("daily.cellMonday") : !period ? t("daily.cellNone") : checked ? t("daily.cellDone") : t("daily.cellOpen")}`;
+                  const label = `${dayLabel(day, true)}: ${duplicate ? t("daily.cellSame") : !period ? t("daily.cellNone") : checked ? t("daily.cellDone") : t("daily.cellOpen")}`;
                   return (
                     <button
                       key={day}

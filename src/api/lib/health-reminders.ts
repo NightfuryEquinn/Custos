@@ -7,13 +7,10 @@ import { accountTimezone } from "./nudges";
 import { pushConfigured, sendPushToAccount } from "./push";
 import { mapPool } from "./map-pool";
 
-/** Same words for every template: the server never learns what a template is called. */
-const COPY = {
-  meal: { title: "Time to log a meal", body: "Open Meals to log it.", url: "/#meals" },
-  workout: { title: "Time for your workout", body: "Open Exercise to start.", url: "/#exercise" },
-} as const;
+/** Same words for every meal plan: the server never learns what one is called. */
+const COPY = { title: "Time to log a meal", body: "Open Meals to log it.", url: "/#meals" };
 
-/** The earliest of a template's times at or after `from`. */
+/** The earliest of a meal plan's times at or after `from`. */
 export function nextHealthReminder(
   { times, schedule }: Pick<HealthReminder, "times" | "schedule">,
   zone: string,
@@ -38,9 +35,9 @@ export async function refreshHealthTimezone(accountId: string) {
 }
 
 /**
- * Send every meal and workout reminder whose time has come. A row is claimed by moving
+ * Send every meal reminder whose time has come. A row is claimed by moving
  * `nextReminderAt` with the old value as the filter, so overlapping passes never send twice.
- * A time that is stale, or whose meal or workout is already logged, only advances.
+ * A time that is stale, or whose meal is already logged, only advances.
  */
 export async function processDueHealthReminders(now = new Date()) {
   const { healthRecords } = getCollections(getDb());
@@ -61,6 +58,15 @@ export async function processDueHealthReminders(now = new Date()) {
   const outcomes = await mapPool(due, 5, async (doc) => {
     const { reminder, nextReminderAt: slot } = doc;
     if (!reminder || !slot) return false;
+    /* Workouts are reminded by Routine since 11.8.0, so an older reminder is dropped when due. */
+    if (reminder.topic === "workout") {
+      await healthRecords.updateOne(
+        { _id: doc._id, payload: doc.payload, nextReminderAt: slot },
+        { $unset: { reminder: "", nextReminderAt: "", reminderDone: "" } },
+      );
+
+      return false;
+    }
     const zone = await accountTimezone(doc.accountId);
 
     /* The claim returns the row as it is now, so a meal logged a moment ago still counts. */
@@ -79,7 +85,7 @@ export async function processDueHealthReminders(now = new Date()) {
       return false;
 
     const push = await sendPushToAccount(doc.accountId, {
-      ...COPY[reminder.topic],
+      ...COPY,
       tag: `health|${doc._id.toHexString()}|${time}`,
     });
 

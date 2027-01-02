@@ -43,13 +43,13 @@ export function reminderRule(
 type ReminderFieldsProps = {
   value: ReminderDraft;
   onChange: (value: ReminderDraft) => void;
-  /** One time box per meal, or a single one for a workout. An empty time means no reminder. */
+  /** One time box per meal. An empty time means no reminder. */
   times: { id: string; label: string; clearLabel?: string; time: string }[];
   onTime: (id: string, time: string) => void;
   note: string;
 };
 
-/** Reminder switch, days and times shared by meal and workout templates. */
+/** Reminder switch, days and times of a meal plan. */
 export function ReminderFields({ value, onChange, times, onTime, note }: ReminderFieldsProps) {
   const t = useT();
   const uid = useId();

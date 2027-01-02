@@ -70,7 +70,7 @@ More in [docs/website.md](docs/website.md#motion).
 - A graph over time has one date button beside its heading, with the dates it covers under the heading. The button opens the quick lengths and a calendar (`RangePicker`).
 - Every search box is a `SearchField`: icon, box, and a cross that clears it.
 - A list too long for one page shows 25 rows with arrows and a count, such as `26–50 of 60`, at its foot. Its order is a plain `OptionPicker` above it, and search covers every page.
-- Every fold is a `<details>` with one chevron on the right that turns. Long lists per item, such as Daily activity, start with only the first one open.
+- Every fold is a `<details>` with one chevron on the right that turns. Long lists per item, such as Routine activity, start with only the first one open.
 - Dates on screen read `1 Jan 2027`, through `dayLabel`. Only files and stored data use `2027-01-01`.
 - Add buttons are Title Case in English: **Add Routine**, **Add Fill-Up**.
 - Dialogs are centered on large screens and sheets on phones.
@@ -113,11 +113,11 @@ Short, plain and kind. Keep the name Hushkeibo in both languages.
 | Saved / Paid / Unspent                                 | 已存金额 / 已支付 / 尚未支出            |
 | Insights / Spending trend / Calculator                 | 财务分析 / 支出趋势 / 预算计算器        |
 | Schedule / Event / Event reminder                      | 日程 / 日程事项 / 日程提醒              |
-| To-Do / Daily / Routine                                | 待办事项 / 日常打卡 / 日常习惯          |
+| To-Do / Routine (page) / Routine (item)                | 待办事项 / 习惯打卡 / 习惯              |
 | Nudge / Check in / Daily goal                          | 习惯提醒 / 打卡 / 每日目标              |
 | Reflections / Quest / Achieved / Level                 | 自省 / 人生目标 / 已达成 / 等级         |
 | Streak / Activity / Points                             | 连续打卡 / 打卡记录 / 积分              |
-| Meals / Exercise / Template                            | 饮食记录 / 运动记录 / 模板              |
+| Meals / Meal Plan / Exercise / Template                | 饮食记录 / 饮食计划 / 运动记录 / 模板   |
 | Progress / Pace / Incline                              | 进展 / 配速 / 坡度                      |
 | Saved Foods                                            | 食物库                                  |
 | Brunch / Tea Time / Supper / Snack                     | 早午餐 / 下午茶 / 宵夜 / 加餐           |

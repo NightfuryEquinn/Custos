@@ -21,6 +21,7 @@ function reminderColumns(routine: DailyRoutine, today: string) {
   const lastEffective = routine.schedule.findLastIndex((rule) => rule.from <= today);
   return {
     time: routine.reminder?.time || "19:00",
+    ...(routine.reminder?.day ? { day: routine.reminder.day } : {}),
     schedule: routine.schedule.slice(Math.max(0, lastEffective)),
   };
 }

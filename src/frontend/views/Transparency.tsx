@@ -236,7 +236,7 @@ export const COLLECTIONS: CollectionDoc[] = [
   },
   {
     name: "daily_routines",
-    purpose: "Recurring checklist routines for the Daily page, and the quests in Reflections",
+    purpose: "Recurring checklist routines for the Routine page, and the quests in Reflections",
     encrypted: true,
     fields: [
       { key: "accountId", value: '"64b6…"', note: "users._id hex (opaque)" },
@@ -271,13 +271,17 @@ export const COLLECTIONS: CollectionDoc[] = [
         value: '"64b6…"',
         note: "which routine; plaintext so the row can be unique",
       },
-      { key: "period", value: '"2026-10-09"', note: "day, or the Monday of the week; plaintext" },
+      {
+        key: "period",
+        value: '"2026-10-09"',
+        note: "first day of the period: the day, the Monday of a week or two, or the 1st of a month; plaintext",
+      },
       { key: "enc", value: "1", note: "E2EE version" },
       { key: "payload", value: "base64 AES-GCM", note: "done or not, and when" },
       {
         key: "reminderDone",
         value: "Boolean",
-        note: "Lets the server skip a completed occurrence. The reminder poll clears flags older than two UTC calendar days.",
+        note: "Lets the server skip a completed occurrence. The reminder poll clears flags 33 days after the period starts.",
       },
       { key: "createdAt / updatedAt", value: "ISO dates" },
     ],
@@ -389,7 +393,7 @@ export const COLLECTIONS: CollectionDoc[] = [
   {
     name: "health_records",
     purpose:
-      "Foods, meal and workout templates, meals, water, workouts, weights, body measurements and the body profile; the type is encrypted, though a reminder shows if a template is for meals or workouts",
+      "Foods, meal plans, workout templates, meals, water, workouts, weights, body measurements and the body profile; the type is encrypted, though a reminder shows that a record is a meal plan",
     encrypted: true,
     fields: [
       { key: "accountId", value: '"64b6…"', note: "users._id hex (opaque)" },
@@ -407,7 +411,7 @@ export const COLLECTIONS: CollectionDoc[] = [
       {
         key: "reminder?",
         value: "{ topic, times, schedule }",
-        note: "meal or workout, and when; plaintext, only while the reminder is on",
+        note: "that it is for meals, and when; plaintext, only while the reminder is on",
       },
       {
         key: "nextReminderAt?",

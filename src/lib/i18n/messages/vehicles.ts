@@ -195,8 +195,8 @@ export const vehicles = {
     "食物搜索内容或条码会由你的浏览器直接发送给 Open Food Facts。与任何网站一样，它也会看到你的 IP 地址。Hushkeibo 不会收到这些内容，而且只有在你按下按钮或扫描后才会发送。",
   ],
   "transparency.remindersHealth": [
-    "Meal and workout reminders say nothing about your template. While one is on, Hushkeibo can read its days and times, whether it is for a meal or a workout, and which of that day’s reminders are already logged. Turning it off removes them.",
-    "饮食和训练提醒不会提及模板内容。提醒开启时，Hushkeibo 可读取提醒的日期和时间、属于饮食还是训练，以及当天哪些提醒已有记录。关闭后，这些信息会被删除。",
+    "Meal reminders say nothing about your meal plan. While one is on, Hushkeibo can read its days and times, that it is for meals, and which of that day’s reminders are already logged. Turning it off removes them.",
+    "饮食提醒不会提及饮食计划的内容。提醒开启时，Hushkeibo 可读取提醒的日期和时间、属于饮食提醒，以及当天哪些提醒已有记录。关闭后，这些信息会被删除。",
   ],
   "transparency.remindersBudget": [
     "To request a budget alert email, your browser shares the category name, budget and spending totals, and the wallet name if included.",

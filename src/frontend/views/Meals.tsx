@@ -284,7 +284,7 @@ function TemplateDialog({
 }: {
   health: HealthState;
   template?: RecordOf<"mealTemplate">;
-  /** Meals to start from, for "Save Day as Template". */
+  /** Meals to start from, for "Save Day as Meal Plan". */
   meals?: TemplateMeal[];
   read: (items: FoodItem[]) => Reading[];
   onClose: () => void;
@@ -298,7 +298,7 @@ function TemplateDialog({
         MEAL_SLOTS.map((slot) => [slot, itemDrafts(first.find((m) => m.slot === slot)?.items)]),
       ) as Record<MealSlot, ItemDraft[]>,
   );
-  /* A saved template keeps its cleared times; a new one starts with a time for every meal. */
+  /* A saved plan keeps its cleared times; a new one starts with a time for every meal. */
   const [times, setTimes] = useState<Record<MealSlot, string>>(() =>
     template?.data.reminder
       ? (Object.fromEntries(
@@ -342,7 +342,7 @@ function TemplateDialog({
 
   return (
     <HealthDialog
-      title={t(template ? "health.editTemplate" : "health.addTemplate")}
+      title={t(template ? "meals.editPlan" : "meals.addPlan")}
       value={[
         name,
         MEAL_SLOTS.map((slot) => slots[slot].map(({ food, qty }) => [food.name, qty])),
@@ -410,7 +410,7 @@ function TemplateDialog({
   );
 }
 
-/** Log a template: every meal that is still empty is ticked, any other can be added. */
+/** Log a meal plan: every meal that is still empty is ticked, any other can be added. */
 function LogTemplateDialog({
   health,
   template,
@@ -483,7 +483,7 @@ function LogTemplateDialog({
   );
 }
 
-/** Meals: a day of food against its targets, meal templates and the body profile behind them. */
+/** Meals: a day of food against its targets, meal plans and the body profile behind them. */
 type MealsProps = {
   health: HealthState;
   water: WaterState;
@@ -790,10 +790,10 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
         <div className="journal-columns">
           <section className="panel">
             <div className="panel-head">
-              <h2>{t("health.templates")}</h2>
+              <h2>{t("meals.plans")}</h2>
               <IconButton
                 icon="plus"
-                label={t("health.addTemplate")}
+                label={t("meals.addPlan")}
                 className="link-btn"
                 onClick={() => setOpen({ kind: "template" })}
               />
@@ -867,7 +867,7 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
                   })
                 }
               >
-                {t("meals.saveAsTemplate")}
+                {t("meals.saveAsPlan")}
               </button>
             ) : null}
           </section>

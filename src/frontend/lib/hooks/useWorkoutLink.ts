@@ -8,7 +8,7 @@ import { planHealthChange, planTick, type HealthChange } from "@/lib/workout-lin
 import { useEffect, useRef } from "react";
 
 /**
- * Daily and Exercise with their link applied: every page writes through these, so a workout and
+ * Routine and Exercise with their link applied: every page writes through these, so a workout and
  * its routine agree wherever the change was made. Restoring a backup uses its own writes, which
  * must not log anything twice.
  */
@@ -41,6 +41,19 @@ export function useWorkoutLink(daily: DailyState, health: HealthState) {
     };
   };
 
+  /** Set the check-ins a workout stands for, without logging anything for them again. */
+  const setChecks = async (checks: { id: string; done: boolean }[], routines: DailyRoutine[]) => {
+    for (const { id, done } of checks) {
+      const [routineId, period] = id.split(":") as [string, string];
+      const routine = routines.find((r) => r.id === routineId);
+      if (!routine) continue;
+      /* The workout is saved by now, so a check-in that fails must not report it as lost. */
+      await latest.current.daily
+        .setHistoricalDone({ routine, period, done })
+        .catch(() => toast(t("daily.updateFailed")));
+    }
+  };
+
   /** Save or delete health records, then bring the linked routines in line. */
   const change = (wanted: HealthChange) =>
     inTurn(async () => {
@@ -48,15 +61,7 @@ export function useWorkoutLink(daily: DailyState, health: HealthState) {
       if (!state) return latest.current.health.change(wanted);
       const plan = planHealthChange(wanted, state);
       const saved = await latest.current.health.change(plan.change);
-      for (const { id, done } of plan.checks) {
-        const [routineId, period] = id.split(":") as [string, string];
-        const routine = state.routines.find((r) => r.id === routineId);
-        if (!routine) continue;
-        /* The workout is saved by now, so a check-in that fails must not report it as lost. */
-        await latest.current.daily
-          .setHistoricalDone({ routine, period, done })
-          .catch(() => toast(t("daily.updateFailed")));
-      }
+      await setChecks(plan.checks, state.routines);
 
       return saved;
     });
@@ -69,6 +74,7 @@ export function useWorkoutLink(daily: DailyState, health: HealthState) {
     const plan = planTick({ routine, period, done }, state, log);
     try {
       if (plan.change) await latest.current.health.change(plan.change);
+      await setChecks(plan.checks, state.routines);
     } catch {
       /* The check-in itself is saved, so it must not be reported as failed. */
       toast(t("link.failed"));

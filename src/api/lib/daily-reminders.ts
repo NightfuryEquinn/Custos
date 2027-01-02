@@ -1,5 +1,5 @@
 import { getDb, getCollections } from "@/db";
-import { nextDailyReminder, type DailyReminder } from "@/lib/daily-reminder";
+import { nextDailyReminder, reminderPeriod, type DailyReminder } from "@/lib/daily-reminder";
 import { zonedTodayIso } from "@/lib/recurring";
 import { accountTimezone } from "./nudges";
 import { mapPool } from "./map-pool";
@@ -12,6 +12,17 @@ export async function dailyReminderColumns(accountId: string, reminder: DailyRem
       ? nextDailyReminder(reminder, await accountTimezone(accountId), new Date())
       : null,
   };
+}
+
+/** Whether a check-in is for the period a reminder is still waiting on, so its done flag matters. */
+export async function awaitsReminder(
+  accountId: string,
+  reminder: DailyReminder | null | undefined,
+  period: string,
+) {
+  const today = zonedTodayIso(await accountTimezone(accountId));
+
+  return period === (reminder ? reminderPeriod(reminder, today) : today);
 }
 
 export async function refreshDailyTimezone(accountId: string) {
@@ -29,8 +40,8 @@ export async function refreshDailyTimezone(accountId: string) {
 export async function processDueDailyReminders(now = new Date()) {
   const result = { due: 0, sent: 0, skipped: 0 };
   const { dailyRoutines, dailyCompletions } = getCollections(getDb());
-  // Keep suppression metadata just long enough to cover every timezone and the poll window.
-  const expiredPeriod = new Date(now.getTime() - 2 * 86400000).toISOString().slice(0, 10);
+  // A monthly period is filed under its 1st and can be reminded on its 31st, in any timezone.
+  const expiredPeriod = new Date(now.getTime() - 33 * 86400000).toISOString().slice(0, 10);
   await dailyCompletions.updateMany(
     { reminderDone: { $exists: true }, period: { $lt: expiredPeriod } },
     { $unset: { reminderDone: "" } },
@@ -46,12 +57,12 @@ export async function processDueDailyReminders(now = new Date()) {
     if (!doc.reminder || !doc.nextReminderAt) return;
     const zone = await accountTimezone(doc.accountId);
     const slot = doc.nextReminderAt;
-    const period = zonedTodayIso(zone, slot);
+    const day = zonedTodayIso(zone, slot);
     const fresh = now.getTime() - slot.getTime() <= 15 * 60000;
     const eligible =
       fresh &&
       nextDailyReminder(doc.reminder, zone, slot)?.getTime() === slot.getTime() &&
-      (!doc.lastReminderPeriod || doc.lastReminderPeriod < period);
+      (!doc.lastReminderPeriod || doc.lastReminderPeriod < day);
     const claim = await dailyRoutines.updateOne(
       {
         _id: doc._id,
@@ -62,14 +73,14 @@ export async function processDueDailyReminders(now = new Date()) {
       {
         $set: {
           nextReminderAt: nextDailyReminder(doc.reminder, zone, new Date(now.getTime() + 1)),
-          ...(eligible ? { lastReminderPeriod: period } : {}),
+          ...(eligible ? { lastReminderPeriod: day } : {}),
         },
       },
     );
     if (!claim.modifiedCount || !eligible) return;
     const routineId = doc._id.toHexString();
     const completion = await dailyCompletions.findOne(
-      { accountId: doc.accountId, routineId, period },
+      { accountId: doc.accountId, routineId, period: reminderPeriod(doc.reminder, day) },
       { projection: { reminderDone: 1 } },
     );
     if (completion && completion.reminderDone !== false) return;
@@ -81,8 +92,8 @@ export async function processDueDailyReminders(now = new Date()) {
     )
       return;
     const push = await sendPushToAccount(doc.accountId, {
-      title: "Daily reminder",
-      body: "You have an unfinished routine in Daily.",
+      title: "Routine reminder",
+      body: "You have an unfinished routine.",
       tag: `daily|${routineId}`,
       url: "/#daily",
     });

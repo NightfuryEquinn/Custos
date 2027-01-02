@@ -158,19 +158,14 @@ export type HealthData =
       /** Before 10.1.0: the burn itself, resting energy included. Read through `sessionBurn`. */
       kcal?: number;
       templateId?: string;
-      /** Daily check-ins (`routineId:period`) this workout ticked, undone if it is deleted. */
+      /** Routine check-ins (`routineId:period`) this workout ticked, undone if it is deleted. */
       ticked?: string[];
-      /** The Daily check-in that created this workout. Dropped once the workout is edited. */
+      /** The routine check-in that created this workout. Dropped once the workout is edited. */
       fromTick?: string;
     }
   | { k: "mealTemplate"; name: string; meals: TemplateMeal[]; reminder?: ReminderRule }
-  | {
-      k: "workoutTemplate";
-      name: string;
-      exercises: Exercise[];
-      time?: string;
-      reminder?: ReminderRule;
-    };
+  /** Before 11.8.0 it could hold a `time` and `reminder`; a linked routine reminds now. */
+  | { k: "workoutTemplate"; name: string; exercises: Exercise[] };
 
 export type HealthKind = HealthData["k"];
 /** `day` is set on logs (meal, weight, measure, water, session); `at` orders records and is encrypted. */
@@ -729,29 +724,25 @@ export function sessionBurn(
 
 /* ---------- reminders ---------- */
 
-/** What the server needs to send a template's reminders. It never carries a name. */
+/** What the server needs to send a meal plan's reminders. It never carries a name. */
 export type HealthReminder = {
+  /** Apps before 11.8.0 still send "workout", which is never pushed. */
   topic: "meal" | "workout";
   /** Local `HH:mm` times in order. */
   times: string[];
   schedule: DailySchedule[];
 };
 
-/** The readable half of a template, or null while its reminders are off. */
+/** The readable half of a meal plan, or null while its reminders are off. */
 export function reminderColumn(data: HealthData): HealthReminder | null {
-  if (data.k !== "mealTemplate" && data.k !== "workoutTemplate") return null;
+  if (data.k !== "mealTemplate") return null;
   const { reminder } = data;
-  const times =
-    data.k === "mealTemplate"
-      ? data.meals.flatMap((meal) => meal.time ?? []).sort()
-      : data.time
-        ? [data.time]
-        : [];
+  const times = data.meals.flatMap((meal) => meal.time ?? []).sort();
   if (!reminder?.enabled || !times.length) return null;
   if (reminder.kind === "weekdays" && !reminder.weekdays?.length) return null;
 
   return {
-    topic: data.k === "mealTemplate" ? "meal" : "workout",
+    topic: "meal",
     times,
     schedule: [
       {
@@ -763,24 +754,14 @@ export function reminderColumn(data: HealthData): HealthReminder | null {
   };
 }
 
-/**
- * Which of a template's reminder times are already covered on `day`: a meal time once anything
- * is logged for that meal, a workout time once a session from that template is logged.
- */
-export function doneTimes(template: HealthRecord, records: HealthRecord[], day: string): string[] {
-  const { data, id } = template;
-  if (data.k === "mealTemplate") {
-    const logged = new Set(
-      recordsOf(records, "meal")
-        .filter((r) => r.day === day)
-        .map((r) => r.data.slot),
-    );
+/** Which of a meal plan's reminder times are covered on `day`, by anything logged for that meal. */
+export function doneTimes({ data }: HealthRecord, records: HealthRecord[], day: string): string[] {
+  if (data.k !== "mealTemplate") return [];
+  const logged = new Set(
+    recordsOf(records, "meal")
+      .filter((r) => r.day === day)
+      .map((r) => r.data.slot),
+  );
 
-    return data.meals.flatMap((m) => (m.time && logged.has(m.slot) ? m.time : [])).sort();
-  }
-  if (data.k !== "workoutTemplate" || !data.time) return [];
-
-  return recordsOf(records, "session").some((r) => r.day === day && r.data.templateId === id)
-    ? [data.time]
-    : [];
+  return data.meals.flatMap((m) => (m.time && logged.has(m.slot) ? m.time : [])).sort();
 }

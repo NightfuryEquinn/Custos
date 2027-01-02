@@ -235,7 +235,7 @@ export function buildSearchDocuments(
     else if (data.k === "mealTemplate")
       add(
         data.name,
-        t("search.template"),
+        t("search.mealPlan"),
         data.meals.flatMap((m) => m.items.map((item) => item.name)).join(" "),
         t("nav.meals"),
         { kind: "mealTemplate", view: "meals", id },

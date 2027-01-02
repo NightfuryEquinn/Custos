@@ -12,7 +12,7 @@ A private app for money, plans, habits and health. Your records are encrypted on
 
 - **Money**: wallets in 29 currencies, budgets, recurring payments, savings, big-expense plans, insights and a tax-aware calculator.
 - **Plans**: calendar, bills with reserved budget, to-do lists, and reminders by email or push.
-- **Habits**: daily routines, nudges, reflections and a life level.
+- **Habits**: routines, nudges, reflections and a life level.
 - **Health** (off until you turn it on): meals, saved foods, water, exercise, body profile with BMI or measures for people who lift, and progress over any dates.
 - **Vehicles**: fuel, charging and service records.
 - **Private**: end-to-end encryption, encrypted backup, CSV export, and full account deletion.

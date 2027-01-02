@@ -42,38 +42,38 @@ export const tour = {
   ],
   "tour.overview-level": ["Your Level", "你的等级"],
   "tour.overview-level.text": [
-    "Points from Reflections, Daily, Nudge, Savings, Exercise and Meals add up to one level. Every 100 saved is 1 point. Select a row to open its page.",
-    "自省、日常打卡、习惯提醒、储蓄、运动记录和饮食记录的积分合成一个等级。每存 100 得 1 积分。点按任意一行可打开对应页面。",
+    "Points from Reflections, Routine, Nudge, Savings, Exercise and Meals add up to one level. Every 100 saved is 1 point. Select a row to open its page.",
+    "自省、习惯打卡、习惯提醒、储蓄、运动记录和饮食记录的积分合成一个等级。每存 100 得 1 积分。点按任意一行可打开对应页面。",
   ],
   "tour.overview-oldest-todo": ["To-Do", "待办事项"],
   "tour.overview-oldest-todo.text": [
     "Every unfinished task appears here with its list’s icon. The checklist icon opens all your to-do lists.",
     "所有未完成的待办事项会连同清单图标显示在这里。点按清单图标可打开所有待办清单。",
   ],
-  "tour.overview-daily": ["Daily", "日常打卡"],
+  "tour.overview-daily": ["Routine", "习惯打卡"],
   "tour.overview-daily.text": [
-    "See what is left to do today. The arrow opens Daily for your full routine list.",
-    "查看今天还有哪些习惯未完成。点按箭头可打开完整的日常打卡。",
+    "See what is left to do today. The arrow opens Routine for your full list.",
+    "查看今天还有哪些习惯未完成。点按箭头可打开完整的习惯打卡。",
   ],
-  "tour.daily-nav": ["Daily", "日常打卡"],
+  "tour.daily-nav": ["Routine", "习惯打卡"],
   "tour.daily-nav.text": [
-    "Repeat routines every day, on selected days, or weekly. Each completion earns 10 points.",
-    "习惯可以每天、在指定日子或每周重复。每次完成可得 10 积分。",
+    "Repeat routines every day, on selected days, weekly, biweekly or monthly. Each completion earns 10 points.",
+    "习惯可以每天、在指定日子、每周、每两周或每月重复。每次完成可得 10 积分。",
   ],
   "tour.daily-progress": ["Progress", "进度"],
   "tour.daily-progress.text": [
     "How many are done today, and your lifetime points.",
     "今天完成了多少，以及累积的积分。",
   ],
-  "tour.daily-list": ["Routines", "日常习惯"],
+  "tour.daily-list": ["Routines", "习惯"],
   "tour.daily-list.text": [
     "Tick to complete; select a title to edit. The number beside it is its streak. Use Activity to update past check-ins, or Archived to restore a routine.",
     "勾选即表示完成，点按名称可编辑。旁边的数字是连续打卡次数。可在“打卡记录”中更新过去的打卡，打开“已归档”可恢复习惯。",
   ],
-  "tour.daily-add": ["Add a Routine", "添加日常习惯"],
+  "tour.daily-add": ["Add a Routine", "添加习惯"],
   "tour.daily-add.text": [
-    "Choose a title and recurrence. New routines default to the selected Today or This week period. With Exercise on, link a workout template so logging it ticks the routine.",
-    "填写名称并选择重复方式。新习惯会默认使用所选的“今天”或“本周”时段。启用“运动记录”后，可关联训练模板，记录训练时习惯会自动打卡。",
+    "Choose a title and recurrence. New routines follow the tab you are on: Today, Week or Month. With Exercise on, link a workout template so logging it ticks the routine.",
+    "填写名称并选择重复方式。新习惯会按照所在的标签重复：“今天”、“每周”或“每月”。启用“运动记录”后，可关联训练模板，记录训练时习惯会自动打卡。",
   ],
   "tour.nudge-nav": ["Nudge", "习惯提醒"],
   "tour.nudge-nav.text": [
@@ -130,10 +130,10 @@ export const tour = {
     "Tap to log what you drink against a daily goal. Link it to Nudge if you want reminders.",
     "点按即可记录喝了多少，并对照每日目标。需要提醒时，可关联习惯提醒。",
   ],
-  "tour.meals-templates": ["Meal Templates", "饮食模板"],
+  "tour.meals-templates": ["Meal Plans", "饮食计划"],
   "tour.meals-templates.text": [
     "Save a day of eating with 2 or more meals, see whether it fits what you marked, log it again and set reminders.",
-    "把包含 2 餐或以上的一天存为模板，查看是否符合标记的营养状况，之后可重复记录并设置提醒。",
+    "把包含 2 餐或以上的一天存为饮食计划，查看是否符合标记的营养状况，之后可重复记录并设置提醒。",
   ],
   "tour.meals-body": ["Your Body", "身体资料"],
   "tour.meals-body.text": [
@@ -172,8 +172,8 @@ export const tour = {
   ],
   "tour.exercise-templates": ["Workout Templates", "训练模板"],
   "tour.exercise-templates.text": [
-    "Save a workout you repeat, log it again when you do it and set a reminder for it. Link it to a routine in Daily to tick both at once.",
-    "保存常做的训练，之后可重复记录，并设置提醒。在“日常打卡”中关联后，两边会一起更新。",
+    "Save a workout you repeat and log it again when you do it. Add it to Routine for a reminder, and to tick both at once.",
+    "保存常做的训练，之后可重复记录。加入“习惯打卡”即可设置提醒，两边也会一起更新。",
   ],
   "tour.exercise-add": ["Log a Workout", "记录训练"],
   "tour.exercise-add.text": [

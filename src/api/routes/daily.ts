@@ -1,7 +1,5 @@
-import { dailyReminderColumns } from "@/api/lib/daily-reminders";
-import { accountTimezone } from "@/api/lib/nudges";
+import { awaitsReminder, dailyReminderColumns } from "@/api/lib/daily-reminders";
 import { scheduleReflections } from "@/api/lib/reflections";
-import { zonedTodayIso } from "@/lib/recurring";
 import { badRequest, notFound } from "@/api/lib/errors";
 import { randomObjectId } from "@/api/lib/ids";
 import { insertOwned } from "@/api/lib/insert-idempotent";
@@ -157,7 +155,7 @@ dailyRoutes.put("/completions", zValidator("json", putDailyCompletionSchema), as
   const now = dayOf(new Date());
   const reminderDone =
     body.reminderDone !== undefined &&
-    body.period === zonedTodayIso(await accountTimezone(accountId))
+    (await awaitsReminder(accountId, routine.reminder, body.period))
       ? body.reminderDone
       : undefined;
   const set = {
@@ -214,11 +212,16 @@ dailyRoutes.put(
   zValidator("json", initDailyCompletionReminderSchema),
   async (c) => {
     const { routineId, period, payload, reminderDone } = c.req.valid("json");
-    if (period !== zonedTodayIso(await accountTimezone(c.get("accountId"))))
-      return c.json({ ok: true });
-    await getCollections(getDb()).dailyCompletions.updateOne(
+    const accountId = c.get("accountId");
+    const { dailyRoutines, dailyCompletions } = getCollections(getDb());
+    const routine = await dailyRoutines.findOne(
+      { _id: new ObjectId(routineId), accountId },
+      { projection: { reminder: 1 } },
+    );
+    if (!(await awaitsReminder(accountId, routine?.reminder, period))) return c.json({ ok: true });
+    await dailyCompletions.updateOne(
       {
-        accountId: c.get("accountId"),
+        accountId,
         routineId,
         period,
         payload,

@@ -38,7 +38,7 @@ export const support = {
   "backup.part.nudgeCheckIns": ["{n} {n#check-in|check-ins}", "{n} 次打卡"],
   "backup.part.dailyRoutines": [
     "{n} {n#routine or quest|routines and quests}",
-    "{n} 个日常习惯和人生目标",
+    "{n} 个习惯和人生目标",
   ],
   "backup.part.health": ["{n} health {n#record|records}", "{n} 条健康记录"],
   "backup.healthOff": [
@@ -462,14 +462,14 @@ export const support = {
     "这份备份属于另一个钱包地址。",
   ],
   "backup.dailyLoading": [
-    "Daily hasn’t finished loading. Reconnect and try again.",
-    "日常打卡尚未加载完成，请联网后重试。",
+    "Routine hasn’t finished loading. Reconnect and try again.",
+    "习惯打卡尚未加载完成，请联网后重试。",
   ],
   "backup.nudgeLoading": [
     "Nudges have not finished loading. Reconnect and try again.",
     "习惯提醒尚未加载完成，请联网后重试。",
   ],
-  "backup.dailyUnavailable": ["Daily restore is not available", "无法恢复日常打卡"],
+  "backup.dailyUnavailable": ["Routine restore is not available", "无法恢复习惯打卡"],
   "backup.nudgeUnavailable": ["Nudge restore unavailable", "无法恢复习惯提醒"],
   "wallet3.phraseLength": ["A recovery phrase has 12 or 24 words.", "助记词应有 12 或 24 个单词。"],
   "wallet3.noSigner": [

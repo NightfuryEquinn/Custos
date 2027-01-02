@@ -37,16 +37,17 @@ What each page does, and the rules that are easy to miss.
 
 **To-Do.** As many named lists as you like.
 
-**Reminders.** By email, push or both, for events and budget alerts. Nudge, Daily, Reflections and Health use push only. Email goes only to an address confirmed by code.
+**Reminders.** By email, push or both, for events and budget alerts. Nudge, Routine, Reflections and Health use push only. Email goes only to an address confirmed by code.
 
 ## Habits
 
-**Daily.** Routines for every day, chosen days or once a week. Activity shows any dates, one fold per routine, and past days can be ticked there.
+**Routine.** For every day, chosen days, once a week, once in two weeks or once a month. Longer ones can be ticked on any day of their period. Two weeks are counted from the week the routine starts; a month is the calendar month. Today, Week and Month are tabs, and biweekly ones sit in Week. Activity shows any dates, one fold per routine, and past days can be ticked there.
 
 - Each tick gives 10 points. Each routine has its own streak.
 - Past days can be corrected. Future days and paused periods cannot.
 - Archive keeps points and history. Delete removes them.
-- Default reminder is 7 PM. Weekly ones go out on Monday.
+- Default reminder is 7 PM. Longer routines remind once per period, on a day you pick. Day 31 means the last day of a shorter month.
+- Changing the repeat starts tomorrow, next Monday or on the next 1st. With nothing ticked yet, it starts at once.
 
 **Nudge.** Small repeating habits, such as drinking water. Each day gives 5 points at 25%, 50% and 75% of the goal, then 10 at 100%: 25 in all. On goals under 4, steps that fall on the same count pay once.
 
@@ -72,7 +73,7 @@ Off until turned on. For adults 18 and over. General wellness, not medical advic
 
 **Saved Foods.** Every food kept for next time, 25 to a page. Order: recently eaten (the start), name A to Z or Z to A, newest or oldest added. The choice is remembered on the device. Search and order cover every page. Search or scan to find one, tap it to edit, or tap + to log it in a meal.
 
-**Exercise.** Burn is `(MET − 1) × weight × hours`. It never changes the food target. Sets, reps and kg do not change it. A workout can link to a Daily routine. Workouts are listed 7 days at a time, one fold per day. Logging a template asks first.
+**Exercise.** Burn is `(MET − 1) × weight × hours`. It never changes the food target. Sets, reps and kg do not change it. A workout can link to any number of routines, which also hold its reminder: **Add to Routine** on a template opens a linked one. Logging it ticks the routines due then; a workout on an unscheduled day ticks nothing. Workouts are listed 7 days at a time, one fold per day. Logging a template asks first.
 
 Speed is optional and makes the burn closer. Walking, hiking, jogging and running use the ACSM equations, with an incline of up to 40%. Cycling, rowing and swimming use the Compendium entry for the speed. Walking, running and cycling take km/h or min/km. Rowing takes time per 500 m, swimming per 100 m. Distance is speed × time. Records without a speed keep their old burn.
 

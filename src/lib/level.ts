@@ -1,11 +1,12 @@
 /**
- * Life level: points from Reflections, Daily, Nudge, Savings, Exercise and Meals in one score.
+ * Life level: points from Reflections, Routine, Nudge, Savings, Exercise and Meals in one score.
  * Always worked out from the records on this device; nothing here is stored or sent.
  */
 import {
   DAILY_POINTS,
+  periodStart,
   scheduleAt,
-  weekStart,
+  spansDays,
   type DailyCompletion,
   type DailyRoutine,
 } from "@/lib/daily";
@@ -14,7 +15,7 @@ import type { Nudge } from "@/lib/nudge";
 import { zonedTodayIso } from "@/lib/recurring";
 import { shiftIso } from "@/lib/schedule";
 
-/** Every daily act is worth the same as a Daily tick; achieving a quest is worth ten of them. */
+/** Every daily act is worth the same as a Routine tick; achieving a quest is worth ten of them. */
 export const ACHIEVED_POINTS = 100;
 
 /** What a nudge pays at each of its steps below the goal; the goal itself pays a full act. */
@@ -80,15 +81,16 @@ export function dayStreak(days: Iterable<string>, today: string) {
 }
 
 /**
- * The day a check-in was made for. A weekly routine is filed under its Monday, so the tick's own
- * time decides which day of that week it counts on.
+ * The day a check-in was made for. A routine longer than a day is filed under the first day of its
+ * period, so the tick's own time decides which day of that period it counts on.
  */
 function tickDay(completion: DailyCompletion, routine: DailyRoutine | undefined, zone: string) {
   const { period, at } = completion;
-  if (!routine || scheduleAt(routine.schedule, period)?.kind !== "weekly") return period;
+  const rule = routine && scheduleAt(routine.schedule, period);
+  if (!rule || !spansDays(rule.kind)) return period;
   const day = zonedTodayIso(zone, new Date(at));
 
-  return weekStart(day) === period ? day : period;
+  return periodStart(rule, day) === period ? day : period;
 }
 
 /**

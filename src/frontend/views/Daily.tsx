@@ -1,6 +1,6 @@
 import { errorText } from "@/frontend/lib/error-text";
 import { TimePicker } from "@/frontend/components/DateTimePicker";
-import { weekdayLabels } from "@/frontend/lib/data";
+import { dayLabel, weekdayLabels } from "@/frontend/lib/data";
 import { rich, useT } from "@/frontend/lib/hooks/useT";
 import { t } from "@/lib/i18n";
 import { pushStatus } from "@/frontend/lib/push/subscribe";
@@ -14,9 +14,12 @@ import { toast } from "@/frontend/lib/feedback";
 import type { DailyState } from "@/frontend/lib/hooks/useDaily";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
 import { recordsOf } from "@/lib/health";
+import { NEW_LINKED_ROUTINE } from "@/lib/workout-link";
 import {
+  DAILY_KINDS,
   DAILY_POINTS,
   computeStreak,
+  dayInPeriod,
   dueRows,
   editSchedule,
   newRoutine,
@@ -24,51 +27,52 @@ import {
   idleRoutines,
   progressOf,
   restoreRoutine,
+  scheduleAt,
+  spansDays,
+  tabOf,
   type DailyKind,
   type DailyRow,
   type DailyRoutine,
+  type DailyTab,
 } from "@/lib/daily";
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 /*
- * Daily view
- * ──────────
- * Recurring checklists with points and per-routine streaks. Today holds daily
- * and selected-weekday routines; This week holds once-a-week routines.
+ * Routine view
+ * ────────────
+ * Recurring checklists with points and per-routine streaks. Today holds daily and
+ * selected-weekday routines, Week weekly and biweekly ones, Month monthly ones.
  * Everything shown is derived from the routines and their completion history.
  */
 
 /** Imperative handle so the shell's page action can open the editor. */
 export type DailyHandle = { openAdd: () => void };
 
-type Tab = "today" | "week";
+const KIND_LABELS = {
+  daily: "daily.everyDay",
+  weekdays: "daily.selectedDays",
+  weekly: "repeat.weekly",
+  biweekly: "repeat.biweekly",
+  monthly: "repeat.monthly",
+} as const satisfies Record<DailyKind, string>;
 
-const KIND_OPTIONS: { v: DailyKind; label: string }[] = [
-  {
-    v: "daily",
-    get label() {
-      return t("daily.everyDay");
-    },
-  },
-  {
-    v: "weekdays",
-    get label() {
-      return t("daily.selectedDays");
-    },
-  },
-  {
-    v: "weekly",
-    get label() {
-      return t("repeat.weekly");
-    },
-  },
-];
+/** What each tab says when it has nothing to show, and when all of it is done. */
+const TAB_TEXT = {
+  today: { empty: "daily.nothingDue", done: "daily.allDone" },
+  week: { empty: "daily.noWeekly", done: "daily.weekDone" },
+  month: { empty: "daily.noMonthly", done: "daily.monthDone" },
+} as const;
 
 type Editor = { routineId: string | null } | null;
 
-/** "3 days" / "1 week" — the unit follows the routine's current recurrence. */
-const streakLabel = (n: number, unit: "day" | "week") => t(`daily.streak.${unit}`, { n });
+/** "3 days", "4 weeks" or "2 months". Two weeks done in a row are one biweekly check-in. */
+const streakLabel = (n: number, kind: DailyKind) =>
+  kind === "monthly"
+    ? t("daily.streak.month", { n })
+    : spansDays(kind)
+      ? t("daily.streak.week", { n: kind === "biweekly" ? n * 2 : n })
+      : t("daily.streak.day", { n });
 
 export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: HealthState }>(
   function Daily({ daily, health }, ref) {
@@ -79,11 +83,13 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
       routineId: string;
       sequence: number;
     }>();
-    const [tab, setTab] = useState<Tab>("today");
+    const [tab, setTab] = useState<DailyTab>("today");
     const [editor, setEditor] = useState<Editor>(null);
     const [title, setTitle] = useState("");
     const [reminderEnabled, setReminderEnabled] = useState(true);
     const [reminderTime, setReminderTime] = useState("19:00");
+    /* Days into the week, two weeks or month to remind on. */
+    const [reminderDay, setReminderDay] = useState(0);
     const [subscribed, setSubscribed] = useState(true);
     const [notes, setNotes] = useState("");
     const [kind, setKind] = useState<DailyKind>("daily");
@@ -117,6 +123,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
       weekdays,
       reminderEnabled,
       reminderTime,
+      reminderDay,
       templateId,
       twoWay,
     ]);
@@ -178,24 +185,35 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
       };
     }, [editor]);
 
-    const openEditor = (routine?: DailyRoutine) => {
+    /** The reminder day a form starts on: the saved one, or today's place in a new period. */
+    const firstReminderDay = (kind: DailyKind, routine?: DailyRoutine) =>
+      routine?.schedule.at(-1)?.kind === kind
+        ? (routine.reminder?.day ?? 0)
+        : today
+          ? dayInPeriod(kind, today)
+          : 0;
+
+    /** Open the form for a routine, or for a new one that can stand for a workout template. */
+    const openEditor = (routine?: DailyRoutine, template?: (typeof templates)[number]) => {
       const rule = routine?.schedule.at(-1);
       const next = {
-        title: routine?.title ?? "",
+        title: routine?.title ?? template?.data.name ?? "",
         notes: routine?.notes ?? "",
-        kind: rule?.kind ?? (tab === "week" ? "weekly" : "daily"),
+        kind: rule?.kind ?? (tab === "month" ? "monthly" : tab === "week" ? "weekly" : "daily"),
         weekdays: rule?.weekdays ?? [],
       };
       const enabled = routine?.reminder?.enabled ?? true;
       const time = routine?.reminder?.time ?? "19:00";
       const linked = templates.some((r) => r.id === routine?.workout?.templateId)
         ? routine!.workout!.templateId
-        : "";
+        : (template?.id ?? "");
+      const day = firstReminderDay(next.kind, routine);
       const both = routine?.workout?.twoWay ?? true;
       setTemplateId(linked);
       setTwoWay(both);
       setReminderEnabled(enabled);
       setReminderTime(time);
+      setReminderDay(day);
       setEditor({ routineId: routine?.id ?? null });
       setTitle(next.title);
       setNotes(next.notes);
@@ -209,6 +227,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
           next.weekdays,
           enabled,
           time,
+          day,
           linked,
           both,
         ]),
@@ -245,7 +264,11 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
           ...(kind === "weekdays" ? { weekdays: [...weekdays].sort() } : {}),
         };
         const now = new Date().toISOString();
-        const reminder = { enabled: reminderEnabled, time: reminderTime || "19:00" };
+        const reminder = {
+          enabled: reminderEnabled,
+          time: reminderTime || "19:00",
+          ...(spansDays(kind) ? { day: reminderDay } : {}),
+        };
         const link = linkable ? { workout: templateId ? { templateId, twoWay } : undefined } : {};
         if (editing) {
           const started = completions.some((c) => c.routineId === editing.id && c.done);
@@ -267,7 +290,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
             now,
           );
           await daily.saveRoutine({ ...created, ...link, reminder });
-          setTab(kind === "weekly" ? "week" : "today");
+          setTab(tabOf(kind));
         }
         toast(editing ? t("daily.updated") : t("daily.added"));
         setEditor(null);
@@ -310,11 +333,16 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
     };
 
     useSearchReveal(["daily"], (target) => {
+      if (target.id.startsWith(NEW_LINKED_ROUTINE)) {
+        const id = target.id.slice(NEW_LINKED_ROUTINE.length);
+        const template = templates.find((r) => r.id === id);
+        if (template) openEditor(undefined, template);
+        return !!template;
+      }
       const routine = routines.find((row) => row.id === target.id);
       if (!routine) return false;
       if (target.date) {
-        const rule = routine.schedule.filter((row) => row.from <= target.date!).at(-1);
-        setTab(rule?.kind === "weekly" ? "week" : "today");
+        setTab(tabOf(scheduleAt(routine.schedule, target.date)?.kind ?? "daily"));
         const day = target.date;
         setActivitySearch((last) => ({
           day,
@@ -363,7 +391,8 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
                 label={t("daily.period")}
                 options={[
                   { v: "today", label: t("state.today") },
-                  { v: "week", label: t("daily.thisWeek") },
+                  { v: "week", label: t("daily.week") },
+                  { v: "month", label: t("daily.month") },
                 ]}
                 value={tab}
                 onChange={(next) => {
@@ -422,14 +451,19 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
                               {sync === "failed" ? t("sync.cantSave") : t("sync.inProgress")}
                             </span>
                           ) : null}
+                          {row.kind === "biweekly" || row.kind === "monthly" ? (
+                            <span className="daily-streak">
+                              {t("daily.until", { date: dayLabel(row.until) })}
+                            </span>
+                          ) : null}
                           <span
                             className="daily-streak"
                             aria-label={t("daily.streakLabel", {
-                              current: streakLabel(row.streak.current, row.unit),
-                              best: streakLabel(row.streak.best, row.unit),
+                              current: streakLabel(row.streak.current, row.kind),
+                              best: streakLabel(row.streak.best, row.kind),
                             })}
                           >
-                            {streakLabel(row.streak.current, row.unit)}
+                            {streakLabel(row.streak.current, row.kind)}
                           </span>
                           <button
                             type="button"
@@ -449,9 +483,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
                     );
                   })
                 ) : (
-                  <EmptyState
-                    title={tab === "today" ? t("daily.nothingDue") : t("daily.noWeekly")}
-                  />
+                  <EmptyState title={t(TAB_TEXT[tab].empty)} />
                 )}
               </div>
               {tab === "today" && idle.length ? (
@@ -478,7 +510,7 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
               ) : null}
               {total > 0 && done === total ? (
                 <p className="daily-all-done" role="status">
-                  {tab === "today" ? t("daily.allDone") : t("daily.weekDone")}
+                  {t(TAB_TEXT[tab].done)}
                 </p>
               ) : null}
             </section>
@@ -638,11 +670,15 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
 
                       <div className="editor-field">
                         <span className="fld-label">{t("event.repeats")}</span>
-                        <Segmented
+                        <OptionPicker
                           label={t("daily.recurrence")}
-                          options={KIND_OPTIONS}
+                          options={DAILY_KINDS.map((id) => ({ id, label: t(KIND_LABELS[id]) }))}
                           value={kind}
-                          onChange={setKind}
+                          onChange={(id) => {
+                            const next = id as DailyKind;
+                            setKind(next);
+                            setReminderDay(firstReminderDay(next, editing));
+                          }}
                         />
                         {kind === "weekdays" ? (
                           <div className="sub-row" role="group" aria-label={t("daily.weekdays")}>
@@ -667,7 +703,9 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
                         {editing ? (
                           <p className="fld-hint">
                             {scheduleFrom && scheduleFrom > today
-                              ? t("daily.newSchedule", { scheduleFrom })
+                              ? t("daily.newSchedule", {
+                                  scheduleFrom: dayLabel(scheduleFrom, true),
+                                })
                               : t("daily.appliesNow")}
                           </p>
                         ) : null}
@@ -736,6 +774,13 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
                         </div>
                         {reminderEnabled && (
                           <>
+                            {spansDays(kind) ? (
+                              <ReminderDayField
+                                kind={kind}
+                                value={reminderDay}
+                                onChange={setReminderDay}
+                              />
+                            ) : null}
                             <span className="fld-label" id="daily-reminder-time">
                               {t("daily.reminderTime", { timeZone: daily.timeZone ?? "" })}
                             </span>
@@ -803,6 +848,69 @@ export const Daily = forwardRef<DailyHandle, { daily: DailyState; health: Health
     );
   },
 );
+
+/** Which day of a week, two weeks or a month to remind on, as days after its first. */
+function ReminderDayField({
+  kind,
+  value,
+  onChange,
+}: {
+  kind: DailyKind;
+  value: number;
+  onChange: (day: number) => void;
+}) {
+  const t = useT();
+  const label = t("daily.reminderDay");
+  const week = value < 7 ? 0 : 7;
+
+  if (kind === "monthly")
+    return (
+      <>
+        <span className="fld-label">{label}</span>
+        <OptionPicker
+          label={label}
+          value={String(value)}
+          onChange={(next) => onChange(Number(next))}
+          options={Array.from({ length: 31 }, (_, day) => ({
+            id: String(day),
+            label: t("daily.dayOfMonth", { n: day + 1 }),
+          }))}
+        />
+        {value > 27 ? <p className="fld-hint">{t("daily.shortMonth")}</p> : null}
+      </>
+    );
+
+  return (
+    <>
+      <span className="fld-label">{label}</span>
+      {kind === "biweekly" ? (
+        <Segmented
+          label={t("daily.whichWeek")}
+          value={week ? "second" : "first"}
+          onChange={(next) => onChange((value % 7) + (next === "second" ? 7 : 0))}
+          options={[
+            { v: "first", label: t("daily.firstWeek") },
+            { v: "second", label: t("daily.secondWeek") },
+          ]}
+        />
+      ) : null}
+      <div className="sub-row" role="radiogroup" aria-label={label}>
+        {weekdayLabels().map((name, i) => (
+          <button
+            key={name}
+            type="button"
+            role="radio"
+            aria-checked={value % 7 === i}
+            className={"sub-chip" + (value % 7 === i ? " active" : "")}
+            onClick={() => onChange(week + i)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
 
 /** A routine's title with its full note beneath it. */
 function RoutineName({ routine }: { routine: DailyRoutine }) {

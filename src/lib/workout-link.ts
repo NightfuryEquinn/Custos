@@ -1,13 +1,24 @@
 /**
- * Rules that keep a Daily routine and the Exercise template it stands for in step, as pure
+ * Rules that keep a routine and the Exercise template it stands for in step, as pure
  * functions. A check-in is named `routineId:period`, the same as its completion id. Who made a
  * tick is written on the workout, not on the completion, whose size must never change.
  */
-import { historicalPeriod, scheduleAt, type DailyCompletion, type DailyRoutine } from "@/lib/daily";
+import {
+  historicalPeriod,
+  scheduleAt,
+  spansDays,
+  type DailyCompletion,
+  type DailyRoutine,
+} from "@/lib/daily";
 import { recordsOf, weightFor, type HealthRecord, type RecordOf } from "@/lib/health";
+
+/** Opens the form for a new routine linked to the workout template whose id follows. */
+export const NEW_LINKED_ROUTINE = "new-linked:";
 
 type SessionRecord = RecordOf<"session">;
 export type HealthChange = { save?: HealthRecord[]; remove?: string[] };
+/** Check-ins to set, by completion id. */
+type Checks = { id: string; done: boolean }[];
 type LinkState = {
   records: HealthRecord[];
   routines: DailyRoutine[];
@@ -17,7 +28,7 @@ type LinkState = {
 
 const isSession = (record: HealthRecord): record is SessionRecord => record.data.k === "session";
 
-/** Check-ins a workout stands for: its template's routines, on the day or week it was done. */
+/** Check-ins a workout stands for: its template's routines, in the period it was done. */
 function coveredBy(
   { day, data }: SessionRecord,
   routines: DailyRoutine[],
@@ -66,14 +77,14 @@ export function sessionFrom(
 }
 
 /**
- * What saving or deleting workouts means for Daily. A new or moved workout ticks its routines; a
+ * What saving or deleting workouts means for Routine. A new or moved workout ticks its routines; a
  * deleted or moved one takes back only the ticks it made, unless another workout still covers
  * them. Returns the change to save, with the ticks noted on it, and the check-ins to set.
  */
 export function planHealthChange(
   change: HealthChange,
   { records, routines, completions, today }: LinkState,
-): { change: HealthChange; checks: { id: string; done: boolean }[] } {
+): { change: HealthChange; checks: Checks } {
   const recorded = new Set(completions.map((c) => c.id));
   const done = new Set(completions.filter((c) => c.done).map((c) => c.id));
   const covers = (record: SessionRecord) => coveredBy(record, routines, recorded, today);
@@ -123,25 +134,32 @@ export function planHealthChange(
   };
 }
 
-/** The day a tick's workout is logged on, or null for a past week, whose day nobody knows. */
+/** The day a tick's workout is logged on, or null for a past week or month, whose day nobody knows. */
 function workoutDay(routine: DailyRoutine, period: string, today: string): string | null {
-  if (scheduleAt(routine.schedule, period)?.kind !== "weekly") return period;
+  const rule = scheduleAt(routine.schedule, period);
+  if (!rule || !spansDays(rule.kind)) return period;
 
   return historicalPeriod(routine, today, today, new Set()) === period ? today : null;
 }
 
 /**
- * What a tick or untick in Daily means for Exercise. With two-way on, a tick logs the template,
+ * What a tick or untick in Routine means for Exercise. With two-way on, a tick logs the template,
  * and an untick deletes only the workout that tick created. A workout someone logged or edited
- * is `kept`.
+ * is `kept`. `checks` are the other routines on the same template, which follow that workout.
  */
 export function planTick(
   { routine, period, done }: { routine: DailyRoutine; period: string; done: boolean },
-  { records, routines, completions, today }: LinkState,
+  state: LinkState,
   log: { id: string; at: string },
-): { change: HealthChange | null; kept: boolean } {
+): { change: HealthChange | null; kept: boolean; checks: Checks } {
+  const { records, routines, today } = state;
   const id = `${routine.id}:${period}`;
-  const recorded = new Set([...completions.map((c) => c.id), id]);
+  /* The tick is saved already, but the list it is read from can still be a moment behind. */
+  const completions = [
+    ...state.completions.filter((c) => c.id !== id),
+    { id, routineId: routine.id, period, done, at: log.at },
+  ];
+  const recorded = new Set(completions.map((c) => c.id));
   const sessions = records.filter(isSession);
   const standing = sessions.filter(
     (r) =>
@@ -151,7 +169,7 @@ export function planTick(
   const created = sessions.filter((r) => r.data.fromTick === id);
 
   if (!done) {
-    const save = standing
+    const save: HealthRecord[] = standing
       .filter((r) => r.data.ticked?.includes(id))
       .map((r) =>
         withTicks(
@@ -159,12 +177,18 @@ export function planTick(
           r.data.ticked!.filter((tick) => tick !== id),
         ),
       );
-    const remove = created.map((r) => r.id);
+    const kept = standing.length > 0;
+    if (!created.length) return { change: save.length ? { save } : null, kept, checks: [] };
 
-    return {
-      change: save.length || remove.length ? { save, remove } : null,
-      kept: standing.length > 0,
-    };
+    const edited = new Map(save.map((r) => [r.id, r]));
+    const { change, checks } = planHealthChange(
+      { remove: created.map((r) => r.id) },
+      { ...state, completions, records: records.map((r) => edited.get(r.id) ?? r) },
+    );
+    /* A workout can lose this tick and take over another one; the later version has both. */
+    for (const r of change.save ?? []) edited.set(r.id, r);
+
+    return { change: { ...change, save: [...edited.values()] }, kept, checks };
   }
 
   const template = recordsOf(records, "workoutTemplate").find(
@@ -172,10 +196,9 @@ export function planTick(
   );
   const day = workoutDay(routine, period, today);
   if (!routine.workout?.twoWay || !template || !day || standing.length || created.length)
-    return { change: null, kept: false };
+    return { change: null, kept: false, checks: [] };
 
-  return {
-    change: { save: [sessionFrom(template, records, { ...log, day, fromTick: id })] },
-    kept: false,
-  };
+  const session = sessionFrom(template, records, { ...log, day, fromTick: id });
+
+  return { ...planHealthChange({ save: [session] }, { ...state, completions }), kept: false };
 }

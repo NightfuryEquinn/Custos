@@ -46,15 +46,15 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     // Homepage
     "home.title": "Hushkeibo：私密的记账、预算与习惯打卡应用",
     "home.description":
-      "在一个私密的应用里管理收支、预算、账单、待办事项和日常习惯。记录会在你的设备上加密。免费使用，支持离线，无需邮箱或密码。",
+      "在一个私密的应用里管理收支、预算、账单、待办事项和习惯。记录会在你的设备上加密。免费使用，支持离线，无需邮箱或密码。",
     "home.social":
-      "把收支、日程和日常习惯放在一个安静的地方。提供英文和简体中文，在官方托管站点免费使用。",
+      "把收支、日程和习惯放在一个安静的地方。提供英文和简体中文，在官方托管站点免费使用。",
     "hero.heading":
       '<span data-animate="fade-up" data-animate-on="load">少一点纷扰，</span><span data-animate="fade-up" data-animate-on="load">多一点生活。</span>',
-    "hero.lead": "一本私人手账，记下你的收支、日程和日常习惯。",
+    "hero.lead": "一本私人手账，记下你的收支、日程和习惯。",
     "philosophy.heading": "给生活留一点空间，也给在意的事留一点余地。",
     "philosophy.text":
-      "Hushkeibo 把收支、日程和日常习惯放在同一个安静的地方。打开时先看今天，其余的等你需要时再看。",
+      "Hushkeibo 把收支、日程和习惯放在同一个安静的地方。打开时先看今天，其余的等你需要时再看。",
     "philosophy.free": "在官方托管站点，所有功能都免费。打赏完全自愿，也不会解锁任何功能。",
     "money.heading": "看清每一笔钱花在哪里。",
     "money.text": "记下每一笔支出和收入，看看这个月还剩多少可用。",
@@ -72,13 +72,13 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "time.text": "账单、预约和计划都放在同一个日历里。账单到期前先预留预算，付款时再关联那笔支出。",
     "time.alt.schedule":
       "日程页面，使用示例数据：月历上有预约、已预留预算的电费，以及一个外出的周末。",
-    "time.alt.daily": "日常打卡页面，使用示例数据：今天的两项习惯已完成一项。",
+    "time.alt.daily": "习惯打卡页面，使用示例数据：今天的两项习惯已完成一项。",
     "time.tasks": "待办事项",
     "time.tasks.text": "本周一张清单，买菜一张清单，需要多少就建多少。",
-    "time.routines": "日常习惯",
-    "time.routines.text": "为每天和每周的习惯打卡，看看连续打卡天数，也能回顾过去几周。",
+    "time.routines": "习惯",
+    "time.routines.text": "为每天、每周和每月的习惯打卡，看看连续打卡天数，也能回顾过去几周。",
     "time.reminders": "提醒",
-    "time.reminders.text": "日程提醒可以用邮件或推送发送，日常习惯和习惯提醒可以用推送发送。",
+    "time.reminders.text": "日程提醒可以用邮件或推送发送，习惯打卡和习惯提醒可以用推送发送。",
     "savings.heading": "一点点积累，离目标更近。",
     "savings.text": "设定储蓄目标，有余力时就存入一点，看看进度是否跟得上。",
     "savings.plans":
@@ -100,7 +100,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
       "预算计算器页面，使用示例数据：税前金额 RM 6,800，以及马来西亚常见扣款。",
     "health.heading": "好好吃饭，好好活动。",
     "health.text":
-      "记录饮食，查看当天的热量和营养素。对照每日目标记录饮水量，需要时还可开启提醒。把喜欢的一天存为模板，看看是否符合你身体需要多一些或少一些的营养。",
+      "记录饮食，查看当天的热量和营养素。对照每日目标记录饮水量，需要时还可开启提醒。把喜欢的一天存为饮食计划，看看是否符合你身体需要多一些或少一些的营养。",
     "health.exercise":
       "记录一次健身、跑步或拉伸，并估算消耗的热量。填写速度、配速或坡度，估算会更准确。“进展”会显示饮食、训练和体重在任意日期范围内的变化。进行力量训练的人可以改看腰高比、体脂率和肌肉指数，代替 BMI。",
     "health.note":
@@ -119,7 +119,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
       "你的登录地址，以及你填写的通知邮箱；记录日期、收支类型，以及日程何时重复。如果你启用“饮食记录”和“运动记录”，还包括这些记录的数量、大小和日期。数据库托管在新加坡。你可以随时在应用中删除账户及其中所有内容。超过 90 天未使用的账户及其数据可能会被删除。",
     "privacy.reminders": "提醒会提供哪些内容",
     "privacy.reminders.text":
-      "提醒需要可读文字才能送达，例如日程标题，习惯提醒的标题、目标和说明，或“自省”中人生目标的文字。关闭提醒后，这份副本会被删除。饮食和训练提醒不会提及任何内容，但会提供提醒时间和是否已记录。预算提醒邮件会包含分类名称和总额。",
+      "提醒需要可读文字才能送达，例如日程标题，习惯提醒的标题、目标和说明，或“自省”中人生目标的文字。关闭提醒后，这份副本会被删除。饮食提醒不会提及任何内容，但会提供提醒时间和是否已记录。预算提醒邮件会包含分类名称和总额。",
     "privacy.offline": "离线时能做什么",
     "privacy.offline.text":
       "记录下载完成后，可以继续添加收支、待办事项和日程。重新联网并打开 Hushkeibo 后，更改会自动同步。提醒、记账钱包管理和编辑整组周期记录需要联网。",
@@ -187,7 +187,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
   },
   structured: {
     "Hushkeibo brings spending, budgets, savings, schedules, tasks and routines together. Search across wallets and saved history, with financial content encrypted on your device.":
-      "Hushkeibo 把收支、预算、储蓄、日程、待办事项和日常习惯放在一起。可搜索所有记账钱包和已保存的历史记录，财务内容在你的设备上加密。",
+      "Hushkeibo 把收支、预算、储蓄、日程、待办事项和习惯放在一起。可搜索所有记账钱包和已保存的历史记录，财务内容在你的设备上加密。",
     "Personal budgeting and expense tracking": "个人预算与记账",
     "Web browser, Android, iOS": "网页浏览器、Android、iOS",
     "Requires a modern browser with WebCrypto support": "需要支持 WebCrypto 的现代浏览器",
@@ -197,14 +197,14 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "Multiple wallets across 29 currencies": "支持 29 种货币的多个记账钱包",
     "Budget calculator with subcategory allocations and custom categories":
       "支持子分类分配和自定义分类的预算计算器",
-    "Daily routines with streaks and expandable activity history":
-      "日常打卡，附连续打卡和可展开的打卡记录",
+    "Routines from daily to monthly, with streaks and expandable activity history":
+      "习惯打卡，从每天到每月，附连续打卡和可展开的打卡记录",
     "Nudges with habit blooms, daily totals and optional push reminders":
       "习惯提醒，附习惯之花、每日合计和可选的推送提醒",
     "Reflections: personal quests with morning and night push reminders, and a life level built from daily activity":
       "自省：写下自己的人生目标，早晨和夜晚推送提醒，并根据日常活动累积等级",
-    "Meal and water log with calories, macros, micronutrients, BMI and reusable templates":
-      "饮食和饮水记录，包括热量、三大营养素、微量营养素、BMI 和可重复使用的模板",
+    "Meal and water log with calories, macros, micronutrients, BMI and reusable meal plans":
+      "饮食和饮水记录，包括热量、三大营养素、微量营养素、BMI 和可重复使用的饮食计划",
     "Waist to height, body fat and muscle estimates in place of BMI for people who lift weights":
       "为力量训练者提供腰高比、体脂率和肌肉指数估算，代替 BMI",
     "Exercise log for strength, dynamic and aerobic sessions with pace, incline, distance and estimated calories burned":
