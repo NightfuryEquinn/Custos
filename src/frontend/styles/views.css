@@ -1300,14 +1300,6 @@
   font-size: 16px;
   font-weight: 500;
 }
-.health-time {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-1);
-}
-.health-time .picker-wrap {
-  flex: 1;
-}
 .health-levels li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

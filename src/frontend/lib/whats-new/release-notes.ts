@@ -48,8 +48,8 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
     highlights: [
       {
         icon: "bell",
-        title: "Workout Template Reminders Have Stopped",
-        body: "Routine now does all workout reminders, so one workout no longer sends two. If you had a reminder on a workout template, open Exercise, choose Templates, then Add to Routine to keep one. Meal reminders are not affected.",
+        title: "Meal and Workout Reminders Have Stopped",
+        body: "Routine now does all workout reminders, so one workout no longer sends two. To keep a workout reminder, open Exercise, choose Templates, then Add to Routine. Meal plans no longer remind you either. For a meal, add a routine at the time you want.",
       },
       {
         icon: "daily",
@@ -70,6 +70,11 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
         icon: "meals",
         title: "Meal Plans",
         body: "Meal templates are now called meal plans, so they are not mistaken for workout templates.",
+      },
+      {
+        icon: "shield",
+        title: "Updated Health Notice",
+        body: "With meal and workout reminders gone, the server can read less about your health data. The notice now says so, and asks you to agree again. Your entries are kept.",
       },
     ],
   },

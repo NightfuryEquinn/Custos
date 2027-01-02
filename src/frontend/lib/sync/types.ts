@@ -19,6 +19,7 @@ export type EntityKind =
   | "nudgeCheckIn"
   | "nudge"
   | "health"
+  /** Only in queues from before 11.8.0; the server accepts and ignores it. */
   | "healthDone"
   | "profile";
 

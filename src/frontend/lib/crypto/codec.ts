@@ -34,7 +34,7 @@ import {
   type DailyRoutine,
   type QuestSlot,
 } from "@/lib/daily";
-import { reminderColumn, type HealthRecord, type HealthReminder } from "@/lib/health";
+import type { HealthRecord } from "@/lib/health";
 import { goalMet, nudgeBody, type Nudge, type NudgeCheckIn } from "@/lib/nudge";
 import type { RecurringField } from "@/lib/recurring";
 import type { ReminderDetails } from "@/schemas/event";
@@ -871,8 +871,6 @@ export type HealthRecordWire = {
   day?: string;
   enc: 1;
   payload: string;
-  reminder?: HealthReminder | null;
-  reminderDone?: { day: string; times: string[] } | null;
 };
 
 /** Decrypt a health record. What it is and when it was written are both inside the ciphertext. */
@@ -893,7 +891,6 @@ export async function encodeHealthRecord({ day, at, data }: HealthRecord, key: C
     ...(day ? { day } : {}),
     enc: 1 as const,
     payload: await encryptJson(key, padded(secrets)),
-    reminder: reminderColumn(data),
   };
 }
 

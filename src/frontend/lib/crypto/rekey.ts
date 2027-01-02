@@ -226,16 +226,14 @@ export async function rekeyLedger(oldKey: CryptoKey, newKey: CryptoKey): Promise
     );
   }
 
-  /* The write replaces a record as a whole, so its day and reminder columns go back unchanged. */
+  /* The write replaces a record as a whole, so its day goes back unchanged. */
   const { records } = await paced(() => api.health.list(FRESH));
   const moved = await Promise.all(
-    records.map(async ({ id, day, payload, reminder, reminderDone }) => ({
+    records.map(async ({ id, day, payload }) => ({
       id,
       day,
       enc: 1 as const,
       payload: (await rewritePayload(oldKey, newKey, payload)) ?? payload,
-      reminder,
-      reminderDone,
     })),
   );
   await paced(() => api.health.putAll(moved));

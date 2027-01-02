@@ -113,7 +113,7 @@ Short, plain and kind. Keep the name Hushkeibo in both languages.
 | Saved / Paid / Unspent                                 | 已存金额 / 已支付 / 尚未支出            |
 | Insights / Spending trend / Calculator                 | 财务分析 / 支出趋势 / 预算计算器        |
 | Schedule / Event / Event reminder                      | 日程 / 日程事项 / 日程提醒              |
-| To-Do / Routine (page) / Routine (item)                | 待办事项 / 习惯打卡 / 习惯              |
+| To-Do / Routine (page) / Routine (item)                | 待办事项 / 定期打卡 / 习惯              |
 | Nudge / Check in / Daily goal                          | 习惯提醒 / 打卡 / 每日目标              |
 | Reflections / Quest / Achieved / Level                 | 自省 / 人生目标 / 已达成 / 等级         |
 | Streak / Activity / Points                             | 连续打卡 / 打卡记录 / 积分              |

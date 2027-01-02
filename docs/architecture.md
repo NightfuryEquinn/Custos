@@ -70,7 +70,7 @@ Default name is `ledger`. Schemas are in `src/schemas/`, collections in `src/db/
 | `capital_plans`       | Everything in the plan                                 | None                                                                                    |
 | `vehicles`            | Name, model, plate, odometer, services                 | Type                                                                                    |
 | `vehicle_fills`       | Price, quantity, odometer, station                     | Vehicle, date, partial flag, linked expense                                             |
-| `health_records`      | Type, names, nutrients, workouts, weight, measurements | Day on logs. Reminder timing while on                                                   |
+| `health_records`      | Type, names, nutrients, workouts, weight, measurements | Day on logs                                                                             |
 
 ### Service data
 
@@ -119,7 +119,6 @@ All routes start with `/api`. All need a session, except `/health`, `/push/publi
 | `GET/POST /nudges/:id/check-ins`                                  | History by `month` or `day`, 50 per page with `cursor`     |
 | `PUT/PATCH /nudges/:id/check-ins/:eventId`                        | Restore an event, or replace its encrypted text            |
 | `GET/PUT /health-records`, `PUT/DELETE /health-records/:id`       | Health records. Bulk save takes 200. Needs consent, or 412 |
-| `PUT /health-records/:id/reminder-done`                           | Mark a reminder as already logged                          |
 | `GET/PATCH /consent`, `PUT/DELETE /consent/health`                | Statistics choice and health consent                       |
 | `POST /budget-alerts`                                             | Email an alert the app worked out                          |
 | `GET /push/public-key`, `POST/DELETE /push/subscribe`             | Push setup                                                 |

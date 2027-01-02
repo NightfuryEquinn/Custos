@@ -463,13 +463,13 @@ export const support = {
   ],
   "backup.dailyLoading": [
     "Routine hasn’t finished loading. Reconnect and try again.",
-    "习惯打卡尚未加载完成，请联网后重试。",
+    "定期打卡尚未加载完成，请联网后重试。",
   ],
   "backup.nudgeLoading": [
     "Nudges have not finished loading. Reconnect and try again.",
     "习惯提醒尚未加载完成，请联网后重试。",
   ],
-  "backup.dailyUnavailable": ["Routine restore is not available", "无法恢复习惯打卡"],
+  "backup.dailyUnavailable": ["Routine restore is not available", "无法恢复定期打卡"],
   "backup.nudgeUnavailable": ["Nudge restore unavailable", "无法恢复习惯提醒"],
   "wallet3.phraseLength": ["A recovery phrase has 12 or 24 words.", "助记词应有 12 或 24 个单词。"],
   "wallet3.noSigner": [

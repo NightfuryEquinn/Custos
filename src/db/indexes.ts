@@ -23,6 +23,9 @@ export async function ensureIndexes(db: Db): Promise<void> {
       .catch(() => undefined);
   await drop(COLLECTIONS.expenses, "lastScannedAt_1__id_1");
   await drop(COLLECTIONS.events, "events_notify_true");
+  /* Meal and workout reminders ended in 11.8.0. */
+  await drop(COLLECTIONS.healthRecords, "nextReminderAt_1");
+  await drop(COLLECTIONS.healthRecords, "reminderDone.day_1");
 
   await Promise.all([
     db.collection(COLLECTIONS.users).createIndex({ address: 1 }, { unique: true }),
@@ -181,18 +184,6 @@ export async function ensureIndexes(db: Db): Promise<void> {
         { partialFilterExpression: { nextAt: { $type: "date" } }, name: "nudges_next_at" },
       ),
     db.collection(COLLECTIONS.healthRecords).createIndex({ accountId: 1, _id: 1 }),
-    db
-      .collection(COLLECTIONS.healthRecords)
-      .createIndex(
-        { nextReminderAt: 1 },
-        { partialFilterExpression: { nextReminderAt: { $type: "date" } } },
-      ),
-    db
-      .collection(COLLECTIONS.healthRecords)
-      .createIndex(
-        { "reminderDone.day": 1 },
-        { partialFilterExpression: { "reminderDone.day": { $exists: true } } },
-      ),
     db.collection(COLLECTIONS.vehicleFills).createIndex({ accountId: 1, vehicleId: 1, date: -1 }),
     db.collection(COLLECTIONS.vehicleFills).createIndex({ accountId: 1, date: -1 }),
     /* Push subscriptions: one row per browser endpoint, fanned out per account. */
@@ -204,8 +195,9 @@ export async function ensureIndexes(db: Db): Promise<void> {
 }
 
 /**
- * Fill in two fields rows from before they existed do not have. Runs at build time with the
- * indexes: every write sets both now, so the app does not check for them on each load.
+ * Fill in two fields rows from before they existed do not have, and remove the readable
+ * reminder details health records carried before 11.8.0. Runs at build time with the indexes:
+ * every write is right now, so the app does not check for them on each load.
  */
 export async function backfillDefaults(db: Db): Promise<void> {
   await Promise.all([
@@ -215,5 +207,11 @@ export async function backfillDefaults(db: Db): Promise<void> {
     db
       .collection(COLLECTIONS.expenses)
       .updateMany({ kind: { $exists: false } }, { $set: { kind: "expense" } }),
+    db
+      .collection(COLLECTIONS.healthRecords)
+      .updateMany(
+        { $or: [{ reminder: { $exists: true } }, { reminderDone: { $exists: true } }] },
+        { $unset: { reminder: "", nextReminderAt: "", reminderDone: "" } },
+      ),
   ]);
 }

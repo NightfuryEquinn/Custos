@@ -59,8 +59,8 @@ export const health = {
     "Logging the workout ticks this routine. Ticking it does not log a workout.",
     "记录训练后，此习惯会自动打卡。打卡时不会记录训练。",
   ],
-  "link.add": ["Add to Routine", "加入习惯打卡"],
-  "link.addNamed": ["Add {name} to Routine", "将“{name}”加入习惯打卡"],
+  "link.add": ["Add to Routine", "加入定期打卡"],
+  "link.addNamed": ["Add {name} to Routine", "将“{name}”加入定期打卡"],
   "link.linkedTo": ["Linked to {list}", "已关联：{list}"],
   "link.kept": [
     "Unticked. The workout you logged is still in Exercise.",
@@ -333,19 +333,6 @@ export const health = {
   "mt.logWhich": ["Choose the meals to log for {day}.", "选择要记录到 {day} 的餐次。"],
   "mt.already": ["Already has food", "已有记录"],
   "mt.pick": ["Choose at least one meal.", "请至少选择一餐。"],
-
-  /* Reminders */
-  "hr.toggle": ["Reminders", "提醒"],
-  "hr.days": ["Remind on", "提醒日期"],
-  "hr.timeFor": ["Reminder for {slot}", "{slot}提醒时间"],
-  "hr.none": ["No reminder", "不提醒"],
-  "hr.clear": ["Remove the {slot} reminder", "移除{slot}提醒"],
-  "hr.noteMeal": [
-    "Says “Time to log a meal” and nothing about the food. Skipped once that meal is logged. Reminders can be late, so never rely on them for medicine.",
-    "提醒只显示“Time to log a meal”，不会提及食物。该餐已有记录时不会发送。提醒可能延迟，请勿用于提醒服药。",
-  ],
-  "hr.needTime": ["Choose at least one reminder time.", "请至少设置一个提醒时间。"],
-  "hr.close": ["Keep reminder times at least 15 minutes apart.", "各提醒时间至少要相隔 15 分钟。"],
 
   /* Body */
   "body.title": ["Body", "身体"],

@@ -43,19 +43,19 @@ export const tour = {
   "tour.overview-level": ["Your Level", "你的等级"],
   "tour.overview-level.text": [
     "Points from Reflections, Routine, Nudge, Savings, Exercise and Meals add up to one level. Every 100 saved is 1 point. Select a row to open its page.",
-    "自省、习惯打卡、习惯提醒、储蓄、运动记录和饮食记录的积分合成一个等级。每存 100 得 1 积分。点按任意一行可打开对应页面。",
+    "自省、定期打卡、习惯提醒、储蓄、运动记录和饮食记录的积分合成一个等级。每存 100 得 1 积分。点按任意一行可打开对应页面。",
   ],
   "tour.overview-oldest-todo": ["To-Do", "待办事项"],
   "tour.overview-oldest-todo.text": [
     "Every unfinished task appears here with its list’s icon. The checklist icon opens all your to-do lists.",
     "所有未完成的待办事项会连同清单图标显示在这里。点按清单图标可打开所有待办清单。",
   ],
-  "tour.overview-daily": ["Routine", "习惯打卡"],
+  "tour.overview-daily": ["Routine", "定期打卡"],
   "tour.overview-daily.text": [
     "See what is left to do today. The arrow opens Routine for your full list.",
-    "查看今天还有哪些习惯未完成。点按箭头可打开完整的习惯打卡。",
+    "查看今天还有哪些习惯未完成。点按箭头可打开完整的定期打卡。",
   ],
-  "tour.daily-nav": ["Routine", "习惯打卡"],
+  "tour.daily-nav": ["Routine", "定期打卡"],
   "tour.daily-nav.text": [
     "Repeat routines every day, on selected days, weekly, biweekly or monthly. Each completion earns 10 points.",
     "习惯可以每天、在指定日子、每周、每两周或每月重复。每次完成可得 10 积分。",
@@ -132,8 +132,8 @@ export const tour = {
   ],
   "tour.meals-templates": ["Meal Plans", "饮食计划"],
   "tour.meals-templates.text": [
-    "Save a day of eating with 2 or more meals, see whether it fits what you marked, log it again and set reminders.",
-    "把包含 2 餐或以上的一天存为饮食计划，查看是否符合标记的营养状况，之后可重复记录并设置提醒。",
+    "Save a day of eating with 2 or more meals, see whether it fits what you marked, and log it again.",
+    "把包含 2 餐或以上的一天存为饮食计划，查看是否符合标记的营养状况，之后可重复记录。",
   ],
   "tour.meals-body": ["Your Body", "身体资料"],
   "tour.meals-body.text": [
@@ -173,7 +173,7 @@ export const tour = {
   "tour.exercise-templates": ["Workout Templates", "训练模板"],
   "tour.exercise-templates.text": [
     "Save a workout you repeat and log it again when you do it. Add it to Routine for a reminder, and to tick both at once.",
-    "保存常做的训练，之后可重复记录。加入“习惯打卡”即可设置提醒，两边也会一起更新。",
+    "保存常做的训练，之后可重复记录。加入“定期打卡”即可设置提醒，两边也会一起更新。",
   ],
   "tour.exercise-add": ["Log a Workout", "记录训练"],
   "tour.exercise-add.text": [

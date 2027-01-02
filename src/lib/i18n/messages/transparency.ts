@@ -35,7 +35,7 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
   "Calendar events and reminders": "日程和提醒",
   "Named task lists": "待办清单",
   "Recurring checklist routines for the Routine page, and the quests in Reflections":
-    "习惯打卡页面的习惯，以及“自省”中的人生目标",
+    "定期打卡页面的习惯，以及“自省”中的人生目标",
   "One row per routine and period, so a checkbox can be set again without creating a second row; points and streaks are worked out on your device from these rows":
     "每个习惯在每个周期只有一行，重复勾选不会产生第二行；积分和连续打卡由你的设备根据这些记录计算",
   "Repeating push reminders with a daily goal; the schedule and the notification text sit in the clear so the server can send one while Hushkeibo is closed":
@@ -46,8 +46,8 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
     "大额支出计划（婚礼、旅行、贷款、自定义），包括总预算、每月存入金额，以及通过关联记录分配的储蓄；支付项目时会从中扣除",
   "Tracked vehicles — car, EV, bike, or van": "车辆：汽车、电动车、摩托车或面包车",
   "Fuel fills or charging sessions for a vehicle": "车辆的加油或充电记录",
-  "Foods, meal plans, workout templates, meals, water, workouts, weights, body measurements and the body profile; the type is encrypted, though a reminder shows that a record is a meal plan":
-    "食物、饮食计划、训练模板、饮食、饮水、训练、体重、身体围度和身体资料；类型已加密，但开启提醒的记录会显示属于饮食计划",
+  "Foods, meal plans, workout templates, meals, water, workouts, weights, body measurements and the body profile; the type is encrypted":
+    "食物、饮食计划、训练模板、饮食、饮水、训练、体重、身体围度和身体资料；类型已加密",
   "Your choices about analytics and health data": "你对使用统计和健康数据的选择",
   "visit and speed statistics; nothing is sent until you turn them on":
     "访问和速度统计；在你开启之前不会发送任何数据",
@@ -170,12 +170,6 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
     "饮食、训练、体重、身体围度或饮水的日期；明文，其他记录没有此字段",
   "record type, names, nutrients, exercises, weight, measurements, body levels; padded in 256-byte steps":
     "记录类型、名称、营养素、动作、体重、身体围度、身体营养状况；按 256 字节填充",
-  "that it is for meals, and when; plaintext, only while the reminder is on":
-    "饮食或训练，以及提醒时间；明文，仅在提醒开启时保留",
-  "next send time; plaintext, only while the reminder is on":
-    "下次发送时间；明文，仅在提醒开启时保留",
-  "which of that day's reminders are already logged, so they are not sent; cleared after two UTC calendar days":
-    "当天哪些提醒已有记录，因此不再发送；超过两个 UTC 日后清除",
   "cut to the day, no clock time": "只保留日期，不含具体时间",
   "food lookups you ask for": "你主动进行的食物查询",
   "search text or barcode only": "仅搜索内容或条码",
@@ -184,7 +178,7 @@ export const TRANSPARENCY_ZH: Record<string, string> = {
 
   // Diagrams
   "enc + payload · quest push text in the clear": "enc + payload · 人生目标推送文字未加密",
-  "enc + payload · day and reminder times in the clear": "enc + payload · 日期和提醒时间未加密",
+  "enc + payload · day in the clear": "enc + payload · 日期未加密",
   "Browser client": "浏览器",
   "React UI": "React 界面",
   "menu · search": "菜单 · 搜索",

@@ -192,7 +192,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       ],
       [
         "Reminders You Turn On",
-        "To send a reminder while Hushkeibo is closed, the server keeps a readable copy of its text. That is an event’s title with any included comments or reserved budget amount; a Nudge’s title, goal and description (the goal is left out for one linked to Water); or the words of a quest in Reflections and when to send them. Turning the reminder off, or achieving the quest, removes the copy. The two times you choose for Reflections stay until your account is deleted. Daily, meal and workout reminders use general wording; while one is on, the server can read its days and times and which are already done. A budget alert email contains the category name, budget and spending totals, and the wallet name if included.",
+        "To send a reminder while Hushkeibo is closed, the server keeps a readable copy of its text. That is an event’s title with any included comments or reserved budget amount; a Nudge’s title, goal and description (the goal is left out for one linked to Water); or the words of a quest in Reflections and when to send them. Turning the reminder off, or achieving the quest, removes the copy. The two times you choose for Reflections stay until your account is deleted. Routine reminders use general wording; while one is on, the server can read its days and times and which are already done. A budget alert email contains the category name, budget and spending totals, and the wallet name if included.",
       ],
       [
         "Health Data",
@@ -260,7 +260,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       ],
       [
         "你开启的提醒",
-        "为了在 Hushkeibo 关闭时发送提醒，服务器会保存一份可读取的提醒内容：日程标题，以及其中包含的评论或预留预算金额；习惯提醒的名称、目标和说明（与饮水关联的提醒不含目标）；或“自省”中人生目标的文字和发送时段。关闭该提醒或达成人生目标后，这份内容会被删除。你为“自省”选择的两个时间会保留至账户删除。日常、饮食和训练提醒只使用通用文字；提醒开启时，服务器可读取其日期和时间，以及哪些已经完成。预算提醒邮件包含分类名称、预算和支出总额，以及钱包名称（如有）。",
+        "为了在 Hushkeibo 关闭时发送提醒，服务器会保存一份可读取的提醒内容：日程标题，以及其中包含的评论或预留预算金额；习惯提醒的名称、目标和说明（与饮水关联的提醒不含目标）；或“自省”中人生目标的文字和发送时段。关闭该提醒或达成人生目标后，这份内容会被删除。你为“自省”选择的两个时间会保留至账户删除。定期打卡的提醒只使用通用文字；提醒开启时，服务器可读取其日期和时间，以及哪些已经完成。预算提醒邮件包含分类名称、预算和支出总额，以及钱包名称（如有）。",
       ],
       [
         "健康数据",

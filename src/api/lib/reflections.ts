@@ -1,11 +1,11 @@
 import { getCollections, getDb } from "@/db";
 import { DEFAULT_REFLECT_TIMES, QUEST_SLOTS, type QuestSlot } from "@/lib/daily";
+import { nextDailyReminder } from "@/lib/daily-reminder";
 import { NUDGE_STALE_MS } from "@/lib/nudge";
 import { zonedTodayIso } from "@/lib/recurring";
 import { DEFAULT_TIMEZONE } from "@/lib/timezone";
 import type { User } from "@/schemas/user";
 import { ObjectId } from "mongodb";
-import { nextHealthReminder } from "./health-reminders";
 import { pushConfigured, sendPushToAccount } from "./push";
 import { mapPool } from "./map-pool";
 
@@ -19,15 +19,13 @@ type Clock = Pick<User, "timezone" | "reflectTimes">;
 /** The first of the given slots at or after `from`, in the account's own times and timezone. */
 function nextReflection(user: Clock, from: Date, slots: readonly QuestSlot[] = QUEST_SLOTS) {
   const times = user.reflectTimes ?? DEFAULT_REFLECT_TIMES;
-
-  return nextHealthReminder(
-    {
-      times: slots.map((slot) => times[slot]),
-      schedule: [{ from: "2000-01-01", kind: "daily" }],
-    },
-    user.timezone ?? DEFAULT_TIMEZONE,
-    from,
+  const zone = user.timezone ?? DEFAULT_TIMEZONE;
+  const schedule = [{ from: "2000-01-01", kind: "daily" as const }];
+  const next = slots.flatMap(
+    (slot) => nextDailyReminder({ time: times[slot], schedule }, zone, from) ?? [],
   );
+
+  return next.length ? new Date(Math.min(...next.map(Number))) : null;
 }
 
 /** Set the account's next Reflections push. `restart` moves one that is already set. */

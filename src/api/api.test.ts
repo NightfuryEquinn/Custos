@@ -432,44 +432,33 @@ describe.skipIf(!uri)("API", () => {
     }
   });
 
-  test("a workout reminder from an older app is dropped, and a meal one still goes out", async () => {
-    const { processDueHealthReminders } = await import("@/api/lib/health-reminders");
-    const webpush = (await import("web-push")).default;
-    const pushes: string[] = [];
-    const realSend = webpush.sendNotification;
-    webpush.sendNotification = (async (_to: unknown, body: string) => {
-      pushes.push(JSON.parse(body).title);
-    }) as unknown as typeof realSend;
+  test("a meal or workout reminder from an older app is ignored, and a stored one is removed", async () => {
+    const { backfillDefaults } = await import("@/db/indexes");
+    const { call, accountId } = await signIn();
+    await db
+      .collection("consent")
+      .updateOne({ accountId }, { $set: { healthVersion: "test" } }, { upsert: true });
+    const _id = new ObjectId();
+    const path = `/health-records/${_id.toHexString()}`;
+    const reminder = {
+      topic: "meal",
+      times: ["19:00"],
+      schedule: [{ from: "2027-01-01", kind: "daily" }],
+    };
+    const reminderDone = { day: "2027-01-01", times: ["19:00"] };
+    expect((await call("PUT", path, { enc: 1, payload, reminder, reminderDone })).status).toBe(200);
+    expect((await call("PUT", `${path}/reminder-done`, reminderDone)).status).toBe(200);
 
-    try {
-      const { call, accountId } = await signIn();
-      await db.collection("push_subscriptions").insertOne({ accountId, endpoint: accountId });
-      await db
-        .collection("consent")
-        .updateOne({ accountId }, { $set: { healthVersion: "test" } }, { upsert: true });
-      const schedule = [{ from: "2027-01-01", kind: "daily" }];
-      const ids: Record<string, ObjectId> = { meal: new ObjectId(), workout: new ObjectId() };
-      for (const [topic, id] of Object.entries(ids))
-        expect(
-          (
-            await call("PUT", `/health-records/${id.toHexString()}`, {
-              enc: 1,
-              payload,
-              reminder: { topic, times: ["19:00"], schedule },
-            })
-          ).status,
-        ).toBe(200);
+    /** Names of the readable reminder fields the row still has. */
+    const rows = db.collection("health_records");
+    const left = async () =>
+      Object.keys((await rows.findOne({ _id }))!).filter((key) => /reminder/i.test(key));
+    expect(await left()).toEqual([]);
 
-      const rows = db.collection("health_records");
-      const { nextReminderAt } = (await rows.findOne({ _id: ids.meal }))!;
-      await processDueHealthReminders(new Date(nextReminderAt.getTime() + 60_000));
-
-      expect(pushes).toEqual(["Time to log a meal"]);
-      const workout = (await rows.findOne({ _id: ids.workout }))!;
-      expect([workout.reminder, workout.nextReminderAt]).toEqual([undefined, undefined]);
-    } finally {
-      webpush.sendNotification = realSend;
-    }
+    await rows.updateOne({ _id }, { $set: { reminder, reminderDone, nextReminderAt: new Date() } });
+    await backfillDefaults(db);
+    expect(await left()).toEqual([]);
+    expect((await rows.findOne({ _id }))!.payload).toBe(payload);
   });
 
   test("daily history comes in pages that join up, and whole to an older app", async () => {

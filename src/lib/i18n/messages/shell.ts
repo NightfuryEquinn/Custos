@@ -115,7 +115,7 @@ export const shell = {
   "sync.label.vehicle": ["Vehicle", "车辆"],
   "sync.label.vehicleFill": ["Fill-up", "加油记录"],
   "sync.label.dailyRoutine": ["Routine", "习惯"],
-  "sync.label.dailyCompletion": ["Routine check-in", "习惯打卡"],
+  "sync.label.dailyCompletion": ["Routine check-in", "定期打卡"],
   "sync.label.nudge": ["Nudge", "习惯提醒"],
   "sync.label.nudgeCheckIn": ["Nudge check-in", "习惯提醒打卡"],
   "sync.label.health": ["Health record", "健康记录"],

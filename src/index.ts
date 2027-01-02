@@ -1,6 +1,5 @@
 import { createApiApp } from "@/api";
 import { processDueDailyReminders } from "@/api/lib/daily-reminders";
-import { processDueHealthReminders } from "@/api/lib/health-reminders";
 import { processDueNudges } from "@/api/lib/nudges";
 import { processDueRecurringExpenses } from "@/api/lib/recurring-expenses";
 import { processDueReflections } from "@/api/lib/reflections";
@@ -77,7 +76,6 @@ if (process.env.NODE_ENV !== "production" && process.env.CRON_SECRET?.trim()) {
         processDueNudges(),
         processDueRecurringExpenses(),
         processDueDailyReminders(),
-        processDueHealthReminders(),
         processDueReflections(),
       ]);
       if (reminders && reminders.sent > 0) {

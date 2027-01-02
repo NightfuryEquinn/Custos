@@ -81,7 +81,7 @@ export type DailyRoutineSecrets = Omit<DailyRoutine, "id"> & {
  */
 export type DailyCompletionSecrets = { d: 0 | 1; at: string };
 
-/** Everything about a health record except the day of a log and an active reminder's times. */
+/** Everything about a health record except the day of a log. */
 export type HealthSecrets = Pick<HealthRecord, "at" | "data">;
 
 /**

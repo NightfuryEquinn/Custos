@@ -14,16 +14,11 @@ import {
 } from "@/frontend/components/health/Foods";
 import { DeleteButton, HealthDialog } from "@/frontend/components/health/HealthDialog";
 import { MealBars, RangeHead, useRange } from "@/frontend/components/health/RangeChart";
-import {
-  reminderDraft,
-  ReminderFields,
-  reminderRule,
-} from "@/frontend/components/health/ReminderFields";
 import { WaterPanel } from "@/frontend/components/health/Water";
 import { DayStepper, WeekLog } from "@/frontend/components/health/WeekLog";
 import { OptionPicker } from "@/frontend/components/OptionPicker";
 import { EmptyState, Icon, IconButton, Segmented } from "@/frontend/components/ui";
-import { dayLabel, fmtNumber, fmtTime } from "@/frontend/lib/data";
+import { dayLabel, fmtNumber } from "@/frontend/lib/data";
 import { toast } from "@/frontend/lib/feedback";
 import type { HealthState } from "@/frontend/lib/hooks/useHealth";
 import type { WaterState } from "@/frontend/lib/hooks/useWaterLink";
@@ -57,15 +52,6 @@ import { forwardRef, useImperativeHandle, useMemo, useState } from "react";
 const UNIT = Object.fromEntries(NUTRIENTS.map(({ key, unit }) => [key, unit]));
 const GROUP = Object.fromEntries(NUTRIENTS.map(({ key, group }) => [key, group]));
 const GROUPS = ["main", "limits", "minerals", "vitamins"] as const;
-const REMINDER_TIMES: Record<MealSlot, string> = {
-  breakfast: "08:00",
-  brunch: "10:30",
-  lunch: "12:30",
-  teaTime: "15:30",
-  dinner: "19:00",
-  supper: "22:00",
-  snack: "17:00",
-};
 const SEARCH_KINDS: SearchKind[] = ["mealTemplate"];
 
 export type MealsHandle = { openAdd: () => void };
@@ -298,15 +284,6 @@ function TemplateDialog({
         MEAL_SLOTS.map((slot) => [slot, itemDrafts(first.find((m) => m.slot === slot)?.items)]),
       ) as Record<MealSlot, ItemDraft[]>,
   );
-  /* A saved plan keeps its cleared times; a new one starts with a time for every meal. */
-  const [times, setTimes] = useState<Record<MealSlot, string>>(() =>
-    template?.data.reminder
-      ? (Object.fromEntries(
-          MEAL_SLOTS.map((slot) => [slot, first.find((m) => m.slot === slot)?.time ?? ""]),
-        ) as Record<MealSlot, string>)
-      : REMINDER_TIMES,
-  );
-  const [reminder, setReminder] = useState(() => reminderDraft(template?.data.reminder));
   const filled = MEAL_SLOTS.filter((slot) => slots[slot].length);
   const items = filled.flatMap((slot) => liveItems(slots[slot]));
 
@@ -314,11 +291,6 @@ function TemplateDialog({
   const submit = async () => {
     const title = name.trim();
     if (!title) throw new Error(t("health.required", { label: t("health.name") }));
-    const rule = reminderRule(
-      reminder,
-      filled.flatMap((slot) => times[slot] || []),
-      health.today!,
-    );
     await health.change({
       save: [
         {
@@ -327,12 +299,7 @@ function TemplateDialog({
           data: {
             k: "mealTemplate",
             name: title,
-            meals: filled.map((slot) => ({
-              slot,
-              items: readItems(slots[slot]),
-              ...(rule && times[slot] ? { time: times[slot] } : {}),
-            })),
-            ...(rule ? { reminder: rule } : {}),
+            meals: filled.map((slot) => ({ slot, items: readItems(slots[slot]) })),
           },
         },
       ],
@@ -343,12 +310,7 @@ function TemplateDialog({
   return (
     <HealthDialog
       title={t(template ? "meals.editPlan" : "meals.addPlan")}
-      value={[
-        name,
-        MEAL_SLOTS.map((slot) => slots[slot].map(({ food, qty }) => [food.name, qty])),
-        times,
-        reminder,
-      ]}
+      value={[name, MEAL_SLOTS.map((slot) => slots[slot].map(({ food, qty }) => [food.name, qty]))]}
       blocked={
         filled.length < TEMPLATE_MIN_MEALS ? t("mt.need", { min: TEMPLATE_MIN_MEALS }) : undefined
       }
@@ -394,18 +356,6 @@ function TemplateDialog({
           <Verdict readings={read(items)} />
         </div>
       ) : null}
-      <ReminderFields
-        value={reminder}
-        onChange={setReminder}
-        onTime={(slot, time) => setTimes((prev) => ({ ...prev, [slot]: time }))}
-        times={filled.map((slot) => ({
-          id: slot,
-          label: t("hr.timeFor", { slot: t(`health.slot.${slot}`) }),
-          clearLabel: t("hr.clear", { slot: t(`health.slot.${slot}`) }),
-          time: times[slot],
-        }))}
-        note={t("hr.noteMeal")}
-      />
     </HealthDialog>
   );
 }
@@ -803,9 +753,6 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
                 {templates.map((template) => {
                   const { data, id } = template;
                   const items = data.meals.flatMap((m) => m.items);
-                  const times = data.reminder?.enabled
-                    ? data.meals.flatMap((m) => m.time ?? [])
-                    : [];
 
                   return (
                     <li
@@ -827,12 +774,6 @@ export const Meals = forwardRef<MealsHandle, MealsProps>(function Meals(
                               kcal: fmtNumber(sumFoods(items).kcal),
                             })}
                           </small>
-                          {times.length ? (
-                            <small>
-                              <Icon name="bell" size={13} />{" "}
-                              {times.map(fmtTime).join(t("common.listSeparator"))}
-                            </small>
-                          ) : null}
                         </span>
                       </button>
                       <button

@@ -288,7 +288,7 @@ type NudgeDocument = {
 
 /**
  * One meal, food, weight, session, template or body profile. Which of those it is stays inside
- * the ciphertext; `day` is set on logs, and the reminder fields only while a reminder is on.
+ * the ciphertext; `day` is set on logs.
  */
 type HealthRecordDocument = {
   _id: ObjectId;
@@ -296,10 +296,6 @@ type HealthRecordDocument = {
   day?: string;
   enc: 1;
   payload: string;
-  reminder?: import("@/lib/health").HealthReminder;
-  nextReminderAt?: Date | null;
-  /** Reminder times already logged on `day`; removed by the cron after two days. */
-  reminderDone?: { day: string; times: string[] };
   createdAt: Date;
   updatedAt: Date;
 };

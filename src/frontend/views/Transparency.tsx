@@ -393,7 +393,7 @@ export const COLLECTIONS: CollectionDoc[] = [
   {
     name: "health_records",
     purpose:
-      "Foods, meal plans, workout templates, meals, water, workouts, weights, body measurements and the body profile; the type is encrypted, though a reminder shows that a record is a meal plan",
+      "Foods, meal plans, workout templates, meals, water, workouts, weights, body measurements and the body profile; the type is encrypted",
     encrypted: true,
     fields: [
       { key: "accountId", value: '"64b6…"', note: "users._id hex (opaque)" },
@@ -407,21 +407,6 @@ export const COLLECTIONS: CollectionDoc[] = [
         key: "payload",
         value: "base64 AES-GCM",
         note: "record type, names, nutrients, exercises, weight, measurements, body levels; padded in 256-byte steps",
-      },
-      {
-        key: "reminder?",
-        value: "{ topic, times, schedule }",
-        note: "that it is for meals, and when; plaintext, only while the reminder is on",
-      },
-      {
-        key: "nextReminderAt?",
-        value: "ISO date",
-        note: "next send time; plaintext, only while the reminder is on",
-      },
-      {
-        key: "reminderDone?",
-        value: '{ day, times: ["08:00"] }',
-        note: "which of that day's reminders are already logged, so they are not sent; cleared after two UTC calendar days",
       },
       { key: "createdAt / updatedAt", value: "ISO dates", note: "cut to the day, no clock time" },
     ],
@@ -577,7 +562,7 @@ const RELATIONSHIP_CHART = `flowchart TB
     Completions["daily_completions<br/>routineId · period · enc + payload"]
     Nudges["nudges<br/>enc + payload · timing and push text in the clear"]
     CheckIns["nudge_check_ins<br/>nudgeId · day · seq · enc + payload"]
-    Health["health_records<br/>enc + payload · day and reminder times in the clear"]
+    Health["health_records<br/>enc + payload · day in the clear"]
     Consent["consent"]
     Auth["auth_nonces · sessions"]
     Push["push_subscriptions"]
@@ -790,7 +775,6 @@ export function Transparency() {
           <li>{t("transparency.remindersCalendar")}</li>
           <li>{t("transparency.remindersNudge")}</li>
           <li>{t("transparency.remindersQuest")}</li>
-          <li>{t("transparency.remindersHealth")}</li>
           <li>{t("transparency.remindersBudget")}</li>
         </ul>
       </section>

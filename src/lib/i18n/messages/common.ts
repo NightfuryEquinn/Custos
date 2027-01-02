@@ -36,7 +36,7 @@ export const common = {
   "common.darkMode": ["Switch to dark mode", "切换到深色模式"],
 
   "nav.overview": ["Home", "首页"],
-  "nav.daily": ["Routine", "习惯打卡"],
+  "nav.daily": ["Routine", "定期打卡"],
   "nav.nudge": ["Nudge", "习惯提醒"],
   "nav.reflections": ["Reflections", "自省"],
   "nav.todos": ["To-Do", "待办事项"],

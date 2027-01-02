@@ -72,13 +72,13 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "time.text": "账单、预约和计划都放在同一个日历里。账单到期前先预留预算，付款时再关联那笔支出。",
     "time.alt.schedule":
       "日程页面，使用示例数据：月历上有预约、已预留预算的电费，以及一个外出的周末。",
-    "time.alt.daily": "习惯打卡页面，使用示例数据：今天的两项习惯已完成一项。",
+    "time.alt.daily": "定期打卡页面，使用示例数据：今天的两项习惯已完成一项。",
     "time.tasks": "待办事项",
     "time.tasks.text": "本周一张清单，买菜一张清单，需要多少就建多少。",
     "time.routines": "习惯",
     "time.routines.text": "为每天、每周和每月的习惯打卡，看看连续打卡天数，也能回顾过去几周。",
     "time.reminders": "提醒",
-    "time.reminders.text": "日程提醒可以用邮件或推送发送，习惯打卡和习惯提醒可以用推送发送。",
+    "time.reminders.text": "日程提醒可以用邮件或推送发送，定期打卡和习惯提醒可以用推送发送。",
     "savings.heading": "一点点积累，离目标更近。",
     "savings.text": "设定储蓄目标，有余力时就存入一点，看看进度是否跟得上。",
     "savings.plans":
@@ -119,7 +119,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
       "你的登录地址，以及你填写的通知邮箱；记录日期、收支类型，以及日程何时重复。如果你启用“饮食记录”和“运动记录”，还包括这些记录的数量、大小和日期。数据库托管在新加坡。你可以随时在应用中删除账户及其中所有内容。超过 90 天未使用的账户及其数据可能会被删除。",
     "privacy.reminders": "提醒会提供哪些内容",
     "privacy.reminders.text":
-      "提醒需要可读文字才能送达，例如日程标题，习惯提醒的标题、目标和说明，或“自省”中人生目标的文字。关闭提醒后，这份副本会被删除。饮食提醒不会提及任何内容，但会提供提醒时间和是否已记录。预算提醒邮件会包含分类名称和总额。",
+      "提醒需要可读文字才能送达，例如日程标题，习惯提醒的标题、目标和说明，或“自省”中人生目标的文字。关闭提醒后，这份副本会被删除。定期打卡的提醒不会提及任何内容，但服务器可读取其日期和时间，以及是否已完成。预算提醒邮件会包含分类名称和总额。",
     "privacy.offline": "离线时能做什么",
     "privacy.offline.text":
       "记录下载完成后，可以继续添加收支、待办事项和日程。重新联网并打开 Hushkeibo 后，更改会自动同步。提醒、记账钱包管理和编辑整组周期记录需要联网。",
@@ -198,7 +198,7 @@ export const ZH: { text: Record<string, string>; structured: Record<string, stri
     "Budget calculator with subcategory allocations and custom categories":
       "支持子分类分配和自定义分类的预算计算器",
     "Routines from daily to monthly, with streaks and expandable activity history":
-      "习惯打卡，从每天到每月，附连续打卡和可展开的打卡记录",
+      "定期打卡，从每天到每月，附连续打卡和可展开的打卡记录",
     "Nudges with habit blooms, daily totals and optional push reminders":
       "习惯提醒，附习惯之花、每日合计和可选的推送提醒",
     "Reflections: personal quests with morning and night push reminders, and a life level built from daily activity":

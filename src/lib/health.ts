@@ -26,7 +26,6 @@
  *   rowing and swimming at a typed speed use the Compendium entry for that speed or power.
  *   Rowing pace becomes watts by Concept2's formula, 2.80 / (seconds per metre)^3.
  */
-import type { DailySchedule } from "@/lib/daily";
 
 /** Two decimals: every stored and shown health figure uses the same rounding. */
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -108,15 +107,7 @@ export type Exercise = {
   pace?: true;
 };
 
-export type ReminderRule = {
-  enabled: boolean;
-  kind: "daily" | "weekdays";
-  weekdays?: number[];
-  /** First day the rule applies. */
-  from: string;
-};
-
-export type TemplateMeal = { slot: MealSlot; items: FoodItem[]; time?: string };
+export type TemplateMeal = { slot: MealSlot; items: FoodItem[] };
 
 export type Sex = "female" | "male";
 export type Activity = "low" | "light" | "moderate" | "high";
@@ -163,8 +154,8 @@ export type HealthData =
       /** The routine check-in that created this workout. Dropped once the workout is edited. */
       fromTick?: string;
     }
-  | { k: "mealTemplate"; name: string; meals: TemplateMeal[]; reminder?: ReminderRule }
-  /** Before 11.8.0 it could hold a `time` and `reminder`; a linked routine reminds now. */
+  /** Before 11.8.0 both templates could hold times and a `reminder`, which are ignored now. */
+  | { k: "mealTemplate"; name: string; meals: TemplateMeal[] }
   | { k: "workoutTemplate"; name: string; exercises: Exercise[] };
 
 export type HealthKind = HealthData["k"];
@@ -720,48 +711,4 @@ export function sessionBurn(
   const metHours = exercises.reduce((sum, e) => sum + (metOf(e) * e.minutes) / 60, 0);
 
   return metHours ? burnOf(exercises, kcal / metHours) : kcal;
-}
-
-/* ---------- reminders ---------- */
-
-/** What the server needs to send a meal plan's reminders. It never carries a name. */
-export type HealthReminder = {
-  /** Apps before 11.8.0 still send "workout", which is never pushed. */
-  topic: "meal" | "workout";
-  /** Local `HH:mm` times in order. */
-  times: string[];
-  schedule: DailySchedule[];
-};
-
-/** The readable half of a meal plan, or null while its reminders are off. */
-export function reminderColumn(data: HealthData): HealthReminder | null {
-  if (data.k !== "mealTemplate") return null;
-  const { reminder } = data;
-  const times = data.meals.flatMap((meal) => meal.time ?? []).sort();
-  if (!reminder?.enabled || !times.length) return null;
-  if (reminder.kind === "weekdays" && !reminder.weekdays?.length) return null;
-
-  return {
-    topic: "meal",
-    times,
-    schedule: [
-      {
-        from: reminder.from,
-        kind: reminder.kind,
-        ...(reminder.kind === "weekdays" ? { weekdays: reminder.weekdays } : {}),
-      },
-    ],
-  };
-}
-
-/** Which of a meal plan's reminder times are covered on `day`, by anything logged for that meal. */
-export function doneTimes({ data }: HealthRecord, records: HealthRecord[], day: string): string[] {
-  if (data.k !== "mealTemplate") return [];
-  const logged = new Set(
-    recordsOf(records, "meal")
-      .filter((r) => r.day === day)
-      .map((r) => r.data.slot),
-  );
-
-  return data.meals.flatMap((m) => (m.time && logged.has(m.slot) ? m.time : [])).sort();
 }

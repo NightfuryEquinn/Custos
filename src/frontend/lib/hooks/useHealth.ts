@@ -13,7 +13,7 @@ import { sealLabel } from "@/frontend/lib/sync/labels";
 import { discardOutbox, enqueueOutbox, listOutbox } from "@/frontend/lib/sync/outbox";
 import { healthOverlay } from "@/frontend/lib/sync/overlay";
 import { usePendingOverlay } from "@/frontend/lib/sync/useOutbox";
-import { doneTimes, reminderColumn, type HealthRecord } from "@/lib/health";
+import type { HealthRecord } from "@/lib/health";
 import { HEALTH_NOTICE_VERSION } from "@/lib/legal";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
@@ -106,10 +106,7 @@ export function useHealth(address: string, cryptoReady: boolean, today: string |
     latest.current = records;
   }, [records]);
 
-  /**
-   * Queue records to save and ids to delete. Whenever that changes which of today's reminders
-   * are already covered, the server is told, so it stays quiet for a meal that is logged.
-   */
+  /** Queue records to save and ids to delete. */
   const changeMutation = useMutation({
     mutationFn: async ({
       save = [],
@@ -126,8 +123,6 @@ export function useHealth(address: string, cryptoReady: boolean, today: string |
 
       for (const record of save) {
         const body = await encodeHealthRecord(record, key);
-        const reminderDone =
-          body.reminder && today ? { day: today, times: doneTimes(record, after, today) } : null;
         await enqueueOutbox({
           address,
           entity: "health",
@@ -136,7 +131,7 @@ export function useHealth(address: string, cryptoReady: boolean, today: string |
           request: {
             method: "PUT",
             path: `/health-records/${record.id}`,
-            body: { ...body, reminderDone },
+            body,
           },
           dependsOn: [],
           label: "Health record",
@@ -155,24 +150,6 @@ export function useHealth(address: string, cryptoReady: boolean, today: string |
         });
       }
 
-      for (const template of today ? after : []) {
-        if (gone.has(template.id) || !reminderColumn(template.data)) continue;
-        const times = doneTimes(template, after, today!);
-        if (times.join() === doneTimes(template, before, today!).join()) continue;
-        await enqueueOutbox({
-          address,
-          entity: "healthDone",
-          op: "update",
-          targetId: template.id,
-          request: {
-            method: "PUT",
-            path: `/health-records/${template.id}/reminder-done`,
-            body: { day: today, times },
-          },
-          dependsOn: [],
-          label: "Meal or workout reminder",
-        });
-      }
       void drainOutbox(address);
 
       return { save, gone };

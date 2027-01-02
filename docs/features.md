@@ -37,7 +37,7 @@ What each page does, and the rules that are easy to miss.
 
 **To-Do.** As many named lists as you like.
 
-**Reminders.** By email, push or both, for events and budget alerts. Nudge, Routine, Reflections and Health use push only. Email goes only to an address confirmed by code.
+**Reminders.** By email, push or both, for events and budget alerts. Nudge, Routine and Reflections use push only. Meals and workouts have no reminder of their own. Email goes only to an address confirmed by code.
 
 ## Habits
 
@@ -81,7 +81,7 @@ Speed is optional and makes the burn closer. Walking, hiking, jogging and runnin
 
 **Dates on graphs.** Meals, Exercise, Weight and Progress each have a date button: 7 days, 4 weeks, 12 weeks, 12 months, or two days picked on a calendar. Each choice is remembered on the device. Body measurements have a history list but no graph. Up to 31 days shows a bar a day, up to 26 weeks a bar a week, and longer a bar a month.
 
-**Turning it off** deletes every health record, reminder and linked nudge.
+**Turning it off** deletes every health record and linked nudge.
 
 ## Account and privacy
 

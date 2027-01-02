@@ -98,7 +98,7 @@ Use a throwaway account.
 - [ ] Download a backup and restore it.
 - [ ] Health shows only its notice until both boxes are ticked. Turning it off leaves no `health_records`.
 - [ ] Sign out. That device gets no more pushes.
-- [ ] A meal reminder sends one push, and none if the meal is already logged.
+- [ ] A routine reminder sends one push, and none if the routine is already ticked.
 - [ ] With Face ID on, clear only the session cookie and reload. The prompt opens by itself.
 - [ ] Delete account refuses a wrong passphrase or phrase. Afterwards no rows remain.
 

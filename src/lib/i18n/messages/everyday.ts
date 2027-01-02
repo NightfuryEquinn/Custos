@@ -173,7 +173,7 @@ export const everyday = {
   "daily.archived": ["Routine archived", "已归档习惯"],
   "daily.restored": ["Routine restored", "已恢复习惯"],
   "daily.restoreFailed": ["Could not restore routine", "无法恢复习惯"],
-  "daily.offline": ["Routine Isn’t Available Offline Yet", "习惯打卡尚未下载到这台设备"],
+  "daily.offline": ["Routine Isn’t Available Offline Yet", "定期打卡尚未下载到这台设备"],
   "daily.offlineHint": ["Connect once to download your routines.", "请先联网一次，下载你的习惯。"],
   "daily.period": ["Routine period", "习惯的时段"],
   "daily.week": ["Week", "每周"],
@@ -362,7 +362,7 @@ export const everyday = {
     "没有符合的结果。试试其他关键词或日期。",
   ],
   "search.showMore": ["Show more results", "显示更多结果"],
-  "daily.notReady": ["Routine is not ready yet", "习惯打卡尚未就绪。"],
+  "daily.notReady": ["Routine is not ready yet", "定期打卡尚未就绪。"],
   "daily.notDueToday": ["This routine is not due today", "这个习惯今天不需要打卡。"],
   "daily.dayChanged": [
     "The day changed. Your list has been refreshed.",
@@ -464,7 +464,7 @@ export const everyday = {
   "level.best": ["Best", "最佳"],
   "level.start": [
     "Add a quest, tick a routine, reach a goal or save money to earn your first points.",
-    "添加人生目标、完成习惯打卡、达成每日目标或存钱，即可获得第一笔积分。",
+    "添加人生目标、完成定期打卡、达成每日目标或存钱，即可获得第一笔积分。",
   ],
   "level.unavailable": ["Your Level Isn’t Available Offline Yet", "等级尚未下载到这台设备"],
   "level.up": ["You reached level {n}", "你已升到 {n} 级"],

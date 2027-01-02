@@ -1,7 +1,6 @@
 import { getClientIp } from "@/api/lib/auth";
 import { confirmEmailCode, sendEmailCode } from "@/api/lib/email-verify";
 import { refreshDailyTimezone } from "@/api/lib/daily-reminders";
-import { refreshHealthTimezone } from "@/api/lib/health-reminders";
 import { refreshNudgeTimezone } from "@/api/lib/nudges";
 import { scheduleReflections } from "@/api/lib/reflections";
 import { forbidden, notFound } from "@/api/lib/errors";
@@ -63,11 +62,7 @@ usersRoutes.patch("/me", sessionAuth, zValidator("json", updateUserSchema), asyn
 
   if (!updated) notFound("User not found");
   if (body.timezone !== undefined)
-    await Promise.all([
-      refreshDailyTimezone(accountId),
-      refreshNudgeTimezone(accountId),
-      refreshHealthTimezone(accountId),
-    ]);
+    await Promise.all([refreshDailyTimezone(accountId), refreshNudgeTimezone(accountId)]);
   if (body.timezone !== undefined || body.reflectTimes !== undefined)
     await scheduleReflections(accountId, true);
   return c.json({ user: serializeDoc(updated, { keepAddress: true }) });

@@ -73,7 +73,7 @@ export const account = {
   ],
   "channel.lead": [
     "Choose how event reminders and budget alerts reach you. Nudge, Routine and Reflections reminders always use device notifications.",
-    "选择接收日程提醒和预算提醒的方式。习惯提醒、习惯打卡和自省始终使用设备通知。",
+    "选择接收日程提醒和预算提醒的方式。习惯提醒、定期打卡和自省始终使用设备通知。",
   ],
   "channel.email": ["Email", "邮件"],
   "channel.emailHint": ["Sent to the address below.", "发送到下方的邮箱。"],

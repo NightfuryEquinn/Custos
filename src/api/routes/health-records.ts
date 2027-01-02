@@ -1,14 +1,10 @@
 import { conflict, notFound } from "@/api/lib/errors";
-import { nextHealthReminder } from "@/api/lib/health-reminders";
-import { accountTimezone } from "@/api/lib/nudges";
 import { serializeDoc } from "@/api/lib/serialize";
 import { zValidator } from "@/api/lib/validator";
 import type { SessionVariables } from "@/api/middleware/session";
 import { sessionAuth } from "@/api/middleware/session";
 import { getCollections, getDb } from "@/db";
-import { zonedTodayIso } from "@/lib/recurring";
 import {
-  healthReminderDoneSchema,
   putHealthRecordSchema,
   putHealthRecordsSchema,
   type PutHealthRecord,
@@ -63,7 +59,7 @@ healthRecordsRoutes.get("/", async (c) => {
     .toArray();
 
   return c.json({
-    records: docs.map(({ nextReminderAt: _next, ...doc }) => serializeDoc(doc)),
+    records: docs.map((doc) => serializeDoc(doc)),
     after: docs.length === PAGE ? docs.at(-1)!._id.toHexString() : null,
   });
 });
@@ -79,39 +75,21 @@ async function putRecords(accountId: string, rows: ({ id: string } & PutHealthRe
   const now = new Date();
   /* The server sees when a row is written; the day is all it needs to keep. */
   const written = new Date(now.toISOString().slice(0, 10));
-  const zone = rows.some((row) => row.reminder) ? await accountTimezone(accountId) : "UTC";
   const ids = rows.map((row) => pathId(row.id));
 
   try {
     await healthRecords.bulkWrite(
-      rows.map(({ day, enc, payload, reminder, reminderDone }, i) => {
-        const done = reminder && reminderDone?.day === zonedTodayIso(zone) ? reminderDone : null;
-
-        return {
-          updateOne: {
-            filter: { _id: ids[i]!, accountId },
-            update: {
-              $set: {
-                enc,
-                payload,
-                updatedAt: written,
-                ...(day ? { day } : {}),
-                ...(reminder
-                  ? { reminder, nextReminderAt: nextHealthReminder(reminder, zone, now) }
-                  : {}),
-                ...(done ? { reminderDone: done } : {}),
-              },
-              $unset: {
-                ...(day ? {} : { day: "" }),
-                ...(reminder ? {} : { reminder: "", nextReminderAt: "" }),
-                ...(done ? {} : { reminderDone: "" }),
-              },
-              $setOnInsert: { createdAt: written },
-            },
-            upsert: true,
+      rows.map(({ day, enc, payload }, i) => ({
+        updateOne: {
+          filter: { _id: ids[i]!, accountId },
+          update: {
+            $set: { enc, payload, updatedAt: written, ...(day ? { day } : {}) },
+            ...(day ? {} : { $unset: { day: "" } }),
+            $setOnInsert: { createdAt: written },
           },
-        };
-      }),
+          upsert: true,
+        },
+      })),
       { ordered: false },
     );
   } catch (err) {
@@ -141,24 +119,8 @@ healthRecordsRoutes.put("/:id", zValidator("json", putHealthRecordSchema), async
   return c.json({ ok: true });
 });
 
-/** Say which of today's reminders on a template are already logged, so they are not sent. */
-healthRecordsRoutes.put(
-  "/:id/reminder-done",
-  zValidator("json", healthReminderDoneSchema),
-  async (c) => {
-    const accountId = c.get("accountId");
-    const done = c.req.valid("json");
-    if (done.day !== zonedTodayIso(await accountTimezone(accountId))) return c.json({ ok: true });
-
-    /* Only a template with a reminder on has anything to hold back; otherwise nothing is kept. */
-    await getCollections(getDb()).healthRecords.updateOne(
-      { _id: pathId(c.req.param("id")), accountId, reminder: { $type: "object" } },
-      { $set: { reminderDone: done } },
-    );
-
-    return c.json({ ok: true });
-  },
-);
+/** Apps before 11.8.0 may still have this queued. Meal reminders are gone, so nothing is kept. */
+healthRecordsRoutes.put("/:id/reminder-done", (c) => c.json({ ok: true }));
 
 healthRecordsRoutes.delete("/:id", async (c) => {
   const { healthRecords } = getCollections(getDb());
